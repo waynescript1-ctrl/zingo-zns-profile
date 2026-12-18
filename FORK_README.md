@@ -13,7 +13,7 @@ When a user sends to a Zcash name (for example `alice.zec`), show the recipient'
 1. Resolve the name through the ZNS JSON-RPC resolver. Zingo already did this, and re-resolves the name right before the review; the branch reuses it.
 2. Fetch the profile and verification status from the Zcash.me API (`GET https://zcash.me/api/lookup/<username>`). Done in `app/uris/zcashMeProfile.ts`.
 3. Show it on the payment confirmation screen. Done in `screens/Confirm/components/ZcashMeNote.tsx`, mainnet only (Zcash.me profiles hold mainnet addresses).
-4. Tests with recorded responses, and a clear message when Zcash.me does not answer. Done: 18 new tests, full suite 2412/2412 passing.
+4. Tests with recorded responses, and a clear message when Zcash.me does not answer. Done: 17 new tests in three files, full suite 2412/2412 passing.
 
 ## Status log
 | Date | What | State |

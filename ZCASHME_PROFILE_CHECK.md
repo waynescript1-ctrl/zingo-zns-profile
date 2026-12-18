@@ -43,43 +43,33 @@ npx jest zcashMe znsPin aq1Memo nameSelfCheck CheckName
 
 `all-four.png` is the *Send/Zcash.me note* story at 390 px width. The other images were captured with `yarn build-storybook`, then Playwright's Chromium at 390 px width and three times the pixel density. The Check my name captures typed `alice` into the story and pressed Check, with the ZNS indexer and Zcash.me answers served by the capture script.
 
-## How
+## How it works
+
+### Request flow
 
 - `app/uris/zcashMeProfile.ts`: `lookupZcashMe(username)` calls `GET https://zcash.me/api/lookup/<username>` (the endpoint Cake Wallet uses), with a 5 s abort. It never throws. `parseZcashMeProfile` keeps `address`, `address_verified` (only a literal `true` counts), `last_verified_at`, `display_name` and at most four `https://` links. `zcashMeCheckFor` compares the profile address with the payment address.
 - `screens/Send/Send.tsx`: on mainnet, the lookup starts 400 ms after the recipient field settles on a ZNS name: a typed name the resolver found, a picked name or a contact saved with one. The review runs the lookup again together with the existing ZNS recheck and reads the cached answer. It uses the name the recheck found when the contact was matched by address. The result goes to the Confirm route as `zcashMe`.
 - `screens/Confirm/components/ZcashMeNote.tsx`: renders the note with the existing `Banner` and `Text` components.
-- Copy in `en`, `ru`, `es`, `pt`, `tr`.
 
-### Cache, name normalization and abort
+The response fields were checked against the live API on 2026-12-18 (`/api/lookup/zcash` → 200 with `address`, `address_verified`, `last_verified_at`, `links`. An unknown name → 404).
 
-`lookupZcashMe` keeps each answer in memory for ten minutes, keyed by the normalized username. Two lookups of one name on the way to the review, overlapping ones included, send one request. A profile and a missing name are cached. A failed or aborted lookup is dropped, and the next one asks again. The cache lives in the JS heap and is never written to disk.
+### Cache, abort and prefetch
 
-`zcashMeUsername` normalizes the name before the lookup. It trims the text, drops a trailing `.zcash` or `.zec` (the suffixes the ZNS resolver accepts), checks the rest against `^[A-Za-z0-9_-]{1,62}$` and only then lower-cases it. `ALICE.zcash` and ` alice ` become `alice`. A Cyrillic `а`, a Kelvin sign `K` or a dotted capital `İ` fails the ASCII rule before lower-casing can turn it into a Latin letter, and the name stays on the device.
+`lookupZcashMe` keeps each answer in memory for ten minutes, keyed by the normalized username, for up to 200 usernames. Two lookups of one name on the way to the review, overlapping ones included, send one request. A profile and a missing name are cached. A failed or aborted lookup is dropped, and the next one asks again. The cache lives in the JS heap and is never written to disk.
 
 `lookupZcashMe` takes an `AbortSignal`. Send opens one `AbortController` per review check, passes its signal to both lookups and reads it again after the ZNS recheck. Send aborts it when the screen unmounts and when the address field changes. The prefetch on the Send screen has its own controller with the same two triggers, and a name that changes within 400 ms sends no request. An aborted check opens no review and sets no state after unmount. The shared request stops once no caller waits on it.
 
-### AQ1 memo hint
+### Name normalization
 
-`app/utils/aq1Memo.ts` reads a memo the way the Ashyq Qor fund ledger (`core/memo.py`) reads it:
+`zcashMeUsername` trims the text, drops a trailing `.zcash` or `.zec` (the suffixes the ZNS resolver accepts), checks the rest against `^[A-Za-z0-9_-]{1,62}$` and only then lower-cases it. `ALICE.zcash` and ` alice ` become `alice`. A Cyrillic `а`, a Kelvin sign `K` or a dotted capital `İ` fails the ASCII rule before lower-casing can turn it into a Latin letter, and the name remains on the device. A name like `a/b`, `../x` or `\u212Aelvin` never leaves the device. A Zcash.me username and a ZNS name match by exact text after normalization.
 
-```
-AQ1|<slug>|<donor code>|<note>                            donation
-AQ1|<slug>|OUT|[P<id>|]<receipt>                          spend
-AQ1|<slug>|VOTE|P<id>|<donor code>|yes|no|<level>.<key>   vote
-AQ1|<slug>|PROP|P<id>|<sha256 hex>                        proposal anchor
-```
+### Response hardening
 
-When the typed memo starts with `AQ1|`, the review parses the memo that goes on chain. A memo the ledger reads as foreign gets a muted caption under the details. A memo that only the reply-to address breaks (a vote or an anchor, where the address lands in the last field) gets its own caption. The send button keeps its state. The 72 test vectors were produced by `core/memo.py` itself, from the AQ1 draft vectors and extra edge cases (the 512-byte limit, Unicode look-alikes, Python whitespace rules, the reply-to suffix).
+The lookup takes only a 200 answer with an `application/json` content type and at most 64 KB of body, by the `Content-Length` header and by the text it reads. Anything else reads as no answer. Every shown field loses C0 and C1 control characters and the bidi marks, embeddings, overrides and isolates (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069). The display name is cut to 64 characters, a link whose address holds such a character is dropped, and the review shows the username Zingo asked for, whatever the answer says. A profile can't reverse or reorder the text of the review.
 
-### AQ1 memos in history
+Profile links are shown as text and are not tappable. Only `https://` links are kept. The profile image URL is ignored, which avoids a second request to a third host.
 
-History reads each memo of a transfer with the same parser. A received donation or vote and a sent spend or anchor get a tag in the payment detail with the entry (Donation, Vote, Spend, Anchor), the campaign slug, and then the donor code or the proposal. The History row names the entry and the slug before the date, for example "Donation · baspana-almaty · Dec 3". The direction follows the ledger. The fund counts donations and votes when they arrive and spends and anchors when they leave. A spend or an anchor that the wallet sends to itself counts as leaving, the way the fund sends its anchors. A received spend or anchor keeps its plain memo and gets no tag. A donation or a vote that this wallet sent gets its own tag, Your donation or Your vote, in the neutral tone with the slug and the donor code. The counted entries keep the accent tone. The History filters sheet has a Fund memos chip that keeps the transfers with any of these tags.
-
-A `zcash:` payment URI (ZIP-321) whose memo is a donation or a vote adds one muted line under the memo field on Send, for example "Donation to baspana-almaty · your donor code 7KQ2M9XD". The line reads the memo that goes on chain and leaves once the memo changes.
-
-After a send whose memo is a donation or a vote, the sending screen shows the donor code with a copy action once the transaction exists. One line under it says that the fund's audit page lists the donation or the vote under this code. The code comes from the memo that went on chain, with the reply-to address. A vote that the reply-to address broke shows no code. Storybook holds the state as *LoadedApp/ComputingTx* (DonationInMempool).
-
-### Address pinning
+### Address pins
 
 Zingo pins the address of a ZNS name on first use. After each completed payment to a name, the wallet keeps the first 32 hex digits of the SHA-256 of the address paid under the bare name. The Zcash.me outcome changes the review note and leaves the pin alone. The user saw every warning and chose to pay. The pins live in the app's key-value store under `zns:pins:<wallet id>`, hold fingerprints only, and leave with the wallet.
 
@@ -87,11 +77,9 @@ Before the next review of a payment to the same name, Send reads the pins togeth
 
 An open contact row in the address book offers Forget when the contact's ZNS name holds a pin. The action drops the pin and confirms it in a snackbar. The picker mode hides it.
 
-Storybook holds the new states beside *Send/Zcash.me note*: *Send/AQ1 memo hint* (Malformed, ReplyTo) and *Send/ZNS pin note* (Changed). The payment detail tags are in *LoadedApp/ValueTransferDetail* and the Check my name sheet is in *Receive/Check my name*.
-
 ### Check my name
 
-On mainnet, Receive shows Check my name under the address card. The owner of a name types it, bare or with `.zcash` or `.zec`, and Zingo asks both registries in parallel: a fresh ZNS resolve and the Zcash.me lookup. Each address that comes back goes through the wallet's own address check, the same one Verify uses, which covers every unified, Sapling and transparent address of the wallet. The sheet shows one line per registry:
+On mainnet, Receive shows Check my name under the address card. The owner of a name types it, bare or with `.zcash` or `.zec`, and Zingo asks both registries in parallel: a fresh ZNS resolve and the Zcash.me lookup. Each address that comes back goes through the wallet's own address check, the same one Verify uses, which covers every unified, Sapling and transparent address of the wallet.
 
 | Registry answer | Line |
 | --- | --- |
@@ -106,18 +94,38 @@ The name goes through the same rule as the payment check. A name outside `^[A-Za
 
 A sent payment to a ZNS name keeps what Zcash.me said at the review: the outcome and the username, stored under each txid of the send in `zcashme:sent:<wallet id>`. The store keeps the newest 200 records, holds no address, and leaves with the wallet. The payment detail in History shows one line under its rows, for example "Zcash.me: verified profile @alice at send time." A payment without a Zcash.me profile keeps no record.
 
-The response fields were checked against the live API on 2026-12-18 (`/api/lookup/zcash` → 200 with `address`, `address_verified`, `last_verified_at`, `links`; an unknown name → 404).
-
 ## Privacy and security
 
-- The request carries the bare username. The address, the amount and the memo stay on the device. The request goes over clearnet, the same trade-off Zingo already takes for the ZNS indexer, and it reveals to zcash.me that this IP is about to pay that name.
-- Only names matching `^[A-Za-z0-9_-]{1,62}$` after trimming and the suffix drop are sent, in lower case. A name like `a/b`, `../x` or `\u212Aelvin` never leaves the device.
-- Profile links are shown as text and are not tappable. Only `https://` links are kept. The profile image URL is ignored, which avoids a second request to a third host.
-- Mainnet only. Zcash.me profiles hold mainnet addresses, so on testnet the comparison would always say "another address".
-- Settings → Privacy & Security holds Check names on Zcash.me, on by default and shown on mainnet. With the switch off, the review of a ZNS payment and Check my name send no request to zcash.me, the review shows no Zcash.me note, and Check my name shows the ZNS line alone. The setting lives in the app's settings file with the other switches.
-- Zingo has no Tor mode and no switch that blocks third-party requests. The ZNS indexer request depends on the chain alone. It goes over clearnet on mainnet and testnet, whatever the mixnet state. The Zcash.me lookup follows the same rule on mainnet and adds its own switch.
-- The lookup takes only a 200 answer with an `application/json` content type and at most 64 KB of body, by the `Content-Length` header and by the text it reads. Anything else reads as no answer. Every shown field loses C0 and C1 control characters and the bidi marks, embeddings, overrides and isolates (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069). The display name is cut to 64 characters, a link whose address holds such a character is dropped, and the review shows the username Zingo asked for, whatever the answer says. A profile can't reverse or reorder the text of the review.
-- The review notes, the AQ1 hint and badge, and the donor code copy button carry accessibility roles and labels. A screen reader reads each Zcash.me and pin note as one summary or alert with its title and body.
+The Zcash.me request carries the bare username, in lower case. It leaves the phone 400 ms after the recipient field settles on a ZNS name, at the review (served from the same cached request) and when the owner presses Check in Check my name. The address, the amount and the memo remain on the device. The request goes over clearnet, the same trade-off Zingo already takes for the ZNS indexer, and it reveals to zcash.me that this IP is about to pay that name. The pins and the send records live in the app's key-value store on the device.
+
+Settings → Privacy & Security holds Check names on Zcash.me, on by default and shown on mainnet. With the switch off, the review of a ZNS payment and Check my name send no request to zcash.me, the review shows no Zcash.me note, and Check my name shows the ZNS line alone. The setting lives in the app's settings file with the other switches.
+
+The check runs on mainnet only. Zcash.me profiles hold mainnet addresses, and on testnet the comparison would always say "another address".
+
+Zingo has no Tor mode and no switch that blocks third-party requests. The ZNS indexer request depends on the chain alone. It goes over clearnet on mainnet and testnet, whatever the mixnet state. The Zcash.me lookup follows the same rule on mainnet and adds its own switch.
+
+Branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) is the maximum-privacy variant. It carries everything on this branch and resolves ZNS names against the whole registry downloaded from the indexer. The indexer receives requests for pages of the full list, and the typed name remains on the device. On that branch the typed name reaches one server, zcash.me, and Check names on Zcash.me turns that request off.
+
+## AQ1 fund memos
+
+`app/utils/aq1Memo.ts` reads a memo the way the Ashyq Qor fund ledger (`core/memo.py`) reads it:
+
+```
+AQ1|<slug>|<donor code>|<note>                            donation
+AQ1|<slug>|OUT|[P<id>|]<receipt>                          spend
+AQ1|<slug>|VOTE|P<id>|<donor code>|yes|no|<level>.<key>   vote
+AQ1|<slug>|PROP|P<id>|<sha256 hex>                        proposal anchor
+```
+
+The 72 test vectors were produced by `core/memo.py` itself, from the AQ1 draft vectors and extra edge cases (the 512-byte limit, Unicode look-alikes, Python whitespace rules, the reply-to suffix).
+
+When the typed memo starts with `AQ1|`, the review parses the memo that goes on chain. A memo the ledger reads as foreign gets a muted caption under the details. A memo that only the reply-to address breaks (a vote or an anchor, where the address lands in the last field) gets its own caption. The send button keeps its state.
+
+History reads each memo of a transfer with the same parser. A received donation or vote and a sent spend or anchor get a tag in the payment detail with the entry (Donation, Vote, Spend, Anchor), the campaign slug, and then the donor code or the proposal. The History row names the entry and the slug before the date, for example "Donation · baspana-almaty · Dec 3". The direction follows the ledger. The fund counts donations and votes when they arrive and spends and anchors when they leave. A spend or an anchor that the wallet sends to itself counts as leaving, the way the fund sends its anchors. A received spend or anchor keeps its plain memo and gets no tag. A donation or a vote that this wallet sent gets its own tag, Your donation or Your vote, in the neutral tone with the slug and the donor code. The counted entries keep the accent tone. The History filters sheet has a Fund memos chip that keeps the transfers with any of these tags.
+
+A `zcash:` payment URI (ZIP-321) whose memo is a donation or a vote adds one muted line under the memo field on Send, for example "Donation to baspana-almaty · your donor code 7KQ2M9XD". The line reads the memo that goes on chain and leaves once the memo changes.
+
+After a send whose memo is a donation or a vote, the sending screen shows the donor code with a copy action once the transaction exists. One line under it says that the fund's audit page lists the donation or the vote under this code. The code comes from the memo that went on chain, with the reply-to address. A vote that the reply-to address broke shows no code.
 
 ## Tests
 

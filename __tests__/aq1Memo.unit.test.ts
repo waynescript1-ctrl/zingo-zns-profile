@@ -1,0 +1,98 @@
+import { aq1HintFor, parseAq1Memo } from '@app/utils/aq1Memo';
+import vectors from '../__mocks__/dataMocks/aq1MemoVectors.json';
+
+type Vector = {
+  memo: string;
+  kind: string;
+  slug?: string;
+  code?: string;
+  proposal?: number;
+  choice?: string;
+  level?: number;
+  key?: string;
+  text?: string;
+};
+
+const expected = (v: Vector) => {
+  switch (v.kind) {
+    case 'donation':
+      return { kind: v.kind, slug: v.slug, code: v.code, note: v.text };
+    case 'spend':
+      return v.proposal === undefined
+        ? { kind: v.kind, slug: v.slug, receipt: v.text }
+        : {
+            kind: v.kind,
+            slug: v.slug,
+            proposal: v.proposal,
+            receipt: v.text,
+          };
+    case 'vote':
+      return {
+        kind: v.kind,
+        slug: v.slug,
+        proposal: v.proposal,
+        code: v.code,
+        choice: v.choice,
+        level: v.level,
+        key: v.key,
+      };
+    case 'anchor':
+      return {
+        kind: v.kind,
+        slug: v.slug,
+        proposal: v.proposal,
+        digest: v.text,
+      };
+    default:
+      return { kind: v.kind };
+  }
+};
+
+const vote = 'AQ1|baspana-almaty|VOTE|P1|05VA0QHP|yes|0.7NS9NANXQWWV3HWA';
+const replyTo = '\nReply to: \nu1abc';
+
+describe('parseAq1Memo', () => {
+  test.each(vectors as Vector[])(
+    'Tests that the reader gives the result of the fund ledger for %j. The vectors come from the AQ1 draft and from core/memo.py.',
+    v => {
+      expect(parseAq1Memo(v.memo)).toEqual(expected(v));
+    },
+  );
+});
+
+describe('aq1HintFor', () => {
+  test('Tests that no hint shows when the memo is a well-formed AQ1 memo', () => {
+    expect(aq1HintFor(vote, vote)).toBe('none');
+    expect(
+      aq1HintFor(
+        'AQ1|baspana-almaty|7KQ2M9XD|hi',
+        'AQ1|baspana-almaty|7KQ2M9XD|hi',
+      ),
+    ).toBe('none');
+  });
+
+  test('Tests that no hint shows when the memo does not start with AQ1|', () => {
+    for (const memo of ['', 'Thanks for the coffee', 'AQ1 rocks', 'xAQ1|a|b']) {
+      expect(aq1HintFor(memo, memo)).toBe('none');
+    }
+  });
+
+  test('Tests that the malformed hint shows when an AQ1 memo breaks the format. The cases are a bad donor code, a bad vote choice and a slug with an underscore.', () => {
+    for (const memo of [
+      'AQ1|baspana-almaty|7KQ2M9XDZ|x',
+      'aq1 | baspana-almaty | VOTE | P1 | 05VA0QHP | maybe | 0.7NS9NANXQWWV3HWA',
+      'AQ1|Baspana_Almaty|7KQ2M9XD|',
+    ]) {
+      expect(aq1HintFor(memo, memo)).toBe('malformed');
+    }
+  });
+
+  test('Tests that the reply-to hint shows when only the memo with the reply-to address breaks the format', () => {
+    expect(aq1HintFor(vote, vote + replyTo)).toBe('reply-to');
+  });
+
+  test('Tests that no hint shows when the reply-to address joins a donation note', () => {
+    const memo = 'AQ1|baspana-almaty|7KQ2M9XD|hi';
+    expect(aq1HintFor(memo, memo + replyTo)).toBe('none');
+  });
+});

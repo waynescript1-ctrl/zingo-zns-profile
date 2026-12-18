@@ -11,6 +11,7 @@ import {
   pt as ptLocale,
   ru as ruLocale,
   tr as trLocale,
+  kk as kkLocale,
 } from 'date-fns/locale';
 
 import { ZecAmountSplitType } from './types/ZecAmountSplitType';
@@ -428,6 +429,7 @@ export default class Utils {
       [LanguageEnum.pt]: ptLocale,
       [LanguageEnum.ru]: ruLocale,
       [LanguageEnum.tr]: trLocale,
+      [LanguageEnum.kk]: kkLocale,
     } as Partial<Record<LanguageEnum, Locale>>;
     return locales[language] ?? enUS;
   }

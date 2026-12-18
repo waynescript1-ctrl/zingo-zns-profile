@@ -318,6 +318,14 @@ describe('Utils.formatDate', () => {
     const result = Utils.formatDate(ts, 'MMMM', LanguageEnum.pt);
     expect(result.toLowerCase()).toMatch(/janeiro/);
   });
+
+  test('Tests that a month and a duration read in Kazakh when the app language is Kazakh', () => {
+    const ts = new Date('2024-01-15T12:00:00Z').getTime();
+    expect(Utils.formatDate(ts, 'MMMM', LanguageEnum.kk)).toMatch(/қаңтар/);
+    expect(Utils.formatDurationMs(2 * 3600 * 1000, LanguageEnum.kk)).toMatch(
+      /сағат/,
+    );
+  });
 });
 
 describe('Utils.diffInMinutes', () => {

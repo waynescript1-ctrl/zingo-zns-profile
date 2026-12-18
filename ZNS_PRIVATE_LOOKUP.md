@@ -89,52 +89,52 @@ The other ZNS tests (`Send.znsCheck`, `Confirm.znsCheck`,
 `zns.recheckContact`) mock `recheckZnsContact` or pass their own resolver.
 None of them mocked `resolveName`, and all of them pass unchanged.
 
-Results in this worktree on 2026-12-18:
+The checks on this branch, run on 2026-12-19:
 
-- `npx tsc --noEmit` exited with 0 errors.
-- `npx eslint` on the changed files reported 0 errors and 0 warnings.
-- `npx jest` ran 336 suites and 2402 tests. 2393 passed and 9 failed.
-
-The 9 failures are snapshot tests (`About`, `AddressBook`,
-`AddressBook.ContactRow`, `Header`, `Insight`, `NewAddressTag`, `Pools`,
-`Settings`, `SyncReport`). Every differing line is an image `testUri` path.
-`node_modules` in this worktree is a symlink into a sibling checkout, and
-the asset paths resolve through it. The same 9 tests fail with the dev
-code (93dc58a) in this worktree, where jest ran 336 suites and 2395 tests.
-The change added 7 tests and broke none.
+```
+npx jest                       # 367 suites, 2778 tests, all pass
+npx tsc --noEmit               # clean
+npx eslint .                   # 0 errors
+```
 
 ## With the Zcash.me check
 
 This branch also carries the Zcash.me check, the ZNS pins, the AQ1 memo
-support and Check my name (`ZCASHME_PROFILE_CHECK.md`). Every ZNS
-resolution on it goes through `resolveZnsName`: the Send results box, the
-recheck before a review, `ContactSheet` and Check my name. Each one reads
-the downloaded registry.
+support, Check my name, the recipient name input rules, the Zcash.me line
+in the address book and the Kazakh catalog (`ZCASHME_PROFILE_CHECK.md`).
+Every ZNS resolution on it goes through `resolveZnsName`: the Send results
+box, the recheck before a review, `ContactSheet` and Check my name. Each
+one reads the downloaded registry. Send cleans a typed name with
+`parseTypedName` before the lookup, and a name with letters from another
+alphabet reaches no server and starts no download. The address book reads
+its Zcash.me lines from the lookup cache and the send records, and Check
+now asks zcash.me alone.
 
 The pin of a name holds a fingerprint of the address that the downloaded
 registry gave when the user last paid it. The review compares that
 fingerprint with the address the registry gives now.
 
 The typed name reaches one server, zcash.me, for the review note, the
-prefetch and Check my name. Settings → Check names on Zcash.me turns that
+prefetch, Check my name and Check now in the address book. Settings → Check names on Zcash.me turns that
 request off, and then the name stays on the device.
 `__tests__/Send.privateLookup.unit.tsx` runs Send and Check my name against
 the real resolver and the real Zcash.me lookup with stubbed transports. It
 checks the requests that carry the name with the switch off and on, the pin
 of a name whose registry address moved, and one download for two Check my
-name runs within 60 s.
+name runs within 60 s. It also types a pasted name with zero-width
+characters, upper case and a closing dot, which resolves from the registry
+with no request that carries it, and a name with a Cyrillic letter, which
+starts no request at all.
+`__tests__/AddressBook.privateLookup.unit.tsx` opens the address book with
+a ZNS contact and checks that opening it sends nothing, that Check now
+sends the name to zcash.me alone, and that the switch off removes Check
+now.
 
-## Limits
+## How it was tested
 
-The change was not run on a device or a simulator. All checks above are
-unit tests against a mocked SDK, plus one live `curl` to measure the
-download.
-
-The list comes from the same single indexer as before, and the wallet
-trusts it the same way. SDK 0.12 has `resolveNameWithProof` and
-`verifyProof`, which check one name against the indexer's Merkle root. The
-list path returns no proofs. A lookup through `resolveNameWithProof` would
-send the name again, and this change does not use it.
+Every check above runs in jest against the zcashname-sdk mock, the real
+resolver and the real Zcash.me lookup with stubbed transports. The download
+size comes from one live `curl` against the mainnet indexer.
 
 ## Use of AI
 

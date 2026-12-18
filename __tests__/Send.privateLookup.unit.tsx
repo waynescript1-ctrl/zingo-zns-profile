@@ -132,15 +132,20 @@ const sendUi = (zcashMeCheck: boolean, sendTransaction = jest.fn()) => {
   );
 };
 
-/** Types `pepe.zec` into To and picks the name the registry resolves. */
-const pickPepe = async () => {
+/** Types `text` into To. */
+const typeName = async (text: string) => {
   fireEvent(screen.getByTestId('send.container'), 'layout', {
     nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 800 } },
   });
   const field = await waitFor(
     () => screen.getAllByTestId('send.addressplaceholder')[0],
   );
-  fireEvent.changeText(field, 'pepe.zec');
+  fireEvent.changeText(field, text);
+};
+
+/** Types `pepe.zec` into To and picks the name the registry resolves. */
+const pickPepe = async () => {
+  await typeName('pepe.zec');
   const row = await waitFor(
     () => {
       expect(screen.getByText(/pepe\.zec/)).toBeTruthy();
@@ -231,6 +236,37 @@ describe('Send with the private ZNS lookup', () => {
     });
     expect(resolveOne).not.toHaveBeenCalled();
     expect(requestsWithName()).toEqual(['https://zcash.me/api/lookup/pepe']);
+  });
+
+  test('Tests that a pasted name with zero-width characters, upper case and a closing dot resolves from the downloaded registry when the Zcash.me check is off', async () => {
+    render(sendUi(false));
+    await typeName('\u200BPepe.ZEC.');
+    await waitFor(
+      () => {
+        expect(listing).toHaveBeenCalledWith(500, 0);
+        expect(screen.getByTestId('send.result.name')).toHaveTextContent(
+          /pepe\.zec/,
+        );
+      },
+      { timeout: 3000 },
+    );
+    expect(resolveOne).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(requestsWithName()).toEqual([]);
+  });
+
+  test('Tests that a name with a letter from another alphabet downloads nothing and reaches no server when the user types it', async () => {
+    render(sendUi(true));
+    await typeName('p\u0435pe.zec');
+    await waitFor(() =>
+      expect(screen.getByTestId('send.result.name-lookalike')).toBeTruthy(),
+    );
+    await act(async () => {
+      await new Promise(done => setTimeout(done, 600));
+    });
+    expect(listing).not.toHaveBeenCalled();
+    expect(resolveOne).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   test('Tests that the review compares the pin with the address of the downloaded registry and the payment moves the pin there', async () => {

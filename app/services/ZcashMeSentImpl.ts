@@ -101,3 +101,19 @@ export async function readSentZcashMe(
     ? records[txid]
     : undefined;
 }
+
+/** The newest record of each Zcash.me username in the loaded wallet. */
+export async function readZcashMeByName(): Promise<
+  Record<string, SentZcashMe>
+> {
+  const walletId = await readOpenWalletId();
+  if (!walletId) {
+    return {};
+  }
+  const records = recordsIn(
+    await AsyncStorage.getItem(ZCASHME_SENT_KEY_PREFIX + walletId),
+  );
+  return Object.fromEntries(
+    Object.values(records).map(record => [record.username, record]),
+  );
+}

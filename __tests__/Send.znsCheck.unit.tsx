@@ -42,6 +42,12 @@ jest.mock('@app/services/ZnsPinImpl', () => ({
   pinZnsAddress: (...args: unknown[]) => mockPin(...args),
 }));
 
+const mockRecordSent = jest.fn();
+jest.mock('@app/services/ZcashMeSentImpl', () => ({
+  ...jest.requireActual('@app/services/ZcashMeSentImpl'),
+  recordSentZcashMe: (...args: unknown[]) => mockRecordSent(...args),
+}));
+
 jest.mock('@app/RPCModule', () =>
   require('../__mocks__/rpcModuleProxy').rpcModuleProxyMock(),
 );
@@ -195,6 +201,7 @@ beforeEach(() => {
   mockLookup.mockResolvedValue({ kind: 'not-found' });
   mockReadPins.mockResolvedValue({});
   mockPin.mockResolvedValue({});
+  mockRecordSent.mockResolvedValue(undefined);
   (useNavigation as jest.Mock).mockReturnValue(mockNavigation);
   jest
     .spyOn(Utils, 'isValidAddress')
@@ -457,6 +464,49 @@ describe('Send ZNS name check', () => {
       await openConfirmScreen(view);
       expect(mockReadPins).not.toHaveBeenCalled();
       expect(reviewParams().znsPin).toBeUndefined();
+    });
+
+    test('Tests that a sent payment records its Zcash.me outcome under its txids', async () => {
+      const sendTransaction = jest.fn().mockResolvedValue(sent);
+      const view = render(sendUi(online, sendTransaction, jest.fn()));
+      layoutSend();
+      const confirm = await openConfirmScreen(view);
+      await confirm();
+      await waitFor(() =>
+        expect(mockRecordSent).toHaveBeenCalledWith(expect.any(Array), {
+          kind: 'verified',
+          username: 'pepe',
+        }),
+      );
+    });
+
+    test('Tests that the send completes when the Zcash.me record cannot be written', async () => {
+      mockRecordSent.mockRejectedValue(new Error('storage'));
+      const sendTransaction = jest.fn().mockResolvedValue(sent);
+      const view = render(sendUi(online, sendTransaction, jest.fn()));
+      layoutSend();
+      const confirm = await openConfirmScreen(view);
+      await confirm();
+      await waitFor(() => expect(mockRecordSent).toHaveBeenCalled());
+      await waitFor(() =>
+        expect(
+          navigate.mock.calls.some(
+            ([route, params]) =>
+              route === Route.Computing && params?.phase !== 'failed',
+          ),
+        ).toBe(true),
+      );
+    });
+
+    test('Tests that a payment records nothing when Zcash.me had no profile', async () => {
+      mockLookup.mockResolvedValue({ kind: 'not-found' });
+      const sendTransaction = jest.fn().mockResolvedValue(sent);
+      const view = render(sendUi(online, sendTransaction, jest.fn()));
+      layoutSend();
+      const confirm = await openConfirmScreen(view);
+      await confirm();
+      await waitFor(() => expect(sendTransaction).toHaveBeenCalled());
+      expect(mockRecordSent).not.toHaveBeenCalled();
     });
   });
 });

@@ -20,11 +20,12 @@ import Header from '@ui/widgets/Header';
 import AppSheet from '@ui/primitives/AppSheet';
 import AppSheetModal from '@ui/primitives/AppSheetModal';
 
-import { Route, SnackbarDurationEnum } from '@app/AppState';
+import { ChainNameEnum, Route, SnackbarDurationEnum } from '@app/AppState';
 import { addressName } from '@app/services/addressTags';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import NewAddress from './components/NewAddress';
 import VerifyAddress from './components/VerifyAddress';
+import CheckName from './components/CheckName';
 import AddressCard from './components/AddressCard';
 import NewAddressTag, {
   newAddressTagTitleKey,
@@ -46,7 +47,7 @@ import { useCompact } from '@app/hooks/useCompact';
 
 type ReceiveProps = HomeTabScreenProps<'Receive'>;
 
-type SheetType = 'NA' | 'VA' | 'NAT';
+type SheetType = 'NA' | 'VA' | 'NAT' | 'CN';
 
 /**
  * Receive: one of the wallet's addresses on a card with its QR. It opens on
@@ -67,6 +68,7 @@ const Receive: React.FunctionComponent<ReceiveProps> = () => {
     defaultUnifiedAddress,
     addLastSnackbar,
     setPrivacyOption,
+    server,
   } = context;
   const t = (key: string) => translate(key) as string;
 
@@ -149,7 +151,9 @@ const Receive: React.FunctionComponent<ReceiveProps> = () => {
         ? t('receive.verify-title')
         : sheetType === 'NAT'
           ? t(newAddressTagTitleKey())
-          : '';
+          : sheetType === 'CN'
+            ? t('receive.checkname')
+            : '';
 
   const xHeader = (
     <TitleBar
@@ -237,6 +241,11 @@ const Receive: React.FunctionComponent<ReceiveProps> = () => {
                   onCopy={doCopy}
                   onVerify={() => show('VA')}
                   onAddTag={() => show('NAT')}
+                  onCheckName={
+                    server.chainName === ChainNameEnum.mainChainName
+                      ? () => show('CN')
+                      : undefined
+                  }
                 />
               ) : (
                 <Text
@@ -263,6 +272,7 @@ const Receive: React.FunctionComponent<ReceiveProps> = () => {
           <NewAddressTag address={current?.address ?? ''} closeSheet={hide} />
         )}
         {sheetType === 'VA' && <VerifyAddress />}
+        {sheetType === 'CN' && <CheckName />}
       </AppSheetModal>
     </View>
   );

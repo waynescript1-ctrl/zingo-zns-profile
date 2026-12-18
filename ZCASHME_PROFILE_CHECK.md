@@ -59,6 +59,23 @@ An open contact row in the address book offers Forget when the contact's ZNS nam
 
 Storybook holds the new states beside *Send/Zcash.me note*: *Send/AQ1 memo hint* (Malformed, ReplyTo) and *Send/ZNS pin note* (Changed).
 
+### Check my name
+
+On mainnet, Receive shows Check my name under the address card. The owner of a name types it, bare or with `.zcash` or `.zec`, and Zingo asks both registries in parallel: a fresh ZNS resolve and the Zcash.me lookup. Each address that comes back goes through the wallet's own address check, the same one Verify uses, which covers every unified, Sapling and transparent address of the wallet. The sheet shows one line per registry:
+
+| Registry answer | Line |
+| --- | --- |
+| points to this wallet | accent, with a check mark. Zcash.me also says whether it verified the address |
+| points to another wallet | danger, with a cross |
+| no such name or profile | muted |
+| no answer in time | muted |
+
+The name goes through the same rule as the payment check. A name outside `^[A-Za-z0-9_-]{1,62}$` reaches no registry and the field shows an error. A Zcash.me username with `_` or upper case reaches Zcash.me only, because ZNS names hold lower-case letters and digits. The comparison lives in `app/uris/nameSelfCheck.ts` and knows nothing about display.
+
+### Zcash.me outcome in the payment detail
+
+A sent payment to a ZNS name keeps what Zcash.me said at the review: the outcome and the username, stored under each txid of the send in `zcashme:sent:<wallet id>`. The store keeps the newest 200 records, holds no address, and leaves with the wallet. The payment detail in History shows one line under its rows, for example "Zcash.me: verified profile @alice at send time." A payment without a Zcash.me profile keeps no record.
+
 The response fields were checked against the live API on 2026-12-18 (`/api/lookup/zcash` → 200 with `address`, `address_verified`, `last_verified_at`, `links`; an unknown name → 404).
 
 ## Privacy and security
@@ -71,7 +88,7 @@ The response fields were checked against the live API on 2026-12-18 (`/api/looku
 ## Tests
 
 ```
-npx jest                       # 345 suites, 2545 tests, all pass
+npx jest                       # 349 suites, 2578 tests
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -86,7 +103,10 @@ New tests:
 - `__tests__/znsPin.unit.test.ts` and `__tests__/znsPinStore.unit.test.ts`: the fingerprint, the first payment, the same and the changed address, which Zcash.me outcomes earn a pin, the per-wallet store and damaged stored values.
 - `__tests__/Send.znsCheck.unit.tsx` (pins): the review gets the pin outcome, a sent matching payment pins the address, a store failure on read or write leaves the payment as it is.
 - `__tests__/Confirm.znsPin.unit.tsx`, `__tests__/AddressBook.pin.unit.tsx`, `__tests__/Confirm.noteStories.unit.tsx`: the warning banner, the Forget action and the story args.
-- `__tests__/walletLocalData.unit.test.ts`: the pins leave with the wallet.
+- `__tests__/walletLocalData.unit.test.ts`: the pins and the send records leave with the wallet.
+- `__tests__/nameSelfCheck.unit.test.ts`: the name rule, each registry here, elsewhere, not found and without an answer, and no request for an unsafe name.
+- `__tests__/CheckName.unit.tsx`: the sheet lines, the field error, the reset on a new name, the mainnet-only entry on the address card.
+- `__tests__/zcashMeSent.unit.test.ts`, `__tests__/Send.znsCheck.unit.tsx` (records), `__tests__/ValueTransferDetail.zcashMe.unit.tsx`: the record per txid, the 200 cap, damaged stored values, the write after a sent payment, and the line in the payment detail.
 
 ## Design notes
 

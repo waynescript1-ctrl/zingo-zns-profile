@@ -735,7 +735,21 @@
     "public-note": "Public",
     "group-count-one": "1 address",
     "group-swaps": "Swap addresses",
-    "swaps-lead": "One per swap, so swaps can’t be linked."
+    "swaps-lead": "One per swap, so swaps can’t be linked.",
+    "checkname": "Check my name",
+    "checkname-sub": "Type your ZNS or Zcash.me name. Zingo asks both registries where payments to it go.",
+    "checkname-placeholder": "alice.zcash",
+    "checkname-run": "Check",
+    "checkname-invalid": "A name holds letters, digits, - and _.",
+    "checkname-zns-here": "ZNS: {name} points to this wallet.",
+    "checkname-zns-elsewhere": "ZNS: {name} points to another wallet.",
+    "checkname-zns-not-found": "ZNS: nobody holds {name}.",
+    "checkname-zns-no-answer": "ZNS did not answer in time.",
+    "checkname-zcashme-here-verified": "Zcash.me: @{name} lists this wallet, verified.",
+    "checkname-zcashme-here": "Zcash.me: @{name} lists this wallet. Zcash.me has no verification for it yet.",
+    "checkname-zcashme-elsewhere": "Zcash.me: @{name} lists another wallet.",
+    "checkname-zcashme-not-found": "Zcash.me: there is no profile @{name}.",
+    "checkname-zcashme-no-answer": "Zcash.me did not answer in time."
   },
   "swap": {
     "title": "Swap",
@@ -1191,7 +1205,11 @@
     "filter-memo": "With memo",
     "filter-sub": "Show only one kind of transfer.",
     "filter-apply": "Apply",
-    "filter-showing": "Showing"
+    "filter-showing": "Showing",
+    "zcashme-verified": "Zcash.me: verified profile @{name} at send time.",
+    "zcashme-unverified": "Zcash.me: profile @{name} listed this address at send time, unverified.",
+    "zcashme-other-address": "Zcash.me: profile @{name} listed another address at send time.",
+    "zcashme-unchecked": "Zcash.me did not answer for @{name} at send time."
   },
   "walleterror": {
     "chain-title": "This wallet is on {net}",

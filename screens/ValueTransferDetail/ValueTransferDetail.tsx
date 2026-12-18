@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-inline-styles */
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   formatAmount,
   formatInteger,
@@ -47,6 +47,10 @@ import type { DetailRow } from '@screens/Swap/components/DetailRows';
 import { transferIcon } from '@screens/History/transferIcon';
 import Avatar, { avatarCategoryOf } from '@ui/widgets/Avatar';
 import { poolTitleKey } from '@screens/Pools/poolTitleKey';
+import {
+  readSentZcashMe,
+  type SentZcashMe,
+} from '@app/services/ZcashMeSentImpl';
 
 type ValueTransferDetailProps = NativeStackScreenProps<
   AppDrawerParamList,
@@ -95,6 +99,25 @@ const ValueTransferDetail: React.FunctionComponent<
     : undefined;
   const ownAddress = (address: string) =>
     !!addresses?.some(entry => entry.address === address);
+
+  /** What Zcash.me said about the recipient when this payment went. */
+  const [zcashMe, setZcashMe] = useState<SentZcashMe | undefined>(undefined);
+  useEffect(() => {
+    if (!sent || !vt.txid) {
+      return;
+    }
+    let live = true;
+    readSentZcashMe(vt.txid)
+      .then(found => {
+        if (live) {
+          setZcashMe(found);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [sent, vt.txid]);
 
   const close = () => {
     if (navigation.canGoBack()) {
@@ -363,6 +386,20 @@ const ValueTransferDetail: React.FunctionComponent<
       <View style={{ marginTop: 24 }}>
         <DetailRows rows={rows} />
       </View>
+
+      {!!zcashMe && (
+        <Text
+          testID={`valuetransferdetail.zcashme-${zcashMe.kind}`}
+          variant="caption"
+          tone="muted"
+          style={{ marginTop: 12, textAlign: 'center' }}
+        >
+          {t(`history.zcashme-${zcashMe.kind}`).replace(
+            '{name}',
+            zcashMe.username,
+          )}
+        </Text>
+      )}
 
       {sent &&
         !!vt.address &&

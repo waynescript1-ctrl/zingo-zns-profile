@@ -15,11 +15,12 @@ import AddressBookFileImpl from './AddressBookFileImpl';
 import { IRONWOOD_HIDDEN_KEY_PREFIX } from './IronwoodNoticeImpl';
 import { SAVED_BALANCE_KEY_PREFIX } from './savedBalance';
 import { ZNS_PINS_KEY_PREFIX } from './ZnsPinImpl';
+import { ZCASHME_SENT_KEY_PREFIX } from './ZcashMeSentImpl';
 
 /**
  * What the app keeps beside each wallet, keyed by the wallet's id: its swap
  * records, its pinned Receive address, whether it hid the Ironwood notice,
- * the balance it showed last and its ZNS pins. The address book is shared by every wallet, and only the tags of
+ * the balance it showed last, its ZNS pins and its Zcash.me send records. The address book is shared by every wallet, and only the tags of
  * the addresses its swaps made go with it. They leave with the wallet, or
  * they outlive a wallet the user removed. Its Keychain entry goes too,
  * unless it is the last wallet: a later restore reads that one.
@@ -34,6 +35,7 @@ const WALLET_SCOPED_PREFIXES = [
   IRONWOOD_HIDDEN_KEY_PREFIX,
   SAVED_BALANCE_KEY_PREFIX,
   ZNS_PINS_KEY_PREFIX,
+  ZCASHME_SENT_KEY_PREFIX,
 ];
 
 /** The pointer single-wallet builds kept to the fingerprint on file. */
@@ -51,6 +53,7 @@ async function forget(owner: string): Promise<void> {
   await AsyncStorage.removeItem(IRONWOOD_HIDDEN_KEY_PREFIX + owner);
   await AsyncStorage.removeItem(SAVED_BALANCE_KEY_PREFIX + owner);
   await AsyncStorage.removeItem(ZNS_PINS_KEY_PREFIX + owner);
+  await AsyncStorage.removeItem(ZCASHME_SENT_KEY_PREFIX + owner);
 }
 
 /**

@@ -735,7 +735,21 @@
     "public-note": "Herkese açık",
     "group-count-one": "1 adres",
     "group-swaps": "Swap adresleri",
-    "swaps-lead": "Her swap için bir tane, böylece swap’lar ilişkilendirilemez."
+    "swaps-lead": "Her swap için bir tane, böylece swap’lar ilişkilendirilemez.",
+    "checkname": "Adımı kontrol et",
+    "checkname-sub": "ZNS veya Zcash.me adınızı yazın. Zingo iki kayda da bu ada yapılan ödemelerin nereye gittiğini sorar.",
+    "checkname-placeholder": "alice.zcash",
+    "checkname-run": "Kontrol et",
+    "checkname-invalid": "Bir ad harf, rakam, - ve _ içerir.",
+    "checkname-zns-here": "ZNS: {name} bu cüzdanı gösteriyor.",
+    "checkname-zns-elsewhere": "ZNS: {name} başka bir cüzdanı gösteriyor.",
+    "checkname-zns-not-found": "ZNS: {name} kimseye ait değil.",
+    "checkname-zns-no-answer": "ZNS zamanında yanıt vermedi.",
+    "checkname-zcashme-here-verified": "Zcash.me: @{name} bu cüzdanı gösteriyor, doğrulandı.",
+    "checkname-zcashme-here": "Zcash.me: @{name} bu cüzdanı gösteriyor. Zcash.me henüz doğrulamadı.",
+    "checkname-zcashme-elsewhere": "Zcash.me: @{name} başka bir cüzdanı gösteriyor.",
+    "checkname-zcashme-not-found": "Zcash.me: @{name} profili yok.",
+    "checkname-zcashme-no-answer": "Zcash.me zamanında yanıt vermedi."
   },
   "swap": {
     "title": "Takas",
@@ -1191,7 +1205,11 @@
     "filter-memo": "Notlu",
     "filter-sub": "Yalnızca bir tür işlemi göster.",
     "filter-apply": "Uygula",
-    "filter-showing": "Gösterilen:"
+    "filter-showing": "Gösterilen:",
+    "zcashme-verified": "Zcash.me: gönderim anında doğrulanmış profil @{name}.",
+    "zcashme-unverified": "Zcash.me: @{name} profili gönderim anında bu adresi gösteriyordu, doğrulanmamış.",
+    "zcashme-other-address": "Zcash.me: @{name} profili gönderim anında başka bir adres gösteriyordu.",
+    "zcashme-unchecked": "Zcash.me gönderim anında @{name} için yanıt vermedi."
   },
   "walleterror": {
     "chain-title": "Bu cüzdan {net} ağında",

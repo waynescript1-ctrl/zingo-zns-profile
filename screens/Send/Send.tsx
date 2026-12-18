@@ -69,6 +69,7 @@ import {
 } from '@app/uris/zcashMeProfile';
 import { pinCheckFor, pinsAfterPay, type ZnsPins } from '@app/uris/znsPin';
 import { pinZnsAddress, readZnsPins } from '@app/services/ZnsPinImpl';
+import { recordSentZcashMe, sentRecordOf } from '@app/services/ZcashMeSentImpl';
 import AddressBookFileImpl from '@app/services/AddressBookFileImpl';
 import {
   getSpendableBalanceWithAddress,
@@ -963,6 +964,10 @@ const Send: React.FunctionComponent<SendProps> = () => {
         pinZnsAddress(paid.name, sendPageStatePar.toaddr.to).catch(
           () => undefined,
         );
+      }
+      const record = paid && sentRecordOf(paid.zcashMe);
+      if (record) {
+        recordSentZcashMe(settlement.txids, record).catch(() => undefined);
       }
       const check = confirmedCheck.current;
       if (check.kind === 'changed') {

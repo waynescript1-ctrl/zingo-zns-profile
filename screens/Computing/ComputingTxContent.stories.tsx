@@ -9,6 +9,7 @@ import {
   withBottomSheet,
   withNavigation,
 } from '../../.storybook/storyDecorators';
+import { mockInfo } from '../../.storybook/storyMocks';
 
 const meta: Meta<typeof ComputingTxContent> = {
   title: 'LoadedApp/ComputingTx',
@@ -87,6 +88,7 @@ export const DonationInMempool: Story = {
   tags: ['static'],
   decorators: [
     withAppContext({
+      info: mockInfo,
       valueTransfers: [tx('abc', RPCValueTransfersStatusEnum.mempool)],
     }),
   ],

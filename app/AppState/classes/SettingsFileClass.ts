@@ -25,6 +25,8 @@ export default class SettingsFileClass {
   // The user closed the view-only notice of this wallet.
   viewOnlyNoticeDismissed: boolean = false;
   flipToHide: boolean = false;
+  // Mainnet payments to a ZNS name ask Zcash.me for the profile with that name.
+  zcashMeCheck: boolean = true;
 
   constructor(
     server: ServerType,

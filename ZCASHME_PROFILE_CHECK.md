@@ -15,6 +15,10 @@ On mainnet, when the payment goes to a ZNS name, the review screen shows one of 
 | The profile holds another address | Warning: Zcash.me and ZNS are two registries and the name may belong to two people; the payment goes to the ZNS address |
 | Zcash.me did not answer in 5 s | Muted caption under the details |
 
+![The four notes, top to bottom: verified, unverified, another address, no answer](docs/zcashme-check/all-four.png)
+
+The images are the real `ZcashMeNote` component rendered by the repository's web Storybook (`yarn storybook:web`, story *Send/Zcash.me note*) at 390 px width, with sample profile data. They are not captures from a device.
+
 A name with no Zcash.me profile shows nothing. The payment itself is unchanged: it goes to the address the ZNS recheck returned, whatever Zcash.me says. The note helps a person notice that `alice.zcash` might not be the Alice they know from Zcash.me.
 
 ## How

@@ -13,6 +13,8 @@ import { formatAmount } from '@app/utils/formatAmount';
 import { isMemoLeg } from '@screens/Swap/swapLegs';
 import { transferStatus } from '@app/utils/transferStatus';
 import { poolTitleKey } from '@screens/Pools/poolTitleKey';
+import { aq1BadgeFor, aq1TagFor } from '@app/utils/aq1Memo';
+import type { Aq1Tag } from '@app/utils/aq1Memo';
 
 type Translate = (key: string) => string;
 
@@ -42,6 +44,35 @@ export type RowText = {
 };
 
 const MINUTE_MS = 60_000;
+
+/**
+ * The AQ1 tag of a transfer: an arriving donation or vote, a spend or an
+ * anchor that leaves or goes to the wallet itself, or a donation or vote
+ * this wallet sent.
+ */
+export function aq1BadgeOf(vt: ValueTransferType): Aq1Tag {
+  switch (vt.kind) {
+    case ValueTransferKindEnum.Received:
+      return aq1TagFor(vt.memos ?? [], 'in');
+    case ValueTransferKindEnum.Sent:
+      return aq1TagFor(vt.memos ?? [], 'out');
+    case ValueTransferKindEnum.MemoToSelf:
+    case ValueTransferKindEnum.SendToSelf:
+      return aq1BadgeFor(vt.memos ?? [], 'out');
+    default:
+      return { kind: 'none' };
+  }
+}
+
+/** The campaign slug of an AQ1 entry, then its donor code or proposal. */
+export function aq1Words(badge: Exclude<Aq1Tag, { kind: 'none' }>): string {
+  if ('code' in badge) {
+    return `${badge.slug} · ${badge.code}`;
+  }
+  return badge.proposal === undefined
+    ? badge.slug
+    : `${badge.slug} · P${badge.proposal}`;
+}
 
 /** "Just now", "12 min ago" within the hour, the day after that. */
 export function shortWhen(
@@ -106,6 +137,12 @@ function transferRowTextOf(args: {
   const failed = vt.status === RPCValueTransfersStatusEnum.failed;
   const amount = `${formatAmount(vt.amount)} ${currency}`;
   const base = { bottom: usd, titleMono: false };
+  const aq1 = aq1BadgeOf(vt);
+  /** The AQ1 entry before the date: "Donation · baspana-almaty · ". */
+  const fund =
+    aq1.kind === 'none'
+      ? ''
+      : `${t(`history.aq1-${aq1.kind}`)} · ${aq1.slug} · `;
   switch (vt.kind) {
     case ValueTransferKindEnum.Sent:
       return {
@@ -117,7 +154,7 @@ function transferRowTextOf(args: {
             : t('history.sent'),
         titleMono: !contactName && !!vt.address,
         titleHides: contactName ? 'name' : vt.address ? 'address' : undefined,
-        line: `${t('history.sent')} · ${when}`,
+        line: fund ? `${fund}${when}` : `${t('history.sent')} · ${when}`,
         top: `−${amount}`,
         topTone: failed ? 'muted' : 'default',
       };
@@ -125,7 +162,7 @@ function transferRowTextOf(args: {
       return {
         ...base,
         title: t('history.received'),
-        line: when,
+        line: `${fund}${when}`,
         top: `+${amount}`,
         topTone: failed ? 'muted' : 'positive',
       };
@@ -156,7 +193,7 @@ function transferRowTextOf(args: {
                     ? 'history.texdeshield'
                     : 'history.swap',
         ).trim(),
-        line: when,
+        line: `${fund}${when}`,
         top: amount,
         topTone: failed ? 'muted' : 'default',
       };

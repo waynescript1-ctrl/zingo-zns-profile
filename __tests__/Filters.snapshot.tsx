@@ -31,6 +31,8 @@ describe('Filters - snapshots', () => {
             setFilterFailed={onFn}
             filterMemos={false}
             setFilterMemos={onFn}
+            filterFund={false}
+            setFilterFund={onFn}
             filterWithFunds={false}
             setFilterWithFunds={onFn}
           />
@@ -51,6 +53,8 @@ describe('Filters - snapshots', () => {
             setFilterFailed={onFn}
             filterMemos={true}
             setFilterMemos={onFn}
+            filterFund={false}
+            setFilterFund={onFn}
             filterWithFunds={true}
             setFilterWithFunds={onFn}
           />

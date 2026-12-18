@@ -11,7 +11,14 @@ import Text from '@ui/primitives/Text';
 
 /** One kind of transfer at a time, as the redesign's filters sheet offers. */
 export type HistoryFilter =
-  'all' | 'received' | 'sent' | 'shielded' | 'failed' | 'memo' | 'swaps';
+  | 'all'
+  | 'received'
+  | 'sent'
+  | 'shielded'
+  | 'failed'
+  | 'memo'
+  | 'fund'
+  | 'swaps';
 
 /** The kinds in the order the sheet lists them, with their label keys. */
 export const HISTORY_FILTERS: ReadonlyArray<[HistoryFilter, string]> = [
@@ -21,6 +28,7 @@ export const HISTORY_FILTERS: ReadonlyArray<[HistoryFilter, string]> = [
   ['shielded', 'history.shield'],
   ['failed', 'history.failed'],
   ['memo', 'history.filter-memo'],
+  ['fund', 'history.filter-fund'],
   ['swaps', 'history.filter-swaps'],
 ];
 
@@ -29,12 +37,16 @@ export function filterOf(
   kind: FilterEnum | null,
   failed: boolean,
   memos: boolean,
+  fund: boolean,
 ): HistoryFilter {
   if (failed) {
     return 'failed';
   }
   if (memos) {
     return 'memo';
+  }
+  if (fund) {
+    return 'fund';
   }
   switch (kind) {
     case FilterEnum.received:
@@ -58,6 +70,8 @@ type FiltersProps = {
   setFilterFailed: (f: boolean) => void;
   filterMemos: boolean;
   setFilterMemos: (f: boolean) => void;
+  filterFund: boolean;
+  setFilterFund: (f: boolean) => void;
   filterWithFunds: boolean;
   setFilterWithFunds: (f: boolean) => void;
 };
@@ -74,18 +88,21 @@ const Filters: React.FunctionComponent<FiltersProps> = ({
   setFilterFailed,
   filterMemos,
   setFilterMemos,
+  filterFund,
+  setFilterFund,
   setFilterWithFunds,
 }) => {
   const { translate } = useContext(ContextAppLoaded);
   const t = (key: string) => (translate(key) as string).trim();
   const [picked, setPicked] = useState<HistoryFilter>(
-    filterOf(filterKind, filterFailed, filterMemos),
+    filterOf(filterKind, filterFailed, filterMemos, filterFund),
   );
 
   const apply = () => {
     setFilterWithFunds(false);
     setFilterFailed(picked === 'failed');
     setFilterMemos(picked === 'memo');
+    setFilterFund(picked === 'fund');
     setFilterKind(
       picked === 'received'
         ? FilterEnum.received

@@ -24,6 +24,8 @@ import type { ComputingParams } from '@app/walletBackend/transforms/sendSettleme
 import { RPCDrainTxType } from '@app/walletBackend/types/RPCDrainPlanType';
 import type { SwapReview } from '@screens/Swap/useSwapForm';
 import type { ZnsCheck } from '@app/uris/recheckZnsContact';
+import type { ZcashMeCheck } from '@app/uris/zcashMeProfile';
+import type { ZnsPinCheck } from '@app/uris/znsPin';
 import type { SwapDirectionEnum } from '@app/swap/enums/SwapDirectionEnum';
 
 // The root stack: one section, chosen by the session, plus the scanner,
@@ -213,6 +215,10 @@ export type ConfirmNavigationState = {
   sendPageState: SendPageStateClass;
   /** What the lookup of the recipient's name found right before the review. */
   znsCheck?: ZnsCheck;
+  /** The Zcash.me profile of the recipient's name, on mainnet. */
+  zcashMe?: ZcashMeCheck;
+  /** The address the recipient's name had at the last payment to it. */
+  znsPin?: ZnsPinCheck;
 };
 
 // What the swap form agreed to, copied when Continue was pressed so a

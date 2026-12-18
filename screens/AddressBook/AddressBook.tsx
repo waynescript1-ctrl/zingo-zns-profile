@@ -1,6 +1,6 @@
 /* geometry-gap: DESIGN.md known gap */
 /* eslint-disable react-native/no-inline-styles */
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useScrollToTop } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -12,6 +12,7 @@ import { useTheme } from '@app/theme';
 import {
   AddressBookFileClass,
   AddressKindEnum,
+  ChainNameEnum,
   GlobalConst,
   Route,
   SendPageStateClass,
@@ -25,6 +26,15 @@ import { SwapDirectionEnum, prefillFromContact } from '@app/swap';
 import type { TokenEntryType } from '@app/swap';
 import { tokenToSwapAsset } from '@screens/Swap/swapAssets';
 import AddressBookFileImpl from '@app/services/AddressBookFileImpl';
+import { forgetZnsPin, readZnsPins } from '@app/services/ZnsPinImpl';
+import type { ZnsPins } from '@app/uris/znsPin';
+import { readZcashMeByName } from '@app/services/ZcashMeSentImpl';
+import type { SentZcashMe } from '@app/services/ZcashMeSentImpl';
+import { lookupZcashMe, peekZcashMe } from '@app/uris/zcashMeProfile';
+import type { ZcashMeLookup } from '@app/uris/zcashMeProfile';
+import { contactZcashMe } from '@app/uris/contactZcashMe';
+import ZcashMeLine from './components/ZcashMeLine';
+import { znsName } from '@app/uris/znsName';
 import { chainDisplayName } from '@ui/widgets/chainDisplayName';
 import { showConfirm } from '@app/services/showConfirm';
 import { addressName } from '@app/services/addressTags';
@@ -164,6 +174,7 @@ const AddressBook: React.FunctionComponent<AddressBookProps> = ({
     readOnly,
     addLastSnackbar,
     setSendPageState,
+    zcashMeCheck,
   } = useContext(ContextAppLoaded);
   const optionsPanel = useOptionsPanel();
   const swapService = useSwapService();
@@ -185,6 +196,10 @@ const AddressBook: React.FunctionComponent<AddressBookProps> = ({
   const [victim, setVictim] = useState<Victim>({ kind: 'none' });
   const [swapWith, setSwapWith] = useState<SwapWith>({ kind: 'none' });
   const [tab, setTab] = useState<Tab>('contacts');
+  const [pins, setPins] = useState<ZnsPins>({});
+  const [sentByName, setSentByName] = useState<Record<string, SentZcashMe>>({});
+  const [asked, setAsked] = useState<Record<string, ZcashMeLookup>>({});
+  const [checking, setChecking] = useState('');
   const pick = route.params?.pick;
   const pickChain = route.params?.chain ?? GlobalConst.zecSwapChain;
   /** Your own addresses are Zcash ones, so only a Zcash pick offers them. */
@@ -226,6 +241,88 @@ const AddressBook: React.FunctionComponent<AddressBookProps> = ({
 
   const toast = (text: string) =>
     addLastSnackbar(text, SnackbarDurationEnum.short);
+
+  useEffect(() => {
+    let live = true;
+    readZnsPins()
+      .then(read => {
+        if (live && Object.keys(read).length) {
+          setPins(read);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let live = true;
+    readZcashMeByName()
+      .then(read => {
+        if (live) {
+          setSentByName(read);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const mainnet = server.chainName === ChainNameEnum.mainChainName;
+
+  /** The Zcash.me line of a contact, from this session's lookups and the payment records. */
+  const zcashMeLine = (contact: AddressBookFileClass) => {
+    if (!mainnet || pick) {
+      return undefined;
+    }
+    const name = znsName(contact.znsAlias ?? '') ?? '';
+    const status = contactZcashMe({
+      alias: contact.znsAlias,
+      address: contact.address,
+      cached: asked[name] ?? peekZcashMe(name),
+      sent: sentByName[name],
+    });
+    if (
+      status.kind === 'no-name' ||
+      (!zcashMeCheck && status.when === 'never')
+    ) {
+      return undefined;
+    }
+    const check = async () => {
+      setChecking(status.username);
+      const lookup = await lookupZcashMe(status.username);
+      setAsked(prev => ({ ...prev, [status.username]: lookup }));
+      setChecking('');
+    };
+    return (
+      <ZcashMeLine
+        testID={`addressbook.row.${contact.address}.zcashme`}
+        status={status}
+        onCheck={zcashMeCheck ? check : undefined}
+        busy={checking === status.username}
+      />
+    );
+  };
+
+  /** The bare ZNS name of a contact whose address is pinned. */
+  const pinnedName = (contact: AddressBookFileClass) => {
+    const name = znsName(contact.znsAlias ?? '') ?? undefined;
+    return name && Object.prototype.hasOwnProperty.call(pins, name)
+      ? name
+      : undefined;
+  };
+
+  const forgetPin = async (contact: AddressBookFileClass, name: string) => {
+    setPins(await forgetZnsPin(name));
+    toast(
+      (translate('addressbook.forget-pin-done') as string).replace(
+        '{name}',
+        contact.znsAlias ?? name,
+      ),
+    );
+  };
 
   const openContact = (next: ContactEdit) => {
     setEdit(next);
@@ -565,6 +662,7 @@ const AddressBook: React.FunctionComponent<AddressBookProps> = ({
             >
               {contacts.map((contact, index) => {
                 const zcash = contact.swapChain === GlobalConst.zecSwapChain;
+                const pinned = pinnedName(contact);
                 return (
                   <ContactRow
                     key={contact.address}
@@ -588,6 +686,13 @@ const AddressBook: React.FunctionComponent<AddressBookProps> = ({
                     onSwap={() => askSwap(contact)}
                     onCopy={() => copy(contact)}
                     onEdit={() => openContact({ kind: 'edit', contact })}
+                    onForgetPin={
+                      !pick && pinned
+                        ? () =>
+                            forgetPin(contact, pinned).catch(() => undefined)
+                        : undefined
+                    }
+                    zcashMe={zcashMeLine(contact)}
                     onDelete={() => askDelete(contact)}
                     onLeft={removeLeaving}
                   />

@@ -23,6 +23,7 @@ import AddressRowHead from './AddressRowHead';
 import InfoTooltip from '@ui/widgets/InfoTooltip';
 import { CheckIcon } from '@ui/primitives/Icons/CheckIcon';
 import { CopyIcon } from '@ui/primitives/Icons/CopyIcon';
+import { PinIcon } from '@ui/primitives/Icons/PinIcon';
 import { PlaneIcon } from '@ui/primitives/Icons/PlaneIcon';
 import { SwapIcon } from '@ui/primitives/Icons/SwapIcon';
 import {
@@ -54,7 +55,7 @@ const ACTION_SLOP = {
   bottom: LABEL_GAP + textVariants.caption.lineHeight,
 };
 
-type Button = 'send' | 'swap' | 'copy' | 'edit' | 'delete';
+type Button = 'send' | 'swap' | 'copy' | 'edit' | 'forget' | 'delete';
 
 type ContactRowProps = {
   contact: AddressBookFileClass;
@@ -74,6 +75,10 @@ type ContactRowProps = {
   onSwap: () => void;
   onCopy: () => void;
   onEdit: () => void;
+  /** Drops the address pinned for the contact's ZNS name; absent when none is pinned. */
+  onForgetPin?: () => void;
+  /** The Zcash.me line under the row's head. */
+  zcashMe?: React.ReactNode;
   onDelete: () => void;
   onLeft: () => void;
 };
@@ -134,6 +139,8 @@ const ContactRow: React.FunctionComponent<ContactRowProps> = ({
   onSwap,
   onCopy,
   onEdit,
+  onForgetPin,
+  zcashMe,
   onDelete,
   onLeft,
 }) => {
@@ -314,6 +321,12 @@ const ContactRow: React.FunctionComponent<ContactRowProps> = ({
           busy.current = false;
         });
         return;
+      case 'forget':
+        onForgetPin?.();
+        later(MARK_RESET_MS, () => {
+          busy.current = false;
+        });
+        return;
       case 'delete':
         playMark(lid, 'delete');
         onDelete();
@@ -405,6 +418,7 @@ const ContactRow: React.FunctionComponent<ContactRowProps> = ({
             expanded={open ? 'open' : 'closed'}
             onPress={onToggle}
           />
+          {zcashMe}
           <Animated.View style={[{ overflow: 'hidden' }, unfoldStyle]}>
             <Animated.View
               style={[
@@ -460,6 +474,15 @@ const ContactRow: React.FunctionComponent<ContactRowProps> = ({
                   onPress={() => press('edit')}
                 >
                   <EditMark progress={pen} color={INK_CODE} />
+                </Action>
+              )}
+              {onForgetPin && (
+                <Action
+                  testID={`addressbook.row.${contact.address}.forget-pin`}
+                  label={translate('addressbook.forget-pin') as string}
+                  onPress={() => press('forget')}
+                >
+                  <PinIcon size={20} color={INK_CODE} filled />
                 </Action>
               )}
               <Action

@@ -21,6 +21,11 @@ const CURRENT_INK = themeTokens.fgAccent;
 const CURRENT_BG = themeTokens.bgAccentSubtle;
 const WALLET_INK = themeTokens.fgViewOnly;
 const WALLET_BG = themeTokens.bgViewOnlySubtle;
+const PAD_X = 13;
+const AVATAR = 36;
+const AVATAR_GAP = 12;
+/** The left edge of the row's text, from the edge of the row. */
+export const ROW_TEXT_INSET = PAD_X + AVATAR + AVATAR_GAP;
 const MONO = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
 export type RowAvatar =
@@ -78,17 +83,17 @@ const AddressRowHead: React.FunctionComponent<AddressRowHeadProps> = ({
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 12,
+        gap: AVATAR_GAP,
         minHeight: 62,
         paddingVertical: 8,
-        paddingHorizontal: 13,
+        paddingHorizontal: PAD_X,
       }}
     >
       <View
         style={{
-          width: 36,
-          height: 36,
-          borderRadius: 18,
+          width: AVATAR,
+          height: AVATAR,
+          borderRadius: AVATAR / 2,
           backgroundColor:
             avatar.kind === 'initial' ? `${avatar.color}29` : WALLET_BG,
           alignItems: 'center',

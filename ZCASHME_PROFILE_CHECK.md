@@ -24,7 +24,7 @@ A name with no Zcash.me profile shows nothing. The payment itself is unchanged: 
 ## How
 
 - `app/uris/zcashMeProfile.ts`: `lookupZcashMe(username)` calls `GET https://zcash.me/api/lookup/<username>` (the endpoint Cake Wallet uses), with a 5 s abort. It never throws. `parseZcashMeProfile` keeps `address`, `address_verified` (only a literal `true` counts), `last_verified_at`, `display_name` and at most four `https://` links. `zcashMeCheckFor` compares the profile address with the payment address.
-- `screens/Send/Send.tsx`: on mainnet, the lookup starts together with the existing ZNS recheck when the user typed a name, and uses the name the recheck found when the contact was matched by address. The result goes to the Confirm route as `zcashMe`.
+- `screens/Send/Send.tsx`: on mainnet, the lookup starts 400 ms after the recipient field settles on a ZNS name: a typed name the resolver found, a picked name or a contact saved with one. The review runs the lookup again together with the existing ZNS recheck and reads the cached answer. It uses the name the recheck found when the contact was matched by address. The result goes to the Confirm route as `zcashMe`.
 - `screens/Confirm/components/ZcashMeNote.tsx`: renders the note with the existing `Banner` and `Text` components.
 - Copy in `en`, `ru`, `es`, `pt`, `tr`.
 
@@ -34,7 +34,7 @@ A name with no Zcash.me profile shows nothing. The payment itself is unchanged: 
 
 `zcashMeUsername` normalizes the name before the lookup. It trims the text, drops a trailing `.zcash` or `.zec` (the suffixes the ZNS resolver accepts), checks the rest against `^[A-Za-z0-9_-]{1,62}$` and only then lower-cases it. `ALICE.zcash` and ` alice ` become `alice`. A Cyrillic `а`, a Kelvin sign `K` or a dotted capital `İ` fails the ASCII rule before lower-casing can turn it into a Latin letter, and the name stays on the device.
 
-`lookupZcashMe` takes an `AbortSignal`. Send opens one `AbortController` per review check, passes its signal to both lookups and reads it again after the ZNS recheck. Send aborts it when the screen unmounts and when the address field changes. An aborted check opens no review and sets no state after unmount. The shared request stops once no caller waits on it.
+`lookupZcashMe` takes an `AbortSignal`. Send opens one `AbortController` per review check, passes its signal to both lookups and reads it again after the ZNS recheck. Send aborts it when the screen unmounts and when the address field changes. The prefetch on the Send screen has its own controller with the same two triggers, and a name that changes within 400 ms sends no request. An aborted check opens no review and sets no state after unmount. The shared request stops once no caller waits on it.
 
 ### AQ1 memo hint
 
@@ -100,7 +100,7 @@ The response fields were checked against the live API on 2026-12-18 (`/api/looku
 ## Tests
 
 ```
-npx jest                       # 358 suites, 2631 tests
+npx jest                       # 360 suites, 2645 tests
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -123,6 +123,8 @@ New tests:
 - `__tests__/Confirm.notesA11y.unit.tsx`, `__tests__/ValueTransferDetail.aq1.unit.tsx`, `__tests__/Computing.donor.unit.tsx`: the notes, the badge and the copy button found by role and label.
 - `__tests__/History.fundFilter.unit.tsx`, `__tests__/History.filters.unit.tsx`, `__tests__/Send.aq1Uri.unit.tsx`: the own donation tag, the Fund memos chip and the list it leaves, the URI line for a donation and a vote, and the line leaving after an edit.
 - `__tests__/sendSubject.donor.unit.test.ts`, `__tests__/Computing.donor.unit.tsx`: the donor code from the memo on chain, the vote that the reply-to address breaks, the code with its copy action after the send, and no code before it or after a failure.
+- `__tests__/Send.zcashMePrefetch.unit.tsx`: the lookup starts 400 ms after a typed name resolves and for a contact with a name, a name changed within 400 ms sends nothing, a new recipient and an unmount abort the prefetch, the switch off and testnet send nothing.
+- `__tests__/SendConfirm.zcashMe.flow.unit.tsx`: Send runs the real lookup against a fetch stub, and the review it opens shows the verified, unverified, other-address and unchecked notes, no note for a missing profile and none with the switch off. One request serves the prefetch and the review.
 - `__tests__/zcashMeSent.unit.test.ts`, `__tests__/Send.znsCheck.unit.tsx` (records), `__tests__/ValueTransferDetail.zcashMe.unit.tsx`: the record per txid, the 200 cap, damaged stored values, the write after a sent payment, and the line in the payment detail.
 
 ## Design notes

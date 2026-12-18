@@ -29,6 +29,12 @@ jest.mock('@app/uris/recheckZnsContact', () => ({
   recheckZnsContact: (...args: unknown[]) => mockRecheck(...args),
 }));
 
+const mockLookup = jest.fn();
+jest.mock('@app/uris/zcashMeProfile', () => ({
+  ...jest.requireActual('@app/uris/zcashMeProfile'),
+  lookupZcashMe: (...args: unknown[]) => mockLookup(...args),
+}));
+
 jest.mock('@app/RPCModule', () =>
   require('../__mocks__/rpcModuleProxy').rpcModuleProxyMock(),
 );
@@ -178,6 +184,7 @@ const openConfirmScreen = async (view: ReturnType<typeof render>) => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockLookup.mockResolvedValue({ kind: 'not-found' });
   (useNavigation as jest.Mock).mockReturnValue(mockNavigation);
   jest
     .spyOn(Utils, 'isValidAddress')
@@ -247,5 +254,40 @@ describe('Send ZNS name check', () => {
       ),
     );
     expect(setAddressBook).toHaveBeenCalledWith(followed);
+  });
+
+  test('Tests that the review gets the Zcash.me profile of the name the payment goes to on mainnet', async () => {
+    mockRecheck.mockResolvedValue({
+      kind: 'current',
+      alias: 'pepe.zec',
+      address: sendPageState.toaddr.to,
+    });
+    const profile = {
+      username: 'pepe',
+      address: sendPageState.toaddr.to,
+      addressVerified: true,
+      links: [],
+    };
+    mockLookup.mockResolvedValue({ kind: 'profile', profile });
+    const view = render(sendUi(online, jest.fn(), jest.fn()));
+    layoutSend();
+    await openConfirmScreen(view);
+    const [, params] = navigate.mock.calls.find(
+      ([route]) => route === Route.Confirm,
+    );
+    expect(mockLookup).toHaveBeenCalledWith('pepe');
+    expect(params.zcashMe).toEqual({ kind: 'verified', profile });
+  });
+
+  test('Tests that Zcash.me is never asked when the payment has no ZNS name', async () => {
+    mockRecheck.mockResolvedValue({ kind: 'none' });
+    const view = render(sendUi(online, jest.fn(), jest.fn()));
+    layoutSend();
+    await openConfirmScreen(view);
+    const [, params] = navigate.mock.calls.find(
+      ([route]) => route === Route.Confirm,
+    );
+    expect(mockLookup).not.toHaveBeenCalled();
+    expect(params.zcashMe).toBeUndefined();
   });
 });

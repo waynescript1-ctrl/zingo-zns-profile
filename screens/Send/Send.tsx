@@ -1031,11 +1031,9 @@ const Send: React.FunctionComponent<SendProps> = () => {
   const setConfirmModalShow = async () => {
     const shown = buildSendState();
     setCheckingName(true);
-    const profileName =
-      server.chainName === ChainNameEnum.mainChainName
-        ? (znsName(shown.toaddr.znsAlias) ?? undefined)
-        : undefined;
-    const profile = profileName ? lookupZcashMe(profileName) : undefined;
+    const mainnet = server.chainName === ChainNameEnum.mainChainName;
+    const typedName = mainnet ? znsName(shown.toaddr.znsAlias) : null;
+    const early = typedName ? lookupZcashMe(typedName) : undefined;
     const check = await recheckZnsContact(
       shown.toaddr.to,
       shown.toaddr.znsAlias,
@@ -1059,10 +1057,18 @@ const Send: React.FunctionComponent<SendProps> = () => {
       setZns({ alias: check.alias, address: check.address });
       setAddressText(check.address);
     }
-    const zcashMe =
-      profileName && profile
-        ? zcashMeCheckFor(profileName, await profile, shown.toaddr.to)
-        : undefined;
+    const profileName = mainnet
+      ? znsName(check.kind === 'none' ? shown.toaddr.znsAlias : check.alias)
+      : null;
+    const zcashMe = profileName
+      ? zcashMeCheckFor(
+          profileName,
+          await (profileName === typedName && early
+            ? early
+            : lookupZcashMe(profileName)),
+          shown.toaddr.to,
+        )
+      : undefined;
     setCheckingName(false);
     confirmedState.current = shown;
     confirmedCheck.current = check;

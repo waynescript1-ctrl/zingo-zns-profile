@@ -1,0 +1,55 @@
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import type { Meta, StoryObj } from '@storybook/react-native';
+import RecipientField from './RecipientField';
+import { withAppContext } from '../../../.storybook/storyDecorators';
+
+const noop = () => {};
+
+const meta: Meta<typeof RecipientField> = {
+  title: 'Send/Recipient field',
+  tags: ['static'],
+  component: RecipientField,
+  decorators: [
+    Story => (
+      <View style={styles.frame}>
+        <Story />
+      </View>
+    ),
+    withAppContext(),
+  ],
+  args: {
+    text: '',
+    onChangeText: noop,
+    onClear: noop,
+    valid: 0,
+    publicReceiver: false,
+    legacyReceiver: false,
+    focused: true,
+    onFocus: noop,
+    onBlur: noop,
+    contact: undefined,
+    pickedName: '',
+    matches: [],
+    lookup: { kind: 'none' },
+    onPickContact: noop,
+    onPickName: noop,
+    onOpenBook: noop,
+    onScan: noop,
+    scanRef: { current: null },
+    onSaveContact: noop,
+    own: false,
+    busy: false,
+  },
+};
+
+export default meta;
+type Story = StoryObj<typeof RecipientField>;
+
+export const Lookalike: Story = {
+  args: { text: '\u0430lice.zec', lookup: { kind: 'lookalike' } },
+};
+
+const styles = StyleSheet.create({
+  frame: { margin: 20 },
+});

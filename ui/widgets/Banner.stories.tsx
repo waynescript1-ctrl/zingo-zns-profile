@@ -9,6 +9,7 @@ import es from '@app/translations/es.json';
 import pt from '@app/translations/pt.json';
 import ru from '@app/translations/ru.json';
 import tr from '@app/translations/tr.json';
+import kk from '@app/translations/kk.json';
 import Tag from './Tag';
 
 const Banners = () => (
@@ -57,7 +58,7 @@ export const Large200: Story = { parameters: { textScale: 2 } };
 const InStack = () => (
   <BannerPlainContext.Provider value={true}>
     <View style={{ gap: 12 }}>
-      {[en, es, pt, ru, tr].map(lang => (
+      {[en, es, pt, ru, tr, kk].map(lang => (
         <Banner
           key={lang.ironwoodbanner.pool}
           tone="warning"

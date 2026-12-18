@@ -67,7 +67,7 @@ import {
   zcashMeCheckFor,
   type ZcashMeCheck,
 } from '@app/uris/zcashMeProfile';
-import { pinCheckFor, pinsAfterPay, type ZnsPins } from '@app/uris/znsPin';
+import { pinCheckFor, type ZnsPins } from '@app/uris/znsPin';
 import { pinZnsAddress, readZnsPins } from '@app/services/ZnsPinImpl';
 import { recordSentZcashMe, sentRecordOf } from '@app/services/ZcashMeSentImpl';
 import AddressBookFileImpl from '@app/services/AddressBookFileImpl';
@@ -983,12 +983,12 @@ const Send: React.FunctionComponent<SendProps> = () => {
     );
 
     if (settlement.kind === 'sent') {
-      if (paid && pinsAfterPay(paid.zcashMe)) {
+      if (paid) {
         pinZnsAddress(paid.name, sendPageStatePar.toaddr.to).catch(
           () => undefined,
         );
       }
-      const record = paid && sentRecordOf(paid.zcashMe);
+      const record = paid?.zcashMe && sentRecordOf(paid.zcashMe);
       if (record) {
         recordSentZcashMe(settlement.txids, record).catch(() => undefined);
       }
@@ -1055,7 +1055,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
   const confirmedCheck = useRef<ZnsCheck>({ kind: 'none' });
   /** The ZNS name of the confirmed payment and what Zcash.me said about it. */
   const confirmedName = useRef<
-    { name: string; zcashMe: ZcashMeCheck } | undefined
+    { name: string; zcashMe?: ZcashMeCheck } | undefined
   >(undefined);
   useResult('send.confirm', () => {
     if (confirmedState.current) {
@@ -1172,8 +1172,9 @@ const Send: React.FunctionComponent<SendProps> = () => {
     end();
     confirmedState.current = shown;
     confirmedCheck.current = check;
-    confirmedName.current =
-      profileName && zcashMe ? { name: profileName, zcashMe } : undefined;
+    confirmedName.current = profileName
+      ? { name: profileName, zcashMe }
+      : undefined;
     navigation.navigate(Route.Confirm, {
       calculatedFee: fee,
       proposalPools: proposalPools,

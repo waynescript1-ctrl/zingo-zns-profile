@@ -1,11 +1,4 @@
-import { pinCheckFor, pinFingerprint, pinsAfterPay } from '@app/uris/znsPin';
-
-const profile = {
-  username: 'pepe',
-  address: 'u1pay',
-  addressVerified: true,
-  links: [],
-};
+import { pinCheckFor, pinFingerprint } from '@app/uris/znsPin';
 
 describe('pinFingerprint', () => {
   test('Tests that the fingerprint is 32 hex digits of the SHA-256 of the address', () => {
@@ -39,18 +32,5 @@ describe('pinCheckFor', () => {
     for (const name of ['constructor', 'toString', '__proto__']) {
       expect(pinCheckFor({}, name, 'u1pay')).toEqual({ kind: 'unpinned' });
     }
-  });
-});
-
-describe('pinsAfterPay', () => {
-  test('Tests that a payment earns a pin when the Zcash.me profile held the payment address', () => {
-    expect(pinsAfterPay({ kind: 'verified', profile })).toBe(true);
-    expect(pinsAfterPay({ kind: 'unverified', profile })).toBe(true);
-  });
-
-  test('Tests that a payment earns no pin when Zcash.me listed another address, had no profile or gave no answer', () => {
-    expect(pinsAfterPay({ kind: 'other-address', profile })).toBe(false);
-    expect(pinsAfterPay({ kind: 'none' })).toBe(false);
-    expect(pinsAfterPay({ kind: 'unchecked', name: 'pepe' })).toBe(false);
   });
 });

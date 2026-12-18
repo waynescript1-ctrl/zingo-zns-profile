@@ -496,18 +496,33 @@ describe('Send ZNS name check', () => {
       );
     });
 
-    test('Tests that a sent payment pins nothing when Zcash.me listed another address', async () => {
-      mockLookup.mockResolvedValue({
-        kind: 'profile',
-        profile: { ...profile, address: 'u1elsewhere' },
-      });
+    test('Tests that a sent payment pins the address it went to whatever Zcash.me said. The user saw the note and chose to pay.', async () => {
+      for (const lookup of [
+        { kind: 'profile', profile: { ...profile, address: 'u1elsewhere' } },
+        { kind: 'not-found' },
+        { kind: 'network' },
+      ]) {
+        mockPin.mockClear();
+        mockLookup.mockResolvedValue(lookup);
+        const sendTransaction = jest.fn().mockResolvedValue(sent);
+        const view = render(sendUi(online, sendTransaction, jest.fn()));
+        layoutSend();
+        const confirm = await openConfirmScreen(view);
+        await confirm();
+        await waitFor(() => expect(mockPin).toHaveBeenCalledWith('pepe', to));
+        view.unmount();
+        navigate.mockClear();
+      }
+    });
+
+    test('Tests that a sent payment pins the address it went to when the user turned the Zcash.me check off', async () => {
       const sendTransaction = jest.fn().mockResolvedValue(sent);
-      const view = render(sendUi(online, sendTransaction, jest.fn()));
+      const view = render(sendUi(online, sendTransaction, jest.fn(), false));
       layoutSend();
       const confirm = await openConfirmScreen(view);
       await confirm();
-      await waitFor(() => expect(sendTransaction).toHaveBeenCalled());
-      expect(mockPin).not.toHaveBeenCalled();
+      await waitFor(() => expect(mockPin).toHaveBeenCalledWith('pepe', to));
+      expect(mockRecordSent).not.toHaveBeenCalled();
     });
 
     test('Tests that the pins are never read when the payment has no ZNS name', async () => {

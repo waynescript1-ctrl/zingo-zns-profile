@@ -21,10 +21,15 @@ jest.mock('@app/hooks/useAuthorize', () => ({
   useAuthorize: () => mockAuthorize,
 }));
 
+const mockForget = jest.fn();
+jest.mock('@app/services/ZnsPinImpl', () => ({
+  forgetZnsPin: (name: string) => mockForget(name),
+}));
+
 import 'react-native';
 import React from 'react';
 
-import { render } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Confirm from '@screens/Confirm';
 import {
@@ -71,6 +76,13 @@ function makeProps(
   };
 }
 
+const addLastSnackbar = jest.fn();
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockForget.mockResolvedValue({});
+});
+
 const confirmUi = (znsPin?: ZnsPinCheck, znsCheck?: ZnsCheck) => {
   const inputs: SendPermitInputs = mockOnline;
   const state = { ...defaultAppContextLoaded };
@@ -82,6 +94,7 @@ const confirmUi = (znsPin?: ZnsPinCheck, znsCheck?: ZnsCheck) => {
   state.server = inputs.server;
   state.netInfo = inputs.netInfo;
   state.mixnetView = inputs.mixnetView;
+  state.addLastSnackbar = addLastSnackbar;
   return (
     <ContextAppLoadedProvider value={state}>
       <Confirm {...makeProps(znsPin, znsCheck)} />
@@ -129,5 +142,32 @@ describe('Confirm ZNS pin', () => {
     );
     expect(getByTestId('send.confirm.zns-changed')).toBeTruthy();
     expect(queryByTestId('send.confirm.zns-pin-changed')).toBeNull();
+  });
+
+  test('Tests that the pin warning goes and the saved address of the name is forgotten when the user taps Forget', async () => {
+    const { getByTestId, queryByTestId } = render(
+      confirmUi({ kind: 'changed', name: 'pepe' }),
+    );
+    await act(async () => {
+      fireEvent.press(getByTestId('send.confirm.zns-pin-forget'));
+    });
+    expect(mockForget).toHaveBeenCalledWith('pepe');
+    expect(queryByTestId('send.confirm.zns-pin-changed')).toBeNull();
+    expect(addLastSnackbar).toHaveBeenCalledWith(
+      'send.zns-pin-forgot',
+      expect.anything(),
+    );
+  });
+
+  test('Tests that the pin warning stays when the saved address cannot be forgotten', async () => {
+    mockForget.mockRejectedValue(new Error('storage'));
+    const { getByTestId } = render(
+      confirmUi({ kind: 'changed', name: 'pepe' }),
+    );
+    await act(async () => {
+      fireEvent.press(getByTestId('send.confirm.zns-pin-forget'));
+    });
+    expect(getByTestId('send.confirm.zns-pin-changed')).toBeTruthy();
+    expect(addLastSnackbar).not.toHaveBeenCalled();
   });
 });

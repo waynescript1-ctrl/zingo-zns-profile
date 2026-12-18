@@ -1,11 +1,9 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
-import type { ZcashMeCheck } from './zcashMeProfile';
 
-// Trust on first use for ZNS names. After a payment to a name whose Zcash.me
-// profile held the payment address, the wallet keeps a fingerprint of that
-// address under the name. A later review compares the address ZNS gives now
-// with the fingerprint.
+// Trust on first use for ZNS names. After each completed payment to a name,
+// the wallet keeps a fingerprint of the address paid under the name. A later
+// review compares the address ZNS gives now with the fingerprint.
 
 /** Address fingerprints by bare ZNS name. */
 export type ZnsPins = Record<string, string>;
@@ -34,7 +32,3 @@ export const pinCheckFor = (
     ? { kind: 'same' }
     : { kind: 'changed', name };
 };
-
-/** True when a sent payment to a ZNS name earns a pin of its address. */
-export const pinsAfterPay = (check: ZcashMeCheck): boolean =>
-  check.kind === 'verified' || check.kind === 'unverified';

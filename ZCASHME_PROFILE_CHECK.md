@@ -29,7 +29,7 @@ Each image is the real component rendered by the repository's web Storybook (`ya
 | --- | --- | --- |
 | Review, an AQ1 memo the ledger reads as foreign | *Send/AQ1 memo hint* (Malformed) | <img src="docs/zcashme-check/aq1-malformed.png" width="300" alt="Muted caption: the memo breaks the AQ1 fund format"> |
 | Review, an AQ1 memo that only the reply-to address breaks | *Send/AQ1 memo hint* (ReplyTo) | <img src="docs/zcashme-check/aq1-reply-to.png" width="300" alt="Muted caption: the reply-to address breaks this AQ1 memo"> |
-| Review, the name pointed to another address at the last payment | *Send/ZNS pin note* (Changed) | <img src="docs/zcashme-check/zns-pin-changed.png" width="300" alt="Warning banner: alice.zcash pointed to another address at your last payment"> |
+| Review, the name pointed to another address at the last payment | *Send/ZNS pin note* (Changed) | <img src="docs/zcashme-check/zns-pin-changed.png" width="300" alt="Warning banner: alice.zcash pointed to a different address when you last paid it"> |
 | Sending screen after a donation, with the donor code | *LoadedApp/ComputingTx* (DonationInMempool) | <img src="docs/zcashme-check/donor-code.png" width="260" alt="In the mempool, donor code 7KQ2M9XD with a copy action"> |
 | Payment detail of a received donation | *LoadedApp/ValueTransferDetail* (ReceivedDonation) | <img src="docs/zcashme-check/detail-donation.png" width="260" alt="Donation tag with baspana-almaty and the donor code"> |
 | Payment detail of a sent proposal anchor | *LoadedApp/ValueTransferDetail* (SentAnchor) | <img src="docs/zcashme-check/detail-anchor.png" width="260" alt="Anchor tag with baspana-almaty and P3"> |
@@ -74,9 +74,9 @@ After a send whose memo is a donation or a vote, the sending screen shows the do
 
 ### Address pinning
 
-Zingo pins the address of a ZNS name on first use. After a sent payment to a name whose Zcash.me profile held the payment address (verified or listed), the wallet keeps the first 32 hex digits of the SHA-256 of that address under the bare name. The pins live in the app's key-value store under `zns:pins:<wallet id>`, hold fingerprints only, and leave with the wallet.
+Zingo pins the address of a ZNS name on first use. After each completed payment to a name, the wallet keeps the first 32 hex digits of the SHA-256 of the address paid under the bare name. The Zcash.me outcome changes the review note and leaves the pin alone. The user saw every warning and chose to pay. The pins live in the app's key-value store under `zns:pins:<wallet id>`, hold fingerprints only, and leave with the wallet.
 
-Before the next review of a payment to the same name, Send reads the pins together with the Zcash.me lookup. When ZNS now gives another address, the review shows a warning banner in the style of the Zcash.me notes: the name pointed to another address at the last payment. When the saved contact also moved, the existing contact warning takes its place. The send button keeps its state, and a later matching payment moves the pin to the new address. A store that fails to read gives an unpinned check, and a pin that fails to write leaves the payment as it is.
+Before the next review of a payment to the same name, Send reads the pins together with the Zcash.me lookup. When ZNS now gives another address, the review shows a warning banner in the style of the Zcash.me notes: the name pointed to a different address when the user last paid it. When the saved contact also moved, the existing contact warning takes its place. The send button keeps its state, and the completed payment moves the pin to the new address. Under the banner, Forget this name's saved address drops the pin, hides the banner and confirms it in a snackbar. It covers names that have no contact. A store that fails to read gives an unpinned check, and a pin that fails to write leaves the payment as it is.
 
 An open contact row in the address book offers Forget when the contact's ZNS name holds a pin. The action drops the pin and confirms it in a snackbar. The picker mode hides it.
 
@@ -127,9 +127,9 @@ New tests:
 - `__tests__/Send.znsCheck.unit.tsx`: the lookup runs for a ZNS payment on mainnet and is skipped without a name. Unmounting Send during the lookup aborts it, and a recipient change during the ZNS recheck opens no review. The existing tests now stub the lookup.
 - `__tests__/aq1Memo.unit.test.ts`: 72 vectors from `core/memo.py`, and the malformed and reply-to hints.
 - `__tests__/Confirm.aq1Hint.unit.tsx`: the review shows each AQ1 hint, shows none for a well-formed or plain memo, and keeps the send button enabled.
-- `__tests__/znsPin.unit.test.ts` and `__tests__/znsPinStore.unit.test.ts`: the fingerprint, the first payment, the same and the changed address, which Zcash.me outcomes earn a pin, the per-wallet store and damaged stored values.
-- `__tests__/Send.znsCheck.unit.tsx` (pins): the review gets the pin outcome, a sent matching payment pins the address, a store failure on read or write leaves the payment as it is.
-- `__tests__/Confirm.znsPin.unit.tsx`, `__tests__/AddressBook.pin.unit.tsx`, `__tests__/Confirm.noteStories.unit.tsx`: the warning banner, the Forget action and the story args.
+- `__tests__/znsPin.unit.test.ts` and `__tests__/znsPinStore.unit.test.ts`: the fingerprint, the first payment, the same and the changed address, the per-wallet store, two writes at once and damaged stored values.
+- `__tests__/Send.znsCheck.unit.tsx` (pins): the review gets the pin outcome, a sent payment pins the address paid whatever Zcash.me said or with the check off, a store failure on read or write leaves the payment as it is.
+- `__tests__/Confirm.znsPin.unit.tsx`, `__tests__/AddressBook.pin.unit.tsx`, `__tests__/Confirm.noteStories.unit.tsx`: the warning banner, both Forget actions and the story args.
 - `__tests__/walletLocalData.unit.test.ts`: the pins and the send records leave with the wallet.
 - `__tests__/nameSelfCheck.unit.test.ts`: the name rule, each registry here, elsewhere, not found and without an answer, and no request for an unsafe name.
 - `__tests__/CheckName.unit.tsx`: the sheet lines, the field error, the reset on a new name, the mainnet-only entry on the address card.

@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-inline-styles */
-import React, { useContext, useEffect, useMemo, useRef } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import Text from '@ui/primitives/Text';
@@ -28,7 +28,8 @@ import ZcashMeNote from '@screens/Confirm/components/ZcashMeNote';
 import ZnsPinNote from '@screens/Confirm/components/ZnsPinNote';
 import Aq1MemoHint from '@screens/Confirm/components/Aq1MemoHint';
 import { aq1HintFor } from '@app/utils/aq1Memo';
-import { Route, ProposalPoolsType } from '@app/AppState';
+import { Route, ProposalPoolsType, SnackbarDurationEnum } from '@app/AppState';
+import { forgetZnsPin } from '@app/services/ZnsPinImpl';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 type ConfirmProps = NativeStackScreenProps<AppDrawerParamList, 'Confirm'>;
@@ -66,6 +67,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     defaultUnifiedAddress,
     server,
     addressBook,
+    addLastSnackbar,
   } = context;
   const { colors } = useTheme();
   const t = (key: string) => translate(key) as string;
@@ -86,6 +88,19 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     znsPin = { kind: 'unpinned' },
   } = route.params;
   const to = sendPageState.toaddr;
+  /** The user dropped the saved address of the recipient's name on this review. */
+  const [pinForgotten, setPinForgotten] = useState(false);
+
+  const forgetPin = (name: string) =>
+    forgetZnsPin(name)
+      .then(() => {
+        setPinForgotten(true);
+        addLastSnackbar(
+          t('send.zns-pin-forgot').replace('{name}', to.znsAlias || name),
+          SnackbarDurationEnum.short,
+        );
+      })
+      .catch(() => undefined);
 
   const memoTotal = Utils.buildMemo(
     to.memo,
@@ -286,8 +301,8 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
           </Banner>
         </View>
       )}
-      {znsCheck.kind !== 'changed' && (
-        <ZnsPinNote check={znsPin} alias={to.znsAlias} />
+      {znsCheck.kind !== 'changed' && !pinForgotten && (
+        <ZnsPinNote check={znsPin} alias={to.znsAlias} onForget={forgetPin} />
       )}
       {znsCheck.kind === 'unchecked' && (
         <Text

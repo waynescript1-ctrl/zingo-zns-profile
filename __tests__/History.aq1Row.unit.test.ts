@@ -43,10 +43,13 @@ test('Tests that a sent spend names the entry and the campaign in place of Sent'
   );
 });
 
-test('Tests that a row keeps its plain line when the AQ1 entry goes the wrong way. A sent donation and a received spend credit nobody.', () => {
+test('Tests that a sent donation names the own donation in place of Sent', () => {
   expect(lineOf(vt(ValueTransferKindEnum.Sent, [DONATION]))).toBe(
-    'history.sent · Oct 16',
+    'history.aq1-own-donation · baspana-almaty · Oct 16',
   );
+});
+
+test('Tests that a received spend keeps its plain line. The fund counts a spend only when it leaves.', () => {
   expect(lineOf(vt(ValueTransferKindEnum.Received, [SPEND]))).toBe('Oct 16');
 });
 

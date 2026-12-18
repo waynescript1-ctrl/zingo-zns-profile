@@ -400,7 +400,9 @@ const ValueTransferDetail: React.FunctionComponent<
             marginTop: 12,
           }}
         >
-          <Tag tone="accent">{t(`history.aq1-${aq1.kind}`)}</Tag>
+          <Tag tone={aq1.kind.startsWith('own-') ? 'neutral' : 'accent'}>
+            {t(`history.aq1-${aq1.kind}`)}
+          </Tag>
           <Text
             variant="caption"
             tone="muted"

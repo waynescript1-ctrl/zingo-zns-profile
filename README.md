@@ -1,3 +1,5 @@
+> **Zingo × Zcash Name Service entry: Zcash.me profile check before payment.** This is a fork of `zingolabs/zingo-mobile`; the history below is upstream's. Our work is the 12 commits on top of `dev`: **[see only our changes](../../compare/dev...zns-profile-verification)**. Details, screenshots, privacy notes and limits: **[FORK_README.md](FORK_README.md)**.
+
 # Zingo Android and iOS apps
 
 Zingo Mobile is a shielded Zcash light-client wallet for Android and iOS, built with React Native and powered by the [Zingolib](https://github.com/zingolabs/zingolib) Rust SDK.

@@ -1,6 +1,6 @@
 /* geometry-gap: DESIGN.md known gap */
 /* eslint-disable react-native/no-inline-styles */
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useScrollToTop } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -25,6 +25,9 @@ import { SwapDirectionEnum, prefillFromContact } from '@app/swap';
 import type { TokenEntryType } from '@app/swap';
 import { tokenToSwapAsset } from '@screens/Swap/swapAssets';
 import AddressBookFileImpl from '@app/services/AddressBookFileImpl';
+import { forgetZnsPin, readZnsPins } from '@app/services/ZnsPinImpl';
+import type { ZnsPins } from '@app/uris/znsPin';
+import { znsName } from '@app/uris/znsName';
 import { chainDisplayName } from '@ui/widgets/chainDisplayName';
 import { showConfirm } from '@app/services/showConfirm';
 import { addressName } from '@app/services/addressTags';
@@ -185,6 +188,7 @@ const AddressBook: React.FunctionComponent<AddressBookProps> = ({
   const [victim, setVictim] = useState<Victim>({ kind: 'none' });
   const [swapWith, setSwapWith] = useState<SwapWith>({ kind: 'none' });
   const [tab, setTab] = useState<Tab>('contacts');
+  const [pins, setPins] = useState<ZnsPins>({});
   const pick = route.params?.pick;
   const pickChain = route.params?.chain ?? GlobalConst.zecSwapChain;
   /** Your own addresses are Zcash ones, so only a Zcash pick offers them. */
@@ -226,6 +230,38 @@ const AddressBook: React.FunctionComponent<AddressBookProps> = ({
 
   const toast = (text: string) =>
     addLastSnackbar(text, SnackbarDurationEnum.short);
+
+  useEffect(() => {
+    let live = true;
+    readZnsPins()
+      .then(read => {
+        if (live && Object.keys(read).length) {
+          setPins(read);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  /** The bare ZNS name of a contact whose address is pinned. */
+  const pinnedName = (contact: AddressBookFileClass) => {
+    const name = znsName(contact.znsAlias ?? '') ?? undefined;
+    return name && Object.prototype.hasOwnProperty.call(pins, name)
+      ? name
+      : undefined;
+  };
+
+  const forgetPin = async (contact: AddressBookFileClass, name: string) => {
+    setPins(await forgetZnsPin(name));
+    toast(
+      (translate('addressbook.forget-pin-done') as string).replace(
+        '{name}',
+        contact.znsAlias ?? name,
+      ),
+    );
+  };
 
   const openContact = (next: ContactEdit) => {
     setEdit(next);
@@ -565,6 +601,7 @@ const AddressBook: React.FunctionComponent<AddressBookProps> = ({
             >
               {contacts.map((contact, index) => {
                 const zcash = contact.swapChain === GlobalConst.zecSwapChain;
+                const pinned = pinnedName(contact);
                 return (
                   <ContactRow
                     key={contact.address}
@@ -588,6 +625,12 @@ const AddressBook: React.FunctionComponent<AddressBookProps> = ({
                     onSwap={() => askSwap(contact)}
                     onCopy={() => copy(contact)}
                     onEdit={() => openContact({ kind: 'edit', contact })}
+                    onForgetPin={
+                      !pick && pinned
+                        ? () =>
+                            forgetPin(contact, pinned).catch(() => undefined)
+                        : undefined
+                    }
                     onDelete={() => askDelete(contact)}
                     onLeft={removeLeaving}
                   />

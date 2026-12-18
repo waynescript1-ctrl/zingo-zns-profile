@@ -9,6 +9,7 @@ import {
   withBottomSheet,
   withNavigation,
 } from '../../.storybook/storyDecorators';
+import { mockInfo } from '../../.storybook/storyMocks';
 
 const meta: Meta<typeof ComputingTxContent> = {
   title: 'LoadedApp/ComputingTx',
@@ -80,6 +81,25 @@ export const InMempool: Story = {
     phase: 'created',
     txids: ['abc'],
     subject,
+  }),
+};
+
+export const DonationInMempool: Story = {
+  tags: ['static'],
+  decorators: [
+    withAppContext({
+      info: mockInfo,
+      valueTransfers: [tx('abc', RPCValueTransfersStatusEnum.mempool)],
+    }),
+  ],
+  args: screenProps(Route.Computing, {
+    phase: 'created',
+    txids: ['abc'],
+    subject: {
+      ...subject,
+      who: 'Baspana Almaty',
+      donor: { kind: 'donation', slug: 'baspana-almaty', code: '7KQ2M9XD' },
+    },
   }),
 };
 

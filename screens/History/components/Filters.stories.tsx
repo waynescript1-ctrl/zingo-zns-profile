@@ -15,6 +15,8 @@ const meta: Meta<typeof Filters> = {
     setFilterFailed: () => {},
     filterMemos: false,
     setFilterMemos: () => {},
+    filterFund: false,
+    setFilterFund: () => {},
     filterWithFunds: false,
     setFilterWithFunds: () => {},
   },

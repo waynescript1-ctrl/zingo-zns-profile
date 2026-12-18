@@ -1,0 +1,408 @@
+[
+ {
+  "memo": "AQ1|baspana-almaty|7KQ2M9XD|",
+  "kind": "donation",
+  "slug": "baspana-almaty",
+  "code": "7KQ2M9XD",
+  "text": ""
+ },
+ {
+  "memo": "AQ1|baspana-almaty|7KQ2M9XD|for the shelter",
+  "kind": "donation",
+  "slug": "baspana-almaty",
+  "code": "7KQ2M9XD",
+  "text": "for the shelter"
+ },
+ {
+  "memo": "AQ1|auyl-mektep|05VA0QHP|Мысықтарға сәлем",
+  "kind": "donation",
+  "slug": "auyl-mektep",
+  "code": "05VA0QHP",
+  "text": "Мысықтарға сәлем"
+ },
+ {
+  "memo": "AQ1|auyl-mektep|OUT|invoice 118, 40 books",
+  "kind": "spend",
+  "slug": "auyl-mektep",
+  "text": "invoice 118, 40 books"
+ },
+ {
+  "memo": "AQ1|baspana-almaty|OUT|P1|receipt 12, dog food 10 kg",
+  "kind": "spend",
+  "slug": "baspana-almaty",
+  "proposal": 1,
+  "text": "receipt 12, dog food 10 kg"
+ },
+ {
+  "memo": "AQ1|baspana-almaty|VOTE|P1|05VA0QHP|yes|0.7NS9NANXQWWV3HWA",
+  "kind": "vote",
+  "slug": "baspana-almaty",
+  "code": "05VA0QHP",
+  "proposal": 1,
+  "choice": "yes",
+  "level": 0,
+  "key": "7NS9NANXQWWV3HWA"
+ },
+ {
+  "memo": "AQ1|baspana-almaty|VOTE|P1|05VA0QHP|no|1.N287TZHAERKN66K9",
+  "kind": "vote",
+  "slug": "baspana-almaty",
+  "code": "05VA0QHP",
+  "proposal": 1,
+  "choice": "no",
+  "level": 1,
+  "key": "N287TZHAERKN66K9"
+ },
+ {
+  "memo": "AQ1|baspana-almaty|PROP|P1|fa5facd07f7b43058606b6460ff411d6412cd1f0e34f0164809960926e4dd419",
+  "kind": "anchor",
+  "slug": "baspana-almaty",
+  "proposal": 1,
+  "text": "fa5facd07f7b43058606b6460ff411d6412cd1f0e34f0164809960926e4dd419"
+ },
+ {
+  "memo": "aq1 | Baspana-Almaty | 7kq2-m9xd | hi",
+  "kind": "donation",
+  "slug": "baspana-almaty",
+  "code": "7KQ2M9XD",
+  "text": "hi"
+ },
+ {
+  "memo": "AQ1|baspana-almaty|7KQ2M9XD",
+  "kind": "donation",
+  "slug": "baspana-almaty",
+  "code": "7KQ2M9XD",
+  "text": ""
+ },
+ {
+  "memo": "AQ1|baspana-almaty|7KQ2M9XDZ|x",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|baspana-almaty|7KQ2M9XDF|x",
+  "kind": "donation",
+  "slug": "baspana-almaty",
+  "code": "7KQ2M9XD",
+  "text": "x"
+ },
+ {
+  "memo": "AQ1|baspana-almaty|OUT|P1",
+  "kind": "spend",
+  "slug": "baspana-almaty",
+  "text": "P1"
+ },
+ {
+  "memo": "AQ1|baspana-almaty|OUT|p7 | receipt",
+  "kind": "spend",
+  "slug": "baspana-almaty",
+  "proposal": 7,
+  "text": "receipt"
+ },
+ {
+  "memo": "AQ1|baspana-almaty|OUT|",
+  "kind": "spend",
+  "slug": "baspana-almaty",
+  "text": ""
+ },
+ {
+  "memo": "AQ1|baspana-almaty|VOTE|1|05VA0QHP|YES|0.7ns9nanxqwwv3hwa",
+  "kind": "vote",
+  "slug": "baspana-almaty",
+  "code": "05VA0QHP",
+  "proposal": 1,
+  "choice": "yes",
+  "level": 0,
+  "key": "7NS9NANXQWWV3HWA"
+ },
+ {
+  "memo": "AQ1|baspana-almaty|VOTE|P1|05VA0QHP|maybe|0.7NS9NANXQWWV3HWA",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|baspana-almaty|VOTE|P1|05VA0QHP|yes|0.7NS9NANXQWWV3HWA|extra",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|baspana-almaty|VOTE|P0|05VA0QHP|yes|0.7NS9NANXQWWV3HWA",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|baspana-almaty|VOTE|P1|05VA0QHP|yes|1000.7NS9NANXQWWV3HWA",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|baspana-almaty|PROP|P1|FA5FACD07F7B43058606B6460FF411D6412CD1F0E34F0164809960926E4DD419",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|baspana-almaty|PROP|P1|abc",
+  "kind": "foreign"
+ },
+ {
+  "memo": "ＡQ1|baspana-almaty|7KQ2M9XD|",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|baspana-almaty|7KQ2M9XK|",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|Baspana_Almaty|7KQ2M9XD|",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ2|baspana-almaty|7KQ2M9XD|",
+  "kind": "foreign"
+ },
+ {
+  "memo": "Thanks for the coffee",
+  "kind": "foreign"
+ },
+ {
+  "memo": "   ",
+  "kind": "empty"
+ },
+ {
+  "memo": "AQ1|a|7KQ2M9XD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "kind": "donation",
+  "slug": "a",
+  "code": "7KQ2M9XD",
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+ },
+ {
+  "memo": "AQ1|a|7KQ2M9XD|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|fund\n|7KQ2M9XD|",
+  "kind": "donation",
+  "slug": "fund\n",
+  "code": "7KQ2M9XD",
+  "text": ""
+ },
+ {
+  "memo": "AQ1|fund|7KQ2M9XD|note\nReply to: \nu1abc",
+  "kind": "donation",
+  "slug": "fund",
+  "code": "7KQ2M9XD",
+  "text": "note\nReply to: \nu1abc"
+ },
+ {
+  "memo": "AQ1|fund|VOTE|P1|05VA0QHP|yes|0.7NS9NANXQWWV3HWA\nReply to: \nu1abc",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|fund|PROP|P1|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nReply to: \nu1abc",
+  "kind": "foreign"
+ },
+ {
+  "memo": " AQ1|fund|7KQ2M9XD|　",
+  "kind": "donation",
+  "slug": "fund",
+  "code": "7KQ2M9XD",
+  "text": ""
+ },
+ {
+  "memo": "﻿AQ1|fund|7KQ2M9XD|",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|fund|7kq2-m9xd",
+  "kind": "donation",
+  "slug": "fund",
+  "code": "7KQ2M9XD",
+  "text": ""
+ },
+ {
+  "memo": "AQ1|fund|7KQ2 M9XD|x",
+  "kind": "donation",
+  "slug": "fund",
+  "code": "7KQ2M9XD",
+  "text": "x"
+ },
+ {
+  "memo": "AQ1|fund|7KQ2M9X",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|fund|ILOO1100|",
+  "kind": "donation",
+  "slug": "fund",
+  "code": "11001100",
+  "text": ""
+ },
+ {
+  "memo": "AQ1|-fund|7KQ2M9XD|",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|fund-|7KQ2M9XD|",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|7KQ2M9XD|",
+  "kind": "donation",
+  "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "code": "7KQ2M9XD",
+  "text": ""
+ },
+ {
+  "memo": "AQ1|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|7KQ2M9XD|",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|fund|",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|fund",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1",
+  "kind": "foreign"
+ },
+ {
+  "memo": "\tAQ1\t|\tfund\t|\tOUT\t|\tP3\t|\tpaid\t",
+  "kind": "spend",
+  "slug": "fund",
+  "proposal": 3,
+  "text": "paid"
+ },
+ {
+  "memo": "AQ1|fund|OUT|P0|x",
+  "kind": "spend",
+  "slug": "fund",
+  "text": "P0|x"
+ },
+ {
+  "memo": "AQ1|fund|OUT|P1234567890|x",
+  "kind": "spend",
+  "slug": "fund",
+  "text": "P1234567890|x"
+ },
+ {
+  "memo": "AQ1|fund|out|p2|x|y",
+  "kind": "spend",
+  "slug": "fund",
+  "proposal": 2,
+  "text": "x|y"
+ },
+ {
+  "memo": "AQ1|fund|VOTE|P1|05VA0QHP|yes",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|fund|VOTE|P1|05VA-0QHP|No|12.7ns9-nanx-qwwv-3hwa",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|fund|VOTE|P1|05VA0QHP|yes|0.7NS9NANXQWWV3HWА",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|fund|VOTE|P1|05VA0QHP|yes|0.7NS9NANXQWWV3HWA ",
+  "kind": "vote",
+  "slug": "fund",
+  "code": "05VA0QHP",
+  "proposal": 1,
+  "choice": "yes",
+  "level": 0,
+  "key": "7NS9NANXQWWV3HWA"
+ },
+ {
+  "memo": "AQ1|fund|VOTE|P999999999|05VA0QHP|no|999.7NS9NANXQWWV3HWA",
+  "kind": "vote",
+  "slug": "fund",
+  "code": "05VA0QHP",
+  "proposal": 999999999,
+  "choice": "no",
+  "level": 999,
+  "key": "7NS9NANXQWWV3HWA"
+ },
+ {
+  "memo": "AQ1|fund|vote|P1|05VA0QHP|yes|0.7NS9NANXQWWV3HWU",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|fund|PROP|1|ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "kind": "anchor",
+  "slug": "fund",
+  "proposal": 1,
+  "text": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "memo": "AQ1|fund|PROP|P1|ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff|x",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|fund|PROP|P1| ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff ",
+  "kind": "anchor",
+  "slug": "fund",
+  "proposal": 1,
+  "text": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ },
+ {
+  "memo": "AQ1|fünd|7KQ2M9XD|",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|fund|7KQ2M9XD|\u0000",
+  "kind": "donation",
+  "slug": "fund",
+  "code": "7KQ2M9XD",
+  "text": ""
+ },
+ {
+  "memo": "AQ1|fund|7KQ2M9XD|x\u0000\u0000",
+  "kind": "donation",
+  "slug": "fund",
+  "code": "7KQ2M9XD",
+  "text": "x"
+ },
+ {
+  "memo": "AQ1|fund|7KQ2M9XD|жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+  "kind": "donation",
+  "slug": "fund",
+  "code": "7KQ2M9XD",
+  "text": "жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж"
+ },
+ {
+  "memo": "AQ1|fund|7KQ2M9XD|жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж",
+  "kind": "donation",
+  "slug": "fund",
+  "code": "7KQ2M9XD",
+  "text": "жжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжжж"
+ },
+ {
+  "memo": "AQ1|fund|7KQ2M9XD|😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+  "kind": "donation",
+  "slug": "fund",
+  "code": "7KQ2M9XD",
+  "text": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+ },
+ {
+  "memo": "AQ1|fund|7KQ2M9XD|😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1||7KQ2M9XD|",
+  "kind": "foreign"
+ },
+ {
+  "memo": "|AQ1|fund|7KQ2M9XD|",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1 |fund|7KQ2M9XD9|",
+  "kind": "foreign"
+ },
+ {
+  "memo": "AQ1|fund|7KQ2M9XD*|",
+  "kind": "foreign"
+ }
+]

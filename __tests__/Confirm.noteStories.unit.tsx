@@ -1,0 +1,64 @@
+import 'react-native';
+import React from 'react';
+import { render } from '@testing-library/react-native';
+import {
+  ContextAppLoadedProvider,
+  defaultAppContextLoaded,
+} from '@app/context';
+import type { TranslateType } from '@app/AppState';
+import Aq1MemoHint from '@screens/Confirm/components/Aq1MemoHint';
+import ZnsPinNote from '@screens/Confirm/components/ZnsPinNote';
+import {
+  Malformed,
+  ReplyTo,
+} from '@screens/Confirm/components/Aq1MemoHint.stories';
+import { Changed } from '@screens/Confirm/components/ZnsPinNote.stories';
+
+const withContext = (node: React.ReactNode) => (
+  <ContextAppLoadedProvider
+    value={{
+      ...defaultAppContextLoaded,
+      translate: (key: string): TranslateType =>
+        key === 'send.zns-pin-changed-title' ? 'moved {name}' : key,
+    }}
+  >
+    {node}
+  </ContextAppLoadedProvider>
+);
+
+describe('Confirm note stories', () => {
+  test('Tests that each AQ1 hint story renders the caption of its hint', () => {
+    for (const story of [Malformed, ReplyTo]) {
+      const hint = story.args?.hint ?? 'none';
+      const { getByText, unmount } = render(
+        withContext(<Aq1MemoHint hint={hint} />),
+      );
+      expect(getByText(`send.aq1-${hint}`)).toBeTruthy();
+      unmount();
+    }
+  });
+
+  test('Tests that the pin story renders the warning with the alias in its title and the Forget action. The title template carries the alias.', () => {
+    const check = Changed.args?.check ?? { kind: 'unpinned' };
+    const { getByTestId, getByText } = render(
+      withContext(
+        <ZnsPinNote
+          check={check}
+          alias={Changed.args?.alias ?? ''}
+          onForget={Changed.args?.onForget}
+        />,
+      ),
+    );
+    expect(getByTestId('send.confirm.zns-pin-changed')).toBeTruthy();
+    expect(getByTestId('send.confirm.zns-pin-forget')).toBeTruthy();
+    expect(getByText('send.zns-pin-changed')).toBeTruthy();
+    expect(getByText('moved alice.zcash')).toBeTruthy();
+  });
+
+  test('Tests that the pin note renders nothing when the pin holds the payment address', () => {
+    const { queryByTestId } = render(
+      withContext(<ZnsPinNote check={{ kind: 'same' }} alias="alice.zcash" />),
+    );
+    expect(queryByTestId('send.confirm.zns-pin-changed')).toBeNull();
+  });
+});

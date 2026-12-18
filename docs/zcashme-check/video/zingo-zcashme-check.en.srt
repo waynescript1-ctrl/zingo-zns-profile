@@ -1,0 +1,55 @@
+1
+00:00:01,000 --> 00:00:04,503
+Zingo pays ZNS names, like alice.zcash.
+
+2
+00:00:04,553 --> 00:00:09,150
+This fork adds one check before the money goes out.
+
+3
+00:00:10,000 --> 00:00:14,687
+A name is not a person. Zcash.me is a second registry of names,
+
+4
+00:00:14,737 --> 00:00:18,070
+and the same name can belong to someone else.
+
+5
+00:00:19,000 --> 00:00:23,522
+So on mainnet, Zingo asks Zcash.me for the profile with that name,
+
+6
+00:00:23,572 --> 00:00:27,470
+and compares its address with the address you are paying.
+
+7
+00:00:28,500 --> 00:00:34,170
+Same address, verified: the review screen says so, with the profile's links.
+
+8
+00:00:34,800 --> 00:00:38,800
+Same address, not verified yet: it says that too.
+
+9
+00:00:39,400 --> 00:00:41,767
+Another address: a warning.
+
+10
+00:00:41,816 --> 00:00:46,510
+Two registries, maybe two people. Ask before you pay.
+
+11
+00:00:47,200 --> 00:00:50,940
+No answer in five seconds: a quiet caption.
+
+12
+00:00:52,000 --> 00:00:54,447
+Only the bare name leaves the phone.
+
+13
+00:00:54,497 --> 00:00:57,360
+Never the address, the amount or the memo.
+
+14
+00:00:58,400 --> 00:01:03,340
+2,412 tests pass, 17 of them new.

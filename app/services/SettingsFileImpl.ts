@@ -382,6 +382,9 @@ export default class SettingsFileImpl {
       if (!settings.hasOwnProperty(SettingsNameEnum.flipToHide)) {
         settings.flipToHide = false;
       }
+      if (!settings.hasOwnProperty(SettingsNameEnum.zcashMeCheck)) {
+        settings.zcashMeCheck = true;
+      }
       return settings;
     } catch (err) {
       // The File doesn't exist, so return nothing

@@ -91,6 +91,7 @@ import { RPCValueTransfersStatusEnum } from '@app/walletBackend/enums/RPCValueTr
 import { scanCaughtUp } from '@app/walletBackend/utils/syncProgress';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Filters, { HISTORY_FILTERS, filterOf } from './components/Filters';
+import { aq1BadgeOf } from './historyRowText';
 import Text from '@ui/primitives/Text';
 import Button from '@ui/primitives/Button';
 import FreshGlow from './components/FreshGlow';
@@ -178,6 +179,7 @@ const History: React.FunctionComponent<HistoryProps> = () => {
   const [filterKind, setFilterKind] = useState<FilterEnum | null>(null);
   const [filterFailed, setFilterFailed] = useState<boolean>(false);
   const [filterMemos, setFilterMemos] = useState<boolean>(false);
+  const [filterFund, setFilterFund] = useState<boolean>(false);
   const [showFilters, setShowFilters] = useState<boolean>(false);
   // measured dynamically to compute history sheet snap points
   const [containerH, setContainerH] = useState<number>(0);
@@ -493,7 +495,13 @@ const History: React.FunctionComponent<HistoryProps> = () => {
     if (mergedValueTransfers.length === 0 && valueTransfers === null) {
       return [] as ValueTransferType[];
     }
-    if (!filterKind && !filterFailed && !filterMemos && !filterWithFunds) {
+    if (
+      !filterKind &&
+      !filterFailed &&
+      !filterMemos &&
+      !filterFund &&
+      !filterWithFunds
+    ) {
       return mergedValueTransfers;
     }
     return mergedValueTransfers.filter((vt: ValueTransferType) => {
@@ -545,6 +553,9 @@ const History: React.FunctionComponent<HistoryProps> = () => {
           selectedMemos = true;
         }
       }
+      if (filterFund && aq1BadgeOf(vt).kind === 'none') {
+        return false;
+      }
       if (filterWithFunds) {
         selectedWithFunds = false;
         if (vt.amount > 0) {
@@ -559,6 +570,7 @@ const History: React.FunctionComponent<HistoryProps> = () => {
     filterFailed,
     filterKind,
     filterMemos,
+    filterFund,
     filterWithFunds,
     mergedValueTransfers,
     valueTransfers,
@@ -837,6 +849,7 @@ const History: React.FunctionComponent<HistoryProps> = () => {
       setFilterKind(null);
       setFilterFailed(false);
       setFilterMemos(false);
+      setFilterFund(false);
       setFilterWithFunds(false);
     }
   }, [noHistory]);
@@ -860,6 +873,7 @@ const History: React.FunctionComponent<HistoryProps> = () => {
                 !!filterKind ||
                 filterFailed ||
                 filterMemos ||
+                filterFund ||
                 filterWithFunds ? (
                   <View
                     testID="history.filter.dot"
@@ -881,7 +895,12 @@ const History: React.FunctionComponent<HistoryProps> = () => {
   );
 
   /** The one filter on, for the bar over the list. */
-  const activeFilter = filterOf(filterKind, filterFailed, filterMemos);
+  const activeFilter = filterOf(
+    filterKind,
+    filterFailed,
+    filterMemos,
+    filterFund,
+  );
 
   const filtersXHeader = (
     <TitleBar
@@ -1005,6 +1024,7 @@ const History: React.FunctionComponent<HistoryProps> = () => {
                         setFilterKind(null);
                         setFilterFailed(false);
                         setFilterMemos(false);
+                        setFilterFund(false);
                         setFilterWithFunds(false);
                       }}
                       style={{
@@ -1205,6 +1225,8 @@ const History: React.FunctionComponent<HistoryProps> = () => {
             setFilterFailed={setFilterFailed}
             filterMemos={filterMemos}
             setFilterMemos={setFilterMemos}
+            filterFund={filterFund}
+            setFilterFund={setFilterFund}
             filterWithFunds={filterWithFunds}
             setFilterWithFunds={setFilterWithFunds}
           />

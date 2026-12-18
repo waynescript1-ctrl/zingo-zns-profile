@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-inline-styles */
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   formatAmount,
   formatInteger,
@@ -45,8 +45,13 @@ import { PlaneIcon } from '@ui/primitives/Icons/PlaneIcon';
 import DetailRows from '@screens/Swap/components/DetailRows';
 import type { DetailRow } from '@screens/Swap/components/DetailRows';
 import { transferIcon } from '@screens/History/transferIcon';
+import { aq1BadgeOf, aq1Words } from '@screens/History/historyRowText';
 import Avatar, { avatarCategoryOf } from '@ui/widgets/Avatar';
 import { poolTitleKey } from '@screens/Pools/poolTitleKey';
+import {
+  readSentZcashMe,
+  type SentZcashMe,
+} from '@app/services/ZcashMeSentImpl';
 
 type ValueTransferDetailProps = NativeStackScreenProps<
   AppDrawerParamList,
@@ -95,6 +100,31 @@ const ValueTransferDetail: React.FunctionComponent<
     : undefined;
   const ownAddress = (address: string) =>
     !!addresses?.some(entry => entry.address === address);
+  const aq1 = aq1BadgeOf(vt);
+
+  /** What Zcash.me said about the recipient of a sent payment, by its txid. */
+  const [record, setRecord] = useState<
+    { txid: string; zcashMe?: SentZcashMe } | undefined
+  >(undefined);
+  const { txid } = vt;
+  useEffect(() => {
+    if (!sent || !txid) {
+      return;
+    }
+    let live = true;
+    readSentZcashMe(txid)
+      .then(found => {
+        if (live) {
+          setRecord({ txid, zcashMe: found });
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [sent, txid]);
+  const zcashMe =
+    sent && record?.txid === txid ? record.zcashMe : undefined;
 
   const close = () => {
     if (navigation.canGoBack()) {
@@ -363,6 +393,48 @@ const ValueTransferDetail: React.FunctionComponent<
       <View style={{ marginTop: 24 }}>
         <DetailRows rows={rows} />
       </View>
+
+      {aq1.kind !== 'none' && (
+        <View
+          testID={`valuetransferdetail.aq1-${aq1.kind}`}
+          accessible
+          accessibilityRole="text"
+          accessibilityLabel={`${t(`history.aq1-${aq1.kind}`)}: ${aq1Words(aq1).replace(' · ', ', ')}`}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            columnGap: 8,
+            marginTop: 12,
+          }}
+        >
+          <Tag tone={aq1.kind.startsWith('own-') ? 'neutral' : 'accent'}>
+            {t(`history.aq1-${aq1.kind}`)}
+          </Tag>
+          <Text
+            variant="caption"
+            tone="muted"
+            numberOfLines={1}
+            style={{ flexShrink: 1 }}
+          >
+            {aq1Words(aq1)}
+          </Text>
+        </View>
+      )}
+
+      {!!zcashMe && (
+        <Text
+          testID={`valuetransferdetail.zcashme-${zcashMe.kind}`}
+          variant="caption"
+          tone="muted"
+          style={{ marginTop: 12, textAlign: 'center' }}
+        >
+          {t(`history.zcashme-${zcashMe.kind}`).replace(
+            '{name}',
+            zcashMe.username,
+          )}
+        </Text>
+      )}
 
       {sent &&
         !!vt.address &&

@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-inline-styles */
-import React, { useContext, useEffect, useMemo, useRef } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import Text from '@ui/primitives/Text';
@@ -24,7 +24,12 @@ import { fiatQuote } from '@app/price/fiatQuote';
 import { formatAmount, formatFiat } from '@app/utils/formatAmount';
 import { sendPermit } from '@app/walletBackend/transforms/sendPermit';
 import { isSameZnsAlias } from '@app/uris/znsName';
-import { Route, ProposalPoolsType } from '@app/AppState';
+import ZcashMeNote from '@screens/Confirm/components/ZcashMeNote';
+import ZnsPinNote from '@screens/Confirm/components/ZnsPinNote';
+import Aq1MemoHint from '@screens/Confirm/components/Aq1MemoHint';
+import { aq1HintFor } from '@app/utils/aq1Memo';
+import { Route, ProposalPoolsType, SnackbarDurationEnum } from '@app/AppState';
+import { forgetZnsPin } from '@app/services/ZnsPinImpl';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 type ConfirmProps = NativeStackScreenProps<AppDrawerParamList, 'Confirm'>;
@@ -62,6 +67,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     defaultUnifiedAddress,
     server,
     addressBook,
+    addLastSnackbar,
   } = context;
   const { colors } = useTheme();
   const t = (key: string) => translate(key) as string;
@@ -78,8 +84,23 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     sendAllAmount,
     sendPageState,
     znsCheck = { kind: 'none' },
+    zcashMe = { kind: 'none' },
+    znsPin = { kind: 'unpinned' },
   } = route.params;
   const to = sendPageState.toaddr;
+  /** The user dropped the saved address of the recipient's name on this review. */
+  const [pinForgotten, setPinForgotten] = useState(false);
+
+  const forgetPin = (name: string) =>
+    forgetZnsPin(name)
+      .then(() => {
+        setPinForgotten(true);
+        addLastSnackbar(
+          t('send.zns-pin-forgot').replace('{name}', to.znsAlias || name),
+          SnackbarDurationEnum.short,
+        );
+      })
+      .catch(() => undefined);
 
   const memoTotal = Utils.buildMemo(
     to.memo,
@@ -191,7 +212,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
                 // The review leaves the stack: back from the sending screen
                 // never reopens a send that has gone.
                 navigation.replace(Route.Computing, {
-                  subject: sendSubject(to, addressBook),
+                  subject: sendSubject(to, addressBook, defaultUnifiedAddress),
                 });
                 deliver('send.confirm', '');
               }}
@@ -263,6 +284,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
       <View style={{ marginTop: 24 }}>
         <DetailRows rows={rows} />
       </View>
+      <Aq1MemoHint hint={aq1HintFor(to.memo, memoTotal)} />
       {znsCheck.kind === 'changed' && (
         <View testID="send.confirm.zns-changed" style={{ marginTop: space16 }}>
           <Banner
@@ -279,6 +301,9 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
           </Banner>
         </View>
       )}
+      {znsCheck.kind !== 'changed' && !pinForgotten && (
+        <ZnsPinNote check={znsPin} alias={to.znsAlias} onForget={forgetPin} />
+      )}
       {znsCheck.kind === 'unchecked' && (
         <Text
           testID="send.confirm.zns-unchecked"
@@ -289,6 +314,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
           {t('send.zns-unchecked').replace('{name}', znsCheck.alias)}
         </Text>
       )}
+      <ZcashMeNote check={zcashMe} />
       {transparent && (
         <View style={{ marginTop: space16 }}>
           <Banner tone="warning" title={t('send.review-transparent')} />

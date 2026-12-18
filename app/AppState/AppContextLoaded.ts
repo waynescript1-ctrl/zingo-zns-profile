@@ -225,6 +225,9 @@ export default interface AppContextLoaded {
   privacySetting: boolean;
   flipToHide: boolean;
   setFlipToHideOption: (value: boolean) => Promise<void>;
+  /** Mainnet payments to a ZNS name ask Zcash.me for the profile with that name. */
+  zcashMeCheck: boolean;
+  setZcashMeCheckOption: (value: boolean) => Promise<void>;
 
   // The user confirmed the seed phrase in the backup flow, or restored it.
   seedBackedUp: boolean;

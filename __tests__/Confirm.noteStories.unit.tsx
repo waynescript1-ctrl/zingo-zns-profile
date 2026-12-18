@@ -38,14 +38,19 @@ describe('Confirm note stories', () => {
     }
   });
 
-  test('Tests that the pin story renders the warning with the alias in its title. The title template carries the alias.', () => {
+  test('Tests that the pin story renders the warning with the alias in its title and the Forget action. The title template carries the alias.', () => {
     const check = Changed.args?.check ?? { kind: 'unpinned' };
     const { getByTestId, getByText } = render(
       withContext(
-        <ZnsPinNote check={check} alias={Changed.args?.alias ?? ''} />,
+        <ZnsPinNote
+          check={check}
+          alias={Changed.args?.alias ?? ''}
+          onForget={Changed.args?.onForget}
+        />,
       ),
     );
     expect(getByTestId('send.confirm.zns-pin-changed')).toBeTruthy();
+    expect(getByTestId('send.confirm.zns-pin-forget')).toBeTruthy();
     expect(getByText('send.zns-pin-changed')).toBeTruthy();
     expect(getByText('moved alice.zcash')).toBeTruthy();
   });

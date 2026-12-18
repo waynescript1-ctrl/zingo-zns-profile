@@ -14,5 +14,9 @@ export default meta;
 type Story = StoryObj<typeof ZnsPinNote>;
 
 export const Changed: Story = {
-  args: { check: { kind: 'changed', name: 'alice' }, alias: 'alice.zcash' },
+  args: {
+    check: { kind: 'changed', name: 'alice' },
+    alias: 'alice.zcash',
+    onForget: () => {},
+  },
 };

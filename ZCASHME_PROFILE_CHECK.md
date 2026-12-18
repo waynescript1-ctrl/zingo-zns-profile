@@ -29,7 +29,7 @@ Each image is the real component rendered by the repository's web Storybook (`ya
 | --- | --- | --- |
 | Review, an AQ1 memo the ledger reads as foreign | *Send/AQ1 memo hint* (Malformed) | <img src="docs/zcashme-check/aq1-malformed.png" width="300" alt="Muted caption: the memo breaks the AQ1 fund format"> |
 | Review, an AQ1 memo that only the reply-to address breaks | *Send/AQ1 memo hint* (ReplyTo) | <img src="docs/zcashme-check/aq1-reply-to.png" width="300" alt="Muted caption: the reply-to address breaks this AQ1 memo"> |
-| Review, the name pointed to another address at the last payment | *Send/ZNS pin note* (Changed) | <img src="docs/zcashme-check/zns-pin-changed.png" width="300" alt="Warning banner: alice.zcash pointed to a different address when you last paid it"> |
+| Review, the name pointed to a different address when the user last paid it | *Send/ZNS pin note* (Changed) | <img src="docs/zcashme-check/zns-pin-changed.png" width="300" alt="Warning banner: alice.zcash pointed to a different address when you last paid it, with the Forget action under it"> |
 | Sending screen after a donation, with the donor code | *LoadedApp/ComputingTx* (DonationInMempool) | <img src="docs/zcashme-check/donor-code.png" width="260" alt="In the mempool, donor code 7KQ2M9XD with a copy action"> |
 | Payment detail of a received donation | *LoadedApp/ValueTransferDetail* (ReceivedDonation) | <img src="docs/zcashme-check/detail-donation.png" width="260" alt="Donation tag with baspana-almaty and the donor code"> |
 | Payment detail of a sent proposal anchor | *LoadedApp/ValueTransferDetail* (SentAnchor) | <img src="docs/zcashme-check/detail-anchor.png" width="260" alt="Anchor tag with baspana-almaty and P3"> |

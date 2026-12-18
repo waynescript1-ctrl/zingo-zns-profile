@@ -152,6 +152,7 @@ const sendUi = (
   inputs: SendPermitInputs,
   sendTransaction: jest.Mock,
   addLastSnackbar: jest.Mock,
+  zcashMeCheck = true,
 ) => {
   appState = inputs;
   const state = { ...defaultAppContextLoaded };
@@ -168,6 +169,7 @@ const sendUi = (
   state.sendPermitNow = () => sendPermit(appState);
   state.sendTransaction = sendTransaction;
   state.setAddressBook = setAddressBook;
+  state.zcashMeCheck = zcashMeCheck;
   return (
     <ContextAppLoadedProvider value={state}>
       <Send {...makeDrawerProps()} />
@@ -296,6 +298,22 @@ describe('Send ZNS name check', () => {
       signal: expect.any(AbortSignal),
     });
     expect(params.zcashMe).toEqual({ kind: 'verified', profile });
+  });
+
+  test('Tests that Zcash.me gets no request and the review gets no note when the user turned the check off', async () => {
+    mockRecheck.mockResolvedValue({
+      kind: 'current',
+      alias: 'pepe.zec',
+      address: sendPageState.toaddr.to,
+    });
+    const view = render(sendUi(online, jest.fn(), jest.fn(), false));
+    layoutSend();
+    await openConfirmScreen(view);
+    const [, params] = navigate.mock.calls.find(
+      ([route]) => route === Route.Confirm,
+    );
+    expect(mockLookup).not.toHaveBeenCalled();
+    expect(params.zcashMe).toBeUndefined();
   });
 
   test('Tests that Zcash.me is never asked when the payment has no ZNS name', async () => {

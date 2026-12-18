@@ -20,12 +20,13 @@ import CheckName from '@screens/Receive/components/CheckName';
 import AddressCard from '@screens/Receive/components/AddressCard';
 import { mockAddresses } from '../__mocks__/dataMocks/mockAddresses';
 
-const ui = () =>
+const ui = (zcashMeCheck = true) =>
   render(
     <ContextAppLoadedProvider
       value={{
         ...defaultAppContextLoaded,
         translate: (key: string): TranslateType => `${key}|{name}`,
+        zcashMeCheck,
       }}
     >
       <CheckName />
@@ -44,6 +45,23 @@ const typeAndRun = async (view: ReturnType<typeof ui>, name: string) => {
 beforeEach(() => jest.clearAllMocks());
 
 describe('CheckName', () => {
+  test('Tests that the sheet asks without Zcash.me and shows the ZNS line alone when the user turned the Zcash.me check off', async () => {
+    mockCheck.mockResolvedValue({
+      kind: 'checked',
+      username: 'alice',
+      zns: { kind: 'here' },
+      zcashMe: { kind: 'off' },
+    });
+    const view = ui(false);
+    await typeAndRun(view, 'alice');
+    expect(mockCheck).toHaveBeenCalledWith('alice', {
+      isMine: expect.any(Function),
+      zcashMe: false,
+    });
+    expect(view.getAllByTestId('receive.checkname-here')).toHaveLength(1);
+    expect(view.queryByText(/checkname-zcashme/)).toBeNull();
+  });
+
   test('Tests that the sheet shows one line per registry when both point to this wallet. The Zcash.me line names the verified profile.', async () => {
     mockCheck.mockResolvedValue({
       kind: 'checked',
@@ -55,6 +73,7 @@ describe('CheckName', () => {
     await typeAndRun(view, 'alice');
     expect(mockCheck).toHaveBeenCalledWith('alice', {
       isMine: expect.any(Function),
+      zcashMe: true,
     });
     expect(view.getAllByTestId('receive.checkname-here')).toHaveLength(2);
     expect(

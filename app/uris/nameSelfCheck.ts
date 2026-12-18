@@ -18,7 +18,8 @@ export type ZcashMeAnswer =
   | { kind: 'here'; verified: boolean }
   | { kind: 'elsewhere' }
   | { kind: 'not-found' }
-  | { kind: 'no-answer' };
+  | { kind: 'no-answer' }
+  | { kind: 'off' };
 
 export type NameSelfCheck =
   | {
@@ -33,6 +34,8 @@ type Deps = {
   resolve: (alias: string) => Promise<ZnsResolution>;
   lookup: (username: string) => Promise<ZcashMeLookup>;
   isMine: (address: string) => Promise<boolean>;
+  /** The user lets Zingo ask Zcash.me. */
+  zcashMe: boolean;
 };
 
 /**
@@ -79,7 +82,7 @@ const zcashMeAnswer = async (
     : { kind: 'elsewhere' };
 };
 
-/** Asks ZNS and Zcash.me on mainnet where `text` points, and compares both with the wallet. */
+/** Asks ZNS, and Zcash.me when the user allows it, where `text` points on mainnet, and compares both with the wallet. */
 export const checkOwnName = async (
   text: string,
   {
@@ -87,6 +90,7 @@ export const checkOwnName = async (
       resolveZnsName(alias, ChainNameEnum.mainChainName, { fresh: true }),
     lookup = username => lookupZcashMe(username),
     isMine,
+    zcashMe: zcashMeOn = true,
   }: Partial<Deps> & Pick<Deps, 'isMine'>,
 ): Promise<NameSelfCheck> => {
   const names = selfCheckNames(text);
@@ -98,7 +102,9 @@ export const checkOwnName = async (
     alias
       ? resolve(alias).then(found => znsAnswer(found, isMine))
       : Promise.resolve<ZnsAnswer>({ kind: 'not-found' }),
-    lookup(username).then(found => zcashMeAnswer(found, isMine)),
+    zcashMeOn
+      ? lookup(username).then(found => zcashMeAnswer(found, isMine))
+      : Promise.resolve<ZcashMeAnswer>({ kind: 'off' }),
   ]);
   return { kind: 'checked', username, zns, zcashMe };
 };

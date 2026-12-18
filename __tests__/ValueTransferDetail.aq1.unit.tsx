@@ -84,6 +84,13 @@ describe('ValueTransferDetail AQ1 badge', () => {
     expect(screen.queryByTestId(/valuetransferdetail\.aq1-/)).toBeNull();
   });
 
+  test('Tests that a screen reader reads the badge as one line with the entry, the campaign and the donor code', async () => {
+    await open({ ...RECEIVED, memos: [DONATION] });
+    expect(
+      screen.getByLabelText('history.aq1-donation: baspana-almaty, 7KQ2M9XD'),
+    ).toBeTruthy();
+  });
+
   test('Tests that a plain memo shows no badge', async () => {
     await open(RECEIVED);
     expect(screen.queryByTestId(/valuetransferdetail\.aq1-/)).toBeNull();

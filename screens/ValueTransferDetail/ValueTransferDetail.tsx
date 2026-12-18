@@ -392,6 +392,9 @@ const ValueTransferDetail: React.FunctionComponent<
       {aq1.kind !== 'none' && (
         <View
           testID={`valuetransferdetail.aq1-${aq1.kind}`}
+          accessible
+          accessibilityRole="text"
+          accessibilityLabel={`${t(`history.aq1-${aq1.kind}`)}: ${aq1Words(aq1).replace(' · ', ', ')}`}
           style={{
             flexDirection: 'row',
             alignItems: 'center',

@@ -7,11 +7,21 @@ import {
   zcashMeUsername,
 } from '@app/uris/zcashMeProfile';
 
-const answer = (status: number, body?: unknown) =>
+const raw = (
+  status: number,
+  text: string,
+  headers: Record<string, string> = {
+    'content-type': 'application/json; charset=utf-8',
+  },
+) =>
   jest.fn(async (_url: string, _init: { signal: AbortSignal }) => ({
     status,
-    json: async () => body,
+    headers: { get: (name: string) => headers[name.toLowerCase()] ?? null },
+    text: async () => text,
   }));
+
+const answer = (status: number, body?: unknown) =>
+  raw(status, JSON.stringify(body ?? null));
 
 const zcash = {
   username: 'zcash',
@@ -200,14 +210,21 @@ describe('lookupZcashMe abort', () => {
     let reply: (status: number) => void = () => {};
     const fetchImpl = jest.fn(
       (_url: string, init: { signal: AbortSignal }) =>
-        new Promise<{ status: number; json: () => Promise<unknown> }>(
-          (resolve, reject) => {
-            reply = status => resolve({ status, json: async () => zcash });
-            init.signal.addEventListener('abort', () =>
-              reject(new Error('aborted')),
-            );
-          },
-        ),
+        new Promise<{
+          status: number;
+          headers: { get: (name: string) => string | null };
+          text: () => Promise<string>;
+        }>((resolve, reject) => {
+          reply = status =>
+            resolve({
+              status,
+              headers: { get: () => 'application/json' },
+              text: async () => JSON.stringify(zcash),
+            });
+          init.signal.addEventListener('abort', () =>
+            reject(new Error('aborted')),
+          );
+        }),
     );
     return { fetchImpl, reply: (status: number) => reply(status) };
   };
@@ -340,5 +357,90 @@ describe('zcashMeCheckFor', () => {
       kind: 'unchecked',
       name: 'zcash',
     });
+  });
+});
+
+describe('lookupZcashMe hostile answers', () => {
+  const asked = (fetchImpl: ReturnType<typeof raw>) =>
+    lookupZcashMe('zcash', { fetchImpl });
+
+  test('Tests that an answer with another content type reads as no answer. HTML, plain text and a missing header are all refused.', async () => {
+    for (const type of ['text/html', 'text/plain', 'application/jsonp']) {
+      clearZcashMeCache();
+      await expect(
+        asked(raw(200, JSON.stringify(zcash), { 'content-type': type })),
+      ).resolves.toEqual({ kind: 'network' });
+    }
+    clearZcashMeCache();
+    await expect(asked(raw(200, JSON.stringify(zcash), {}))).resolves.toEqual({
+      kind: 'network',
+    });
+  });
+
+  test('Tests that a body over 64 KB reads as no answer, by its length and by its declared length', async () => {
+    const big = JSON.stringify({ ...zcash, bio: 'x'.repeat(70 * 1024) });
+    await expect(asked(raw(200, big))).resolves.toEqual({ kind: 'network' });
+    clearZcashMeCache();
+    const declared = raw(200, JSON.stringify(zcash), {
+      'content-type': 'application/json',
+      'content-length': String(1024 * 1024),
+    });
+    await expect(asked(declared)).resolves.toEqual({ kind: 'network' });
+  });
+
+  test('Tests that a body that is not JSON reads as no answer', async () => {
+    await expect(asked(raw(200, '<html>'))).resolves.toEqual({
+      kind: 'network',
+    });
+  });
+
+  test('Tests that bidi overrides, isolates and control characters leave every shown field. A display name that reverses the text of the review loses its override.', async () => {
+    const profile = profileOf(
+      await asked(
+        answer(200, {
+          ...zcash,
+          display_name: '\u202eecilA\u202c\u2066 Bob\u2069\u0007\n',
+          links: [
+            {
+              platform: 'X\u200f',
+              label: 'Path\u202dMunger\u0000',
+              url: 'https://x.com/PathMunger',
+            },
+          ],
+        }),
+      ),
+    );
+    expect(profile.displayName).toBe('ecilA Bob');
+    expect(profile.links).toEqual([
+      { platform: 'X', label: 'PathMunger', url: 'https://x.com/PathMunger' },
+    ]);
+  });
+
+  test('Tests that a link whose address holds a bidi character is dropped', async () => {
+    const profile = profileOf(
+      await asked(
+        answer(200, {
+          ...zcash,
+          links: [
+            { platform: 'Web', url: 'https://evil.example/\u202egnp.exe' },
+          ],
+        }),
+      ),
+    );
+    expect(profile.links).toEqual([]);
+  });
+
+  test('Tests that the display name is cut to 64 characters and the username is the name that was asked', async () => {
+    const profile = profileOf(
+      await asked(
+        answer(200, {
+          ...zcash,
+          username: 'someone-else',
+          display_name: 'A'.repeat(500),
+        }),
+      ),
+    );
+    expect(profile.displayName).toBe('A'.repeat(64));
+    expect(profile.username).toBe('zcash');
   });
 });

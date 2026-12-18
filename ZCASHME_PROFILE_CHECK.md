@@ -49,6 +49,12 @@ AQ1|<slug>|PROP|P<id>|<sha256 hex>                        proposal anchor
 
 When the typed memo starts with `AQ1|`, the review parses the memo that goes on chain. A memo the ledger reads as foreign gets a muted caption under the details. A memo that only the reply-to address breaks (a vote or an anchor, where the address lands in the last field) gets its own caption. The send button keeps its state. The 72 test vectors were produced by `core/memo.py` itself, from the AQ1 draft vectors and extra edge cases (the 512-byte limit, Unicode look-alikes, Python whitespace rules, the reply-to suffix).
 
+### AQ1 memos in history
+
+History reads each memo of a transfer with the same parser. A received donation or vote and a sent spend or anchor get a tag in the payment detail with the entry (Donation, Vote, Spend, Anchor), the campaign slug, and then the donor code or the proposal. The History row names the entry and the slug before the date, for example "Donation · baspana-almaty · Dec 3". The direction follows the ledger. The fund counts donations and votes when they arrive and spends and anchors when they leave. A sent donation or a received spend keeps its plain memo and gets no tag.
+
+After a send whose memo is a donation or a vote, the sending screen shows the donor code with a copy action once the transaction exists. One line under it says that the fund's audit page lists the donation or the vote under this code. The code comes from the memo that went on chain, with the reply-to address. A vote that the reply-to address broke shows no code. Storybook holds the state as *LoadedApp/ComputingTx* (DonationInMempool).
+
 ### Address pinning
 
 Zingo pins the address of a ZNS name on first use. After a sent payment to a name whose Zcash.me profile held the payment address (verified or listed), the wallet keeps the first 32 hex digits of the SHA-256 of that address under the bare name. The pins live in the app's key-value store under `zns:pins:<wallet id>`, hold fingerprints only, and leave with the wallet.
@@ -88,7 +94,7 @@ The response fields were checked against the live API on 2026-12-18 (`/api/looku
 ## Tests
 
 ```
-npx jest                       # 349 suites, 2578 tests
+npx jest                       # 353 suites, 2602 tests
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -106,6 +112,8 @@ New tests:
 - `__tests__/walletLocalData.unit.test.ts`: the pins and the send records leave with the wallet.
 - `__tests__/nameSelfCheck.unit.test.ts`: the name rule, each registry here, elsewhere, not found and without an answer, and no request for an unsafe name.
 - `__tests__/CheckName.unit.tsx`: the sheet lines, the field error, the reset on a new name, the mainnet-only entry on the address card.
+- `__tests__/aq1Memo.unit.test.ts` (direction), `__tests__/History.aq1Row.unit.test.ts`, `__tests__/ValueTransferDetail.aq1.unit.tsx`: the entry in each direction, the row line, the tag in the payment detail, and the plain memo in the wrong direction.
+- `__tests__/sendSubject.donor.unit.test.ts`, `__tests__/Computing.donor.unit.tsx`: the donor code from the memo on chain, the vote that the reply-to address breaks, the code with its copy action after the send, and no code before it or after a failure.
 - `__tests__/zcashMeSent.unit.test.ts`, `__tests__/Send.znsCheck.unit.tsx` (records), `__tests__/ValueTransferDetail.zcashMe.unit.tsx`: the record per txid, the 200 cap, damaged stored values, the write after a sent payment, and the line in the payment detail.
 
 ## Design notes

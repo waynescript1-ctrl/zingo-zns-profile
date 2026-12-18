@@ -1,9 +1,8 @@
 /**
  * ZNS resolution for the Send recipient field.
  *
- * The SDK itself is the auto-mock in `__mocks__/zcashname-sdk.js` (its real
- * CommonJS build cannot load under jest), so `resolveName` is steered per
- * test through the prototype.
+ * The SDK is the auto-mock in `__mocks__/zcashname-sdk.js`. Each test steers
+ * `listAllRegistrations` through the prototype.
  */
 import { ZNS } from 'zcashname-sdk';
 import { ChainNameEnum } from '@app/AppState';
@@ -50,61 +49,81 @@ describe('isZnsAlias', () => {
 });
 
 describe('resolveZnsName', () => {
+  const registry = (count: number, from = 0) =>
+    Array.from({ length: count }, (_, i) => ({
+      name: `name${from + i}`,
+      address: `u1name${from + i}`,
+    })) as never;
+
+  const listing = (registrations: unknown) =>
+    jest
+      .spyOn(ZNS.prototype, 'listAllRegistrations')
+      .mockResolvedValue(registrations as never);
+
   afterEach(() => {
     jest.restoreAllMocks();
+    jest.useRealTimers();
     clearZnsCache();
   });
 
-  it('answers the address a registered name points at', async () => {
-    jest
-      .spyOn(ZNS.prototype, 'resolveName')
-      .mockResolvedValue({ address: UA } as never);
+  it('Tests that the address of a registered name is answered when the registry holds it', async () => {
+    listing([{ name: 'alice', address: UA }]);
 
     await expect(
       resolveZnsName('alice.zcash', ChainNameEnum.mainChainName),
     ).resolves.toEqual({ ok: true, address: UA });
   });
 
-  it('strips the suffix before asking the indexer', async () => {
-    const resolveName = jest
-      .spyOn(ZNS.prototype, 'resolveName')
-      .mockResolvedValue({ address: UA } as never);
+  it('Tests that the name is found when it is typed in mixed case with spaces around it', async () => {
+    listing([{ name: 'alice', address: UA }]);
 
-    await resolveZnsName('  ALICE.zcash ', ChainNameEnum.mainChainName);
-
-    expect(resolveName).toHaveBeenCalledWith('alice');
+    await expect(
+      resolveZnsName('  ALICE.zcash ', ChainNameEnum.mainChainName),
+    ).resolves.toEqual({ ok: true, address: UA });
   });
 
-  // The suffix never reaches the indexer, so both forms are one lookup.
-  it('asks for the same name whichever suffix was written', async () => {
-    const resolveName = jest
-      .spyOn(ZNS.prototype, 'resolveName')
-      .mockResolvedValue({ address: UA } as never);
+  it('Tests that one registration is found when the name is written with either suffix', async () => {
+    listing([{ name: 'alice', address: UA }]);
 
-    await resolveZnsName('  ALICE.zec ', ChainNameEnum.mainChainName);
-
-    expect(resolveName).toHaveBeenCalledWith('alice');
+    await expect(
+      resolveZnsName('alice.zec', ChainNameEnum.mainChainName),
+    ).resolves.toEqual({ ok: true, address: UA });
+    await expect(
+      resolveZnsName('alice.zcash', ChainNameEnum.mainChainName),
+    ).resolves.toEqual({ ok: true, address: UA });
   });
 
-  it('reports an unregistered name as not-found', async () => {
-    jest.spyOn(ZNS.prototype, 'resolveName').mockResolvedValue(null as never);
+  it('Tests that the name never reaches the indexer when it is resolved. The registry is asked for by page only.', async () => {
+    const resolveName = jest.spyOn(ZNS.prototype, 'resolveName');
+    const list = listing([{ name: 'alice', address: UA }]);
+
+    await resolveZnsName('alice.zcash', ChainNameEnum.mainChainName);
+
+    expect(resolveName).not.toHaveBeenCalled();
+    expect(list).toHaveBeenCalledTimes(1);
+    expect(list).toHaveBeenCalledWith(500, 0);
+    expect(JSON.stringify(list.mock.calls)).not.toContain('alice');
+  });
+
+  it('Tests that an unregistered name is reported as not-found when the registry lacks it', async () => {
+    listing([{ name: 'alice', address: UA }]);
 
     await expect(
       resolveZnsName('nobody.zcash', ChainNameEnum.mainChainName),
     ).resolves.toEqual({ ok: false, reason: 'not-found' });
   });
 
-  it('reports a registration without an address as not-found', async () => {
-    jest.spyOn(ZNS.prototype, 'resolveName').mockResolvedValue({} as never);
+  it('Tests that a registration is reported as not-found when it has no address', async () => {
+    listing([{ name: 'alice' }]);
 
     await expect(
       resolveZnsName('alice.zcash', ChainNameEnum.mainChainName),
     ).resolves.toEqual({ ok: false, reason: 'not-found' });
   });
 
-  it('never throws when the indexer does', async () => {
+  it('Tests that a network failure comes back when the indexer throws', async () => {
     jest
-      .spyOn(ZNS.prototype, 'resolveName')
+      .spyOn(ZNS.prototype, 'listAllRegistrations')
       .mockRejectedValue(new Error('ECONNREFUSED'));
 
     await expect(
@@ -112,57 +131,136 @@ describe('resolveZnsName', () => {
     ).resolves.toEqual({ ok: false, reason: 'network' });
   });
 
-  it('does not reach the indexer on regtest, which has none', async () => {
-    const resolveName = jest.spyOn(ZNS.prototype, 'resolveName');
+  it('Tests that a network failure comes back when the download outlasts 5 s', async () => {
+    jest.useFakeTimers();
+    jest
+      .spyOn(ZNS.prototype, 'listAllRegistrations')
+      .mockReturnValue(new Promise(() => {}));
+
+    const lookup = resolveZnsName('alice.zcash', ChainNameEnum.mainChainName);
+    await jest.advanceTimersByTimeAsync(5000);
+
+    await expect(lookup).resolves.toEqual({ ok: false, reason: 'network' });
+  });
+
+  it('Tests that the indexer is left alone when the chain is regtest, which has no indexer', async () => {
+    const list = jest.spyOn(ZNS.prototype, 'listAllRegistrations');
 
     await expect(
       resolveZnsName('alice.zcash', ChainNameEnum.regtestChainName),
     ).resolves.toEqual({ ok: false, reason: 'unsupported-chain' });
-    expect(resolveName).not.toHaveBeenCalled();
+    expect(list).not.toHaveBeenCalled();
   });
 
-  it('does not reach the indexer for a name the protocol would refuse', async () => {
-    const resolveName = jest.spyOn(ZNS.prototype, 'resolveName');
+  it('Tests that the indexer is left alone when the protocol would refuse the name', async () => {
+    const list = jest.spyOn(ZNS.prototype, 'listAllRegistrations');
 
     await expect(
       resolveZnsName('al_ice.zcash', ChainNameEnum.mainChainName),
     ).resolves.toEqual({ ok: false, reason: 'not-found' });
+    expect(list).not.toHaveBeenCalled();
+  });
+
+  it('Tests that paging stops when a page comes back shorter than the page size', async () => {
+    const list = jest
+      .spyOn(ZNS.prototype, 'listAllRegistrations')
+      .mockResolvedValueOnce(registry(500))
+      .mockResolvedValueOnce(registry(500, 500))
+      .mockResolvedValueOnce(registry(3, 1000));
+
+    await expect(
+      resolveZnsName('name1002.zcash', ChainNameEnum.mainChainName),
+    ).resolves.toEqual({ ok: true, address: 'u1name1002' });
+    expect(list.mock.calls).toEqual([
+      [500, 0],
+      [500, 500],
+      [500, 1000],
+    ]);
+  });
+
+  it('Tests that a network failure comes back when the registry fills all 40 pages. The name stays on the device.', async () => {
+    const resolveName = jest.spyOn(ZNS.prototype, 'resolveName');
+    const list = listing(registry(500));
+
+    await expect(
+      resolveZnsName('name1.zcash', ChainNameEnum.mainChainName),
+    ).resolves.toEqual({ ok: false, reason: 'network' });
+    expect(list).toHaveBeenCalledTimes(40);
     expect(resolveName).not.toHaveBeenCalled();
   });
 
-  it('Tests that a found name is answered from the cache when it is asked again', async () => {
-    const resolveName = jest
-      .spyOn(ZNS.prototype, 'resolveName')
-      .mockResolvedValue({ address: UA } as never);
+  it('Tests that concurrent lookups share one download when they start together', async () => {
+    const list = listing([{ name: 'alice', address: UA }]);
+
+    const answers = await Promise.all([
+      resolveZnsName('alice.zcash', ChainNameEnum.mainChainName),
+      resolveZnsName('bob.zcash', ChainNameEnum.mainChainName),
+    ]);
+
+    expect(answers).toEqual([
+      { ok: true, address: UA },
+      { ok: false, reason: 'not-found' },
+    ]);
+    expect(list).toHaveBeenCalledTimes(1);
+  });
+
+  it('Tests that a name is answered from the cached registry when it is asked again', async () => {
+    const list = listing([{ name: 'alice', address: UA }]);
 
     await resolveZnsName('alice.zec', ChainNameEnum.mainChainName);
     await resolveZnsName('ALICE.zcash', ChainNameEnum.mainChainName);
+    await resolveZnsName('nobody.zcash', ChainNameEnum.mainChainName);
 
-    expect(resolveName).toHaveBeenCalledTimes(1);
+    expect(list).toHaveBeenCalledTimes(1);
   });
 
-  it('Tests that the indexer is asked again when the lookup is fresh', async () => {
-    const resolveName = jest
-      .spyOn(ZNS.prototype, 'resolveName')
-      .mockResolvedValue({ address: UA } as never);
+  it('Tests that the registry is downloaded again when the cache is five minutes old', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(0);
+    const list = listing([{ name: 'alice', address: UA }]);
 
     await resolveZnsName('alice.zec', ChainNameEnum.mainChainName);
-    await resolveZnsName('alice.zec', ChainNameEnum.mainChainName, {
-      fresh: true,
-    });
+    now.mockReturnValue(5 * 60 * 1000);
+    await resolveZnsName('alice.zec', ChainNameEnum.mainChainName);
 
-    expect(resolveName).toHaveBeenCalledTimes(2);
+    expect(list).toHaveBeenCalledTimes(2);
   });
 
-  it('Tests that a network failure is asked again on the next lookup', async () => {
-    const resolveName = jest
-      .spyOn(ZNS.prototype, 'resolveName')
-      .mockRejectedValue(new Error('ECONNREFUSED'));
+  it('Tests that each chain keeps its own registry when both are asked', async () => {
+    const list = listing([{ name: 'alice', address: UA }]);
 
     await resolveZnsName('alice.zec', ChainNameEnum.mainChainName);
+    await resolveZnsName('alice.zec', ChainNameEnum.testChainName);
+
+    expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it('Tests that the registry is downloaded again when the lookup is fresh. A change made a minute ago shows.', async () => {
+    const list = jest
+      .spyOn(ZNS.prototype, 'listAllRegistrations')
+      .mockResolvedValueOnce([{ name: 'alice', address: UA }] as never)
+      .mockResolvedValueOnce([{ name: 'alice', address: 'u1moved' }] as never);
+
     await resolveZnsName('alice.zec', ChainNameEnum.mainChainName);
 
-    expect(resolveName).toHaveBeenCalledTimes(2);
+    await expect(
+      resolveZnsName('alice.zec', ChainNameEnum.mainChainName, { fresh: true }),
+    ).resolves.toEqual({ ok: true, address: 'u1moved' });
+    expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it('Tests that a failed download is retried on the next lookup', async () => {
+    const list = jest
+      .spyOn(ZNS.prototype, 'listAllRegistrations')
+      .mockRejectedValueOnce(new Error('ECONNREFUSED'))
+      .mockResolvedValueOnce([{ name: 'alice', address: UA }] as never);
+
+    await expect(
+      resolveZnsName('alice.zec', ChainNameEnum.mainChainName),
+    ).resolves.toEqual({ ok: false, reason: 'network' });
+    await expect(
+      resolveZnsName('alice.zec', ChainNameEnum.mainChainName),
+    ).resolves.toEqual({ ok: true, address: UA });
+    expect(list).toHaveBeenCalledTimes(2);
   });
 });
 

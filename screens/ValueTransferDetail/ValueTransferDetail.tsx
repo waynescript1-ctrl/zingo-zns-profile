@@ -102,24 +102,29 @@ const ValueTransferDetail: React.FunctionComponent<
     !!addresses?.some(entry => entry.address === address);
   const aq1 = aq1BadgeOf(vt);
 
-  /** What Zcash.me said about the recipient when this payment went. */
-  const [zcashMe, setZcashMe] = useState<SentZcashMe | undefined>(undefined);
+  /** What Zcash.me said about the recipient of a sent payment, by its txid. */
+  const [record, setRecord] = useState<
+    { txid: string; zcashMe?: SentZcashMe } | undefined
+  >(undefined);
+  const { txid } = vt;
   useEffect(() => {
-    if (!sent || !vt.txid) {
+    if (!sent || !txid) {
       return;
     }
     let live = true;
-    readSentZcashMe(vt.txid)
+    readSentZcashMe(txid)
       .then(found => {
         if (live) {
-          setZcashMe(found);
+          setRecord({ txid, zcashMe: found });
         }
       })
       .catch(() => undefined);
     return () => {
       live = false;
     };
-  }, [sent, vt.txid]);
+  }, [sent, txid]);
+  const zcashMe =
+    sent && record?.txid === txid ? record.zcashMe : undefined;
 
   const close = () => {
     if (navigation.canGoBack()) {

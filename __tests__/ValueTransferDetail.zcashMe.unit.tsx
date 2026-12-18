@@ -12,37 +12,40 @@ import {
   defaultAppContextLoaded,
 } from '@app/context';
 import { Route } from '@app/AppState';
-import type { TranslateType } from '@app/AppState';
+import type { TranslateType, ValueTransferType } from '@app/AppState';
 import { mockInfo } from '../__mocks__/dataMocks/mockInfo';
 import { mockValueTransfers } from '../__mocks__/dataMocks/mockValueTransfers';
 import mockNavigation from '../__mocks__/dataMocks/mockNavigation';
 
-const open = async (i: number) => {
-  render(
-    <ContextAppLoadedProvider
-      value={{
-        ...defaultAppContextLoaded,
-        translate: (key: string): TranslateType => `${key}|{name}`,
-        info: mockInfo,
-        valueTransfers: mockValueTransfers,
+const detail = (vt: ValueTransferType) => (
+  <ContextAppLoadedProvider
+    value={{
+      ...defaultAppContextLoaded,
+      translate: (key: string): TranslateType => `${key}|{name}`,
+      info: mockInfo,
+      valueTransfers: mockValueTransfers,
+    }}
+  >
+    <ValueTransferDetail
+      navigation={mockNavigation}
+      route={{
+        key: 'Key-1',
+        name: Route.ValueTransferDetail,
+        params: {
+          index: 0,
+          vt,
+          valueTransfersSliced: mockValueTransfers,
+          totalLength: mockValueTransfers.length,
+        },
       }}
-    >
-      <ValueTransferDetail
-        navigation={mockNavigation}
-        route={{
-          key: 'Key-1',
-          name: Route.ValueTransferDetail,
-          params: {
-            index: i,
-            vt: mockValueTransfers[i],
-            valueTransfersSliced: mockValueTransfers,
-            totalLength: mockValueTransfers.length,
-          },
-        }}
-      />
-    </ContextAppLoadedProvider>,
-  );
+    />
+  </ContextAppLoadedProvider>
+);
+
+const open = async (i: number) => {
+  const view = render(detail(mockValueTransfers[i]));
   await act(async () => {});
+  return view;
 };
 
 beforeEach(() => jest.clearAllMocks());
@@ -72,5 +75,38 @@ describe('ValueTransferDetail Zcash.me line', () => {
   test('Tests that a received payment never reads the records', async () => {
     await open(3);
     expect(mockReadSent).not.toHaveBeenCalled();
+  });
+
+  test('Tests that the line of the previous payment goes when the detail shows another sent payment whose record is still loading', async () => {
+    mockReadSent.mockResolvedValueOnce({ kind: 'verified', username: 'alice' });
+    const view = await open(0);
+    mockReadSent.mockReturnValueOnce(new Promise(() => {}));
+    view.rerender(
+      detail({ ...mockValueTransfers[0], txid: 'other-sent-txid' }),
+    );
+    await act(async () => {});
+    expect(mockReadSent).toHaveBeenLastCalledWith('other-sent-txid');
+    expect(screen.queryByText(/history\.zcashme/)).toBeNull();
+  });
+
+  test('Tests that the line of the previous payment goes when the detail shows a received payment', async () => {
+    mockReadSent.mockResolvedValueOnce({ kind: 'verified', username: 'alice' });
+    const view = await open(0);
+    view.rerender(detail(mockValueTransfers[3]));
+    await act(async () => {});
+    expect(screen.queryByText(/history\.zcashme/)).toBeNull();
+  });
+
+  test('Tests that the detail shows the record of the new payment when it shows another sent payment', async () => {
+    mockReadSent.mockResolvedValueOnce({ kind: 'verified', username: 'alice' });
+    const view = await open(0);
+    mockReadSent.mockResolvedValueOnce({ kind: 'unchecked', username: 'bob' });
+    view.rerender(
+      detail({ ...mockValueTransfers[0], txid: 'other-sent-txid' }),
+    );
+    await act(async () => {});
+    expect(
+      screen.getByTestId('valuetransferdetail.zcashme-unchecked'),
+    ).toHaveTextContent('history.zcashme-unchecked|bob');
   });
 });

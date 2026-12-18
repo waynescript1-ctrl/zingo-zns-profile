@@ -617,6 +617,9 @@
     "zcashme-unchecked": "Zcash.me, {name} için zamanında yanıt vermedi.",
     "aq1-malformed": "Bu not AQ1 ile başlıyor ve AQ1 fon biçimine uymuyor. Fon bu notu saymaz.",
     "aq1-reply-to": "Yanıt adresi bu AQ1 notunu bozuyor. Fon bu notu yanıt adresi olmadan sayar.",
+    "donor-code": "Bağışçı kodu",
+    "donor-note-donation": "Fonun denetim sayfası bu bağışı bağışçı kodunuzla gösterir.",
+    "donor-note-vote": "Fonun denetim sayfası bu oyu bağışçı kodunuzla gösterir.",
     "zns-pin-changed-title": "{name} son ödemenizde başka bir adresi gösteriyordu",
     "zns-pin-changed": "Zingo bu adın adresini son ödemenizde, Zcash.me bu adresi gösterirken kaydetti. ZNS şimdi başka bir adres veriyor. Ödeme yukarıdaki ZNS adresine gider. Adın sahibinin değişip değişmediğini alıcıya sorun.",
     "confirm-nym-new": "Yeni adrese gönder",
@@ -1209,7 +1212,11 @@
     "zcashme-verified": "Zcash.me: gönderim anında doğrulanmış profil @{name}.",
     "zcashme-unverified": "Zcash.me: @{name} profili gönderim anında bu adresi gösteriyordu, doğrulanmamış.",
     "zcashme-other-address": "Zcash.me: @{name} profili gönderim anında başka bir adres gösteriyordu.",
-    "zcashme-unchecked": "Zcash.me gönderim anında @{name} için yanıt vermedi."
+    "zcashme-unchecked": "Zcash.me gönderim anında @{name} için yanıt vermedi.",
+    "aq1-donation": "Bağış",
+    "aq1-vote": "Oy",
+    "aq1-spend": "Harcama",
+    "aq1-anchor": "Çapa"
   },
   "walleterror": {
     "chain-title": "Bu cüzdan {net} ağında",

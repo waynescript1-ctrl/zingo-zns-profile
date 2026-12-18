@@ -41,6 +41,7 @@ import {
   GlobalConst,
   Route,
   BlockExplorerEnum,
+  ChainNameEnum,
 } from '@app/AppState';
 import { fetchWallet } from '@app/walletBackend';
 import { faceDownAvailable } from '@app/services/faceDown';
@@ -83,7 +84,13 @@ type Options = {
 };
 
 type SettingName =
-  'language' | 'currency' | 'privacy' | 'flip' | 'biometrics' | 'blockexplorer';
+  | 'language'
+  | 'currency'
+  | 'privacy'
+  | 'flip'
+  | 'zcashme'
+  | 'biometrics'
+  | 'blockexplorer';
 
 const fill = (text: string, values: Record<string, string>) =>
   Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
@@ -115,6 +122,9 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
     readOnly,
     setPrivacyOption,
     setFlipToHideOption,
+    zcashMeCheck: zcashMeCheckContext,
+    setZcashMeCheckOption,
+    server,
     setBackgroundError,
     zingolibVersion,
     lastError,
@@ -150,6 +160,8 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
   const [currency, setCurrency] = useState<FiatCode>(currencyContext);
   const [privacy, setPrivacy] = useState<boolean>(privacySettingContext);
   const [flipToHide, setFlipToHide] = useState<boolean>(flipToHideContext);
+  const [zcashMeCheck, setZcashMeCheck] =
+    useState<boolean>(zcashMeCheckContext);
   const [flipAvailable, setFlipAvailable] = useState<boolean>(false);
   const [biometrics, setBiometrics] = useState<boolean>(biometricsContext);
   const [blockExplorer, setBlockExplorer] =
@@ -255,6 +267,7 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       currencyContext === currency &&
       privacySettingContext === privacy &&
       flipToHideContext === flipToHide &&
+      zcashMeCheckContext === zcashMeCheck &&
       biometricsContext === biometrics &&
       blockExplorerContext === blockExplorer
     ) {
@@ -271,6 +284,8 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
     privacySettingContext,
     flipToHide,
     flipToHideContext,
+    zcashMeCheck,
+    zcashMeCheckContext,
     blockExplorer,
     blockExplorerContext,
     biometrics,
@@ -294,6 +309,7 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       ['currency', currencyContext !== currency],
       ['privacy', privacySettingContext !== privacy],
       ['flip', flipToHideContext !== flipToHide],
+      ['zcashme', zcashMeCheckContext !== zcashMeCheck],
       ['biometrics', biometricsContext !== biometrics],
       ['blockexplorer', blockExplorerContext !== blockExplorer],
     ] as const
@@ -373,6 +389,9 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       }
       if (flipToHideContext !== flipToHide) {
         await setFlipToHideOption(flipToHide);
+      }
+      if (zcashMeCheckContext !== zcashMeCheck) {
+        await setZcashMeCheckOption(zcashMeCheck);
       }
       if (biometricsContext !== biometrics) {
         await setBiometricsOption(biometrics);
@@ -673,6 +692,36 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
                     onValueChange={next => setFlipToHide(next)}
                     accessibilityLabel={
                       translate('settings.flip-to-hide-title') as string
+                    }
+                  />
+                </View>
+              )}
+
+              {server.chainName === ChainNameEnum.mainChainName && (
+                <View style={rowStyle(false)}>
+                  <View style={{ flex: 1 }}>
+                    <InfoTooltip
+                      testID="settings.zcashme-info"
+                      label={translate('settings.zcashme-title') as string}
+                      text={translate('settings.zcashme-hint') as string}
+                      open={openInfoSection === 'zcashme'}
+                      onToggle={open =>
+                        setOpenInfoSection(open ? 'zcashme' : null)
+                      }
+                      alignStart
+                    >
+                      <Text variant="bodyStrong">
+                        {translate('settings.zcashme-title') as string}
+                      </Text>
+                    </InfoTooltip>
+                  </View>
+                  <Switch
+                    testID="settings.zcashme"
+                    value={zcashMeCheck}
+                    disabled={disabled}
+                    onValueChange={next => setZcashMeCheck(next)}
+                    accessibilityLabel={
+                      translate('settings.zcashme-title') as string
                     }
                   />
                 </View>

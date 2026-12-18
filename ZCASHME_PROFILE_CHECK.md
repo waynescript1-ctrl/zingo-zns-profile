@@ -28,28 +28,51 @@ A name with no Zcash.me profile shows nothing. The payment itself is unchanged: 
 - `screens/Confirm/components/ZcashMeNote.tsx`: renders the note with the existing `Banner` and `Text` components.
 - Copy in `en`, `ru`, `es`, `pt`, `tr`.
 
+### Cache, name normalization and abort
+
+`lookupZcashMe` keeps each answer in memory for ten minutes, keyed by the normalized username. Two lookups of one name on the way to the review, overlapping ones included, send one request. A profile and a missing name are cached. A failed or aborted lookup is dropped, and the next one asks again. The cache lives in the JS heap and is never written to disk.
+
+`zcashMeUsername` normalizes the name before the lookup. It trims the text, drops a trailing `.zcash` or `.zec` (the suffixes the ZNS resolver accepts), checks the rest against `^[A-Za-z0-9_-]{1,62}$` and only then lower-cases it. `ALICE.zcash` and ` alice ` become `alice`. A Cyrillic `а`, a Kelvin sign `K` or a dotted capital `İ` fails the ASCII rule before lower-casing can turn it into a Latin letter, and the name stays on the device.
+
+`lookupZcashMe` takes an `AbortSignal`. Send opens one `AbortController` per review check, passes its signal to both lookups and reads it again after the ZNS recheck. Send aborts it when the screen unmounts and when the address field changes. An aborted check opens no review and sets no state after unmount. The shared request stops once no caller waits on it.
+
+### AQ1 memo hint
+
+`app/utils/aq1Memo.ts` reads a memo the way the Ashyq Qor fund ledger (`core/memo.py`) reads it:
+
+```
+AQ1|<slug>|<donor code>|<note>                            donation
+AQ1|<slug>|OUT|[P<id>|]<receipt>                          spend
+AQ1|<slug>|VOTE|P<id>|<donor code>|yes|no|<level>.<key>   vote
+AQ1|<slug>|PROP|P<id>|<sha256 hex>                        proposal anchor
+```
+
+When the typed memo starts with `AQ1|`, the review parses the memo that goes on chain. A memo the ledger reads as foreign gets a muted caption under the details. A memo that only the reply-to address breaks (a vote or an anchor, where the address lands in the last field) gets its own caption. The send button keeps its state. The 72 test vectors were produced by `core/memo.py` itself, from the AQ1 draft vectors and extra edge cases (the 512-byte limit, Unicode look-alikes, Python whitespace rules, the reply-to suffix).
+
 The response fields were checked against the live API on 2026-12-18 (`/api/lookup/zcash` → 200 with `address`, `address_verified`, `last_verified_at`, `links`; an unknown name → 404).
 
 ## Privacy and security
 
 - The request carries the bare username. The address, the amount and the memo stay on the device. The request goes over clearnet, the same trade-off Zingo already takes for the ZNS indexer, and it reveals to zcash.me that this IP is about to pay that name.
-- Only names matching `^[a-z0-9_-]{1,62}$` are sent. A name like `a/b` or `../x` never leaves the device.
+- Only names matching `^[A-Za-z0-9_-]{1,62}$` after trimming and the suffix drop are sent, in lower case. A name like `a/b`, `../x` or `\u212Aelvin` never leaves the device.
 - Profile links are shown as text and are not tappable. Only `https://` links are kept. The profile image URL is ignored, which avoids a second request to a third host.
 - Mainnet only. Zcash.me profiles hold mainnet addresses, so on testnet the comparison would always say "another address".
 
 ## Tests
 
 ```
-npx jest                       # 338 suites, 2412 tests pass
+npx jest                       # 340 suites, 2510 tests
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
 
 New tests:
 
-- `__tests__/zcashMeProfile.unit.test.ts`: the request URL, parsing, 404 / 500 / thrown fetch / malformed body, unsafe names never sent, link filtering, the verified flag, the four outcomes.
+- `__tests__/zcashMeProfile.unit.test.ts`: the request URL, parsing, 404 / 500 / thrown fetch / malformed body, unsafe names never sent, link filtering, the verified flag, the four outcomes, name normalization and look-alike rejection, the ten-minute cache, abort with one and with two callers.
 - `__tests__/Confirm.zcashMe.unit.tsx`: the review shows each note and shows nothing without a profile.
-- `__tests__/Send.znsCheck.unit.tsx`: the lookup runs for a ZNS payment on mainnet and is skipped without a name. The existing tests now stub the lookup.
+- `__tests__/Send.znsCheck.unit.tsx`: the lookup runs for a ZNS payment on mainnet and is skipped without a name. Unmounting Send during the lookup aborts it, and a recipient change during the ZNS recheck opens no review. The existing tests now stub the lookup.
+- `__tests__/aq1Memo.unit.test.ts`: 72 vectors from `core/memo.py`, and the malformed and reply-to hints.
+- `__tests__/Confirm.aq1Hint.unit.tsx`: the review shows each AQ1 hint, shows none for a well-formed or plain memo, and keeps the send button enabled.
 
 ## Limits
 

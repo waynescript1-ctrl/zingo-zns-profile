@@ -1205,7 +1205,11 @@
     "filter-memo": "Con memo",
     "filter-sub": "Muestra solo un tipo de movimiento.",
     "filter-apply": "Aplicar",
-    "filter-showing": "Mostrando"
+    "filter-showing": "Mostrando",
+    "zcashme-verified": "Zcash.me: perfil verificado @{name} al enviar.",
+    "zcashme-unverified": "Zcash.me: el perfil @{name} mostraba esta dirección al enviar, sin verificar.",
+    "zcashme-other-address": "Zcash.me: el perfil @{name} mostraba otra dirección al enviar.",
+    "zcashme-unchecked": "Zcash.me no respondió por @{name} al enviar."
   },
   "walleterror": {
     "chain-title": "Esta billetera es de {net}",

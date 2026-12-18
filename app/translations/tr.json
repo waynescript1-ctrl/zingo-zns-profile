@@ -1205,7 +1205,11 @@
     "filter-memo": "Notlu",
     "filter-sub": "Yalnızca bir tür işlemi göster.",
     "filter-apply": "Uygula",
-    "filter-showing": "Gösterilen:"
+    "filter-showing": "Gösterilen:",
+    "zcashme-verified": "Zcash.me: gönderim anında doğrulanmış profil @{name}.",
+    "zcashme-unverified": "Zcash.me: @{name} profili gönderim anında bu adresi gösteriyordu, doğrulanmamış.",
+    "zcashme-other-address": "Zcash.me: @{name} profili gönderim anında başka bir adres gösteriyordu.",
+    "zcashme-unchecked": "Zcash.me gönderim anında @{name} için yanıt vermedi."
   },
   "walleterror": {
     "chain-title": "Bu cüzdan {net} ağında",

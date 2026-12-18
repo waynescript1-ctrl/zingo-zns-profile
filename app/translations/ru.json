@@ -1205,7 +1205,11 @@
     "filter-memo": "С мемо",
     "filter-sub": "Показывать только один вид переводов.",
     "filter-apply": "Применить",
-    "filter-showing": "Показано:"
+    "filter-showing": "Показано:",
+    "zcashme-verified": "Zcash.me: подтверждённый профиль @{name} на момент отправки.",
+    "zcashme-unverified": "Zcash.me: профиль @{name} указывал этот адрес на момент отправки, без подтверждения.",
+    "zcashme-other-address": "Zcash.me: профиль @{name} указывал другой адрес на момент отправки.",
+    "zcashme-unchecked": "Zcash.me не ответил по @{name} на момент отправки."
   },
   "walleterror": {
     "chain-title": "Этот кошелёк в сети {net}",

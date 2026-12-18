@@ -1205,7 +1205,11 @@
     "filter-memo": "Com memo",
     "filter-sub": "Mostre só um tipo de transferência.",
     "filter-apply": "Aplicar",
-    "filter-showing": "Mostrando"
+    "filter-showing": "Mostrando",
+    "zcashme-verified": "Zcash.me: perfil verificado @{name} no envio.",
+    "zcashme-unverified": "Zcash.me: o perfil @{name} mostrava este endereço no envio, sem verificação.",
+    "zcashme-other-address": "Zcash.me: o perfil @{name} mostrava outro endereço no envio.",
+    "zcashme-unchecked": "O Zcash.me não respondeu por @{name} no envio."
   },
   "walleterror": {
     "chain-title": "Esta carteira é da {net}",

@@ -1205,7 +1205,11 @@
     "filter-memo": "With memo",
     "filter-sub": "Show only one kind of transfer.",
     "filter-apply": "Apply",
-    "filter-showing": "Showing"
+    "filter-showing": "Showing",
+    "zcashme-verified": "Zcash.me: verified profile @{name} at send time.",
+    "zcashme-unverified": "Zcash.me: profile @{name} listed this address at send time, unverified.",
+    "zcashme-other-address": "Zcash.me: profile @{name} listed another address at send time.",
+    "zcashme-unchecked": "Zcash.me did not answer for @{name} at send time."
   },
   "walleterror": {
     "chain-title": "This wallet is on {net}",

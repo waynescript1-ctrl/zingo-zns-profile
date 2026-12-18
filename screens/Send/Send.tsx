@@ -976,12 +976,13 @@ const Send: React.FunctionComponent<SendProps> = () => {
     // The MAX send travels the send-all path all the way: quoted and sent by
     // the same proposal, so the amount confirmed is the amount broadcast.
     const sendAllSend = isSendAllAmount(sendPageStatePar.toaddr.amount);
+    const paid = confirmedName.current;
+    const check = confirmedCheck.current;
     const settlement = await settleSend(() =>
       sendTransaction(sendPageStatePar, sendAllSend),
     );
 
     if (settlement.kind === 'sent') {
-      const paid = confirmedName.current;
       if (paid && pinsAfterPay(paid.zcashMe)) {
         pinZnsAddress(paid.name, sendPageStatePar.toaddr.to).catch(
           () => undefined,
@@ -991,7 +992,6 @@ const Send: React.FunctionComponent<SendProps> = () => {
       if (record) {
         recordSentZcashMe(settlement.txids, record).catch(() => undefined);
       }
-      const check = confirmedCheck.current;
       if (check.kind === 'changed') {
         setAddressBook(
           await AddressBookFileImpl.followZnsAlias(

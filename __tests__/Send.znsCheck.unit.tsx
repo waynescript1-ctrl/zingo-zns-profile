@@ -443,6 +443,41 @@ describe('Send ZNS name check', () => {
       await waitFor(() => expect(mockPin).toHaveBeenCalledWith('pepe', to));
     });
 
+    test('Tests that a sent payment pins and records the name it was confirmed for when another review opens during the send', async () => {
+      let settle: (receipt: unknown) => void = () => {};
+      const sendTransaction = jest.fn().mockReturnValue(
+        new Promise(resolve => {
+          settle = resolve;
+        }),
+      );
+      const view = render(sendUi(online, sendTransaction, jest.fn()));
+      layoutSend();
+      const confirm = await openConfirmScreen(view);
+      await confirm();
+      await waitFor(() => expect(sendTransaction).toHaveBeenCalled());
+      navigate.mockClear();
+      mockRecheck.mockResolvedValue({
+        kind: 'current',
+        alias: 'bob.zec',
+        address: to,
+      });
+      mockLookup.mockResolvedValue({
+        kind: 'profile',
+        profile: { ...profile, username: 'bob' },
+      });
+      await openConfirmScreen(view);
+      expect(reviewParams().zcashMe.profile.username).toBe('bob');
+      await act(async () => {
+        settle(sent);
+      });
+      await waitFor(() => expect(mockPin).toHaveBeenCalled());
+      expect(mockPin.mock.calls).toEqual([['pepe', to]]);
+      expect(mockRecordSent).toHaveBeenCalledWith(expect.any(Array), {
+        kind: 'verified',
+        username: 'pepe',
+      });
+    });
+
     test('Tests that the send completes when the pin cannot be written', async () => {
       mockPin.mockRejectedValue(new Error('storage'));
       const sendTransaction = jest.fn().mockResolvedValue(sent);

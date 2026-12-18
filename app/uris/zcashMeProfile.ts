@@ -12,7 +12,8 @@ const LOOKUP_URL = 'https://zcash.me/api/lookup/';
 const LOOKUP_TIMEOUT_MS = 5000;
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const MAX_LINKS = 4;
-const USERNAME = /^[a-z0-9_-]{1,62}$/;
+const USERNAME = /^[A-Za-z0-9_-]{1,62}$/;
+const ZNS_SUFFIX = /\.(?:zcash|zec)$/i;
 
 export type ZcashMeLink = { platform: string; label: string; url: string };
 
@@ -111,6 +112,15 @@ const ask = async (name: string, fetchImpl: Fetch): Promise<ZcashMeLookup> => {
   }
 };
 
+/**
+ * The Zcash.me username for a typed name or ZNS alias, or undefined when it
+ * holds a character outside ASCII letters, digits, `_` and `-`.
+ */
+export const zcashMeUsername = (text: string): string | undefined => {
+  const bare = text.trim().replace(ZNS_SUFFIX, '');
+  return USERNAME.test(bare) ? bare.toLowerCase() : undefined;
+};
+
 /** Profiles and missing names by username for ten minutes, held in memory. */
 const cache: Map<string, { lookup: Promise<ZcashMeLookup>; until: number }> =
   new Map();
@@ -123,8 +133,8 @@ export const lookupZcashMe = (
   username: string,
   fetchImpl: Fetch = fetch,
 ): Promise<ZcashMeLookup> => {
-  const name = username.trim().toLowerCase();
-  if (!USERNAME.test(name)) {
+  const name = zcashMeUsername(username);
+  if (!name) {
     return Promise.resolve({ kind: 'not-found' });
   }
   const hit = cache.get(name);

@@ -4,6 +4,7 @@ import {
   parseZcashMeProfile,
   zcashMeCheckFor,
   ZcashMeLookup,
+  zcashMeUsername,
 } from '@app/uris/zcashMeProfile';
 
 const answer = (status: number, body?: unknown) =>
@@ -83,14 +84,56 @@ describe('lookupZcashMe', () => {
     ).resolves.toEqual({ kind: 'network' });
   });
 
+  test('Tests that the lookup sends the bare username when it gets a ZNS alias', async () => {
+    const fetchImpl = answer(200, zcash);
+    await lookupZcashMe('ALICE.zcash', fetchImpl);
+    expect(fetchImpl.mock.calls[0][0]).toBe(
+      'https://zcash.me/api/lookup/alice',
+    );
+  });
+
   test('Tests that a name zcash.me cannot hold is never sent', async () => {
     const fetchImpl = answer(200, zcash);
-    for (const name of ['', 'a/b', '../x', 'name?x=1', 'a'.repeat(63)]) {
+    for (const name of [
+      '',
+      'a/b',
+      '../x',
+      'name?x=1',
+      'a'.repeat(63),
+      '\u212Aelvin',
+    ]) {
       await expect(lookupZcashMe(name, fetchImpl)).resolves.toEqual({
         kind: 'not-found',
       });
     }
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});
+
+describe('zcashMeUsername', () => {
+  test('Tests that the username is the trimmed lower-case name without the ZNS suffix', () => {
+    expect(zcashMeUsername('ALICE.zcash')).toBe('alice');
+    expect(zcashMeUsername(' alice ')).toBe('alice');
+    expect(zcashMeUsername('Alice.ZEC')).toBe('alice');
+    expect(zcashMeUsername('bob_the-builder')).toBe('bob_the-builder');
+  });
+
+  test('Tests that a name with a character outside ASCII is rejected. The Cyrillic a, the Kelvin sign and the dotted capital I look like ASCII letters or become them in lower case.', () => {
+    for (const name of [
+      '\u0430lice',
+      '\u212Aelvin',
+      '\u0130van',
+      'alice\u200b',
+      '\uff41lice',
+    ]) {
+      expect(zcashMeUsername(name)).toBeUndefined();
+    }
+  });
+
+  test('Tests that a name with a dot, a slash or no text left after the suffix is rejected', () => {
+    for (const name of ['.zcash', 'a.b', 'alice.zcash.zcash', 'a/b', '']) {
+      expect(zcashMeUsername(name)).toBeUndefined();
+    }
   });
 });
 

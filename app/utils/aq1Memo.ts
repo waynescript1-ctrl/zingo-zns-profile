@@ -256,3 +256,31 @@ export const aq1DonorOf = (
     ? entry
     : { kind: 'none' };
 };
+
+export type Aq1Tag =
+  Aq1Badge | { kind: 'own-donation' | 'own-vote'; slug: string; code: string };
+
+/**
+ * The AQ1 tag of one transfer: the entry the fund counts in its direction,
+ * else a donation or a vote that this wallet sent.
+ */
+export const aq1TagFor = (
+  memos: ReadonlyArray<string>,
+  direction: 'in' | 'out',
+): Aq1Tag => {
+  const counted = aq1BadgeFor(memos, direction);
+  if (counted.kind !== 'none' || direction === 'in') {
+    return counted;
+  }
+  for (const memo of memos) {
+    const donor = aq1DonorOf(memo);
+    if (donor.kind !== 'none') {
+      return {
+        kind: donor.kind === 'donation' ? 'own-donation' : 'own-vote',
+        slug: donor.slug,
+        code: donor.code,
+      };
+    }
+  }
+  return { kind: 'none' };
+};

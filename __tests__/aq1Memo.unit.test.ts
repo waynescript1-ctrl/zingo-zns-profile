@@ -2,6 +2,7 @@ import {
   aq1BadgeFor,
   aq1DonorOf,
   aq1HintFor,
+  aq1TagFor,
   parseAq1Memo,
 } from '@app/utils/aq1Memo';
 import vectors from '../__mocks__/dataMocks/aq1MemoVectors.json';
@@ -175,5 +176,31 @@ describe('aq1DonorOf', () => {
     for (const memo of [spend, anchor, vote + replyTo, 'hello', '']) {
       expect(aq1DonorOf(memo)).toEqual({ kind: 'none' });
     }
+  });
+});
+
+describe('aq1TagFor', () => {
+  test('Tests that a sent donation or vote gets the own tag with the slug and the donor code', () => {
+    expect(aq1TagFor([donation + replyTo], 'out')).toEqual({
+      kind: 'own-donation',
+      slug: 'baspana-almaty',
+      code: '7KQ2M9XD',
+    });
+    expect(aq1TagFor([vote], 'out')).toEqual({
+      kind: 'own-vote',
+      slug: 'baspana-almaty',
+      code: '05VA0QHP',
+    });
+  });
+
+  test('Tests that the counted entry wins over the own tag. A received donation stays a donation, a sent spend stays a spend.', () => {
+    expect(aq1TagFor([donation], 'in').kind).toBe('donation');
+    expect(aq1TagFor([donation, spend], 'out').kind).toBe('spend');
+  });
+
+  test('Tests that a received spend, a plain memo and a vote broken by the reply-to address get no tag', () => {
+    expect(aq1TagFor([spend], 'in')).toEqual({ kind: 'none' });
+    expect(aq1TagFor(['thanks'], 'out')).toEqual({ kind: 'none' });
+    expect(aq1TagFor([vote + replyTo], 'out')).toEqual({ kind: 'none' });
   });
 });

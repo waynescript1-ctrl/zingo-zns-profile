@@ -2,6 +2,10 @@
 
 Status: **implemented and unit-tested**, not yet run on a device. Details, screenshots, privacy notes and limits: [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md).
 
+![One memo format, one name client, three wallets: the donor pays from the Unstoppable fork with an AQ1 memo, a payer in Zingo pays a ZNS name after a Zcash.me profile check, the Ashyq Qor fund counts the gift by its public viewing key, and anyone audits with a watch-only wallet](docs/zcashme-check/pipeline.png)
+
+This branch is one of three parts that share one memo format (`AQ1`) and one ZNS client: the [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor) fund, the [Unstoppable fork](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan), and this Zingo branch.
+
 ## Goal
 When a user sends to a Zcash name (for example `alice.zec`), show the recipient's public profile and verification status before the payment is confirmed, using the ZNS resolver and the Zcash.me profile API. If the name does not resolve, or the profile cannot be verified, say so plainly and let the user decide.
 
@@ -22,3 +26,9 @@ When a user sends to a Zcash name (for example `alice.zec`), show the recipient'
 One author (Begzat Amangeldi). Code is written with an AI coding assistant (Claude Code) under the author's direction; commits from a second computer are signed "Wayne (laptop)".
 
 Upstream: https://github.com/zingolabs/zingo-mobile (MIT). This repository is an independent fork for a hackathon entry and is not endorsed by Zingo Labs.
+
+A second, separate branch, `zns-private-lookup`, resolves names against the downloaded registry so the typed name never reaches the indexer. It is not part of this change.
+
+---
+
+<sub><i>«Адамшылықтың алды — махаббат, ғадаләт, сезім.»<br>The foremost of humanity is love, justice, feeling. (Abai, Qara sözder, Word 45; translation ours)</i></sub>

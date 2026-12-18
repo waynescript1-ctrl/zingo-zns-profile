@@ -27,7 +27,8 @@ export type NameLookup =
   | { kind: 'loading'; name: string }
   | { kind: 'found'; name: string; address: string }
   | { kind: 'missing'; name: string }
-  | { kind: 'failed'; name: string };
+  | { kind: 'failed'; name: string }
+  | { kind: 'lookalike' };
 
 /** The catalog key naming a Zcash address kind, from its prefix. */
 export const kindKey = (address: string): string =>
@@ -256,6 +257,17 @@ export default function RecipientField({
           subtitle={t(
             lookup.kind === 'missing' ? 'send.name-nobody' : 'send.name-failed',
           )}
+        />,
+      );
+    } else if (lookup.kind === 'lookalike') {
+      rows.push(
+        <ListRow
+          key="name"
+          testID="send.result.name-lookalike"
+          divider={rows.length > 0}
+          leading={searchAvatar}
+          title={t('send.name-lookalike-title')}
+          subtitle={t('send.name-lookalike')}
         />,
       );
     } else if (lookup.kind === 'found') {

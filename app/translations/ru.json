@@ -596,6 +596,8 @@
     "name-failed": "Сейчас не удалось найти имя. Попробуйте чуть позже.",
     "name-your-contact": "Ваш контакт {name}",
     "name-not-contact": "Нет в ваших контактах",
+    "name-lookalike-title": "Буквы другого алфавита",
+    "name-lookalike": "Имена ZNS состоят только из букв a–z и цифр 0–9. Наберите имя латиницей.",
     "available": "Доступно",
     "fee-line": "Комиссия {fee}",
     "switch-unit-acc": "Переключить {currency} и {fiat}",

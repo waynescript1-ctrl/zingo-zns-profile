@@ -596,6 +596,8 @@
     "name-failed": "Ad şu anda aranamadı. Birazdan tekrar deneyin.",
     "name-your-contact": "Kişiniz {name}",
     "name-not-contact": "Kişilerinizde yok",
+    "name-lookalike-title": "Başka bir alfabeden harfler",
+    "name-lookalike": "ZNS adları yalnızca a–z harflerini ve 0–9 rakamlarını kullanır. Adı Latin harfleriyle yeniden yazın.",
     "available": "Kullanılabilir",
     "fee-line": "Ücret {fee}",
     "switch-unit-acc": "{currency} ve {fiat} arasında geç",

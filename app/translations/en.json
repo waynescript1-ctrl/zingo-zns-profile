@@ -596,6 +596,8 @@
     "name-failed": "Could not look the name up right now. Try again in a moment.",
     "name-your-contact": "Your contact {name}",
     "name-not-contact": "Not in your contacts",
+    "name-lookalike-title": "Letters from another alphabet",
+    "name-lookalike": "ZNS names use only the letters a–z and the digits 0–9. Type the name again in Latin letters.",
     "available": "Available",
     "fee-line": "Fee {fee}",
     "switch-unit-acc": "Switch between {currency} and {fiat}",

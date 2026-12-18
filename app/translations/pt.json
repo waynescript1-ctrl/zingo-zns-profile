@@ -596,6 +596,8 @@
     "name-failed": "Não foi possível procurar o nome agora. Tente de novo em instantes.",
     "name-your-contact": "Seu contato {name}",
     "name-not-contact": "Não está nos seus contatos",
+    "name-lookalike-title": "Letras de outro alfabeto",
+    "name-lookalike": "Os nomes ZNS usam só as letras a–z e os dígitos 0–9. Digite o nome de novo com letras latinas.",
     "available": "Disponível",
     "fee-line": "Taxa {fee}",
     "switch-unit-acc": "Alternar entre {currency} e {fiat}",

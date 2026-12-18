@@ -1,0 +1,173 @@
+const mockCheck = jest.fn();
+jest.mock('@app/uris/nameSelfCheck', () => ({
+  ...jest.requireActual('@app/uris/nameSelfCheck'),
+  checkOwnName: (...args: unknown[]) => mockCheck(...args),
+}));
+
+jest.mock('@app/RPCModule', () =>
+  require('../__mocks__/rpcModuleProxy').rpcModuleProxyMock(),
+);
+
+import 'react-native';
+import React from 'react';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import {
+  ContextAppLoadedProvider,
+  defaultAppContextLoaded,
+} from '@app/context';
+import type { TranslateType } from '@app/AppState';
+import CheckName from '@screens/Receive/components/CheckName';
+import AddressCard from '@screens/Receive/components/AddressCard';
+import { mockAddresses } from '../__mocks__/dataMocks/mockAddresses';
+
+const ui = () =>
+  render(
+    <ContextAppLoadedProvider
+      value={{
+        ...defaultAppContextLoaded,
+        translate: (key: string): TranslateType => `${key}|{name}`,
+      }}
+    >
+      <CheckName />
+    </ContextAppLoadedProvider>,
+  );
+
+const typeAndRun = async (view: ReturnType<typeof ui>, name: string) => {
+  await act(async () => {
+    fireEvent.changeText(view.getByTestId('receive.checkname-input'), name);
+  });
+  await act(async () => {
+    fireEvent.press(view.getByTestId('receive.checkname-run'));
+  });
+};
+
+beforeEach(() => jest.clearAllMocks());
+
+describe('CheckName', () => {
+  test('Tests that the sheet shows one line per registry when both point to this wallet. The Zcash.me line names the verified profile.', async () => {
+    mockCheck.mockResolvedValue({
+      kind: 'checked',
+      username: 'alice',
+      zns: { kind: 'here' },
+      zcashMe: { kind: 'here', verified: true },
+    });
+    const view = ui();
+    await typeAndRun(view, 'alice');
+    expect(mockCheck).toHaveBeenCalledWith('alice', {
+      isMine: expect.any(Function),
+    });
+    expect(view.getAllByTestId('receive.checkname-here')).toHaveLength(2);
+    expect(
+      view.getByText('receive.checkname-zns-here|alice.zcash'),
+    ).toBeTruthy();
+    expect(
+      view.getByText('receive.checkname-zcashme-here-verified|alice'),
+    ).toBeTruthy();
+  });
+
+  test('Tests that a registry pointing to another wallet reads as elsewhere and a missing one reads muted', async () => {
+    mockCheck.mockResolvedValue({
+      kind: 'checked',
+      username: 'alice',
+      zns: { kind: 'elsewhere' },
+      zcashMe: { kind: 'not-found' },
+    });
+    const view = ui();
+    await typeAndRun(view, 'alice.zcash');
+    expect(view.getByTestId('receive.checkname-elsewhere')).toBeTruthy();
+    expect(view.getByTestId('receive.checkname-muted')).toBeTruthy();
+    expect(
+      view.getByText('receive.checkname-zcashme-not-found|alice'),
+    ).toBeTruthy();
+  });
+
+  test('Tests that an unsafe name shows the field error and no registry line', async () => {
+    mockCheck.mockResolvedValue({
+      kind: 'error',
+      errorKey: 'receive.checkname-invalid',
+    });
+    const view = ui();
+    await typeAndRun(view, 'a/b');
+    expect(view.getByTestId('receive.checkname-input.error')).toBeTruthy();
+    expect(view.queryByTestId('receive.checkname-here')).toBeNull();
+  });
+
+  test('Tests that the lines go when the name changes', async () => {
+    mockCheck.mockResolvedValue({
+      kind: 'checked',
+      username: 'alice',
+      zns: { kind: 'here' },
+      zcashMe: { kind: 'elsewhere' },
+    });
+    const view = ui();
+    await typeAndRun(view, 'alice');
+    await act(async () => {
+      fireEvent.changeText(view.getByTestId('receive.checkname-input'), 'bob');
+    });
+    expect(view.queryByTestId('receive.checkname-here')).toBeNull();
+    expect(view.queryByTestId('receive.checkname-elsewhere')).toBeNull();
+  });
+
+  test('Tests that the check button stays disabled while the field is empty', () => {
+    const view = ui();
+    expect(view.getByTestId('receive.checkname-run')).toBeDisabled();
+  });
+
+  test('Tests that a check that ends after the sheet closed logs no error', async () => {
+    const errors = jest.spyOn(console, 'error').mockImplementation(() => {});
+    let finish: (check: unknown) => void = () => {};
+    mockCheck.mockReturnValue(
+      new Promise(resolve => {
+        finish = resolve;
+      }),
+    );
+    const view = ui();
+    await typeAndRun(view, 'alice');
+    view.unmount();
+    await act(async () => {
+      finish({
+        kind: 'checked',
+        username: 'alice',
+        zns: { kind: 'here' },
+        zcashMe: { kind: 'here', verified: true },
+      });
+    });
+    expect(mockCheck).toHaveBeenCalledTimes(1);
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
+describe('AddressCard check-name entry', () => {
+  const card = (onCheckName?: () => void) =>
+    render(
+      <ContextAppLoadedProvider
+        value={{
+          ...defaultAppContextLoaded,
+          translate: (key: string): TranslateType => key,
+        }}
+      >
+        <AddressCard
+          address={mockAddresses[0]}
+          tag=""
+          pinned={false}
+          onTogglePin={jest.fn()}
+          onCopy={jest.fn()}
+          onVerify={jest.fn()}
+          onAddTag={jest.fn()}
+          onCheckName={onCheckName}
+        />
+      </ContextAppLoadedProvider>,
+    );
+
+  test('Tests that the card offers Check my name and opens it when Receive passes the handler', () => {
+    const open = jest.fn();
+    const view = card(open);
+    fireEvent.press(view.getByTestId('receive.checkname'));
+    expect(open).toHaveBeenCalled();
+  });
+
+  test('Tests that the card hides Check my name when Receive passes no handler. Receive passes none off mainnet.', () => {
+    expect(card().queryByTestId('receive.checkname')).toBeNull();
+  });
+});

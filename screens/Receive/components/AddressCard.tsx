@@ -107,6 +107,8 @@ type AddressCardProps = {
   onCopy: () => void;
   onVerify: () => void;
   onAddTag: () => void;
+  /** Opens the check of the user's own ZNS and Zcash.me name, on mainnet. */
+  onCheckName?: () => void;
 };
 
 /**
@@ -124,6 +126,7 @@ export default function AddressCard({
   onCopy,
   onVerify,
   onAddTag,
+  onCheckName,
 }: AddressCardProps) {
   const { translate } = useContext(ContextAppLoaded);
   const { colors } = useTheme();
@@ -253,6 +256,14 @@ export default function AddressCard({
           />
         </View>
       </View>
+      {onCheckName && (
+        <Button
+          testID="receive.checkname"
+          variant="quiet"
+          title={t('receive.checkname')}
+          onPress={onCheckName}
+        />
+      )}
       {transparent && (
         <Banner tone="warning" title={t('receive.transparent-public')} />
       )}

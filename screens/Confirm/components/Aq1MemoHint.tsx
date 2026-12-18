@@ -16,6 +16,7 @@ const Aq1MemoHint = ({ hint }: Props) => {
   return (
     <Text
       testID={`send.confirm.aq1-${hint}`}
+      accessibilityRole="alert"
       variant="caption"
       tone="muted"
       style={styles.hint}

@@ -372,6 +372,7 @@ const ComputingTxContent: React.FunctionComponent<ComputingTxContentProps> = ({
                     label: t('send.donor-code'),
                     value: donor.code,
                     copy: donor.code,
+                    copyLabel: t('send.donor-code-copy'),
                     testID: 'computing.donor-code',
                   },
                 ]}

@@ -1,0 +1,80 @@
+import 'react-native';
+import React from 'react';
+import { render, screen } from '@testing-library/react-native';
+import {
+  ContextAppLoadedProvider,
+  defaultAppContextLoaded,
+} from '@app/context';
+import type { TranslateType } from '@app/AppState';
+import ZcashMeNote from '@screens/Confirm/components/ZcashMeNote';
+import ZnsPinNote from '@screens/Confirm/components/ZnsPinNote';
+import Aq1MemoHint from '@screens/Confirm/components/Aq1MemoHint';
+
+const words: Record<string, string> = {
+  'send.zcashme-verified-title': 'Zcash.me: {who} verified this address',
+  'send.zcashme-verified': 'The profile holds the address.',
+  'send.zcashme-other-address-title': 'Zcash.me: {who} lists another address',
+  'send.zcashme-other-address': 'Two registries.',
+  'send.zns-pin-changed-title': '{name} pointed to another address',
+  'send.zns-pin-changed': 'ZNS now gives another address.',
+  'send.aq1-malformed': 'The fund will not count this memo.',
+};
+
+const ui = (children: React.ReactNode) =>
+  render(
+    <ContextAppLoadedProvider
+      value={{
+        ...defaultAppContextLoaded,
+        translate: (key: string): TranslateType => words[key] ?? key,
+      }}
+    >
+      {children}
+    </ContextAppLoadedProvider>,
+  );
+
+const profile = {
+  username: 'alice',
+  displayName: 'Alice',
+  address: 'u1pay',
+  addressVerified: true,
+  links: [],
+};
+
+describe('Review notes for screen readers', () => {
+  test('Tests that a screen reader reads the verified Zcash.me note as one summary with its title and body', () => {
+    ui(<ZcashMeNote check={{ kind: 'verified', profile }} />);
+    expect(
+      screen.getByRole('summary', {
+        name: 'Zcash.me: Alice (@alice) verified this address. The profile holds the address.',
+      }),
+    ).toBeTruthy();
+  });
+
+  test('Tests that a screen reader reads the other-address Zcash.me note as an alert', () => {
+    ui(<ZcashMeNote check={{ kind: 'other-address', profile }} />);
+    expect(
+      screen.getByRole('alert', {
+        name: 'Zcash.me: Alice (@alice) lists another address. Two registries.',
+      }),
+    ).toBeTruthy();
+  });
+
+  test('Tests that a screen reader reads the pin warning as an alert with its title and body', () => {
+    ui(
+      <ZnsPinNote check={{ kind: 'changed', name: 'pepe' }} alias="pepe.zec" />,
+    );
+    expect(
+      screen.getByLabelText(
+        'pepe.zec pointed to another address. ZNS now gives another address.',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByRole('alert')).toBeTruthy();
+  });
+
+  test('Tests that a screen reader reads the malformed AQ1 hint as an alert', () => {
+    ui(<Aq1MemoHint hint="malformed" />);
+    expect(
+      screen.getByRole('alert', { name: 'The fund will not count this memo.' }),
+    ).toBeTruthy();
+  });
+});

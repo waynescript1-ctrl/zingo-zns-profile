@@ -68,7 +68,7 @@ describe('Computing donor code', () => {
 
   test('Tests that the copy action puts the donor code on the clipboard', () => {
     computing({ phase: 'created', txids: ['abc'], subject });
-    fireEvent.press(screen.getByLabelText('swap.copy'));
+    fireEvent.press(screen.getByLabelText('send.donor-code-copy'));
     expect(Clipboard.setString).toHaveBeenCalledWith('7KQ2M9XD');
   });
 

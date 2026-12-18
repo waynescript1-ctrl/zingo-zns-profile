@@ -28,6 +28,7 @@ const ZcashMeNote = ({ check }: Props) => {
     return (
       <Text
         testID="send.confirm.zcashme-unchecked"
+        accessibilityRole="text"
         variant="caption"
         tone="muted"
         style={styles.unchecked}
@@ -38,22 +39,27 @@ const ZcashMeNote = ({ check }: Props) => {
   }
   const { profile } = check;
   const links = linksLine(profile);
+  const title = t(`send.zcashme-${check.kind}-title`).replace(
+    '{who}',
+    who(profile),
+  );
+  const body = links
+    ? `${t(`send.zcashme-${check.kind}`)}\n${links}`
+    : t(`send.zcashme-${check.kind}`);
   return (
     <View
       testID={`send.confirm.zcashme-${check.kind}`}
+      accessible
+      accessibilityRole={check.kind === 'other-address' ? 'alert' : 'summary'}
+      accessibilityLabel={`${title}. ${body}`}
       style={{ marginTop: space16 }}
     >
       <Banner
         tone={check.kind === 'other-address' ? 'warning' : 'info'}
         plain={check.kind !== 'other-address'}
-        title={t(`send.zcashme-${check.kind}-title`).replace(
-          '{who}',
-          who(profile),
-        )}
+        title={title}
       >
-        {links
-          ? `${t(`send.zcashme-${check.kind}`)}\n${links}`
-          : t(`send.zcashme-${check.kind}`)}
+        {body}
       </Banner>
     </View>
   );

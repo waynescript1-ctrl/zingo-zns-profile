@@ -14,16 +14,21 @@ const ZnsPinNote = ({ check, alias }: Props) => {
   if (check.kind !== 'changed') {
     return null;
   }
+  const title = t('send.zns-pin-changed-title').replace(
+    '{name}',
+    alias || check.name,
+  );
+  const body = t('send.zns-pin-changed');
   return (
-    <View testID="send.confirm.zns-pin-changed" style={{ marginTop: space16 }}>
-      <Banner
-        tone="warning"
-        title={t('send.zns-pin-changed-title').replace(
-          '{name}',
-          alias || check.name,
-        )}
-      >
-        {t('send.zns-pin-changed')}
+    <View
+      testID="send.confirm.zns-pin-changed"
+      accessible
+      accessibilityRole="alert"
+      accessibilityLabel={`${title}. ${body}`}
+      style={{ marginTop: space16 }}
+    >
+      <Banner tone="warning" title={title}>
+        {body}
       </Banner>
     </View>
   );

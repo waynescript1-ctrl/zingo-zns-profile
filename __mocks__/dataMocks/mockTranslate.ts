@@ -39,6 +39,10 @@ export const mockTranslate = (p: string) => {
         value: LanguageEnum.tr,
         text: 'text tr',
       },
+      {
+        value: LanguageEnum.kk,
+        text: 'text kk',
+      },
     ];
   } else if (p === 'settings.blockexplorers') {
     return [

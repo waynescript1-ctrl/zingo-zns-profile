@@ -59,9 +59,9 @@ import { hasUnconfirmedFunds } from '@app/wallet/classes';
 // Imported straight from the module rather than through the `uris` barrel, so
 // the ZNS SDK stays out of the module graph of everything else that barrel
 // serves (the wallet backend among them).
-import { isZnsAlias, resolveZnsName } from '@app/uris/resolveZnsName';
+import { resolveZnsName } from '@app/uris/resolveZnsName';
 import { recheckZnsContact, ZnsCheck } from '@app/uris/recheckZnsContact';
-import { znsName } from '@app/uris/znsName';
+import { parseTypedName, znsName } from '@app/uris/znsName';
 import {
   lookupZcashMe,
   zcashMeCheckFor,
@@ -134,8 +134,6 @@ const ZCASHME_PREFETCH_MS = 400;
 /** Text that starts like a Zcash address or URI, never a name. */
 const ADDRESS_LIKE =
   /^(u1|utest1|uregtest1|zs1|ztestsapling|zregtestsapling|t1|t3|tm|tex|zcash:)/i;
-/** A name the protocol allows, typed without its suffix. */
-const BARE_NAME = /^[a-z0-9]{1,62}$/;
 
 const Send: React.FunctionComponent<SendProps> = () => {
   const { edges, fades } = useScrollEdges({
@@ -239,16 +237,10 @@ const Send: React.FunctionComponent<SendProps> = () => {
   /** The memo field opens on "Add a memo", or by itself once it has text. */
   const [memoOpen, setMemoOpen] = useState<boolean>(false);
   /** A name typed in To, as the Zcash Name it would be: "maria" reads "maria.zec". */
-  const nameQuery = (() => {
-    const typed = addressText.trim().toLowerCase();
-    if (!typed || ADDRESS_LIKE.test(typed)) {
-      return '';
-    }
-    if (isZnsAlias(typed)) {
-      return typed;
-    }
-    return BARE_NAME.test(typed) ? `${typed}.zec` : '';
-  })();
+  const fieldName = parseTypedName(addressText);
+  const nameQuery = fieldName.kind === 'alias' ? fieldName.alias : '';
+  /** A name with letters outside a–z: the field flags it and asks no one. */
+  const lookalike = fieldName.kind === 'lookalike';
   const [containerH, setContainerH] = useState<number>(0);
 
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
@@ -709,6 +701,11 @@ const Send: React.FunctionComponent<SendProps> = () => {
   // under the field; it goes into the field only when the user picks it, so
   // nothing replaces what they are still typing.
   useEffect(() => {
+    if (lookalike) {
+      setValidAddress(0);
+      setNameLookup({ kind: 'lookalike' });
+      return;
+    }
     if (!nameQuery) {
       setNameLookup({ kind: 'none' });
       setZns(previous =>
@@ -738,7 +735,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
     };
     // addressText only matters through nameQuery, which it derives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nameQuery, server.chainName]);
+  }, [nameQuery, lookalike, server.chainName]);
 
   useEffect(() => {
     const getMemoEnabled = async (
@@ -775,7 +772,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
     let cancelled = false;
     if (addressText) {
       // A name is not an address: the lookup above owns what it shows.
-      if (!nameQuery) {
+      if (!nameQuery && !lookalike) {
         Utils.isValidAddress(addressText, server.chainName).then(r => {
           if (cancelled) {
             return;
@@ -848,6 +845,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
     server.chainName,
     addressText,
     nameQuery,
+    lookalike,
     amountCurrencyText,
     amountText,
     memoText,

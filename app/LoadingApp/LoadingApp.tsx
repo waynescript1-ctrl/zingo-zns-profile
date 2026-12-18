@@ -153,6 +153,7 @@ const es = require('@app/translations/es.json');
 const pt = require('@app/translations/pt.json');
 const ru = require('@app/translations/ru.json');
 const tr = require('@app/translations/tr.json');
+const kk = require('@app/translations/kk.json');
 
 type LoadingAppProps = NativeStackScreenProps<RootParamList, 'Loading'> & {
   session: LoadingSession;
@@ -193,6 +194,7 @@ export default function LoadingApp(props: LoadingAppProps) {
       pt: pt,
       ru: ru,
       tr: tr,
+      kk: kk,
     }),
     [],
   );
@@ -239,7 +241,8 @@ export default function LoadingApp(props: LoadingAppProps) {
         settings.language === LanguageEnum.es ||
         settings.language === LanguageEnum.pt ||
         settings.language === LanguageEnum.ru ||
-        settings.language === LanguageEnum.tr
+        settings.language === LanguageEnum.tr ||
+        settings.language === LanguageEnum.kk
       ) {
         setLanguage(settings.language);
         i18n.locale = settings.language;
@@ -249,7 +252,8 @@ export default function LoadingApp(props: LoadingAppProps) {
           languageTag === LanguageEnum.es ||
           languageTag === LanguageEnum.pt ||
           languageTag === LanguageEnum.ru ||
-          languageTag === LanguageEnum.tr
+          languageTag === LanguageEnum.tr ||
+          languageTag === LanguageEnum.kk
             ? (languageTag as LanguageEnum)
             : (fallback.languageTag as LanguageEnum);
         setLanguage(lang);

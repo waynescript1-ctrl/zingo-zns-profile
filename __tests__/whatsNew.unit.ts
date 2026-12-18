@@ -6,6 +6,7 @@ import es from '@app/translations/es.json';
 import pt from '@app/translations/pt.json';
 import ru from '@app/translations/ru.json';
 import tr from '@app/translations/tr.json';
+import kk from '@app/translations/kk.json';
 
 const news = {
   '3.1.0': [
@@ -35,7 +36,7 @@ test('Tests that a release shows nothing when it has no entry', () => {
 });
 
 test('Tests that every registered news item has its title and body when the app runs in any of its languages', () => {
-  const languages = [en, es, pt, ru, tr];
+  const languages = [en, es, pt, ru, tr, kk];
   Object.values(WHATS_NEW)
     .flat()
     .flatMap(item => [item.titleKey, item.bodyKey])

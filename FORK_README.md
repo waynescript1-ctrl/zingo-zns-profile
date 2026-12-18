@@ -1,6 +1,6 @@
 # Zingo × Zcash Name Service: profile check before payment
 
-Status: **implemented and unit-tested**, not yet run on a device. Details, screenshots, privacy notes and limits: [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md).
+The entry is described in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md): what the review shows, screenshots, the video, privacy and tests. The feature is covered by jest (367 suites, 2778 tests pass) and its screens are rendered in the web Storybook. Zingo on this branch also ships in Kazakh: all 1,661 keys of the English catalog, picked in Settings → Language.
 
 ![One memo format, one name client, three wallets: the donor pays from the Unstoppable fork with an AQ1 memo, a payer in Zingo pays a ZNS name after a Zcash.me profile check, the Ashyq Qor fund counts the gift by its public viewing key, and anyone audits with a watch-only wallet](docs/zcashme-check/pipeline.png)
 
@@ -13,21 +13,24 @@ When a user sends to a Zcash name (for example `alice.zec`), show the recipient'
 1. Resolve the name through the ZNS JSON-RPC resolver. Zingo already did this, and re-resolves the name right before the review; the branch reuses it.
 2. Fetch the profile and verification status from the Zcash.me API (`GET https://zcash.me/api/lookup/<username>`). Done in `app/uris/zcashMeProfile.ts`.
 3. Show it on the payment confirmation screen. Done in `screens/Confirm/components/ZcashMeNote.tsx`, mainnet only (Zcash.me profiles hold mainnet addresses).
-4. Tests with recorded responses, and a clear message when Zcash.me does not answer. Done: 17 new tests in three files, full suite 2412/2412 passing.
+4. Tests with recorded responses, and a clear message when Zcash.me does not answer. Done: see Tests in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md#tests).
 
 ## Status log
 | Date | What | State |
 |---|---|---|
 | 18.12.2026 | Repository prepared from `zingolabs/zingo-mobile` (branch `dev`, MIT) | done |
 | 18.12.2026 | Zcash.me lookup module, review-screen note in 5 languages, Storybook story, tests | done |
-| — | Run on an emulator or a phone, Maestro flow, demo video | open |
+| 18.12.2026 | ZNS address pins, AQ1 fund memos, Check my name, the Zcash.me switch, response hardening, prefetch, accessibility labels | done |
+| 18.12.2026 | Video with en, kk and ru subtitles | done |
+| 19.12.2026 | Pin on every completed payment, lookup cache cap, queued storage writes, documentation | done |
+| 19.12.2026 | Kazakh catalog, recipient name input rules, Zcash.me outcome in the address book | done |
 
 ## Author and tools
 One author (Begzat Amangeldi). Code is written with an AI coding assistant (Claude Code) under the author's direction; commits from a second computer are signed "Wayne (laptop)".
 
 Upstream: https://github.com/zingolabs/zingo-mobile (MIT). This repository is an independent fork for a hackathon entry and is not endorsed by Zingo Labs.
 
-A second, separate branch, `zns-private-lookup`, resolves names against the downloaded registry so the typed name never reaches the indexer. It is not part of this change.
+This branch, `zns-private-lookup`, builds on this work and resolves ZNS names against the registry downloaded to the device. The indexer receives requests for pages of the full list, and the typed name remains on the device. See [ZNS_PRIVATE_LOOKUP.md](ZNS_PRIVATE_LOOKUP.md).
 
 ---
 

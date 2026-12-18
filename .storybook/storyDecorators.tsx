@@ -22,18 +22,30 @@ import {
   ContextAppLoadedProvider,
   defaultAppContextLoaded,
 } from '@app/context/contextAppLoaded';
-import { AppContextLoaded, CurrencyNameEnum } from '@app/AppState';
+import {
+  AppContextLoaded,
+  CurrencyNameEnum,
+  LanguageEnum,
+} from '@app/AppState';
 import { AppDrawerParamList } from '@app/types';
 import {
   substituteCurrency,
   substituteZingoName,
 } from '@app/utils/ZingoAppData';
 import en from '@app/translations/en.json';
+import kk from '@app/translations/kk.json';
 import { RpcFixture, setRpcFixtures } from './storyRpc';
 
-// Resolve the real English catalog so stories read like the app, not raw keys.
-const i18n = new I18n({ en });
+// Resolve the real catalogs so stories read like the app, not raw keys.
+const i18n = new I18n({ en, kk });
 i18n.locale = 'en';
+let storyLanguage = LanguageEnum.en;
+
+/** Sets the catalog and the date language the stories render in. */
+export const setStoryLocale = (locale: unknown) => {
+  storyLanguage = locale === 'kk' ? LanguageEnum.kk : LanguageEnum.en;
+  i18n.locale = storyLanguage;
+};
 i18n.enableFallback = true;
 export const mockTranslate = ((key: string) =>
   substituteCurrency(
@@ -49,6 +61,7 @@ export const withAppContext =
       value={{
         ...defaultAppContextLoaded,
         translate: mockTranslate,
+        language: storyLanguage,
         ...overrides,
       }}
     >

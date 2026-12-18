@@ -164,6 +164,7 @@ export const zcashMeUsername = (text: string): string | undefined => {
 
 type Entry = {
   lookup: Promise<ZcashMeLookup>;
+  answer?: ZcashMeLookup;
   until: number;
   stop: AbortController;
   waiters: number;
@@ -259,12 +260,20 @@ export const lookupZcashMe = (
   };
   cache.set(name, entry);
   entry.lookup.then(lookup => {
+    entry.answer = lookup;
     entry.until = Date.now() + CACHE_TTL_MS;
     if (cache.get(name) === entry && lookup.kind === 'network') {
       cache.delete(name);
     }
   });
   return join(name, entry, signal);
+};
+
+/** The settled, unexpired answer the cache holds for `username`, without a request. */
+export const peekZcashMe = (username: string): ZcashMeLookup | undefined => {
+  const name = zcashMeUsername(username);
+  const hit = name ? cache.get(name) : undefined;
+  return hit && hit.until > Date.now() ? hit.answer : undefined;
 };
 
 /** Compares a lookup with the address the payment goes to. */

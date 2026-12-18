@@ -103,6 +103,13 @@
     "deleted": "{name} удалён",
     "forget-pin": "Забыть",
     "forget-pin-done": "Zingo забыл сохранённый адрес {name}.",
+    "zcashme-verified": "Zcash.me: у @{name} этот адрес, подтверждён.",
+    "zcashme-unverified": "Zcash.me: у @{name} этот адрес, без подтверждения.",
+    "zcashme-other-address": "Zcash.me: у @{name} другой адрес.",
+    "zcashme-none": "Zcash.me: профиля @{name} нет.",
+    "zcashme-no-answer": "Zcash.me не ответил по @{name}.",
+    "zcashme-unchecked": "Zcash.me: @{name} ещё не проверен.",
+    "zcashme-check": "Проверить",
     "updated": "Контакт обновлён",
     "added": "{name} добавлен в адресную книгу",
     "dup-name": "У вас уже есть контакт с именем {name}.",
@@ -294,6 +301,10 @@
       {
         "value": "tr",
         "text": "Вся информация будет на турецком языке."
+      },
+      {
+        "value": "kk",
+        "text": "Вся информация будет на казахском языке."
       }
     ],
     "privacys": [
@@ -402,6 +413,7 @@
     "value-language-ru": "Русский",
     "walletkeyswarning": "Эта экспериментальная функция! Не рекомендуется использовать её для хранения резервной фразы с крупными суммами средств!",
     "value-language-tr": "турецкий",
+    "value-language-kk": "Казахский (Қазақша)",
     "nym-network": "NYM Mixnet",
     "nym-diagnostics": "Запустить диагностику микснета"
   },
@@ -591,6 +603,8 @@
     "name-failed": "Сейчас не удалось найти имя. Попробуйте чуть позже.",
     "name-your-contact": "Ваш контакт {name}",
     "name-not-contact": "Нет в ваших контактах",
+    "name-lookalike-title": "Буквы другого алфавита",
+    "name-lookalike": "Имена ZNS состоят только из букв a–z и цифр 0–9. Наберите имя латиницей.",
     "available": "Доступно",
     "fee-line": "Комиссия {fee}",
     "switch-unit-acc": "Переключить {currency} и {fiat}",
@@ -979,9 +993,7 @@
     "leg-payment-to": "Платёж",
     "leg-memo-to": "Мемо для",
     "leg-zec-received": "ZEC получен",
-    "leg-hop-note-1": "Перед оплатой",
-    "leg-hop-note-2": " ваш ZEC проходит через этот адрес вашего кошелька.",
-    "leg-hop-note-3": "нужно, чтобы платёж пришёл отсюда, чтобы понять, что он ваш.",
+    "leg-hop-note": "Перед оплатой {provider} ваш ZEC проходит через этот адрес вашего кошелька. {provider} нужно, чтобы платёж пришёл отсюда, чтобы понять, что он ваш.",
     "leg-payment-note": "адрес, созданный только для этого обмена.",
     "leg-refund-note-memo": "вернул ZEC на тот же адрес, с которого ушёл платёж.",
     "leg-refund-note": "Ваш ZEC вернулся на адрес вашего кошелька.",

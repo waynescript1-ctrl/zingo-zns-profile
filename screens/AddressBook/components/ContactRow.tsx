@@ -77,6 +77,8 @@ type ContactRowProps = {
   onEdit: () => void;
   /** Drops the address pinned for the contact's ZNS name; absent when none is pinned. */
   onForgetPin?: () => void;
+  /** The Zcash.me line under the row's head. */
+  zcashMe?: React.ReactNode;
   onDelete: () => void;
   onLeft: () => void;
 };
@@ -138,6 +140,7 @@ const ContactRow: React.FunctionComponent<ContactRowProps> = ({
   onCopy,
   onEdit,
   onForgetPin,
+  zcashMe,
   onDelete,
   onLeft,
 }) => {
@@ -415,6 +418,7 @@ const ContactRow: React.FunctionComponent<ContactRowProps> = ({
             expanded={open ? 'open' : 'closed'}
             onPress={onToggle}
           />
+          {zcashMe}
           <Animated.View style={[{ overflow: 'hidden' }, unfoldStyle]}>
             <Animated.View
               style={[

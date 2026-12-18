@@ -103,6 +103,13 @@
     "deleted": "{name} borrado",
     "forget-pin": "Olvidar",
     "forget-pin-done": "Zingo olvidó la dirección guardada de {name}.",
+    "zcashme-verified": "Zcash.me: @{name} muestra esta dirección, verificada.",
+    "zcashme-unverified": "Zcash.me: @{name} muestra esta dirección, sin verificar.",
+    "zcashme-other-address": "Zcash.me: @{name} muestra otra dirección.",
+    "zcashme-none": "Zcash.me: no existe el perfil @{name}.",
+    "zcashme-no-answer": "Zcash.me no respondió por @{name}.",
+    "zcashme-unchecked": "Zcash.me: @{name} aún sin comprobar.",
+    "zcashme-check": "Comprobar",
     "updated": "Contacto actualizado",
     "added": "{name} añadido a tu libreta de direcciones",
     "dup-name": "Ya tienes un contacto llamado {name}.",
@@ -294,6 +301,10 @@
       {
         "value": "tr",
         "text": "Toda la información estará en Turco."
+      },
+      {
+        "value": "kk",
+        "text": "Toda la información estará en Kazajo."
       }
     ],
     "privacys": [
@@ -402,6 +413,7 @@
     "value-language-ru": "Ruso",
     "walletkeyswarning": "Esta es una función experimental que depende de la seguridad de código no auditado para almacenar tu frase semilla. ¡Por favor, no la utilices con semillas que controlen fondos significativos!",
     "value-language-tr": "Turco",
+    "value-language-kk": "Kazajo (Қазақша)",
     "nym-network": "NYM Mixnet",
     "nym-diagnostics": "Ejecutar diagnóstico de mixnet"
   },
@@ -591,6 +603,8 @@
     "name-failed": "No se ha podido buscar el nombre ahora. Prueba de nuevo en un momento.",
     "name-your-contact": "Tu contacto {name}",
     "name-not-contact": "No está en tus contactos",
+    "name-lookalike-title": "Letras de otro alfabeto",
+    "name-lookalike": "Los nombres ZNS usan solo las letras a–z y los dígitos 0–9. Escribe el nombre de nuevo con letras latinas.",
     "available": "Disponible",
     "fee-line": "Comisión {fee}",
     "switch-unit-acc": "Cambiar entre {currency} y {fiat}",
@@ -979,9 +993,7 @@
     "leg-payment-to": "Pago a",
     "leg-memo-to": "Memo a",
     "leg-zec-received": "ZEC recibido",
-    "leg-hop-note-1": "Antes de pagar a",
-    "leg-hop-note-2": ", tu ZEC pasa por esta dirección de tu billetera.",
-    "leg-hop-note-3": "necesita que el pago salga de aquí para saber que es tuyo.",
+    "leg-hop-note": "Antes de pagar a {provider}, tu ZEC pasa por esta dirección de tu billetera. {provider} necesita que el pago salga de aquí para saber que es tuyo.",
     "leg-payment-note": "dirección creada solo para este swap.",
     "leg-refund-note-memo": "devolvió el ZEC a la misma dirección de la que salió el pago.",
     "leg-refund-note": "Tu ZEC volvió a una dirección de tu billetera.",

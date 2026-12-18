@@ -15,12 +15,60 @@
 // back a real address to send funds to. These two earn their place by being
 // in circulation — .zcash from zcashnames itself, .zec from Edge, which hands
 // out names in that form — and nothing else is.
-const ZNS_ALIAS = /^([a-z0-9]{1,62})\.(?:zcash|zec)$/;
+const ZNS_ALIAS = /^([a-z0-9]{1,62})\.(?:zcash|zec)$/i;
+const BARE_NAME = /^[a-z0-9]{1,62}$/i;
+const EDGES =
+  /^[\s\u200b-\u200d\u2060\ufeff]+|[\s\u200b-\u200d\u2060\ufeff]+$/g;
+const WIDE_DOTS = /[\uff0e\u3002\uff61]/g;
+const ANY_SCRIPT_ALIAS = /^[\p{L}\p{N}]{1,62}\.(?:zcash|zec)$/iu;
+const ANY_SCRIPT_BARE = /^[\p{L}\p{N}]{1,62}$/u;
+const LATIN = /[a-z]/i;
+const NON_ASCII = /[^ -~]/;
+const ADDRESS_PREFIX =
+  /^(u1|utest1|uregtest1|zs1|ztestsapling|zregtestsapling|t1|t3|tm|tex)/i;
+const SHORTEST_ADDRESS = 26;
+
+/** The text of a typed or pasted name without invisible edges, with wide dots as dots and one closing dot dropped. */
+const cleaned = (text: string): string =>
+  text.replace(EDGES, '').replace(WIDE_DOTS, '.').replace(/\.$/, '');
 
 /** The registered name inside an alias, or null when `text` is not one. */
 export const znsName = (text: string): string | null => {
-  const match = text.trim().toLowerCase().match(ZNS_ALIAS);
-  return match ? match[1] : null;
+  const match = cleaned(text).match(ZNS_ALIAS);
+  return match ? match[1].toLowerCase() : null;
+};
+
+/** What the recipient field holds as a Zcash Name. */
+export type TypedName =
+  { kind: 'alias'; alias: string } | { kind: 'lookalike' } | { kind: 'none' };
+
+/**
+ * Reads the recipient field as a ZNS alias, a bare name read as `.zec`, or a
+ * name with letters outside a–z that the field flags instead of looking up.
+ */
+export const parseTypedName = (text: string): TypedName => {
+  const typed = cleaned(text);
+  if (typed.length > 200 || /^zcash:/i.test(typed)) {
+    return { kind: 'none' };
+  }
+  const alias = typed.match(ZNS_ALIAS);
+  if (alias) {
+    return { kind: 'alias', alias: typed.toLowerCase() };
+  }
+  if (
+    BARE_NAME.test(typed) &&
+    !(ADDRESS_PREFIX.test(typed) && typed.length >= SHORTEST_ADDRESS)
+  ) {
+    return { kind: 'alias', alias: `${typed.toLowerCase()}.zec` };
+  }
+  if (
+    NON_ASCII.test(typed) &&
+    (ANY_SCRIPT_ALIAS.test(typed) ||
+      (ANY_SCRIPT_BARE.test(typed) && LATIN.test(typed)))
+  ) {
+    return { kind: 'lookalike' };
+  }
+  return { kind: 'none' };
 };
 
 /**

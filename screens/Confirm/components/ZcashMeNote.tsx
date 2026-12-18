@@ -22,7 +22,7 @@ const ZcashMeNote = ({ check }: Props) => {
   const t = (key: string) => translate(key) as string;
 
   if (check.kind === 'none') {
-    return null;
+    return undefined;
   }
   if (check.kind === 'unchecked') {
     return (

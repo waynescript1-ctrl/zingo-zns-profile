@@ -127,6 +127,8 @@ type SendProps = HomeTabScreenProps<'Send'>;
 
 /** How long a typed name sits still before it is looked up. */
 const NAME_LOOKUP_MS = 700;
+/** The registered name inside a ZNS alias. */
+const bareName = (alias: string) => znsName(alias) ?? undefined;
 /** How long a resolved name sits still before its Zcash.me profile is asked for. */
 const ZCASHME_PREFETCH_MS = 400;
 /** Text that starts like a Zcash address or URI, never a name. */
@@ -1112,7 +1114,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
     };
     setCheckingName(true);
     const mainnet = server.chainName === ChainNameEnum.mainChainName;
-    const typedName = mainnet ? znsName(shown.toaddr.znsAlias) : null;
+    const typedName = mainnet ? bareName(shown.toaddr.znsAlias) : undefined;
     const early =
       typedName && zcashMeCheck
         ? lookupZcashMe(typedName, { signal })
@@ -1146,8 +1148,8 @@ const Send: React.FunctionComponent<SendProps> = () => {
       setAddressText(check.address);
     }
     const profileName = mainnet
-      ? znsName(check.kind === 'none' ? shown.toaddr.znsAlias : check.alias)
-      : null;
+      ? bareName(check.kind === 'none' ? shown.toaddr.znsAlias : check.alias)
+      : undefined;
     const pins = profileName
       ? readZnsPins().catch((): ZnsPins => ({}))
       : undefined;
@@ -1208,14 +1210,14 @@ const Send: React.FunctionComponent<SendProps> = () => {
   /** The ZNS name whose Zcash.me profile the review will show. */
   const prefetchName =
     zcashMeCheck && server.chainName === ChainNameEnum.mainChainName
-      ? znsName(
+      ? bareName(
           nameLookup.kind === 'found'
             ? nameLookup.name
             : zns?.address === addressText
               ? zns.alias
               : (recipientContact?.znsAlias ?? ''),
         )
-      : null;
+      : undefined;
   useEffect(() => {
     if (!prefetchName) {
       return;

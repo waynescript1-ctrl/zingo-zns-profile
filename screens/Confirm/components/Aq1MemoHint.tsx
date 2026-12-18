@@ -11,7 +11,7 @@ type Props = { hint: Aq1Hint };
 const Aq1MemoHint = ({ hint }: Props) => {
   const { translate } = useContext(ContextAppLoaded);
   if (hint === 'none') {
-    return null;
+    return undefined;
   }
   return (
     <Text

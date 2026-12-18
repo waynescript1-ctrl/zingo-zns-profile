@@ -247,7 +247,7 @@ const AddressBook: React.FunctionComponent<AddressBookProps> = ({
 
   /** The bare ZNS name of a contact whose address is pinned. */
   const pinnedName = (contact: AddressBookFileClass) => {
-    const name = contact.znsAlias ? znsName(contact.znsAlias) : null;
+    const name = znsName(contact.znsAlias ?? '') ?? undefined;
     return name && Object.prototype.hasOwnProperty.call(pins, name)
       ? name
       : undefined;

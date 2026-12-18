@@ -34,6 +34,7 @@ const files: Record<string, object> = {
   pt: require('./translations/pt.json'),
   ru: require('./translations/ru.json'),
   tr: require('./translations/tr.json'),
+  kk: require('./translations/kk.json'),
 };
 const lookup = (file: object, key: string): unknown =>
   key

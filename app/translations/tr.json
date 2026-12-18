@@ -292,6 +292,10 @@
       {
         "value": "tr",
         "text": "Tüm bilgiler Türkçe olacak."
+      },
+      {
+        "value": "kk",
+        "text": "Tüm bilgiler Kazakça olacak."
       }
     ],
     "privacys": [
@@ -397,6 +401,7 @@
     "value-language-ru": "Rusça",
     "walletkeyswarning": "Bu, kurtarma ifadesi'inizi saklamak için denetlenmemiş kodun güvenliğine bağlı olan deneysel bir özelliktir. Lütfen önemli miktarda fon içeren seed'lerle kullanmayın!",
     "value-language-tr": "Türkçe",
+    "value-language-kk": "Kazakça (Қазақша)",
     "nym-network": "NYM Mixnet",
     "nym-diagnostics": "Mixnet tanılamasını çalıştır"
   },
@@ -941,9 +946,7 @@
     "leg-payment-to": "Ödeme:",
     "leg-memo-to": "Not:",
     "leg-zec-received": "ZEC alındı",
-    "leg-hop-note-1": "Ödemeden önce,",
-    "leg-hop-note-2": " ZEC’iniz cüzdanınızdaki bu adresten geçer.",
-    "leg-hop-note-3": "ödemenin size ait olduğunu bilmek için buradan gelmesini ister.",
+    "leg-hop-note": "Ödemeden önce, {provider} ZEC’iniz cüzdanınızdaki bu adresten geçer. {provider} ödemenin size ait olduğunu bilmek için buradan gelmesini ister.",
     "leg-payment-note": "yalnızca bu takas için oluşturulan adres.",
     "leg-refund-note-memo": "ZEC'i ödemenin çıktığı adrese geri gönderdi.",
     "leg-refund-note": "ZEC'iniz cüzdanınızdaki bir adrese döndü.",

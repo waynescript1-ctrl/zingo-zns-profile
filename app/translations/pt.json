@@ -292,6 +292,10 @@
       {
         "value": "tr",
         "text": "Todas as informações estarão em Turco."
+      },
+      {
+        "value": "kk",
+        "text": "Todas as informações estarão em Cazaque."
       }
     ],
     "privacys": [
@@ -397,6 +401,7 @@
     "value-language-ru": "Russo",
     "walletkeyswarning": "Este é um recurso experimental que depende da segurança de código não auditado para armazenar sua frase-semente. Por favor, não o use com sementes que controlam fundos significativos!",
     "value-language-tr": "Turco",
+    "value-language-kk": "Cazaque (Қазақша)",
     "nym-network": "NYM Mixnet",
     "nym-diagnostics": "Executar diagnóstico do mixnet"
   },
@@ -941,9 +946,7 @@
     "leg-payment-to": "Pagamento para",
     "leg-memo-to": "Memo para",
     "leg-zec-received": "ZEC recebido",
-    "leg-hop-note-1": "Antes de pagar",
-    "leg-hop-note-2": ", seu ZEC passa por este endereço da sua carteira.",
-    "leg-hop-note-3": "precisa que o pagamento saia daqui para saber que é seu.",
+    "leg-hop-note": "Antes de pagar {provider}, seu ZEC passa por este endereço da sua carteira. {provider} precisa que o pagamento saia daqui para saber que é seu.",
     "leg-payment-note": "endereço criado só para este swap.",
     "leg-refund-note-memo": "devolveu o ZEC para o mesmo endereço de onde saiu o pagamento.",
     "leg-refund-note": "Seu ZEC voltou para um endereço da sua carteira.",

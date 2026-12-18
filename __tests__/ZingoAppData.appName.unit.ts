@@ -4,6 +4,7 @@ import es from '@app/translations/es.json';
 import pt from '@app/translations/pt.json';
 import ru from '@app/translations/ru.json';
 import tr from '@app/translations/tr.json';
+import kk from '@app/translations/kk.json';
 
 /** Every string of a translation file, by its dotted key. */
 const strings = (o: object, prefix = ''): [string, string][] =>
@@ -15,7 +16,7 @@ const strings = (o: object, prefix = ''): [string, string][] =>
         : [],
   );
 
-const LANGUAGES = { en, es, pt, ru, tr };
+const LANGUAGES = { en, es, pt, ru, tr, kk };
 /** The texts a screen fills with .replace('{name}', …). */
 const SCREEN_FILLED = [
   'history.sent-to',

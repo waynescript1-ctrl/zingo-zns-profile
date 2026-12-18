@@ -292,6 +292,10 @@
       {
         "value": "tr",
         "text": "All the information will be in Turkish."
+      },
+      {
+        "value": "kk",
+        "text": "All the information will be in Kazakh."
       }
     ],
     "privacys": [
@@ -397,6 +401,7 @@
     "value-language-ru": "Russian",
     "walletkeyswarning": "This is an experimental feature, that depends on the security of unaudited code to store your seed-phrase. Please do not use it with seeds that control significant funds!",
     "value-language-tr": "Turkish",
+    "value-language-kk": "Kazakh (Қазақша)",
     "nym-network": "NYM Mixnet",
     "nym-diagnostics": "Run mixnet diagnostics"
   },
@@ -941,9 +946,7 @@
     "leg-payment-to": "Payment to",
     "leg-memo-to": "Memo to",
     "leg-zec-received": "ZEC received",
-    "leg-hop-note-1": "Before paying",
-    "leg-hop-note-2": ", your ZEC goes through this address in your wallet.",
-    "leg-hop-note-3": "needs the payment to come from here to know it is yours.",
+    "leg-hop-note": "Before paying {provider}, your ZEC goes through this address in your wallet. {provider} needs the payment to come from here to know it is yours.",
     "leg-payment-note": "address made only for this swap.",
     "leg-refund-note-memo": "sent the ZEC back to the same address the payment came from.",
     "leg-refund-note": "Your ZEC came back to an address in your wallet.",

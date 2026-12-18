@@ -18,6 +18,8 @@ export type DetailRow = {
   value: string;
   /** A value the user copies in full, shown shortened. */
   copy?: string;
+  /** What the copy button says to a screen reader, when "Copy" alone is too vague. */
+  copyLabel?: string;
   /** Long words that wrap instead of sitting on one line. */
   wrap?: boolean;
   /** What the label means, behind an info icon. */
@@ -190,7 +192,9 @@ export default function DetailRows({ rows }: { rows: DetailRow[] }) {
                 <Pressable
                   kind="icon"
                   accessibilityRole="button"
-                  accessibilityLabel={translate('swap.copy') as string}
+                  accessibilityLabel={
+                    row.copyLabel ?? (translate('swap.copy') as string)
+                  }
                   hitSlop={8}
                   onPress={() => {
                     Clipboard.setString(row.copy ?? '');

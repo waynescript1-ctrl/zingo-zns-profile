@@ -294,6 +294,10 @@
       {
         "value": "tr",
         "text": "Todas as informações estarão em Turco."
+      },
+      {
+        "value": "kk",
+        "text": "Todas as informações estarão em Cazaque."
       }
     ],
     "privacys": [
@@ -402,6 +406,7 @@
     "value-language-ru": "Russo",
     "walletkeyswarning": "Este é um recurso experimental que depende da segurança de código não auditado para armazenar sua frase-semente. Por favor, não o use com sementes que controlam fundos significativos!",
     "value-language-tr": "Turco",
+    "value-language-kk": "Cazaque (Қазақша)",
     "nym-network": "NYM Mixnet",
     "nym-diagnostics": "Executar diagnóstico do mixnet"
   },

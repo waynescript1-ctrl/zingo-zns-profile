@@ -4,4 +4,5 @@ export enum LanguageEnum {
   pt = 'pt',
   ru = 'ru',
   tr = 'tr',
+  kk = 'kk',
 }

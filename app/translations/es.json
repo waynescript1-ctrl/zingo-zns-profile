@@ -294,6 +294,10 @@
       {
         "value": "tr",
         "text": "Toda la información estará en Turco."
+      },
+      {
+        "value": "kk",
+        "text": "Toda la información estará en Kazajo."
       }
     ],
     "privacys": [
@@ -402,6 +406,7 @@
     "value-language-ru": "Ruso",
     "walletkeyswarning": "Esta es una función experimental que depende de la seguridad de código no auditado para almacenar tu frase semilla. ¡Por favor, no la utilices con semillas que controlen fondos significativos!",
     "value-language-tr": "Turco",
+    "value-language-kk": "Kazajo (Қазақша)",
     "nym-network": "NYM Mixnet",
     "nym-diagnostics": "Ejecutar diagnóstico de mixnet"
   },

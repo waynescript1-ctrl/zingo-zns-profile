@@ -294,6 +294,10 @@
       {
         "value": "tr",
         "text": "Tüm bilgiler Türkçe olacak."
+      },
+      {
+        "value": "kk",
+        "text": "Tüm bilgiler Kazakça olacak."
       }
     ],
     "privacys": [
@@ -402,6 +406,7 @@
     "value-language-ru": "Rusça",
     "walletkeyswarning": "Bu, kurtarma ifadesi'inizi saklamak için denetlenmemiş kodun güvenliğine bağlı olan deneysel bir özelliktir. Lütfen önemli miktarda fon içeren seed'lerle kullanmayın!",
     "value-language-tr": "Türkçe",
+    "value-language-kk": "Kazakça (Қазақша)",
     "nym-network": "NYM Mixnet",
     "nym-diagnostics": "Mixnet tanılamasını çalıştır"
   },

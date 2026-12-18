@@ -215,6 +215,7 @@ const es = require('@app/translations/es.json');
 const pt = require('@app/translations/pt.json');
 const ru = require('@app/translations/ru.json');
 const tr = require('@app/translations/tr.json');
+const kk = require('@app/translations/kk.json');
 
 // The `Zenny Tips` contact older versions wrote into every address book on
 // their own, in the five languages that could have created it, and the UA it
@@ -334,6 +335,7 @@ export default function LoadedApp(props: LoadedAppProps) {
       pt: pt,
       ru: ru,
       tr: tr,
+      kk: kk,
     }),
     [],
   );
@@ -421,7 +423,8 @@ export default function LoadedApp(props: LoadedAppProps) {
         settings.language === LanguageEnum.es ||
         settings.language === LanguageEnum.pt ||
         settings.language === LanguageEnum.ru ||
-        settings.language === LanguageEnum.tr
+        settings.language === LanguageEnum.tr ||
+        settings.language === LanguageEnum.kk
       ) {
         setLanguage(settings.language);
         i18n.locale = settings.language;
@@ -431,7 +434,8 @@ export default function LoadedApp(props: LoadedAppProps) {
           languageTag === LanguageEnum.es ||
           languageTag === LanguageEnum.pt ||
           languageTag === LanguageEnum.ru ||
-          languageTag === LanguageEnum.tr
+          languageTag === LanguageEnum.tr ||
+          languageTag === LanguageEnum.kk
             ? (languageTag as LanguageEnum)
             : (fallback.languageTag as LanguageEnum);
         setLanguage(lang);

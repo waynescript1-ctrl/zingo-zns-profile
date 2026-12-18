@@ -294,6 +294,10 @@
       {
         "value": "tr",
         "text": "All the information will be in Turkish."
+      },
+      {
+        "value": "kk",
+        "text": "All the information will be in Kazakh."
       }
     ],
     "privacys": [
@@ -402,6 +406,7 @@
     "value-language-ru": "Russian",
     "walletkeyswarning": "This is an experimental feature, that depends on the security of unaudited code to store your seed-phrase. Please do not use it with seeds that control significant funds!",
     "value-language-tr": "Turkish",
+    "value-language-kk": "Kazakh (Қазақша)",
     "nym-network": "NYM Mixnet",
     "nym-diagnostics": "Run mixnet diagnostics"
   },

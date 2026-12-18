@@ -42,7 +42,7 @@ beforeEach(() => {
 describe('lookupZcashMe', () => {
   test('Tests that the lookup sends the bare lower-case username to zcash.me', async () => {
     const fetchImpl = answer(200, zcash);
-    await lookupZcashMe(' ZCash ', fetchImpl);
+    await lookupZcashMe(' ZCash ', { fetchImpl });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(fetchImpl.mock.calls[0][0]).toBe(
       'https://zcash.me/api/lookup/zcash',
@@ -50,7 +50,9 @@ describe('lookupZcashMe', () => {
   });
 
   test('Tests that a 200 answer becomes a profile with the verified flag and the links', async () => {
-    const profile = profileOf(await lookupZcashMe('zcash', answer(200, zcash)));
+    const profile = profileOf(
+      await lookupZcashMe('zcash', { fetchImpl: answer(200, zcash) }),
+    );
     expect(profile).toEqual({
       username: 'zcash',
       displayName: undefined,
@@ -64,29 +66,32 @@ describe('lookupZcashMe', () => {
   });
 
   test('Tests that a 404 answer reads as no profile', async () => {
-    await expect(lookupZcashMe('nobody', answer(404))).resolves.toEqual({
+    await expect(
+      lookupZcashMe('nobody', { fetchImpl: answer(404) }),
+    ).resolves.toEqual({
       kind: 'not-found',
     });
   });
 
   test('Tests that a server error, a thrown fetch and a body without an address read as network', async () => {
-    await expect(lookupZcashMe('zcash', answer(500))).resolves.toEqual({
+    await expect(
+      lookupZcashMe('zcash', { fetchImpl: answer(500) }),
+    ).resolves.toEqual({
       kind: 'network',
     });
     await expect(
-      lookupZcashMe(
-        'zcash',
-        jest.fn(async () => Promise.reject(new Error('offline'))),
-      ),
+      lookupZcashMe('zcash', {
+        fetchImpl: jest.fn(async () => Promise.reject(new Error('offline'))),
+      }),
     ).resolves.toEqual({ kind: 'network' });
     await expect(
-      lookupZcashMe('zcash', answer(200, { username: 'zcash' })),
+      lookupZcashMe('zcash', { fetchImpl: answer(200, { username: 'zcash' }) }),
     ).resolves.toEqual({ kind: 'network' });
   });
 
   test('Tests that the lookup sends the bare username when it gets a ZNS alias', async () => {
     const fetchImpl = answer(200, zcash);
-    await lookupZcashMe('ALICE.zcash', fetchImpl);
+    await lookupZcashMe('ALICE.zcash', { fetchImpl });
     expect(fetchImpl.mock.calls[0][0]).toBe(
       'https://zcash.me/api/lookup/alice',
     );
@@ -102,7 +107,7 @@ describe('lookupZcashMe', () => {
       'a'.repeat(63),
       '\u212Aelvin',
     ]) {
-      await expect(lookupZcashMe(name, fetchImpl)).resolves.toEqual({
+      await expect(lookupZcashMe(name, { fetchImpl })).resolves.toEqual({
         kind: 'not-found',
       });
     }
@@ -141,10 +146,10 @@ describe('lookupZcashMe cache', () => {
   test('Tests that one request serves every lookup of a name within ten minutes. The names differ in case and spaces, and two lookups overlap.', async () => {
     const fetchImpl = answer(200, zcash);
     const [first, second] = await Promise.all([
-      lookupZcashMe('zcash', fetchImpl),
-      lookupZcashMe(' ZCASH ', fetchImpl),
+      lookupZcashMe('zcash', { fetchImpl }),
+      lookupZcashMe(' ZCASH ', { fetchImpl }),
     ]);
-    const third = await lookupZcashMe('Zcash', fetchImpl);
+    const third = await lookupZcashMe('Zcash', { fetchImpl });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(second).toEqual(first);
     expect(third).toEqual(first);
@@ -152,8 +157,8 @@ describe('lookupZcashMe cache', () => {
 
   test('Tests that a name missing from Zcash.me is remembered as well', async () => {
     const fetchImpl = answer(404);
-    await lookupZcashMe('nobody', fetchImpl);
-    await expect(lookupZcashMe('nobody', fetchImpl)).resolves.toEqual({
+    await lookupZcashMe('nobody', { fetchImpl });
+    await expect(lookupZcashMe('nobody', { fetchImpl })).resolves.toEqual({
       kind: 'not-found',
     });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
@@ -162,30 +167,104 @@ describe('lookupZcashMe cache', () => {
   test('Tests that the lookup asks again when the cached answer is older than ten minutes', async () => {
     const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
     const fetchImpl = answer(200, zcash);
-    await lookupZcashMe('zcash', fetchImpl);
+    await lookupZcashMe('zcash', { fetchImpl });
     now.mockReturnValue(1_000_000 + 10 * 60 * 1000 - 1);
-    await lookupZcashMe('zcash', fetchImpl);
+    await lookupZcashMe('zcash', { fetchImpl });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     now.mockReturnValue(1_000_000 + 10 * 60 * 1000 + 1);
-    await lookupZcashMe('zcash', fetchImpl);
+    await lookupZcashMe('zcash', { fetchImpl });
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
   test('Tests that the lookup asks again after Zcash.me gave no answer', async () => {
     const fetchImpl = answer(500);
-    await lookupZcashMe('zcash', fetchImpl);
-    await lookupZcashMe('zcash', fetchImpl);
+    await lookupZcashMe('zcash', { fetchImpl });
+    await lookupZcashMe('zcash', { fetchImpl });
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
   test('Tests that each name has its own entry in the cache', async () => {
     const fetchImpl = answer(200, zcash);
-    await lookupZcashMe('zcash', fetchImpl);
-    await lookupZcashMe('alice', fetchImpl);
+    await lookupZcashMe('zcash', { fetchImpl });
+    await lookupZcashMe('alice', { fetchImpl });
     expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual([
       'https://zcash.me/api/lookup/zcash',
       'https://zcash.me/api/lookup/alice',
     ]);
+  });
+});
+
+describe('lookupZcashMe abort', () => {
+  /** A fetch that answers only when the test says, and fails on abort. */
+  const held = () => {
+    let reply: (status: number) => void = () => {};
+    const fetchImpl = jest.fn(
+      (_url: string, init: { signal: AbortSignal }) =>
+        new Promise<{ status: number; json: () => Promise<unknown> }>(
+          (resolve, reject) => {
+            reply = status => resolve({ status, json: async () => zcash });
+            init.signal.addEventListener('abort', () =>
+              reject(new Error('aborted')),
+            );
+          },
+        ),
+    );
+    return { fetchImpl, reply: (status: number) => reply(status) };
+  };
+
+  test('Tests that the request stops and the lookup reads as aborted when its only caller fires the signal', async () => {
+    const { fetchImpl } = held();
+    const stop = new AbortController();
+    const lookup = lookupZcashMe('zcash', { fetchImpl, signal: stop.signal });
+    stop.abort();
+    await expect(lookup).resolves.toEqual({ kind: 'aborted' });
+    expect(fetchImpl.mock.calls[0][1].signal.aborted).toBe(true);
+  });
+
+  test('Tests that the request goes on when another caller still waits on it', async () => {
+    const { fetchImpl, reply } = held();
+    const stop = new AbortController();
+    const first = lookupZcashMe('zcash', { fetchImpl, signal: stop.signal });
+    const second = lookupZcashMe('zcash', { fetchImpl });
+    stop.abort();
+    reply(200);
+    await expect(first).resolves.toEqual({ kind: 'aborted' });
+    expect((await second).kind).toBe('profile');
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  test('Tests that an aborted lookup leaves nothing in the cache and the next lookup asks again', async () => {
+    const { fetchImpl } = held();
+    const stop = new AbortController();
+    const lookup = lookupZcashMe('zcash', { fetchImpl, signal: stop.signal });
+    stop.abort();
+    await lookup;
+    const again = answer(200, zcash);
+    expect((await lookupZcashMe('zcash', { fetchImpl: again })).kind).toBe(
+      'profile',
+    );
+    expect(again).toHaveBeenCalledTimes(1);
+  });
+
+  test('Tests that a signal fired before the lookup sends no request', async () => {
+    const fetchImpl = answer(200, zcash);
+    const stop = new AbortController();
+    stop.abort();
+    await expect(
+      lookupZcashMe('zcash', { fetchImpl, signal: stop.signal }),
+    ).resolves.toEqual({ kind: 'aborted' });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  test('Tests that a cached answer is returned to a caller whose signal fires later', async () => {
+    const fetchImpl = answer(200, zcash);
+    await lookupZcashMe('zcash', { fetchImpl });
+    const stop = new AbortController();
+    const lookup = lookupZcashMe('zcash', { fetchImpl, signal: stop.signal });
+    expect((await lookup).kind).toBe('profile');
+    stop.abort();
+    expect((await lookupZcashMe('zcash', { fetchImpl })).kind).toBe('profile');
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -244,6 +323,13 @@ describe('zcashMeCheckFor', () => {
     expect(zcashMeCheckFor('zcash', verified, 'u1znsaddress').kind).toBe(
       'other-address',
     );
+  });
+
+  test('Tests that an aborted lookup reads as unchecked', () => {
+    expect(zcashMeCheckFor('zcash', { kind: 'aborted' }, 'u1pay')).toEqual({
+      kind: 'unchecked',
+      name: 'zcash',
+    });
   });
 
   test('Tests that no profile reads as none and no answer reads as unchecked', () => {

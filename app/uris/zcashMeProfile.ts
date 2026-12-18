@@ -29,7 +29,8 @@ export type ZcashMeProfile = {
 export type ZcashMeLookup =
   | { kind: 'profile'; profile: ZcashMeProfile }
   | { kind: 'not-found' }
-  | { kind: 'network' };
+  | { kind: 'network' }
+  | { kind: 'aborted' };
 
 /** What the payment review shows about the Zcash.me profile of a ZNS name. */
 export type ZcashMeCheck =
@@ -91,8 +92,11 @@ export const parseZcashMeProfile = (
   };
 };
 
-const ask = async (name: string, fetchImpl: Fetch): Promise<ZcashMeLookup> => {
-  const controller = new AbortController();
+const ask = async (
+  name: string,
+  fetchImpl: Fetch,
+  controller: AbortController,
+): Promise<ZcashMeLookup> => {
   const timer = setTimeout(() => controller.abort(), LOOKUP_TIMEOUT_MS);
   try {
     const res = await fetchImpl(LOOKUP_URL + encodeURIComponent(name), {
@@ -121,39 +125,90 @@ export const zcashMeUsername = (text: string): string | undefined => {
   return USERNAME.test(bare) ? bare.toLowerCase() : undefined;
 };
 
+type Entry = {
+  lookup: Promise<ZcashMeLookup>;
+  until: number;
+  stop: AbortController;
+  waiters: number;
+};
+
 /** Profiles and missing names by username for ten minutes, held in memory. */
-const cache: Map<string, { lookup: Promise<ZcashMeLookup>; until: number }> =
-  new Map();
+const cache: Map<string, Entry> = new Map();
 
 /** Forgets every cached lookup. */
 export const clearZcashMeCache = (): void => cache.clear();
 
-/** Asks Zcash.me for the profile of `username` within 5 s, and never throws. */
+/** Cancels the request of an entry in flight once its last waiter leaves. */
+const leave = (name: string, entry: Entry) => {
+  entry.waiters -= 1;
+  if (entry.waiters === 0 && entry.until === Infinity) {
+    entry.stop.abort();
+    if (cache.get(name) === entry) {
+      cache.delete(name);
+    }
+  }
+};
+
+/** The answer of `entry`, or `aborted` when `signal` fires first. */
+const join = (
+  name: string,
+  entry: Entry,
+  signal?: AbortSignal,
+): Promise<ZcashMeLookup> => {
+  entry.waiters += 1;
+  if (!signal) {
+    return entry.lookup;
+  }
+  return new Promise(resolve => {
+    const onAbort = () => {
+      signal.removeEventListener('abort', onAbort);
+      leave(name, entry);
+      resolve({ kind: 'aborted' });
+    };
+    signal.addEventListener('abort', onAbort);
+    entry.lookup.then(lookup => {
+      signal.removeEventListener('abort', onAbort);
+      resolve(lookup);
+    });
+  });
+};
+
+type LookupOptions = { fetchImpl?: Fetch; signal?: AbortSignal };
+
+/**
+ * Asks Zcash.me for the profile of `username` within 5 s, and never throws.
+ * The request stops when every caller waiting on it has fired its `signal`.
+ */
 export const lookupZcashMe = (
   username: string,
-  fetchImpl: Fetch = fetch,
+  { fetchImpl = fetch, signal }: LookupOptions = {},
 ): Promise<ZcashMeLookup> => {
   const name = zcashMeUsername(username);
   if (!name) {
     return Promise.resolve({ kind: 'not-found' });
   }
+  if (signal?.aborted) {
+    return Promise.resolve({ kind: 'aborted' });
+  }
   const hit = cache.get(name);
   if (hit && hit.until > Date.now()) {
-    return hit.lookup;
+    return join(name, hit, signal);
   }
-  const entry = { lookup: ask(name, fetchImpl), until: Infinity };
+  const stop = new AbortController();
+  const entry: Entry = {
+    lookup: ask(name, fetchImpl, stop),
+    until: Infinity,
+    stop,
+    waiters: 0,
+  };
   cache.set(name, entry);
   entry.lookup.then(lookup => {
-    if (cache.get(name) !== entry) {
-      return;
-    }
-    if (lookup.kind === 'network') {
+    entry.until = Date.now() + CACHE_TTL_MS;
+    if (cache.get(name) === entry && lookup.kind === 'network') {
       cache.delete(name);
-    } else {
-      entry.until = Date.now() + CACHE_TTL_MS;
     }
   });
-  return entry.lookup;
+  return join(name, entry, signal);
 };
 
 /** Compares a lookup with the address the payment goes to. */
@@ -165,7 +220,7 @@ export const zcashMeCheckFor = (
   if (lookup.kind === 'not-found') {
     return { kind: 'none' };
   }
-  if (lookup.kind === 'network') {
+  if (lookup.kind === 'network' || lookup.kind === 'aborted') {
     return { kind: 'unchecked', name };
   }
   const { profile } = lookup;

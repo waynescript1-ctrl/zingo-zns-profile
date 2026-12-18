@@ -18,19 +18,21 @@ A ZNS name maps to an address, and a person is known by a profile. Zingo resolve
 | Zcash.me did not answer in 5 s | Muted caption under the details | <img src="docs/zcashme-check/unchecked.png" width="300" alt="Muted caption: Zcash.me did not answer"> |
 | The name pointed to a different address when the user last paid it | Warning banner, with Forget this name's saved address under it | <img src="docs/zcashme-check/zns-pin-changed.png" width="300" alt="Warning banner: alice.zcash pointed to a different address when you last paid it, with the Forget action under it"> |
 | The user opens the address book | Under each contact with a ZNS name, the last known Zcash.me outcome: this session's lookup, else the record of the last payment, else "no check yet". Check now asks Zcash.me again. Opening the book sends no request | <img src="docs/zcashme-check/contacts.png" width="300" alt="Four contacts with Zcash.me lines: verified, another address at send time, unverified at send time, no check yet, each with Check now"> |
+| The user types a name with a letter from another alphabet, such as a Cyrillic `а` in `аlice.zec` | A "Letters from another alphabet" row under the field. The name reaches no registry | <img src="docs/zcashme-check/name-lookalike.png" width="300" alt="Recipient field with alice.zec typed with a Cyrillic a, and the Letters from another alphabet row"> |
 | The memo starts with `AQ1\|` and the fund ledger reads it as foreign | Muted caption under the details. The send button keeps its state | <img src="docs/zcashme-check/aq1-malformed.png" width="300" alt="Muted caption: the memo breaks the AQ1 fund format"> |
 | A donation or a vote was sent | The donor code with a copy action on the sending screen | <img src="docs/zcashme-check/donor-code.png" width="200" alt="In the mempool, donor code 7KQ2M9XD with a copy action"> |
 | The owner of a name taps Check my name on Receive | One line per registry: accent with a check mark when the name points to this wallet | <img src="docs/zcashme-check/check-name-here.png" width="300" alt="Two accent lines with check marks for ZNS and Zcash.me"> |
+| The user picks Қазақша in Settings → Language | Every screen in Kazakh, the notes and lines above included. See [Қазақша](#қазақша) | <img src="docs/zcashme-check/kk/contacts.png" width="300" alt="The address book Zcash.me lines in Kazakh"> |
 
 A name with no Zcash.me profile shows nothing on the review.
 
-Each image is the real component rendered by the repository's web Storybook with sample data. The images are not captures from a device.
+Each image is the real component rendered by the repository's web Storybook with sample data.
 
 ## How to try
 
 ```
 yarn storybook:web             # Storybook on http://localhost:6006
-npx jest zcashMe znsPin aq1Memo nameSelfCheck CheckName
+npx jest zcashMe ZcashMe znsPin znsName aq1Memo nameSelfCheck CheckName
 ```
 
 | Story | States | Image |
@@ -40,6 +42,8 @@ npx jest zcashMe znsPin aq1Memo nameSelfCheck CheckName
 | *Send/AQ1 memo hint* | Malformed, ReplyTo | [aq1-malformed.png](docs/zcashme-check/aq1-malformed.png), <img src="docs/zcashme-check/aq1-reply-to.png" width="300" alt="Muted caption: the reply-to address breaks this AQ1 memo"> |
 | *LoadedApp/ComputingTx* | DonationInMempool | [donor-code.png](docs/zcashme-check/donor-code.png) |
 | *LoadedApp/ValueTransferDetail* | ReceivedDonation, SentAnchor | <img src="docs/zcashme-check/detail-donation.png" width="200" alt="Donation tag with baspana-almaty and the donor code"> <img src="docs/zcashme-check/detail-anchor.png" width="200" alt="Anchor tag with baspana-almaty and P3"> |
+| *AddressBook/Zcash.me line* | Contacts | [contacts.png](docs/zcashme-check/contacts.png) |
+| *Send/Recipient field* | Lookalike | [name-lookalike.png](docs/zcashme-check/name-lookalike.png) |
 | *Receive/Check my name* | Empty (type a name and press Check) | [check-name-here.png](docs/zcashme-check/check-name-here.png), <img src="docs/zcashme-check/check-name-elsewhere.png" width="300" alt="ZNS line with a check mark, Zcash.me line in danger with a cross"> |
 
 `all-four.png` is the *Send/Zcash.me note* story at 390 px width. The other images were captured with `yarn build-storybook`, then Playwright's Chromium at 390 px width and three times the pixel density. The Check my name captures typed `alice` into the story and pressed Check, with the ZNS indexer and Zcash.me answers served by the capture script.
@@ -52,6 +56,7 @@ The web Storybook has a Locale toolbar switch. `&globals=locale:kk` in a story U
 | --- | --- | --- |
 | <img src="docs/zcashme-check/kk/verified.png" width="260" alt="Verified note in Kazakh"> | <img src="docs/zcashme-check/kk/unverified.png" width="260" alt="Unverified note in Kazakh"> | <img src="docs/zcashme-check/kk/other-address.png" width="260" alt="Another address warning in Kazakh"> |
 | <img src="docs/zcashme-check/kk/zns-pin-changed.png" width="260" alt="Pinned name moved, in Kazakh, with the Forget action"> | <img src="docs/zcashme-check/kk/check-name-here.png" width="260" alt="Check my name in Kazakh, both registries point to this wallet"> | <img src="docs/zcashme-check/kk/donor-code.png" width="180" alt="Sending screen in Kazakh with the donor code"> |
+| <img src="docs/zcashme-check/kk/contacts.png" width="260" alt="Address book Zcash.me lines in Kazakh"> | <img src="docs/zcashme-check/kk/name-lookalike.png" width="260" alt="Letters from another alphabet row in Kazakh"> | |
 
 ## How it works
 
@@ -112,15 +117,15 @@ Each contact with a ZNS name shows one line under its name and address. The line
 
 ## Privacy and security
 
-The Zcash.me request carries the bare username, in lower case. It leaves the phone 400 ms after the recipient field settles on a ZNS name, at the review (served from the same cached request) and when the owner presses Check in Check my name. The address, the amount and the memo remain on the device. The request goes over clearnet, the same trade-off Zingo already takes for the ZNS indexer, and it reveals to zcash.me that this IP is about to pay that name. The pins and the send records live in the app's key-value store on the device.
+The Zcash.me request carries the bare username, in lower case. It leaves the phone 400 ms after the recipient field settles on a ZNS name, at the review (served from the same cached request), when the owner presses Check in Check my name, and when the user presses Check now in the address book. The address, the amount and the memo remain on the device. The request goes over clearnet, the same path Zingo already takes for the ZNS indexer, and zcash.me sees the IP address with the name. The pins and the send records live in the app's key-value store on the device.
 
-Settings → Privacy & Security holds Check names on Zcash.me, on by default and shown on mainnet. With the switch off, the review of a ZNS payment and Check my name send no request to zcash.me, the review shows no Zcash.me note, and Check my name shows the ZNS line alone. The setting lives in the app's settings file with the other switches.
+Settings → Privacy & Security holds Check names on Zcash.me, on by default and shown on mainnet. With the switch off, the review of a ZNS payment, Check my name and the address book send no request to zcash.me. The review shows no Zcash.me note, Check my name shows the ZNS line alone, and the address book offers no Check now. The setting lives in the app's settings file with the other switches.
 
 The check runs on mainnet only. Zcash.me profiles hold mainnet addresses, and on testnet the comparison would always say "another address".
 
-Zingo has no Tor mode and no switch that blocks third-party requests. The ZNS indexer request depends on the chain alone. It goes over clearnet on mainnet and testnet, whatever the mixnet state. The Zcash.me lookup follows the same rule on mainnet and adds its own switch.
+The ZNS indexer request depends on the chain alone. It goes over clearnet on mainnet and testnet, whatever the mixnet state. The Zcash.me lookup follows the same rule on mainnet and adds its own switch.
 
-Branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) is the maximum-privacy variant. It carries everything on this branch and resolves ZNS names against the whole registry downloaded from the indexer. The indexer receives requests for pages of the full list, and the typed name remains on the device. On that branch the typed name reaches one server, zcash.me, and Check names on Zcash.me turns that request off.
+Branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) is the maximum-privacy variant. It builds on this branch and resolves ZNS names against the whole registry downloaded from the indexer. The indexer receives requests for pages of the full list, and the typed name remains on the device. On that branch the typed name reaches one server, zcash.me, and Check names on Zcash.me turns that request off.
 
 ## AQ1 fund memos
 
@@ -225,7 +230,7 @@ Accessibility
 - The notes reuse the existing `Banner` and `Text` components.
 - The review notes, the AQ1 hint and badge, and the donor code copy button carry accessibility roles and labels. A screen reader reads each Zcash.me and pin note as one summary or alert with its title and body.
 - The comparison logic lives in `app/uris/` and knows nothing about display. Copy exists in `en`, `ru`, `es`, `pt`, `tr` and `kk`.
-- Zingo also ships in Kazakh. `app/translations/kk.json` holds all 1,654 keys of the English catalog (1,695 texts), and Settings → Language offers Қазақша. Dates and durations use the date-fns `kk` locale.
+- Zingo also ships in Kazakh. `app/translations/kk.json` holds all 1,661 keys of the English catalog (1,700 texts), and Settings → Language offers Қазақша. Dates and durations use the date-fns `kk` locale.
 
 ## Use of AI
 

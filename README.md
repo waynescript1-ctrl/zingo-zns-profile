@@ -1,4 +1,4 @@
-> **Zingo × Zcash Name Service entry: Zcash.me profile check before payment.** This is a fork of `zingolabs/zingo-mobile`, and the history below is upstream's. The entry: **[ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md)** (outcomes, screenshots, video, privacy, tests). **[See only our changes](../../compare/dev...zns-profile-verification)**. The maximum-privacy variant, which resolves ZNS names on the device, is on branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md).
+> **Zingo × Zcash Name Service entry: Zcash.me profile check before payment.** This is a fork of `zingolabs/zingo-mobile`, and the history below is upstream's. The entry: **[ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md)** (outcomes, screenshots, video, privacy, tests). **[See only our changes](../../compare/dev...zcashme-profile-check)**. The maximum-privacy variant, which resolves ZNS names on the device, is on branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md).
 
 # Zingo Android and iOS apps
 

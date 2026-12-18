@@ -1,6 +1,6 @@
 # Zingo × Zcash Name Service: profile check before payment
 
-The entry is described in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md): what the review shows, screenshots, the video, privacy and tests. The feature is covered by jest (365 suites, 2757 tests pass) and its screens are rendered in the web Storybook. Zingo on this branch also ships in Kazakh: all 1,654 keys of the English catalog, picked in Settings → Language.
+The entry is described in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md): what the review shows, screenshots, the video, privacy and tests. The feature is covered by jest (365 suites, 2757 tests pass) and its screens are rendered in the web Storybook. Zingo on this branch also ships in Kazakh: all 1,661 keys of the English catalog, picked in Settings → Language.
 
 ![One memo format, one name client, three wallets: the donor pays from the Unstoppable fork with an AQ1 memo, a payer in Zingo pays a ZNS name after a Zcash.me profile check, the Ashyq Qor fund counts the gift by its public viewing key, and anyone audits with a watch-only wallet](docs/zcashme-check/pipeline.png)
 
@@ -30,7 +30,7 @@ One author (Begzat Amangeldi). Code is written with an AI coding assistant (Clau
 
 Upstream: https://github.com/zingolabs/zingo-mobile (MIT). This repository is an independent fork for a hackathon entry and is not endorsed by Zingo Labs.
 
-Branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) carries this work and resolves ZNS names against the registry downloaded to the device. The typed name reaches the indexer in no request.
+Branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) builds on this work and resolves ZNS names against the registry downloaded to the device. The typed name reaches the indexer in no request.
 
 ---
 

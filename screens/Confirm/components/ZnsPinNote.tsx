@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Banner from '@ui/widgets/Banner';
 import Button from '@ui/primitives/Button';
 import { space8, space16 } from '@app/theme';
@@ -12,6 +12,10 @@ type Props = {
   /** Drops the saved address of the name. */
   onForget?: (name: string) => void;
 };
+
+const styles = StyleSheet.create({
+  forget: { marginTop: space8, alignItems: 'center' },
+});
 
 /** The warning for a ZNS name that pointed to another address when the user last paid it. */
 const ZnsPinNote = ({ check, alias, onForget }: Props) => {
@@ -37,7 +41,7 @@ const ZnsPinNote = ({ check, alias, onForget }: Props) => {
         </Banner>
       </View>
       {onForget && (
-        <View style={{ marginTop: space8, alignItems: 'center' }}>
+        <View style={styles.forget}>
           <Button
             testID="send.confirm.zns-pin-forget"
             variant="text"

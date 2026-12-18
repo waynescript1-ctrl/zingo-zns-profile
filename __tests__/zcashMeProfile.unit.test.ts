@@ -1,0 +1,157 @@
+import {
+  lookupZcashMe,
+  parseZcashMeProfile,
+  zcashMeCheckFor,
+  ZcashMeLookup,
+} from '@app/uris/zcashMeProfile';
+
+const answer = (status: number, body?: unknown) =>
+  jest.fn(async (_url: string, _init: { signal: AbortSignal }) => ({
+    status,
+    json: async () => body,
+  }));
+
+const zcash = {
+  username: 'zcash',
+  display_name: null,
+  address: 'u1pay',
+  address_verified: true,
+  zns_active: false,
+  last_verified_at: '2025-10-23T10:58:54.721199+00:00',
+  bio: null,
+  profile_image_url: 'https://example.org/a.png',
+  links: [
+    { platform: 'X', label: 'PathMunger', url: 'https://x.com/PathMunger' },
+  ],
+};
+
+const profileOf = (lookup: ZcashMeLookup) => {
+  if (lookup.kind !== 'profile') {
+    throw new Error(`expected a profile, got ${lookup.kind}`);
+  }
+  return lookup.profile;
+};
+
+describe('lookupZcashMe', () => {
+  test('Tests that the lookup sends the bare lower-case username to zcash.me', async () => {
+    const fetchImpl = answer(200, zcash);
+    await lookupZcashMe(' ZCash ', fetchImpl);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(fetchImpl.mock.calls[0][0]).toBe(
+      'https://zcash.me/api/lookup/zcash',
+    );
+  });
+
+  test('Tests that a 200 answer becomes a profile with the verified flag and the links', async () => {
+    const profile = profileOf(await lookupZcashMe('zcash', answer(200, zcash)));
+    expect(profile).toEqual({
+      username: 'zcash',
+      displayName: undefined,
+      address: 'u1pay',
+      addressVerified: true,
+      verifiedAt: '2025-10-23T10:58:54.721199+00:00',
+      links: [
+        { platform: 'X', label: 'PathMunger', url: 'https://x.com/PathMunger' },
+      ],
+    });
+  });
+
+  test('Tests that a 404 answer reads as no profile', async () => {
+    await expect(lookupZcashMe('nobody', answer(404))).resolves.toEqual({
+      kind: 'not-found',
+    });
+  });
+
+  test('Tests that a server error, a thrown fetch and a body without an address read as network', async () => {
+    await expect(lookupZcashMe('zcash', answer(500))).resolves.toEqual({
+      kind: 'network',
+    });
+    await expect(
+      lookupZcashMe(
+        'zcash',
+        jest.fn(async () => Promise.reject(new Error('offline'))),
+      ),
+    ).resolves.toEqual({ kind: 'network' });
+    await expect(
+      lookupZcashMe('zcash', answer(200, { username: 'zcash' })),
+    ).resolves.toEqual({ kind: 'network' });
+  });
+
+  test('Tests that a name zcash.me cannot hold is never sent', async () => {
+    const fetchImpl = answer(200, zcash);
+    for (const name of ['', 'a/b', '../x', 'name?x=1', 'a'.repeat(63)]) {
+      await expect(lookupZcashMe(name, fetchImpl)).resolves.toEqual({
+        kind: 'not-found',
+      });
+    }
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});
+
+describe('parseZcashMeProfile', () => {
+  test('Tests that links other than https ones with a platform are dropped and at most four are kept', () => {
+    const links = [
+      { platform: 'X', url: ['javascript', 'alert(1)'].join(':') },
+      { platform: 'Web', url: 'http://plain.example' },
+      { url: 'https://no-platform.example' },
+      'not an object',
+      ...[1, 2, 3, 4, 5].map(n => ({
+        platform: `P${n}`,
+        url: `https://p${n}.example/u`,
+      })),
+    ];
+    const profile = profileOf(
+      parseZcashMeProfile({ ...zcash, links }, 'zcash'),
+    );
+    expect(profile.links.map(l => l.platform)).toEqual([
+      'P1',
+      'P2',
+      'P3',
+      'P4',
+    ]);
+    expect(profile.links[0].label).toBe('P1');
+  });
+
+  test('Tests that the verified flag is set only by a literal true', () => {
+    for (const flag of ['true', 1, null, undefined]) {
+      const profile = profileOf(
+        parseZcashMeProfile({ ...zcash, address_verified: flag }, 'zcash'),
+      );
+      expect(profile.addressVerified).toBe(false);
+    }
+  });
+});
+
+describe('zcashMeCheckFor', () => {
+  const verified = parseZcashMeProfile(zcash, 'zcash');
+  const unverified = parseZcashMeProfile(
+    { ...zcash, address_verified: false },
+    'zcash',
+  );
+
+  test('Tests that a verified profile holding the payment address reads as verified', () => {
+    expect(zcashMeCheckFor('zcash', verified, 'u1pay').kind).toBe('verified');
+  });
+
+  test('Tests that an unverified profile holding the payment address reads as unverified', () => {
+    expect(zcashMeCheckFor('zcash', unverified, 'u1pay').kind).toBe(
+      'unverified',
+    );
+  });
+
+  test('Tests that a profile holding another address reads as other-address even when verified', () => {
+    expect(zcashMeCheckFor('zcash', verified, 'u1znsaddress').kind).toBe(
+      'other-address',
+    );
+  });
+
+  test('Tests that no profile reads as none and no answer reads as unchecked', () => {
+    expect(zcashMeCheckFor('zcash', { kind: 'not-found' }, 'u1pay')).toEqual({
+      kind: 'none',
+    });
+    expect(zcashMeCheckFor('zcash', { kind: 'network' }, 'u1pay')).toEqual({
+      kind: 'unchecked',
+      name: 'zcash',
+    });
+  });
+});

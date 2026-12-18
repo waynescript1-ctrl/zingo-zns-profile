@@ -81,6 +81,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     sendPageState,
     znsCheck = { kind: 'none' },
     zcashMe = { kind: 'none' },
+    znsPin = { kind: 'unpinned' },
   } = route.params;
   const to = sendPageState.toaddr;
 
@@ -290,6 +291,22 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
               '{previous}',
               Utils.trimToSmall(znsCheck.previous, 6),
             )}
+          </Banner>
+        </View>
+      )}
+      {znsPin.kind === 'changed' && znsCheck.kind !== 'changed' && (
+        <View
+          testID="send.confirm.zns-pin-changed"
+          style={{ marginTop: space16 }}
+        >
+          <Banner
+            tone="warning"
+            title={t('send.zns-pin-changed-title').replace(
+              '{name}',
+              to.znsAlias || znsPin.name,
+            )}
+          >
+            {t('send.zns-pin-changed')}
           </Banner>
         </View>
       )}

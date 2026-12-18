@@ -11,6 +11,7 @@ import {
 
 const DONATION = 'AQ1|baspana-almaty|7KQ2M9XD|hi';
 const SPEND = 'AQ1|baspana-almaty|OUT|P3|invoice 42';
+const ANCHOR = `AQ1|baspana-almaty|PROP|P3|${'ab'.repeat(32)}`;
 
 const vt = (
   kind: ValueTransferKindEnum,
@@ -53,14 +54,35 @@ test('Tests that a received spend keeps its plain line. The fund counts a spend 
   expect(lineOf(vt(ValueTransferKindEnum.Received, [SPEND]))).toBe('Oct 16');
 });
 
-test('Tests that a transfer within the wallet gets no AQ1 entry, whatever its memo', () => {
+test('Tests that a transfer within the wallet gets the anchor entry when its memo is an anchor. The fund sends its anchors to its own address.', () => {
   for (const kind of [
     ValueTransferKindEnum.MemoToSelf,
     ValueTransferKindEnum.SendToSelf,
-    ValueTransferKindEnum.Shield,
   ]) {
-    expect(aq1BadgeOf(vt(kind, [DONATION, SPEND]))).toEqual({ kind: 'none' });
+    expect(aq1BadgeOf(vt(kind, [ANCHOR]))).toEqual({
+      kind: 'anchor',
+      slug: 'baspana-almaty',
+      proposal: 3,
+    });
+    expect(lineOf(vt(kind, [ANCHOR]))).toBe(
+      'history.aq1-anchor · baspana-almaty · Oct 16',
+    );
   }
+});
+
+test('Tests that a transfer within the wallet gets no AQ1 entry when its memo is a donation. The fund counts donations only when they arrive.', () => {
+  for (const kind of [
+    ValueTransferKindEnum.MemoToSelf,
+    ValueTransferKindEnum.SendToSelf,
+  ]) {
+    expect(aq1BadgeOf(vt(kind, [DONATION]))).toEqual({ kind: 'none' });
+  }
+});
+
+test('Tests that a shielding gets no AQ1 entry, whatever its memo', () => {
+  expect(
+    aq1BadgeOf(vt(ValueTransferKindEnum.Shield, [DONATION, SPEND, ANCHOR])),
+  ).toEqual({ kind: 'none' });
 });
 
 test('Tests that the badge words give the donor code of a donation and the proposal of a spend', () => {

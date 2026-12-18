@@ -103,21 +103,21 @@ The response fields were checked against the live API on 2026-12-18 (`/api/looku
 
 ## Privacy and security
 
-- The request carries the bare username. The address, the amount and the memo stay on the device. The request goes over clearnet, the same trade-off Zingo already takes for the ZNS indexer, and it reveals to zcash.me that this IP is about to pay that name.
+- The request carries the bare username. The address, the amount and the memo stay on the device. The request goes over clearnet and reveals to zcash.me that this IP is about to pay that name. On this branch the ZNS indexer sees only the registry download (`ZNS_PRIVATE_LOOKUP.md`), and zcash.me is the one server that can receive the name, only while its switch is on.
 - Only names matching `^[A-Za-z0-9_-]{1,62}$` after trimming and the suffix drop are sent, in lower case. A name like `a/b`, `../x` or `\u212Aelvin` never leaves the device.
 - Profile links are shown as text and are not tappable. Only `https://` links are kept. The profile image URL is ignored, which avoids a second request to a third host.
 - Mainnet only. Zcash.me profiles hold mainnet addresses, so on testnet the comparison would always say "another address".
 - Settings → Privacy & Security holds Check names on Zcash.me, on by default and shown on mainnet. With the switch off, the review of a ZNS payment and Check my name send no request to zcash.me, the review shows no Zcash.me note, and Check my name shows the ZNS line alone. The setting lives in the app's settings file with the other switches.
-- Zingo has no Tor mode and no switch that blocks third-party requests. The ZNS indexer request depends on the chain alone. It goes over clearnet on mainnet and testnet, whatever the mixnet state. The Zcash.me lookup follows the same rule on mainnet and adds its own switch.
+- Zingo has no Tor mode and no switch that blocks third-party requests. The ZNS registry download depends on the chain alone. It goes over clearnet on mainnet and testnet, whatever the mixnet state. The Zcash.me lookup follows the same rule on mainnet and adds its own switch.
 - The lookup takes only a 200 answer with an `application/json` content type and at most 64 KB of body, by the `Content-Length` header and by the text it reads. Anything else reads as no answer. Every shown field loses C0 and C1 control characters and the bidi marks, embeddings, overrides and isolates (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069). The display name is cut to 64 characters, a link whose address holds such a character is dropped, and the review shows the username Zingo asked for, whatever the answer says. A profile can't reverse or reorder the text of the review.
 - The review notes, the AQ1 hint and badge, and the donor code copy button carry accessibility roles and labels. A screen reader reads each Zcash.me and pin note as one summary or alert with its title and body.
 
 ## Tests
 
 ```
-npx jest                       # 360 suites, 2659 tests, all pass
+npx jest                       # 361 suites, 2671 tests, all pass
 npx tsc --noEmit               # clean
-npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
+npx eslint .                   # 0 errors (15 warnings, all in files this branch does not touch)
 ```
 
 New tests:

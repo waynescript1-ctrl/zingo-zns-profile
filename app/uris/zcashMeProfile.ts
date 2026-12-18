@@ -4,9 +4,8 @@
 // belong to two people. The review compares the profile's address with the
 // payment address and shows the outcome. The payment goes to the ZNS address.
 //
-// The lookup is a clearnet GET to zcash.me that carries the bare username,
-// the trade-off resolveZnsName takes for the ZNS indexer. The address, the
-// amount and the memo stay on the device.
+// The lookup is a clearnet GET to zcash.me that carries the bare username.
+// The address, the amount and the memo stay on the device.
 
 const LOOKUP_URL = 'https://zcash.me/api/lookup/';
 const LOOKUP_TIMEOUT_MS = 5000;

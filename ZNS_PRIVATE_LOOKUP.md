@@ -99,6 +99,26 @@ the asset paths resolve through it. The same 9 tests fail with the dev
 code (93dc58a) in this worktree, where jest ran 336 suites and 2395 tests.
 The change added 7 tests and broke none.
 
+## With the Zcash.me check
+
+This branch also carries the Zcash.me check, the ZNS pins, the AQ1 memo
+support and Check my name (`ZCASHME_PROFILE_CHECK.md`). Every ZNS
+resolution on it goes through `resolveZnsName`: the Send results box, the
+recheck before a review, `ContactSheet` and Check my name. Each one reads
+the downloaded registry.
+
+The pin of a name holds a fingerprint of the address that the downloaded
+registry gave when the user last paid it. The review compares that
+fingerprint with the address the registry gives now.
+
+The typed name reaches one server, zcash.me, for the review note, the
+prefetch and Check my name. Settings → Check names on Zcash.me turns that
+request off, and then the name stays on the device.
+`__tests__/Send.privateLookup.unit.tsx` runs Send and Check my name against
+the real resolver and the real Zcash.me lookup with stubbed transports. It
+checks the requests that carry the name with the switch off and on, and
+the pin of a name whose registry address moved.
+
 ## Limits
 
 The change was not run on a device or a simulator. All checks above are

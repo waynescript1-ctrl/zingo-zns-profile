@@ -620,6 +620,8 @@
     "donor-code": "Código de donante",
     "donor-note-donation": "La página de auditoría del fondo muestra esta donación con tu código de donante.",
     "donor-note-vote": "La página de auditoría del fondo muestra este voto con tu código de donante.",
+    "aq1-uri-donation": "Donación a {slug} · tu código de donante {code}",
+    "aq1-uri-vote": "Voto en {slug} · tu código de donante {code}",
     "zns-pin-changed-title": "{name} apuntaba a otra dirección en tu último pago",
     "zns-pin-changed": "Zingo guardó la dirección de este nombre en tu último pago, cuando Zcash.me la mostraba. Ahora ZNS da otra dirección. El pago va a la dirección ZNS de arriba. Pregunta al destinatario si el nombre cambió de dueño.",
     "confirm-nym-new": "Enviar a la dirección nueva",
@@ -1216,7 +1218,10 @@
     "aq1-donation": "Donación",
     "aq1-vote": "Voto",
     "aq1-spend": "Gasto",
-    "aq1-anchor": "Ancla"
+    "aq1-anchor": "Ancla",
+    "aq1-own-donation": "Tu donación",
+    "aq1-own-vote": "Tu voto",
+    "filter-fund": "Memos del fondo"
   },
   "walleterror": {
     "chain-title": "Esta billetera es de {net}",

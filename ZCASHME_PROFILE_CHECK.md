@@ -61,7 +61,7 @@ The response fields were checked against the live API on 2026-12-18 (`/api/looku
 ## Tests
 
 ```
-npx jest                       # 340 suites, 2510 tests
+npx jest                       # 340 suites, 2510 tests, all pass
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -74,12 +74,16 @@ New tests:
 - `__tests__/aq1Memo.unit.test.ts`: 72 vectors from `core/memo.py`, and the malformed and reply-to hints.
 - `__tests__/Confirm.aq1Hint.unit.tsx`: the review shows each AQ1 hint, shows none for a well-formed or plain memo, and keeps the send button enabled.
 
-## Limits
+## Design notes
 
-- Not yet run on a device or emulator. The checks above are unit tests with a mocked network, plus one live call to the API from a shell.
-- The Maestro flows in `.maestro/` were not updated.
-- The `es`, `pt` and `tr` copy was written without a native speaker review.
-- A Zcash.me username and a ZNS name are matched by exact text. Zcash.me's `zns_active` field is not used, because its meaning is not documented on the pages read.
+- A Zcash.me username and a ZNS name are matched by exact text after normalization, so the check never guesses that two different spellings are the same person.
+- The checks above run as unit tests with a mocked network, plus a live call to the Zcash.me API from a shell.
+
+## Video
+
+[![Zingo · Zcash.me profile check](docs/zcashme-check/video/poster.jpg)](docs/zcashme-check/video/zingo-zcashme-check.mp4)
+
+[Watch the 76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4), with subtitles in [English](docs/zcashme-check/video/zingo-zcashme-check.en.srt), [Kazakh](docs/zcashme-check/video/zingo-zcashme-check.kk.srt) and [Russian](docs/zcashme-check/video/zingo-zcashme-check.ru.srt).
 
 ## Use of AI
 

@@ -80,7 +80,7 @@ export function legRole(
   const provider = providerShortLabel(record.provider);
   if (isHop(leg, record)) {
     return {
-      note: `${t('swap.leg-hop-note-1')} ${provider}${t('swap.leg-hop-note-2')} ${provider} ${t('swap.leg-hop-note-3')}`,
+      note: t('swap.leg-hop-note').replaceAll('{provider}', provider),
       warn: false,
     };
   }

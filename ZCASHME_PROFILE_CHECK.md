@@ -135,32 +135,59 @@ npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
 
-New tests:
+The checks run as unit tests with a mocked network, plus a live call to the Zcash.me API from a shell. The new tests, by area:
+
+Zcash.me lookup and the review note
 
 - `__tests__/zcashMeProfile.unit.test.ts`: the request URL, parsing, 404 / 500 / thrown fetch / malformed body, hostile answers (another content type, a body over 64 KB, text that is not JSON, bidi overrides and control characters, an overlong display name, a foreign username), unsafe names never sent, link filtering, the verified flag, the four outcomes, name normalization and look-alike rejection, the ten-minute cache, abort with one and with two callers.
 - `__tests__/Confirm.zcashMe.unit.tsx`: the review shows each note and shows nothing without a profile.
-- `__tests__/Send.znsCheck.unit.tsx`: the lookup runs for a ZNS payment on mainnet and is skipped without a name. Unmounting Send during the lookup aborts it, and a recipient change during the ZNS recheck opens no review. The existing tests now stub the lookup.
-- `__tests__/aq1Memo.unit.test.ts`: 72 vectors from `core/memo.py`, and the malformed and reply-to hints.
-- `__tests__/Confirm.aq1Hint.unit.tsx`: the review shows each AQ1 hint, shows none for a well-formed or plain memo, and keeps the send button enabled.
-- `__tests__/znsPin.unit.test.ts` and `__tests__/znsPinStore.unit.test.ts`: the fingerprint, the first payment, the same and the changed address, the per-wallet store, two writes at once and damaged stored values.
-- `__tests__/Send.znsCheck.unit.tsx` (pins): the review gets the pin outcome, a sent payment pins the address paid whatever Zcash.me said or with the check off, a store failure on read or write leaves the payment as it is.
-- `__tests__/Confirm.znsPin.unit.tsx`, `__tests__/AddressBook.pin.unit.tsx`, `__tests__/Confirm.noteStories.unit.tsx`: the warning banner, both Forget actions and the story args.
-- `__tests__/walletLocalData.unit.test.ts`: the pins and the send records leave with the wallet.
-- `__tests__/nameSelfCheck.unit.test.ts`: the name rule, each registry here, elsewhere, not found and without an answer, and no request for an unsafe name.
-- `__tests__/CheckName.unit.tsx`: the sheet lines, the field error, the reset on a new name, the mainnet-only entry on the address card.
-- `__tests__/aq1Memo.unit.test.ts` (direction), `__tests__/History.aq1Row.unit.test.ts`, `__tests__/ValueTransferDetail.aq1.unit.tsx`: the entry in each direction, the row line, the tag in the payment detail, and the plain memo in the wrong direction.
-- `__tests__/Settings.zcashMe.unit.tsx`, `__tests__/SettingsFileImpl.zcashMeCheck.ts`, `__tests__/Send.znsCheck.unit.tsx` (switch off), `__tests__/nameSelfCheck.unit.test.ts`, `__tests__/CheckName.unit.tsx`: the switch and its default, no request to zcash.me with the switch off.
-- `__tests__/Confirm.notesA11y.unit.tsx`, `__tests__/ValueTransferDetail.aq1.unit.tsx`, `__tests__/Computing.donor.unit.tsx`: the notes, the badge and the copy button found by role and label.
-- `__tests__/History.fundFilter.unit.tsx`, `__tests__/History.filters.unit.tsx`, `__tests__/Send.aq1Uri.unit.tsx`: the own donation tag, the Fund memos chip and the list it leaves, the URI line for a donation and a vote, and the line leaving after an edit.
-- `__tests__/sendSubject.donor.unit.test.ts`, `__tests__/Computing.donor.unit.tsx`: the donor code from the memo on chain, the vote that the reply-to address breaks, the code with its copy action after the send, and no code before it or after a failure.
+- `__tests__/Confirm.noteStories.unit.tsx`: the story args.
+
+Send flow
+
+- `__tests__/Send.znsCheck.unit.tsx`: the lookup runs for a ZNS payment on mainnet and is skipped without a name. Unmounting Send during the lookup aborts it, and a recipient change during the ZNS recheck opens no review. The existing tests now stub the lookup. It also covers the pins, the switch and the send records listed below.
 - `__tests__/Send.zcashMePrefetch.unit.tsx`: the lookup starts 400 ms after a typed name resolves and for a contact with a name, a name changed within 400 ms sends nothing, a new recipient and an unmount abort the prefetch, the switch off and testnet send nothing.
 - `__tests__/SendConfirm.zcashMe.flow.unit.tsx`: Send runs the real lookup against a fetch stub, and the review it opens shows the verified, unverified, other-address and unchecked notes, no note for a missing profile and none with the switch off. One request serves the prefetch and the review.
+
+Address pins
+
+- `__tests__/znsPin.unit.test.ts` and `__tests__/znsPinStore.unit.test.ts`: the fingerprint, the first payment, the same and the changed address, the per-wallet store, two writes at once and damaged stored values.
+- `__tests__/Send.znsCheck.unit.tsx` (pins): the review gets the pin outcome, a sent payment pins the address paid whatever Zcash.me said or with the check off, a store failure on read or write leaves the payment as it is.
+- `__tests__/Confirm.znsPin.unit.tsx`, `__tests__/AddressBook.pin.unit.tsx`: the warning banner and both Forget actions.
+
+Check my name
+
+- `__tests__/nameSelfCheck.unit.test.ts`: the name rule, each registry here, elsewhere, not found and without an answer, and no request for an unsafe name.
+- `__tests__/CheckName.unit.tsx`: the sheet lines, the field error, the reset on a new name, the mainnet-only entry on the address card.
+
+Settings switch
+
+- `__tests__/Settings.zcashMe.unit.tsx`, `__tests__/SettingsFileImpl.zcashMeCheck.ts`, `__tests__/Send.znsCheck.unit.tsx` (switch off), `__tests__/nameSelfCheck.unit.test.ts`, `__tests__/CheckName.unit.tsx`: the switch and its default, no request to zcash.me with the switch off.
+
+Stored records
+
 - `__tests__/zcashMeSent.unit.test.ts`, `__tests__/Send.znsCheck.unit.tsx` (records), `__tests__/ValueTransferDetail.zcashMe.unit.tsx`: the record per txid, the 200 cap, damaged stored values, the write after a sent payment, and the line in the payment detail.
+- `__tests__/walletLocalData.unit.test.ts`: the pins and the send records leave with the wallet.
+
+AQ1 fund memos
+
+- `__tests__/aq1Memo.unit.test.ts`: 72 vectors from `core/memo.py`, the malformed and reply-to hints, and the direction of each entry.
+- `__tests__/Confirm.aq1Hint.unit.tsx`: the review shows each AQ1 hint, shows none for a well-formed or plain memo, and keeps the send button enabled.
+- `__tests__/History.aq1Row.unit.test.ts`, `__tests__/ValueTransferDetail.aq1.unit.tsx`: the entry in each direction, the row line, the tag in the payment detail, and the plain memo in the wrong direction.
+- `__tests__/History.fundFilter.unit.tsx`, `__tests__/History.filters.unit.tsx`, `__tests__/Send.aq1Uri.unit.tsx`: the own donation tag, the Fund memos chip and the list it leaves, the URI line for a donation and a vote, and the line leaving after an edit.
+- `__tests__/sendSubject.donor.unit.test.ts`, `__tests__/Computing.donor.unit.tsx`: the donor code from the memo on chain, the vote that the reply-to address breaks, the code with its copy action after the send, and no code before it or after a failure.
+
+Accessibility
+
+- `__tests__/Confirm.notesA11y.unit.tsx`, `__tests__/ValueTransferDetail.aq1.unit.tsx`, `__tests__/Computing.donor.unit.tsx`: the notes, the badge and the copy button found by role and label.
 
 ## Design notes
 
-- A Zcash.me username and a ZNS name are matched by exact text after normalization, so the check never guesses that two different spellings are the same person.
-- The checks above run as unit tests with a mocked network, plus a live call to the Zcash.me API from a shell.
+- The payment goes to the address the ZNS recheck returned. Every note on the review informs, and the send button keeps its state.
+- A Zcash.me username and a ZNS name are matched by exact text after normalization, and the check never guesses that two different spellings are the same person.
+- The notes reuse the existing `Banner` and `Text` components.
+- The review notes, the AQ1 hint and badge, and the donor code copy button carry accessibility roles and labels. A screen reader reads each Zcash.me and pin note as one summary or alert with its title and body.
+- The comparison logic lives in `app/uris/` and knows nothing about display. Copy exists in `en`, `ru`, `es`, `pt`, `tr`.
 
 ## Use of AI
 

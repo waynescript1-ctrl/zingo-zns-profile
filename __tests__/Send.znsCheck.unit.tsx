@@ -275,7 +275,9 @@ describe('Send ZNS name check', () => {
     const [, params] = navigate.mock.calls.find(
       ([route]) => route === Route.Confirm,
     );
-    expect(mockLookup).toHaveBeenCalledWith('pepe');
+    expect(mockLookup).toHaveBeenCalledWith('pepe', {
+      signal: expect.any(AbortSignal),
+    });
     expect(params.zcashMe).toEqual({ kind: 'verified', profile });
   });
 
@@ -289,5 +291,68 @@ describe('Send ZNS name check', () => {
     );
     expect(mockLookup).not.toHaveBeenCalled();
     expect(params.zcashMe).toBeUndefined();
+  });
+
+  test('Tests that the Zcash.me lookup stops and the review never opens when Send unmounts during the lookup', async () => {
+    mockRecheck.mockResolvedValue({
+      kind: 'current',
+      alias: 'pepe.zec',
+      address: sendPageState.toaddr.to,
+    });
+    const signals: AbortSignal[] = [];
+    mockLookup.mockImplementation(
+      (_name: string, { signal }: { signal: AbortSignal }) => {
+        signals.push(signal);
+        return new Promise(resolve =>
+          signal.addEventListener('abort', () => resolve({ kind: 'aborted' })),
+        );
+      },
+    );
+    const view = render(sendUi(online, jest.fn(), jest.fn()));
+    layoutSend();
+    const sendButton = await waitFor(() => view.getByTestId('send.button'), {
+      timeout: 5000,
+    });
+    fireEvent.press(sendButton);
+    await waitFor(() => expect(signals).toHaveLength(1));
+    view.unmount();
+    expect(signals[0].aborted).toBe(true);
+    await act(async () => {});
+    expect(
+      navigate.mock.calls.find(([route]) => route === Route.Confirm),
+    ).toBeUndefined();
+  });
+
+  test('Tests that the review never opens and the button leaves the checking state when the recipient changes during the name check', async () => {
+    let finish: (check: unknown) => void = () => {};
+    mockRecheck.mockReturnValue(
+      new Promise(resolve => {
+        finish = resolve;
+      }),
+    );
+    const view = render(sendUi(online, jest.fn(), jest.fn()));
+    layoutSend();
+    const sendButton = await waitFor(() => view.getByTestId('send.button'), {
+      timeout: 5000,
+    });
+    fireEvent.press(sendButton);
+    await waitFor(() => expect(mockRecheck).toHaveBeenCalled());
+    await waitFor(() => view.getByText('send.zns-checking'));
+    fireEvent.changeText(
+      view.getByTestId('send.addressplaceholder'),
+      'u1other',
+    );
+    await act(async () => {
+      finish({
+        kind: 'current',
+        alias: 'pepe.zec',
+        address: sendPageState.toaddr.to,
+      });
+    });
+    expect(
+      navigate.mock.calls.find(([route]) => route === Route.Confirm),
+    ).toBeUndefined();
+    expect(mockLookup).not.toHaveBeenCalled();
+    expect(view.queryByText('send.zns-checking')).toBeNull();
   });
 });

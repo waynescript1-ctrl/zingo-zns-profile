@@ -181,6 +181,10 @@ const Send: React.FunctionComponent<SendProps> = () => {
   );
   /** The recipient's name is being asked again before the review opens. */
   const [checkingName, setCheckingName] = useState<boolean>(false);
+  /** The check before the review, the recipient it checks and whether Send left. */
+  const review = useRef<
+    { stop: AbortController; to: string; left: boolean } | undefined
+  >(undefined);
   const [validAmount, setValidAmount] = useState<number>(0); // 1 - OK, 0 - Empty, -1 - Invalid number, -2 - Invalid Amount
   /** The field that has focus, for its blue edge. */
   const [focusedField, setFocusedField] = useState<
@@ -657,6 +661,22 @@ const Send: React.FunctionComponent<SendProps> = () => {
     };
   }, [addressText, validAddress]);
 
+  useEffect(() => {
+    if (review.current && review.current.to !== addressText) {
+      review.current.stop.abort();
+    }
+  }, [addressText]);
+
+  useEffect(
+    () => () => {
+      if (review.current) {
+        review.current.left = true;
+        review.current.stop.abort();
+      }
+    },
+    [],
+  );
+
   // Zcash Name Service: a name in the recipient field ("maria" or
   // "maria.zec") is looked up after a pause and shown in the results box
   // under the field; it goes into the field only when the user picks it, so
@@ -1030,18 +1050,39 @@ const Send: React.FunctionComponent<SendProps> = () => {
    */
   const setConfirmModalShow = async () => {
     const shown = buildSendState();
+    review.current?.stop.abort();
+    const current = {
+      stop: new AbortController(),
+      to: shown.toaddr.to,
+      left: false,
+    };
+    review.current = current;
+    const { signal } = current.stop;
+    const end = () => {
+      current.stop.abort();
+      if (review.current === current) {
+        review.current = undefined;
+      }
+      if (!current.left) {
+        setCheckingName(false);
+      }
+    };
     setCheckingName(true);
     const mainnet = server.chainName === ChainNameEnum.mainChainName;
     const typedName = mainnet ? znsName(shown.toaddr.znsAlias) : null;
-    const early = typedName ? lookupZcashMe(typedName) : undefined;
+    const early = typedName ? lookupZcashMe(typedName, { signal }) : undefined;
     const check = await recheckZnsContact(
       shown.toaddr.to,
       shown.toaddr.znsAlias,
       addressBook,
       server.chainName,
     );
+    if (signal.aborted) {
+      end();
+      return;
+    }
     if (check.kind === 'gone') {
-      setCheckingName(false);
+      end();
       addLastSnackbar(
         (translate('send.zns-gone') as string).replace('{name}', check.alias),
         SnackbarDurationEnum.longer,
@@ -1054,6 +1095,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
     ) {
       shown.toaddr.to = check.address;
       shown.toaddr.znsAlias = check.alias;
+      current.to = check.address;
       setZns({ alias: check.alias, address: check.address });
       setAddressText(check.address);
     }
@@ -1065,11 +1107,15 @@ const Send: React.FunctionComponent<SendProps> = () => {
           profileName,
           await (profileName === typedName && early
             ? early
-            : lookupZcashMe(profileName)),
+            : lookupZcashMe(profileName, { signal })),
           shown.toaddr.to,
         )
       : undefined;
-    setCheckingName(false);
+    if (signal.aborted) {
+      end();
+      return;
+    }
+    end();
     confirmedState.current = shown;
     confirmedCheck.current = check;
     navigation.navigate(Route.Confirm, {

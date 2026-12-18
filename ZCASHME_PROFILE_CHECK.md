@@ -21,6 +21,21 @@ The images are the real `ZcashMeNote` component rendered by the repository's web
 
 A name with no Zcash.me profile shows nothing. The payment itself is unchanged: it goes to the address the ZNS recheck returned, whatever Zcash.me says. The note helps a person notice that `alice.zcash` might not be the Alice they know from Zcash.me.
 
+## Screens
+
+Each image is the real component rendered by the repository's web Storybook (`yarn build-storybook`, then Playwright's Chromium at 390 px width and three times the pixel density), with sample data. The Check my name captures typed `alice` into the story and pressed Check, with the ZNS indexer and Zcash.me answers served by the capture script.
+
+| State | Story | Image |
+| --- | --- | --- |
+| Review, an AQ1 memo the ledger reads as foreign | *Send/AQ1 memo hint* (Malformed) | <img src="docs/zcashme-check/aq1-malformed.png" width="300" alt="Muted caption: the memo breaks the AQ1 fund format"> |
+| Review, an AQ1 memo that only the reply-to address breaks | *Send/AQ1 memo hint* (ReplyTo) | <img src="docs/zcashme-check/aq1-reply-to.png" width="300" alt="Muted caption: the reply-to address breaks this AQ1 memo"> |
+| Review, the name pointed to another address at the last payment | *Send/ZNS pin note* (Changed) | <img src="docs/zcashme-check/zns-pin-changed.png" width="300" alt="Warning banner: alice.zcash pointed to another address at your last payment"> |
+| Sending screen after a donation, with the donor code | *LoadedApp/ComputingTx* (DonationInMempool) | <img src="docs/zcashme-check/donor-code.png" width="260" alt="In the mempool, donor code 7KQ2M9XD with a copy action"> |
+| Payment detail of a received donation | *LoadedApp/ValueTransferDetail* (ReceivedDonation) | <img src="docs/zcashme-check/detail-donation.png" width="260" alt="Donation tag with baspana-almaty and the donor code"> |
+| Payment detail of a sent proposal anchor | *LoadedApp/ValueTransferDetail* (SentAnchor) | <img src="docs/zcashme-check/detail-anchor.png" width="260" alt="Anchor tag with baspana-almaty and P3"> |
+| Check my name, both registries point to this wallet | *Receive/Check my name* | <img src="docs/zcashme-check/check-name-here.png" width="300" alt="Two accent lines with check marks for ZNS and Zcash.me"> |
+| Check my name, Zcash.me lists another wallet | *Receive/Check my name* | <img src="docs/zcashme-check/check-name-elsewhere.png" width="300" alt="ZNS line with a check mark, Zcash.me line in danger with a cross"> |
+
 ## How
 
 - `app/uris/zcashMeProfile.ts`: `lookupZcashMe(username)` calls `GET https://zcash.me/api/lookup/<username>` (the endpoint Cake Wallet uses), with a 5 s abort. It never throws. `parseZcashMeProfile` keeps `address`, `address_verified` (only a literal `true` counts), `last_verified_at`, `display_name` and at most four `https://` links. `zcashMeCheckFor` compares the profile address with the payment address.
@@ -65,7 +80,7 @@ Before the next review of a payment to the same name, Send reads the pins togeth
 
 An open contact row in the address book offers Forget when the contact's ZNS name holds a pin. The action drops the pin and confirms it in a snackbar. The picker mode hides it.
 
-Storybook holds the new states beside *Send/Zcash.me note*: *Send/AQ1 memo hint* (Malformed, ReplyTo) and *Send/ZNS pin note* (Changed).
+Storybook holds the new states beside *Send/Zcash.me note*: *Send/AQ1 memo hint* (Malformed, ReplyTo) and *Send/ZNS pin note* (Changed). The payment detail tags are in *LoadedApp/ValueTransferDetail* and the Check my name sheet is in *Receive/Check my name*.
 
 ### Check my name
 

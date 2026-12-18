@@ -38,10 +38,11 @@ const CheckName = () => {
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [check, setCheck] = useState<NameSelfCheck | undefined>(undefined);
-  const live = useRef(true);
+  /** The number of the latest check, raised again when the name changes or the sheet closes. */
+  const asked = useRef(0);
   useEffect(
     () => () => {
-      live.current = false;
+      asked.current += 1;
     },
     [],
   );
@@ -49,11 +50,12 @@ const CheckName = () => {
   const run = async () => {
     Keyboard.dismiss();
     setBusy(true);
+    const id = ++asked.current;
     const found = await checkOwnName(name, {
       isMine: isWalletAddress,
       zcashMe: zcashMeCheck,
     });
-    if (live.current) {
+    if (id === asked.current) {
       setCheck(found);
       setBusy(false);
     }
@@ -99,8 +101,10 @@ const CheckName = () => {
         placeholder={t('receive.checkname-placeholder')}
         value={name}
         onChangeText={text => {
+          asked.current += 1;
           setName(text);
           setCheck(undefined);
+          setBusy(false);
         }}
         autoCapitalize="none"
         maxLength={70}

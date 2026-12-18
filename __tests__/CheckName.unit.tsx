@@ -127,6 +127,30 @@ describe('CheckName', () => {
     expect(view.queryByTestId('receive.checkname-elsewhere')).toBeNull();
   });
 
+  test('Tests that the answer for an earlier name never shows when the name changes during the check. The button leaves the busy state.', async () => {
+    let finish: (check: unknown) => void = () => {};
+    mockCheck.mockReturnValue(
+      new Promise(resolve => {
+        finish = resolve;
+      }),
+    );
+    const view = ui();
+    await typeAndRun(view, 'alice');
+    await act(async () => {
+      fireEvent.changeText(view.getByTestId('receive.checkname-input'), 'bob');
+    });
+    await act(async () => {
+      finish({
+        kind: 'checked',
+        username: 'alice',
+        zns: { kind: 'here' },
+        zcashMe: { kind: 'here', verified: true },
+      });
+    });
+    expect(view.queryByTestId('receive.checkname-here')).toBeNull();
+    expect(view.getByTestId('receive.checkname-run')).toBeEnabled();
+  });
+
   test('Tests that the check button stays disabled while the field is empty', () => {
     const view = ui();
     expect(view.getByTestId('receive.checkname-run')).toBeDisabled();

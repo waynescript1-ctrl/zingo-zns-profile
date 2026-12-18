@@ -49,6 +49,7 @@ export const defaultAppContextLoaded: AppContextLoaded = {
   privacy: false,
   privacySetting: false,
   flipToHide: false,
+  zcashMeCheck: true,
   readOnly: false,
   translate: () => '',
   backgroundSyncInfo: {
@@ -109,6 +110,7 @@ export const defaultAppContextLoaded: AppContextLoaded = {
   zingolibVersion: '',
   setPrivacyOption: async () => {},
   setFlipToHideOption: async () => {},
+  setZcashMeCheckOption: async () => {},
   seedBackedUp: true,
   seedBackedUpAt: 0,
   setSeedBackedUp: async () => {},

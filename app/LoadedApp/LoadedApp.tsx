@@ -287,6 +287,9 @@ export default function LoadedApp(props: LoadedAppProps) {
   const [flipToHide, setFlipToHide] = useState<boolean>(() =>
     carried(c => c.flipToHide, false),
   );
+  const [zcashMeCheck, setZcashMeCheck] = useState<boolean>(() =>
+    carried(c => c.zcashMeCheck, true),
+  );
   const [backgroundSyncInfo, setBackgroundSyncInfo] = useState<BackgroundType>(
     () =>
       carried(c => c.backgroundSyncInfo, {
@@ -471,6 +474,14 @@ export default function LoadedApp(props: LoadedAppProps) {
         await SettingsFileImpl.writeSettings(
           SettingsNameEnum.flipToHide,
           flipToHide,
+        );
+      }
+      if (settings.zcashMeCheck === true || settings.zcashMeCheck === false) {
+        setZcashMeCheck(settings.zcashMeCheck);
+      } else {
+        await SettingsFileImpl.writeSettings(
+          SettingsNameEnum.zcashMeCheck,
+          zcashMeCheck,
         );
       }
       setSeedBackedUp(settings.seedBackedUp === true);
@@ -681,6 +692,7 @@ export default function LoadedApp(props: LoadedAppProps) {
         server={server}
         privacy={privacy}
         flipToHide={flipToHide}
+        zcashMeCheck={zcashMeCheck}
         backgroundSyncInfo={backgroundSyncInfo}
         readOnly={readOnly}
         orchardPool={orchardPool}
@@ -726,6 +738,7 @@ type LoadedAppClassProps = {
   server: ServerType;
   privacy: boolean;
   flipToHide: boolean;
+  zcashMeCheck: boolean;
   backgroundSyncInfo: BackgroundType;
   readOnly: boolean;
   orchardPool: boolean;
@@ -856,6 +869,8 @@ export class LoadedAppClass extends Component<
       privacySetting: props.privacy,
       flipToHide: props.flipToHide,
       setFlipToHideOption: this.setFlipToHideOption,
+      zcashMeCheck: props.zcashMeCheck,
+      setZcashMeCheckOption: this.setZcashMeCheckOption,
       flipHidden: false,
       seedBackedUp: props.seedBackedUp,
       seedBackedUpAt: props.seedBackedUpAt,
@@ -1981,6 +1996,11 @@ export class LoadedAppClass extends Component<
     });
   };
 
+  setZcashMeCheckOption = async (value: boolean): Promise<void> => {
+    await SettingsFileImpl.writeSettings(SettingsNameEnum.zcashMeCheck, value);
+    this.setState({ zcashMeCheck: value });
+  };
+
   toggleFlipHidden = (): void => {
     this.setState(({ flipHidden }) => ({ flipHidden: !flipHidden }));
   };
@@ -2458,6 +2478,7 @@ export class LoadedAppClass extends Component<
         language: this.state.language,
         privacy: this.state.privacy,
         flipToHide: this.state.flipToHide,
+        zcashMeCheck: this.state.zcashMeCheck,
         biometrics: this.state.biometrics,
         blockExplorer: this.state.blockExplorer,
         fiatCurrency: this.state.fiatCurrency,
@@ -2702,6 +2723,7 @@ export class LoadedAppClass extends Component<
       zingolibVersion: this.state.zingolibVersion,
       setPrivacyOption: this.setPrivacyOption,
       setFlipToHideOption: this.setFlipToHideOption,
+      setZcashMeCheckOption: this.setZcashMeCheckOption,
       seedBackedUp: this.state.seedBackedUp,
       seedBackedUpAt: this.state.seedBackedUpAt,
       setSeedBackedUp: this.setSeedBackedUp,
@@ -2713,6 +2735,7 @@ export class LoadedAppClass extends Component<
       privacy: this.state.privacy || this.state.flipHidden,
       privacySetting: this.state.privacy,
       flipToHide: this.state.flipToHide,
+      zcashMeCheck: this.state.zcashMeCheck,
       biometrics: this.state.biometrics,
       selectServer: this.state.selectServer,
       walletChainName: this.state.walletChainName,

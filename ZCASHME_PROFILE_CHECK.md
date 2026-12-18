@@ -43,6 +43,15 @@ npx jest zcashMe znsPin aq1Memo nameSelfCheck CheckName
 
 `all-four.png` is the *Send/Zcash.me note* story at 390 px width. The other images were captured with `yarn build-storybook`, then Playwright's Chromium at 390 px width and three times the pixel density. The Check my name captures typed `alice` into the story and pressed Check, with the ZNS indexer and Zcash.me answers served by the capture script.
 
+### Қазақша
+
+The web Storybook has a Locale toolbar switch. `&globals=locale:kk` in a story URL renders it with the Kazakh catalog. These captures were made that way, with the same method and size:
+
+| | | |
+| --- | --- | --- |
+| <img src="docs/zcashme-check/kk/verified.png" width="260" alt="Verified note in Kazakh"> | <img src="docs/zcashme-check/kk/unverified.png" width="260" alt="Unverified note in Kazakh"> | <img src="docs/zcashme-check/kk/other-address.png" width="260" alt="Another address warning in Kazakh"> |
+| <img src="docs/zcashme-check/kk/zns-pin-changed.png" width="260" alt="Pinned name moved, in Kazakh, with the Forget action"> | <img src="docs/zcashme-check/kk/check-name-here.png" width="260" alt="Check my name in Kazakh, both registries point to this wallet"> | <img src="docs/zcashme-check/kk/donor-code.png" width="180" alt="Sending screen in Kazakh with the donor code"> |
+
 ## How it works
 
 ### Request flow

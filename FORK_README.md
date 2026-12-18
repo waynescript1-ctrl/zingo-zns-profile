@@ -25,6 +25,12 @@ When a user sends to a Zcash name (for example `alice.zec`), show the recipient'
 | 19.12.2026 | Pin on every completed payment, lookup cache cap, queued storage writes, documentation | done |
 | 19.12.2026 | Kazakh catalog, recipient name input rules, Zcash.me outcome in the address book | done |
 
+## Upstream branches
+Both branches start from `dev` at `93dc58a`.
+
+- [`pr/zcashme-check`](https://github.com/waynescript1-ctrl/zingo-zns-profile/tree/pr/zcashme-check): the code of this branch in 12 commits, one per area, with [a PR description](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/pr/zcashme-check/docs/zcashme-check/PR_DESCRIPTION.md).
+- [`pr/kazakh-locale`](https://github.com/waynescript1-ctrl/zingo-zns-profile/tree/pr/kazakh-locale): the Kazakh catalog for the keys of `dev` and the Swap hop note fix, with [a PR description](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/pr/kazakh-locale/docs/kazakh/PR_DESCRIPTION.md).
+
 ## Author and tools
 One author (Begzat Amangeldi). Code is written with an AI coding assistant (Claude Code) under the author's direction; commits from a second computer are signed "Wayne (laptop)".
 

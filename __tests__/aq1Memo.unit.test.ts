@@ -1,4 +1,9 @@
-import { aq1HintFor, parseAq1Memo } from '@app/utils/aq1Memo';
+import {
+  aq1BadgeFor,
+  aq1DonorOf,
+  aq1HintFor,
+  parseAq1Memo,
+} from '@app/utils/aq1Memo';
 import vectors from '../__mocks__/dataMocks/aq1MemoVectors.json';
 
 type Vector = {
@@ -94,5 +99,81 @@ describe('aq1HintFor', () => {
   test('Tests that no hint shows when the reply-to address joins a donation note', () => {
     const memo = 'AQ1|baspana-almaty|7KQ2M9XD|hi';
     expect(aq1HintFor(memo, memo + replyTo)).toBe('none');
+  });
+});
+
+const donation = 'AQ1|baspana-almaty|7KQ2M9XD|hi';
+const spend = 'AQ1|baspana-almaty|OUT|P3|invoice 42';
+const anchor = `AQ1|baspana-almaty|PROP|P3|${'a'.repeat(64)}`;
+
+describe('aq1BadgeFor', () => {
+  test('Tests that an incoming donation or vote gets its badge with the slug and the donor code', () => {
+    expect(aq1BadgeFor([donation], 'in')).toEqual({
+      kind: 'donation',
+      slug: 'baspana-almaty',
+      code: '7KQ2M9XD',
+    });
+    expect(aq1BadgeFor([vote], 'in')).toEqual({
+      kind: 'vote',
+      slug: 'baspana-almaty',
+      code: '05VA0QHP',
+    });
+  });
+
+  test('Tests that an outgoing spend or anchor gets its badge with the slug and the proposal', () => {
+    expect(aq1BadgeFor([spend], 'out')).toEqual({
+      kind: 'spend',
+      slug: 'baspana-almaty',
+      proposal: 3,
+    });
+    expect(aq1BadgeFor(['AQ1|baspana-almaty|OUT|rent'], 'out')).toEqual({
+      kind: 'spend',
+      slug: 'baspana-almaty',
+    });
+    expect(aq1BadgeFor([anchor], 'out')).toEqual({
+      kind: 'anchor',
+      slug: 'baspana-almaty',
+      proposal: 3,
+    });
+  });
+
+  test('Tests that an entry in the wrong direction gets no badge. The fund counts donations and votes only when they arrive, spends and anchors only when they leave.', () => {
+    expect(aq1BadgeFor([donation], 'out')).toEqual({ kind: 'none' });
+    expect(aq1BadgeFor([vote], 'out')).toEqual({ kind: 'none' });
+    expect(aq1BadgeFor([spend], 'in')).toEqual({ kind: 'none' });
+    expect(aq1BadgeFor([anchor], 'in')).toEqual({ kind: 'none' });
+  });
+
+  test('Tests that a plain, empty or foreign memo gets no badge', () => {
+    for (const memo of [
+      'Thanks for the coffee',
+      '',
+      'AQ1|a|b',
+      vote + replyTo,
+    ]) {
+      expect(aq1BadgeFor([memo], 'in')).toEqual({ kind: 'none' });
+    }
+    expect(aq1BadgeFor([], 'in')).toEqual({ kind: 'none' });
+  });
+
+  test('Tests that each memo of a transfer is read on its own. A transfer with one plain note and one donation note gets the donation badge.', () => {
+    expect(aq1BadgeFor(['hello', donation], 'in').kind).toBe('donation');
+  });
+});
+
+describe('aq1DonorOf', () => {
+  test('Tests that a sent donation or vote gives its donor code', () => {
+    expect(aq1DonorOf(donation + replyTo)).toEqual({
+      kind: 'donor',
+      slug: 'baspana-almaty',
+      code: '7KQ2M9XD',
+    });
+    expect(aq1DonorOf(vote).kind).toBe('donor');
+  });
+
+  test('Tests that a spend, an anchor, a foreign or a plain memo gives no donor code. A vote that the reply-to address breaks is foreign.', () => {
+    for (const memo of [spend, anchor, vote + replyTo, 'hello', '']) {
+      expect(aq1DonorOf(memo)).toEqual({ kind: 'none' });
+    }
   });
 });

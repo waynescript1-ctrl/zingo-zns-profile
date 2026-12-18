@@ -10,6 +10,7 @@
 
 const LOOKUP_URL = 'https://zcash.me/api/lookup/';
 const LOOKUP_TIMEOUT_MS = 5000;
+const CACHE_TTL_MS = 10 * 60 * 1000;
 const MAX_LINKS = 4;
 const USERNAME = /^[a-z0-9_-]{1,62}$/;
 
@@ -89,15 +90,7 @@ export const parseZcashMeProfile = (
   };
 };
 
-/** Asks Zcash.me for the profile of `username` within 5 s, and never throws. */
-export const lookupZcashMe = async (
-  username: string,
-  fetchImpl: Fetch = fetch,
-): Promise<ZcashMeLookup> => {
-  const name = username.trim().toLowerCase();
-  if (!USERNAME.test(name)) {
-    return { kind: 'not-found' };
-  }
+const ask = async (name: string, fetchImpl: Fetch): Promise<ZcashMeLookup> => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), LOOKUP_TIMEOUT_MS);
   try {
@@ -116,6 +109,41 @@ export const lookupZcashMe = async (
   } finally {
     clearTimeout(timer);
   }
+};
+
+/** Profiles and missing names by username for ten minutes, held in memory. */
+const cache: Map<string, { lookup: Promise<ZcashMeLookup>; until: number }> =
+  new Map();
+
+/** Forgets every cached lookup. */
+export const clearZcashMeCache = (): void => cache.clear();
+
+/** Asks Zcash.me for the profile of `username` within 5 s, and never throws. */
+export const lookupZcashMe = (
+  username: string,
+  fetchImpl: Fetch = fetch,
+): Promise<ZcashMeLookup> => {
+  const name = username.trim().toLowerCase();
+  if (!USERNAME.test(name)) {
+    return Promise.resolve({ kind: 'not-found' });
+  }
+  const hit = cache.get(name);
+  if (hit && hit.until > Date.now()) {
+    return hit.lookup;
+  }
+  const entry = { lookup: ask(name, fetchImpl), until: Infinity };
+  cache.set(name, entry);
+  entry.lookup.then(lookup => {
+    if (cache.get(name) !== entry) {
+      return;
+    }
+    if (lookup.kind === 'network') {
+      cache.delete(name);
+    } else {
+      entry.until = Date.now() + CACHE_TTL_MS;
+    }
+  });
+  return entry.lookup;
 };
 
 /** Compares a lookup with the address the payment goes to. */

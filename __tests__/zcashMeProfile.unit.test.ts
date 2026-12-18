@@ -1,4 +1,5 @@
 import {
+  clearZcashMeCache,
   lookupZcashMe,
   parseZcashMeProfile,
   zcashMeCheckFor,
@@ -31,6 +32,11 @@ const profileOf = (lookup: ZcashMeLookup) => {
   }
   return lookup.profile;
 };
+
+beforeEach(() => {
+  clearZcashMeCache();
+  jest.restoreAllMocks();
+});
 
 describe('lookupZcashMe', () => {
   test('Tests that the lookup sends the bare lower-case username to zcash.me', async () => {
@@ -85,6 +91,58 @@ describe('lookupZcashMe', () => {
       });
     }
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});
+
+describe('lookupZcashMe cache', () => {
+  test('Tests that one request serves every lookup of a name within ten minutes. The names differ in case and spaces, and two lookups overlap.', async () => {
+    const fetchImpl = answer(200, zcash);
+    const [first, second] = await Promise.all([
+      lookupZcashMe('zcash', fetchImpl),
+      lookupZcashMe(' ZCASH ', fetchImpl),
+    ]);
+    const third = await lookupZcashMe('Zcash', fetchImpl);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(second).toEqual(first);
+    expect(third).toEqual(first);
+  });
+
+  test('Tests that a name missing from Zcash.me is remembered as well', async () => {
+    const fetchImpl = answer(404);
+    await lookupZcashMe('nobody', fetchImpl);
+    await expect(lookupZcashMe('nobody', fetchImpl)).resolves.toEqual({
+      kind: 'not-found',
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  test('Tests that the lookup asks again when the cached answer is older than ten minutes', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    const fetchImpl = answer(200, zcash);
+    await lookupZcashMe('zcash', fetchImpl);
+    now.mockReturnValue(1_000_000 + 10 * 60 * 1000 - 1);
+    await lookupZcashMe('zcash', fetchImpl);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    now.mockReturnValue(1_000_000 + 10 * 60 * 1000 + 1);
+    await lookupZcashMe('zcash', fetchImpl);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  test('Tests that the lookup asks again after Zcash.me gave no answer', async () => {
+    const fetchImpl = answer(500);
+    await lookupZcashMe('zcash', fetchImpl);
+    await lookupZcashMe('zcash', fetchImpl);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  test('Tests that each name has its own entry in the cache', async () => {
+    const fetchImpl = answer(200, zcash);
+    await lookupZcashMe('zcash', fetchImpl);
+    await lookupZcashMe('alice', fetchImpl);
+    expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual([
+      'https://zcash.me/api/lookup/zcash',
+      'https://zcash.me/api/lookup/alice',
+    ]);
   });
 });
 

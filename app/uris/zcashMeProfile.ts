@@ -13,6 +13,22 @@ const LOOKUP_TIMEOUT_MS = 5000;
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const MAX_LINKS = 4;
 const USERNAME = /^[A-Za-z0-9_-]{1,62}$/;
+const MAX_BODY_CHARS = 64 * 1024;
+const MAX_DISPLAY_NAME = 64;
+const JSON_TYPE = /^application\/json\s*(?:;|$)/i;
+/** A C0 or C1 control, DEL, or a bidi mark, embedding, override or isolate. */
+const unsafe = (cp: number) =>
+  cp < 0x20 ||
+  (cp >= 0x7f && cp <= 0x9f) ||
+  cp === 0x061c ||
+  cp === 0x200e ||
+  cp === 0x200f ||
+  (cp >= 0x202a && cp <= 0x202e) ||
+  (cp >= 0x2066 && cp <= 0x2069);
+const hasUnsafe = (text: string) =>
+  [...text].some(c => unsafe(c.codePointAt(0) ?? 0));
+const dropUnsafe = (text: string) =>
+  [...text].filter(c => !unsafe(c.codePointAt(0) ?? 0)).join('');
 const ZNS_SUFFIX = /\.(?:zcash|zec)$/i;
 
 export type ZcashMeLink = { platform: string; label: string; url: string };
@@ -43,12 +59,20 @@ export type ZcashMeCheck =
 type Fetch = (
   url: string,
   init: { signal: AbortSignal },
-) => Promise<{ status: number; json: () => Promise<unknown> }>;
+) => Promise<{
+  status: number;
+  headers: { get: (name: string) => string | null };
+  text: () => Promise<string>;
+}>;
 
-const field = (raw: unknown, max: number): string | undefined =>
-  typeof raw === 'string' && raw.trim() !== ''
-    ? raw.trim().slice(0, max)
-    : undefined;
+/** A text field without control and bidi characters, cut to `max`. */
+const field = (raw: unknown, max: number): string | undefined => {
+  if (typeof raw !== 'string') {
+    return undefined;
+  }
+  const clean = dropUnsafe(raw).trim().slice(0, max);
+  return clean === '' ? undefined : clean;
+};
 
 const linksOf = (raw: unknown): ZcashMeLink[] =>
   (Array.isArray(raw) ? raw : [])
@@ -58,8 +82,13 @@ const linksOf = (raw: unknown): ZcashMeLink[] =>
       }
       const { platform, label, url } = entry as Record<string, unknown>;
       const name = field(platform, 40);
-      const href = field(url, 300);
-      if (!name || !href || !/^https:\/\/[^\s/]+\.[^\s/]+/i.test(href)) {
+      const href = typeof url === 'string' ? url.trim() : '';
+      if (
+        !name ||
+        href.length > 300 ||
+        hasUnsafe(href) ||
+        !/^https:\/\/[^\s/]+\.[^\s/]+\S*$/i.test(href)
+      ) {
         return [];
       }
       return [{ platform: name, label: field(label, 80) ?? name, url: href }];
@@ -75,15 +104,15 @@ export const parseZcashMeProfile = (
     return { kind: 'network' };
   }
   const b = body as Record<string, unknown>;
-  const address = field(b.address, 1000);
-  if (!address) {
+  const address = typeof b.address === 'string' ? b.address.trim() : '';
+  if (!address || address.length > 1000) {
     return { kind: 'network' };
   }
   return {
     kind: 'profile',
     profile: {
-      username: field(b.username, 62) ?? username,
-      displayName: field(b.display_name, 80),
+      username,
+      displayName: field(b.display_name, MAX_DISPLAY_NAME),
       address,
       addressVerified: b.address_verified === true,
       verifiedAt: field(b.last_verified_at, 40),
@@ -105,10 +134,18 @@ const ask = async (
     if (res.status === 404) {
       return { kind: 'not-found' };
     }
-    if (res.status !== 200) {
+    if (
+      res.status !== 200 ||
+      !JSON_TYPE.test(res.headers.get('content-type') ?? '') ||
+      Number(res.headers.get('content-length') ?? 0) > MAX_BODY_CHARS
+    ) {
       return { kind: 'network' };
     }
-    return parseZcashMeProfile(await res.json(), name);
+    const body = await res.text();
+    if (body.length > MAX_BODY_CHARS) {
+      return { kind: 'network' };
+    }
+    return parseZcashMeProfile(JSON.parse(body), name);
   } catch {
     return { kind: 'network' };
   } finally {

@@ -166,6 +166,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
     setPrivacyOption,
     mixnetView,
     sendPermitNow,
+    zcashMeCheck,
   } = context;
   const { colors } = useTheme();
   const showFiat = fiatEligible(server, server.chainName);
@@ -1110,7 +1111,10 @@ const Send: React.FunctionComponent<SendProps> = () => {
     setCheckingName(true);
     const mainnet = server.chainName === ChainNameEnum.mainChainName;
     const typedName = mainnet ? znsName(shown.toaddr.znsAlias) : null;
-    const early = typedName ? lookupZcashMe(typedName, { signal }) : undefined;
+    const early =
+      typedName && zcashMeCheck
+        ? lookupZcashMe(typedName, { signal })
+        : undefined;
     const check = await recheckZnsContact(
       shown.toaddr.to,
       shown.toaddr.znsAlias,
@@ -1145,15 +1149,16 @@ const Send: React.FunctionComponent<SendProps> = () => {
     const pins = profileName
       ? readZnsPins().catch((): ZnsPins => ({}))
       : undefined;
-    const zcashMe = profileName
-      ? zcashMeCheckFor(
-          profileName,
-          await (profileName === typedName && early
-            ? early
-            : lookupZcashMe(profileName, { signal })),
-          shown.toaddr.to,
-        )
-      : undefined;
+    const zcashMe =
+      profileName && zcashMeCheck
+        ? zcashMeCheckFor(
+            profileName,
+            await (profileName === typedName && early
+              ? early
+              : lookupZcashMe(profileName, { signal })),
+            shown.toaddr.to,
+          )
+        : undefined;
     const znsPin =
       profileName && pins
         ? pinCheckFor(await pins, profileName, shown.toaddr.to)

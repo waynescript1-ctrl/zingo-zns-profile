@@ -36,6 +36,24 @@ describe('selfCheckNames', () => {
 describe('checkOwnName', () => {
   beforeEach(() => mine.mockClear());
 
+  test('Tests that Zcash.me gets no request and reads as off when the user turned the check off', async () => {
+    const lookup = jest.fn();
+    await expect(
+      checkOwnName('alice', {
+        resolve: async () => ({ ok: true, address: 'u1mine-a' }),
+        lookup,
+        isMine: mine,
+        zcashMe: false,
+      }),
+    ).resolves.toEqual({
+      kind: 'checked',
+      username: 'alice',
+      zns: { kind: 'here' },
+      zcashMe: { kind: 'off' },
+    });
+    expect(lookup).not.toHaveBeenCalled();
+  });
+
   test('Tests that both registries read as here when both point to the wallet', async () => {
     await expect(
       checkOwnName(

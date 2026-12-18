@@ -32,7 +32,7 @@ const lineKind = (answer: ZnsAnswer | ZcashMeAnswer): Line['kind'] =>
 
 /** The sheet where the user checks where ZNS and Zcash.me send payments for their own name. */
 const CheckName = () => {
-  const { translate } = useContext(ContextAppLoaded);
+  const { translate, zcashMeCheck } = useContext(ContextAppLoaded);
   const { colors } = useTheme();
   const t = (key: string) => translate(key) as string;
   const [name, setName] = useState('');
@@ -49,7 +49,10 @@ const CheckName = () => {
   const run = async () => {
     Keyboard.dismiss();
     setBusy(true);
-    const found = await checkOwnName(name, { isMine: isWalletAddress });
+    const found = await checkOwnName(name, {
+      isMine: isWalletAddress,
+      zcashMe: zcashMeCheck,
+    });
     if (live.current) {
       setCheck(found);
       setBusy(false);
@@ -66,14 +69,18 @@ const CheckName = () => {
               `${check.username}.zcash`,
             ),
           },
-          {
-            kind: lineKind(check.zcashMe),
-            text: t(
-              check.zcashMe.kind === 'here' && check.zcashMe.verified
-                ? 'receive.checkname-zcashme-here-verified'
-                : `receive.checkname-zcashme-${check.zcashMe.kind}`,
-            ).replace('{name}', check.username),
-          },
+          ...(check.zcashMe.kind === 'off'
+            ? []
+            : [
+                {
+                  kind: lineKind(check.zcashMe),
+                  text: t(
+                    check.zcashMe.kind === 'here' && check.zcashMe.verified
+                      ? 'receive.checkname-zcashme-here-verified'
+                      : `receive.checkname-zcashme-${check.zcashMe.kind}`,
+                  ).replace('{name}', check.username),
+                },
+              ]),
         ]
       : [];
 

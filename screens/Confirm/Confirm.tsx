@@ -197,7 +197,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
                 // The review leaves the stack: back from the sending screen
                 // never reopens a send that has gone.
                 navigation.replace(Route.Computing, {
-                  subject: sendSubject(to, addressBook),
+                  subject: sendSubject(to, addressBook, defaultUnifiedAddress),
                 });
                 deliver('send.confirm', '');
               }}

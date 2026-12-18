@@ -621,6 +621,7 @@
     "aq1-malformed": "Este memo começa com AQ1 e quebra o formato do fundo AQ1. O fundo não vai contá-lo.",
     "aq1-reply-to": "O endereço de resposta quebra este memo AQ1. O fundo o conta sem o endereço de resposta.",
     "donor-code": "Código de doador",
+    "donor-code-copy": "Copiar código de doador",
     "donor-note-donation": "A página de auditoria do fundo mostra esta doação com o seu código de doador.",
     "donor-note-vote": "A página de auditoria do fundo mostra este voto com o seu código de doador.",
     "aq1-uri-donation": "Doação para {slug} · seu código de doador {code}",

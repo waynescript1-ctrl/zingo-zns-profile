@@ -621,6 +621,7 @@
     "aq1-malformed": "This memo starts with AQ1 and breaks the AQ1 fund format. The fund will not count it.",
     "aq1-reply-to": "The reply-to address breaks this AQ1 memo. The fund counts it without the reply-to address.",
     "donor-code": "Donor code",
+    "donor-code-copy": "Copy donor code",
     "donor-note-donation": "The fund's audit page lists this donation under your donor code.",
     "donor-note-vote": "The fund's audit page lists this vote under your donor code.",
     "aq1-uri-donation": "Donation to {slug} · your donor code {code}",

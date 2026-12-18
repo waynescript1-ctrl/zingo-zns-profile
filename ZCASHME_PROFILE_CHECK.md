@@ -17,6 +17,7 @@ A ZNS name maps to an address, and a person is known by a profile. Zingo resolve
 | The profile holds another address | Warning: Zcash.me and ZNS are two registries and the name may belong to two people. The payment goes to the ZNS address | <img src="docs/zcashme-check/other-address.png" width="300" alt="Warning: the Zcash.me profile holds another address"> |
 | Zcash.me did not answer in 5 s | Muted caption under the details | <img src="docs/zcashme-check/unchecked.png" width="300" alt="Muted caption: Zcash.me did not answer"> |
 | The name pointed to a different address when the user last paid it | Warning banner, with Forget this name's saved address under it | <img src="docs/zcashme-check/zns-pin-changed.png" width="300" alt="Warning banner: alice.zcash pointed to a different address when you last paid it, with the Forget action under it"> |
+| The user opens the address book | Under each contact with a ZNS name, the last known Zcash.me outcome: this session's lookup, else the record of the last payment, else "no check yet". Check now asks Zcash.me again. Opening the book sends no request | <img src="docs/zcashme-check/contacts.png" width="300" alt="Four contacts with Zcash.me lines: verified, another address at send time, unverified at send time, no check yet, each with Check now"> |
 | The memo starts with `AQ1\|` and the fund ledger reads it as foreign | Muted caption under the details. The send button keeps its state | <img src="docs/zcashme-check/aq1-malformed.png" width="300" alt="Muted caption: the memo breaks the AQ1 fund format"> |
 | A donation or a vote was sent | The donor code with a copy action on the sending screen | <img src="docs/zcashme-check/donor-code.png" width="200" alt="In the mempool, donor code 7KQ2M9XD with a copy action"> |
 | The owner of a name taps Check my name on Receive | One line per registry: accent with a check mark when the name points to this wallet | <img src="docs/zcashme-check/check-name-here.png" width="300" alt="Two accent lines with check marks for ZNS and Zcash.me"> |
@@ -105,6 +106,10 @@ The name goes through the same rule as the payment check. A name outside `^[A-Za
 
 A sent payment to a ZNS name keeps what Zcash.me said at the review: the outcome and the username, stored under each txid of the send in `zcashme:sent:<wallet id>`. The store keeps the newest 200 records, holds no address, and leaves with the wallet. The payment detail in History shows one line under its rows, for example "Zcash.me: verified profile @alice at send time." A payment without a Zcash.me profile keeps no record.
 
+### Zcash.me outcome in the address book
+
+Each contact with a ZNS name shows one line under its name and address. The line comes from what the app already holds: the settled answer in the lookup cache, else the newest send record for that username. A name with neither shows "Zcash.me: no check of @alice yet." Opening the book reads the cache and the store and sends no request. Check now runs the same lookup as the review and replaces the line with its answer. With the switch off, Check now leaves the row and a name without a record shows no line. A testnet wallet and the book opened to pick an address show no line. The choice of outcome lives in `app/uris/contactZcashMe.ts` and knows nothing about display.
+
 ## Privacy and security
 
 The Zcash.me request carries the bare username, in lower case. It leaves the phone 400 ms after the recipient field settles on a ZNS name, at the review (served from the same cached request) and when the owner presses Check in Check my name. The address, the amount and the memo remain on the device. The request goes over clearnet, the same trade-off Zingo already takes for the ZNS indexer, and it reveals to zcash.me that this IP is about to pay that name. The pins and the send records live in the app's key-value store on the device.
@@ -147,7 +152,7 @@ After a send whose memo is a donation or a vote, the sending screen shows the do
 ## Tests
 
 ```
-npx jest                       # 363 suites, 2733 tests, all pass
+npx jest                       # 365 suites, 2757 tests, all pass
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -171,6 +176,11 @@ Address pins
 - `__tests__/znsPin.unit.test.ts` and `__tests__/znsPinStore.unit.test.ts`: the fingerprint, the first payment, the same and the changed address, the per-wallet store, two writes at once and damaged stored values.
 - `__tests__/Send.znsCheck.unit.tsx` (pins): the review gets the pin outcome, a sent payment pins the address paid whatever Zcash.me said or with the check off, a store failure on read or write leaves the payment as it is.
 - `__tests__/Confirm.znsPin.unit.tsx`, `__tests__/AddressBook.pin.unit.tsx`: the warning banner and both Forget actions.
+
+Address book
+
+- `__tests__/contactZcashMe.unit.test.ts`: the outcome of each cached answer, each send record, a name never checked, a contact without a name or with an unsafe one, a cache read that never starts a request, and the newest record per username.
+- `__tests__/AddressBook.zcashMe.unit.tsx`: the line from a record with no request on open, a cached answer, Check now with an answer and without one, the switch off, testnet, pick mode, and the Check now label for a screen reader.
 
 Recipient name input
 

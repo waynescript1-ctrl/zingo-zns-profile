@@ -1,6 +1,6 @@
 # Zingo × Zcash Name Service: profile check before payment
 
-The entry is described in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md): what the review shows, screenshots, the video, privacy and tests. The feature is covered by jest (363 suites, 2733 tests pass) and its screens are rendered in the web Storybook. Zingo on this branch also ships in Kazakh: all 1,654 keys of the English catalog, picked in Settings → Language.
+The entry is described in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md): what the review shows, screenshots, the video, privacy and tests. The feature is covered by jest (365 suites, 2757 tests pass) and its screens are rendered in the web Storybook. Zingo on this branch also ships in Kazakh: all 1,654 keys of the English catalog, picked in Settings → Language.
 
 ![One memo format, one name client, three wallets: the donor pays from the Unstoppable fork with an AQ1 memo, a payer in Zingo pays a ZNS name after a Zcash.me profile check, the Ashyq Qor fund counts the gift by its public viewing key, and anyone audits with a watch-only wallet](docs/zcashme-check/pipeline.png)
 
@@ -23,6 +23,7 @@ When a user sends to a Zcash name (for example `alice.zec`), show the recipient'
 | 18.12.2026 | ZNS address pins, AQ1 fund memos, Check my name, the Zcash.me switch, response hardening, prefetch, accessibility labels | done |
 | 18.12.2026 | Video with en, kk and ru subtitles | done |
 | 19.12.2026 | Pin on every completed payment, lookup cache cap, queued storage writes, documentation | done |
+| 19.12.2026 | Kazakh catalog, recipient name input rules, Zcash.me outcome in the address book | done |
 
 ## Author and tools
 One author (Begzat Amangeldi). Code is written with an AI coding assistant (Claude Code) under the author's direction; commits from a second computer are signed "Wayne (laptop)".

@@ -127,6 +127,8 @@ type SendProps = HomeTabScreenProps<'Send'>;
 
 /** How long a typed name sits still before it is looked up. */
 const NAME_LOOKUP_MS = 700;
+/** How long a resolved name sits still before its Zcash.me profile is asked for. */
+const ZCASHME_PREFETCH_MS = 400;
 /** Text that starts like a Zcash address or URI, never a name. */
 const ADDRESS_LIKE =
   /^(u1|utest1|uregtest1|zs1|ztestsapling|zregtestsapling|t1|t3|tm|tex|zcash:)/i;
@@ -1202,6 +1204,31 @@ const Send: React.FunctionComponent<SendProps> = () => {
             entry.swapChain === GlobalConst.zecSwapChain,
         )
       : undefined;
+  /** The ZNS name whose Zcash.me profile the review will show. */
+  const prefetchName =
+    zcashMeCheck && server.chainName === ChainNameEnum.mainChainName
+      ? znsName(
+          nameLookup.kind === 'found'
+            ? nameLookup.name
+            : zns?.address === addressText
+              ? zns.alias
+              : (recipientContact?.znsAlias ?? ''),
+        )
+      : null;
+  useEffect(() => {
+    if (!prefetchName) {
+      return;
+    }
+    const stop = new AbortController();
+    const timerId = setTimeout(
+      () => lookupZcashMe(prefetchName, { signal: stop.signal }),
+      ZCASHME_PREFETCH_MS,
+    );
+    return () => {
+      clearTimeout(timerId);
+      stop.abort();
+    };
+  }, [prefetchName]);
   /** Contacts whose name starts with what is typed, while it is not an address. */
   const contactMatches = (() => {
     const typed = addressText.trim().toLowerCase();

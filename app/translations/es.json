@@ -735,7 +735,21 @@
     "public-note": "Públicas",
     "group-count-one": "1 dirección",
     "group-swaps": "Direcciones de swaps",
-    "swaps-lead": "Una por swap, para que los swaps no se puedan relacionar."
+    "swaps-lead": "Una por swap, para que los swaps no se puedan relacionar.",
+    "checkname": "Comprobar mi nombre",
+    "checkname-sub": "Escribe tu nombre de ZNS o de Zcash.me. Zingo pregunta a ambos registros a dónde van los pagos a ese nombre.",
+    "checkname-placeholder": "alice.zcash",
+    "checkname-run": "Comprobar",
+    "checkname-invalid": "Un nombre tiene letras, dígitos, - y _.",
+    "checkname-zns-here": "ZNS: {name} apunta a esta billetera.",
+    "checkname-zns-elsewhere": "ZNS: {name} apunta a otra billetera.",
+    "checkname-zns-not-found": "ZNS: nadie tiene {name}.",
+    "checkname-zns-no-answer": "ZNS no respondió a tiempo.",
+    "checkname-zcashme-here-verified": "Zcash.me: @{name} muestra esta billetera, verificada.",
+    "checkname-zcashme-here": "Zcash.me: @{name} muestra esta billetera. Zcash.me aún no la verificó.",
+    "checkname-zcashme-elsewhere": "Zcash.me: @{name} muestra otra billetera.",
+    "checkname-zcashme-not-found": "Zcash.me: no hay perfil @{name}.",
+    "checkname-zcashme-no-answer": "Zcash.me no respondió a tiempo."
   },
   "swap": {
     "title": "Swap",

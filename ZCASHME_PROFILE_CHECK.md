@@ -2,39 +2,46 @@
 
 Branch `zcashme-profile-check` of [zingolabs/zingo-mobile](https://github.com/zingolabs/zingo-mobile), based on `dev` at `93dc58a`.
 
+A ZNS name maps to an address, and a person is known by a profile. Zingo resolves `alice.zcash` or `alice.zec` through the Zcash Name Service and resolves the name again right before the review screen. Zcash.me keeps a second registry of usernames, each with an address and a verification flag, and one name can belong to two people across the two registries. On mainnet, before the user confirms a payment to a ZNS name, this branch looks up the Zcash.me profile with the same username and shows on the review whether the profile holds the payment address and whether Zcash.me verified it. The payment goes to the address the ZNS recheck returned, whatever Zcash.me says. The note helps a person notice that `alice.zcash` might belong to someone other than the Alice they know from Zcash.me.
+
+[![Zingo · Zcash.me profile check](docs/zcashme-check/video/poster.jpg)](docs/zcashme-check/video/zingo-zcashme-check.mp4)
+
+[Watch the 76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4), with subtitles in [English](docs/zcashme-check/video/zingo-zcashme-check.en.srt), [Kazakh](docs/zcashme-check/video/zingo-zcashme-check.kk.srt) and [Russian](docs/zcashme-check/video/zingo-zcashme-check.ru.srt).
+
 ## What it does
 
-Zingo already resolves `alice.zcash` / `alice.zec` through the Zcash Name Service and resolves the name again right before the review screen. This branch adds one more line of evidence to that review: the Zcash.me profile that holds the same username.
-
-On mainnet, when the payment goes to a ZNS name, the review screen shows one of four notes:
-
-| Outcome | What the review shows |
-|---|---|
-| The profile holds the payment address and Zcash.me verified it | Info note: "Zcash.me: Alice (@alice) verified this address", with up to four profile links (platform and handle, as text) |
-| The profile holds the payment address, unverified | Info note: the profile lists this address, Zcash.me has no verification for it yet |
-| The profile holds another address | Warning: Zcash.me and ZNS are two registries and the name may belong to two people; the payment goes to the ZNS address |
-| Zcash.me did not answer in 5 s | Muted caption under the details |
-
-![The four notes, top to bottom: verified, unverified, another address, no answer](docs/zcashme-check/all-four.png)
-
-The images are the real `ZcashMeNote` component rendered by the repository's web Storybook (`yarn storybook:web`, story *Send/Zcash.me note*) at 390 px width, with sample profile data. They are not captures from a device.
-
-A name with no Zcash.me profile shows nothing. The payment itself is unchanged: it goes to the address the ZNS recheck returned, whatever Zcash.me says. The note helps a person notice that `alice.zcash` might not be the Alice they know from Zcash.me.
-
-## Screens
-
-Each image is the real component rendered by the repository's web Storybook (`yarn build-storybook`, then Playwright's Chromium at 390 px width and three times the pixel density), with sample data. The Check my name captures typed `alice` into the story and pressed Check, with the ZNS indexer and Zcash.me answers served by the capture script.
-
-| State | Story | Image |
+| Situation | What Zingo shows | Screen |
 | --- | --- | --- |
-| Review, an AQ1 memo the ledger reads as foreign | *Send/AQ1 memo hint* (Malformed) | <img src="docs/zcashme-check/aq1-malformed.png" width="300" alt="Muted caption: the memo breaks the AQ1 fund format"> |
-| Review, an AQ1 memo that only the reply-to address breaks | *Send/AQ1 memo hint* (ReplyTo) | <img src="docs/zcashme-check/aq1-reply-to.png" width="300" alt="Muted caption: the reply-to address breaks this AQ1 memo"> |
-| Review, the name pointed to a different address when the user last paid it | *Send/ZNS pin note* (Changed) | <img src="docs/zcashme-check/zns-pin-changed.png" width="300" alt="Warning banner: alice.zcash pointed to a different address when you last paid it, with the Forget action under it"> |
-| Sending screen after a donation, with the donor code | *LoadedApp/ComputingTx* (DonationInMempool) | <img src="docs/zcashme-check/donor-code.png" width="260" alt="In the mempool, donor code 7KQ2M9XD with a copy action"> |
-| Payment detail of a received donation | *LoadedApp/ValueTransferDetail* (ReceivedDonation) | <img src="docs/zcashme-check/detail-donation.png" width="260" alt="Donation tag with baspana-almaty and the donor code"> |
-| Payment detail of a sent proposal anchor | *LoadedApp/ValueTransferDetail* (SentAnchor) | <img src="docs/zcashme-check/detail-anchor.png" width="260" alt="Anchor tag with baspana-almaty and P3"> |
-| Check my name, both registries point to this wallet | *Receive/Check my name* | <img src="docs/zcashme-check/check-name-here.png" width="300" alt="Two accent lines with check marks for ZNS and Zcash.me"> |
-| Check my name, Zcash.me lists another wallet | *Receive/Check my name* | <img src="docs/zcashme-check/check-name-elsewhere.png" width="300" alt="ZNS line with a check mark, Zcash.me line in danger with a cross"> |
+| The profile holds the payment address and Zcash.me verified it | Info note on the review: "Zcash.me: Alice (@alice) verified this address", with up to four profile links (platform and handle, as text) | <img src="docs/zcashme-check/verified.png" width="300" alt="Info note: Zcash.me verified this address, with profile links"> |
+| The profile holds the payment address, unverified | Info note: the profile lists this address, and Zcash.me has no verification for it yet | <img src="docs/zcashme-check/unverified.png" width="300" alt="Info note: the profile lists this address without verification"> |
+| The profile holds another address | Warning: Zcash.me and ZNS are two registries and the name may belong to two people. The payment goes to the ZNS address | <img src="docs/zcashme-check/other-address.png" width="300" alt="Warning: the Zcash.me profile holds another address"> |
+| Zcash.me did not answer in 5 s | Muted caption under the details | <img src="docs/zcashme-check/unchecked.png" width="300" alt="Muted caption: Zcash.me did not answer"> |
+| The name pointed to a different address when the user last paid it | Warning banner, with Forget this name's saved address under it | <img src="docs/zcashme-check/zns-pin-changed.png" width="300" alt="Warning banner: alice.zcash pointed to a different address when you last paid it, with the Forget action under it"> |
+| The memo starts with `AQ1\|` and the fund ledger reads it as foreign | Muted caption under the details. The send button keeps its state | <img src="docs/zcashme-check/aq1-malformed.png" width="300" alt="Muted caption: the memo breaks the AQ1 fund format"> |
+| A donation or a vote was sent | The donor code with a copy action on the sending screen | <img src="docs/zcashme-check/donor-code.png" width="200" alt="In the mempool, donor code 7KQ2M9XD with a copy action"> |
+| The owner of a name taps Check my name on Receive | One line per registry: accent with a check mark when the name points to this wallet | <img src="docs/zcashme-check/check-name-here.png" width="300" alt="Two accent lines with check marks for ZNS and Zcash.me"> |
+
+A name with no Zcash.me profile shows nothing on the review.
+
+Each image is the real component rendered by the repository's web Storybook with sample data. The images are not captures from a device.
+
+## How to try
+
+```
+yarn storybook:web             # Storybook on http://localhost:6006
+npx jest zcashMe znsPin aq1Memo nameSelfCheck CheckName
+```
+
+| Story | States | Image |
+| --- | --- | --- |
+| *Send/Zcash.me note* | Verified, Unverified, OtherAddress, Unchecked | <img src="docs/zcashme-check/all-four.png" width="260" alt="The four notes, top to bottom: verified, unverified, another address, no answer"> |
+| *Send/ZNS pin note* | Changed | [zns-pin-changed.png](docs/zcashme-check/zns-pin-changed.png) |
+| *Send/AQ1 memo hint* | Malformed, ReplyTo | [aq1-malformed.png](docs/zcashme-check/aq1-malformed.png), <img src="docs/zcashme-check/aq1-reply-to.png" width="300" alt="Muted caption: the reply-to address breaks this AQ1 memo"> |
+| *LoadedApp/ComputingTx* | DonationInMempool | [donor-code.png](docs/zcashme-check/donor-code.png) |
+| *LoadedApp/ValueTransferDetail* | ReceivedDonation, SentAnchor | <img src="docs/zcashme-check/detail-donation.png" width="200" alt="Donation tag with baspana-almaty and the donor code"> <img src="docs/zcashme-check/detail-anchor.png" width="200" alt="Anchor tag with baspana-almaty and P3"> |
+| *Receive/Check my name* | Empty (type a name and press Check) | [check-name-here.png](docs/zcashme-check/check-name-here.png), <img src="docs/zcashme-check/check-name-elsewhere.png" width="300" alt="ZNS line with a check mark, Zcash.me line in danger with a cross"> |
+
+`all-four.png` is the *Send/Zcash.me note* story at 390 px width. The other images were captured with `yarn build-storybook`, then Playwright's Chromium at 390 px width and three times the pixel density. The Check my name captures typed `alice` into the story and pressed Check, with the ZNS indexer and Zcash.me answers served by the capture script.
 
 ## How
 
@@ -146,12 +153,6 @@ New tests:
 
 - A Zcash.me username and a ZNS name are matched by exact text after normalization, so the check never guesses that two different spellings are the same person.
 - The checks above run as unit tests with a mocked network, plus a live call to the Zcash.me API from a shell.
-
-## Video
-
-[![Zingo · Zcash.me profile check](docs/zcashme-check/video/poster.jpg)](docs/zcashme-check/video/zingo-zcashme-check.mp4)
-
-[Watch the 76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4), with subtitles in [English](docs/zcashme-check/video/zingo-zcashme-check.en.srt), [Kazakh](docs/zcashme-check/video/zingo-zcashme-check.kk.srt) and [Russian](docs/zcashme-check/video/zingo-zcashme-check.ru.srt).
 
 ## Use of AI
 

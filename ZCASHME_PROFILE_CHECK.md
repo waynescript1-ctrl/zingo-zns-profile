@@ -115,7 +115,7 @@ The response fields were checked against the live API on 2026-12-18 (`/api/looku
 ## Tests
 
 ```
-npx jest                       # 361 suites, 2671 tests, all pass
+npx jest                       # 361 suites, 2675 tests, all pass
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (15 warnings, all in files this branch does not touch)
 ```

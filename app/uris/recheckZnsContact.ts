@@ -41,8 +41,9 @@ export const znsContactFor = (
   );
 
 /**
- * Resolves again, past the cache and within 8 s, the name of the contact a
- * payment to `to` reaches, and compares it with the address the contact holds.
+ * Resolves again, against a registry under 60 s old and within 8 s, the name
+ * of the contact a payment to `to` reaches, and compares it with the address
+ * the contact holds.
  */
 export const recheckZnsContact = async (
   to: string,

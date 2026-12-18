@@ -18,11 +18,14 @@ The public API is unchanged. `resolveZnsName` returns the same
 `unsupported-chain`. A name the protocol would refuse resolves as
 `not-found` with no request.
 
-The cache now holds one registry per network. Lookups that start while a
-download is in flight wait on that download. `fresh: true`, which
-`recheckZnsContact` sets right before a payment, downloads the registry
-again. A failed or late download goes uncached, and the next lookup tries
-again.
+The cache now holds one registry per network, in memory only. It is never
+written to disk. Every lookup that starts while a download is in flight
+waits on that download, `fresh` ones included. A plain lookup takes a
+registry downloaded within five minutes. `fresh: true`, which
+`recheckZnsContact` and Check my name set, takes one downloaded within the
+last 60 s and downloads it again when it is older. Typing a name and
+opening the review a few seconds later make one download. A failed or late
+download goes uncached, and the next lookup tries again.
 
 ## Privacy before and after
 
@@ -33,8 +36,8 @@ After the change, the indexer receives requests for pages of the full list.
 It learns that this IP downloaded the list, and the typed name stays on the
 device. The request still goes over clearnet, outside the mixnet. The
 indexer can see when the wallet downloads the list. Downloads happen on the
-first lookup, after the 5-minute cache runs out, and once more before a
-payment to a saved name.
+first lookup, after the 5-minute cache runs out, and before a payment to a
+saved name or a Check my name when the registry is 60 s old or older.
 
 ## The page cap
 
@@ -74,7 +77,8 @@ behaviour and these new cases.
 - Paging stops on a short page.
 - 40 full pages resolve as `network`.
 - Two concurrent lookups share one download.
-- `fresh` downloads again and sees a changed address.
+- `fresh` reuses a registry under 60 s old and downloads again at 60 s, where it sees a changed address.
+- Concurrent plain and `fresh` lookups share one download, and a plain lookup reads the registry a `fresh` one downloaded.
 - A failed download is retried on the next lookup.
 - A download that outlasts 5 s resolves as `network`.
 - The cache expires after five minutes.
@@ -116,8 +120,9 @@ prefetch and Check my name. Settings → Check names on Zcash.me turns that
 request off, and then the name stays on the device.
 `__tests__/Send.privateLookup.unit.tsx` runs Send and Check my name against
 the real resolver and the real Zcash.me lookup with stubbed transports. It
-checks the requests that carry the name with the switch off and on, and
-the pin of a name whose registry address moved.
+checks the requests that carry the name with the switch off and on, the pin
+of a name whose registry address moved, and one download for two Check my
+name runs within 60 s.
 
 ## Limits
 

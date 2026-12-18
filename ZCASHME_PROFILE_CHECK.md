@@ -49,6 +49,16 @@ AQ1|<slug>|PROP|P<id>|<sha256 hex>                        proposal anchor
 
 When the typed memo starts with `AQ1|`, the review parses the memo that goes on chain. A memo the ledger reads as foreign gets a muted caption under the details. A memo that only the reply-to address breaks (a vote or an anchor, where the address lands in the last field) gets its own caption. The send button keeps its state. The 72 test vectors were produced by `core/memo.py` itself, from the AQ1 draft vectors and extra edge cases (the 512-byte limit, Unicode look-alikes, Python whitespace rules, the reply-to suffix).
 
+### Address pinning
+
+Zingo pins the address of a ZNS name on first use. After a sent payment to a name whose Zcash.me profile held the payment address (verified or listed), the wallet keeps the first 32 hex digits of the SHA-256 of that address under the bare name. The pins live in the app's key-value store under `zns:pins:<wallet id>`, hold fingerprints only, and leave with the wallet.
+
+Before the next review of a payment to the same name, Send reads the pins together with the Zcash.me lookup. When ZNS now gives another address, the review shows a warning banner in the style of the Zcash.me notes: the name pointed to another address at the last payment. When the saved contact also moved, the existing contact warning takes its place. The send button keeps its state, and a later matching payment moves the pin to the new address. A store that fails to read gives an unpinned check, and a pin that fails to write leaves the payment as it is.
+
+An open contact row in the address book offers Forget when the contact's ZNS name holds a pin. The action drops the pin and confirms it in a snackbar. The picker mode hides it.
+
+Storybook holds the new states beside *Send/Zcash.me note*: *Send/AQ1 memo hint* (Malformed, ReplyTo) and *Send/ZNS pin note* (Changed).
+
 The response fields were checked against the live API on 2026-12-18 (`/api/lookup/zcash` → 200 with `address`, `address_verified`, `last_verified_at`, `links`; an unknown name → 404).
 
 ## Privacy and security
@@ -61,7 +71,7 @@ The response fields were checked against the live API on 2026-12-18 (`/api/looku
 ## Tests
 
 ```
-npx jest                       # 340 suites, 2510 tests, all pass
+npx jest                       # 345 suites, 2545 tests
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -73,6 +83,10 @@ New tests:
 - `__tests__/Send.znsCheck.unit.tsx`: the lookup runs for a ZNS payment on mainnet and is skipped without a name. Unmounting Send during the lookup aborts it, and a recipient change during the ZNS recheck opens no review. The existing tests now stub the lookup.
 - `__tests__/aq1Memo.unit.test.ts`: 72 vectors from `core/memo.py`, and the malformed and reply-to hints.
 - `__tests__/Confirm.aq1Hint.unit.tsx`: the review shows each AQ1 hint, shows none for a well-formed or plain memo, and keeps the send button enabled.
+- `__tests__/znsPin.unit.test.ts` and `__tests__/znsPinStore.unit.test.ts`: the fingerprint, the first payment, the same and the changed address, which Zcash.me outcomes earn a pin, the per-wallet store and damaged stored values.
+- `__tests__/Send.znsCheck.unit.tsx` (pins): the review gets the pin outcome, a sent matching payment pins the address, a store failure on read or write leaves the payment as it is.
+- `__tests__/Confirm.znsPin.unit.tsx`, `__tests__/AddressBook.pin.unit.tsx`, `__tests__/Confirm.noteStories.unit.tsx`: the warning banner, the Forget action and the story args.
+- `__tests__/walletLocalData.unit.test.ts`: the pins leave with the wallet.
 
 ## Design notes
 

@@ -25,6 +25,8 @@ import { formatAmount, formatFiat } from '@app/utils/formatAmount';
 import { sendPermit } from '@app/walletBackend/transforms/sendPermit';
 import { isSameZnsAlias } from '@app/uris/znsName';
 import ZcashMeNote from '@screens/Confirm/components/ZcashMeNote';
+import ZnsPinNote from '@screens/Confirm/components/ZnsPinNote';
+import Aq1MemoHint from '@screens/Confirm/components/Aq1MemoHint';
 import { aq1HintFor } from '@app/utils/aq1Memo';
 import { Route, ProposalPoolsType } from '@app/AppState';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -81,6 +83,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     sendPageState,
     znsCheck = { kind: 'none' },
     zcashMe = { kind: 'none' },
+    znsPin = { kind: 'unpinned' },
   } = route.params;
   const to = sendPageState.toaddr;
 
@@ -89,7 +92,6 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     to.includeUAMemo,
     defaultUnifiedAddress,
   );
-  const aq1Hint = aq1HintFor(to.memo, memoTotal);
   const amount = Utils.parseStringLocaleToNumberFloat(to.amount);
   const total = amount + calculatedFee;
 
@@ -267,16 +269,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
       <View style={{ marginTop: 24 }}>
         <DetailRows rows={rows} />
       </View>
-      {aq1Hint !== 'none' && (
-        <Text
-          testID={`send.confirm.aq1-${aq1Hint}`}
-          variant="caption"
-          tone="muted"
-          style={{ marginTop: space16, textAlign: 'center' }}
-        >
-          {t(`send.aq1-${aq1Hint}`)}
-        </Text>
-      )}
+      <Aq1MemoHint hint={aq1HintFor(to.memo, memoTotal)} />
       {znsCheck.kind === 'changed' && (
         <View testID="send.confirm.zns-changed" style={{ marginTop: space16 }}>
           <Banner
@@ -292,6 +285,9 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
             )}
           </Banner>
         </View>
+      )}
+      {znsCheck.kind !== 'changed' && (
+        <ZnsPinNote check={znsPin} alias={to.znsAlias} />
       )}
       {znsCheck.kind === 'unchecked' && (
         <Text

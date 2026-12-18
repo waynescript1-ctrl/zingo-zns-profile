@@ -64,16 +64,24 @@ describe('ValueTransferDetail AQ1 badge', () => {
     ).toHaveTextContent('history.aq1-anchorbaspana-almaty · P3');
   });
 
-  test('Tests that a sent donation shows the plain memo and no badge', async () => {
+  test('Tests that a sent donation shows the own donation tag in place of the counted one', async () => {
     await open({
       ...SENT,
       kind: ValueTransferKindEnum.Sent,
       memos: [DONATION],
     });
-    expect(screen.queryByTestId(/valuetransferdetail\.aq1-/)).toBeNull();
+    expect(screen.queryByTestId('valuetransferdetail.aq1-donation')).toBeNull();
+    expect(
+      screen.getByTestId('valuetransferdetail.aq1-own-donation'),
+    ).toHaveTextContent('history.aq1-own-donationbaspana-almaty · 7KQ2M9XD');
     expect(screen.getByTestId('valuetransferdetail.memo')).toHaveTextContent(
       DONATION,
     );
+  });
+
+  test('Tests that a received spend shows the plain memo and no tag', async () => {
+    await open({ ...RECEIVED, memos: ['AQ1|baspana-almaty|OUT|rent'] });
+    expect(screen.queryByTestId(/valuetransferdetail\.aq1-/)).toBeNull();
   });
 
   test('Tests that a plain memo shows no badge', async () => {

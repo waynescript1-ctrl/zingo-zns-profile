@@ -620,6 +620,8 @@
     "donor-code": "Donor code",
     "donor-note-donation": "The fund's audit page lists this donation under your donor code.",
     "donor-note-vote": "The fund's audit page lists this vote under your donor code.",
+    "aq1-uri-donation": "Donation to {slug} · your donor code {code}",
+    "aq1-uri-vote": "Vote in {slug} · your donor code {code}",
     "zns-pin-changed-title": "{name} pointed to another address at your last payment",
     "zns-pin-changed": "Zingo saved the address of this name at your last payment, when Zcash.me listed it. ZNS now gives another address. The payment goes to the ZNS address above. Ask the recipient if the name changed hands.",
     "confirm-nym-new": "Send to the new address",
@@ -1216,7 +1218,10 @@
     "aq1-donation": "Donation",
     "aq1-vote": "Vote",
     "aq1-spend": "Spend",
-    "aq1-anchor": "Anchor"
+    "aq1-anchor": "Anchor",
+    "aq1-own-donation": "Your donation",
+    "aq1-own-vote": "Your vote",
+    "filter-fund": "Fund memos"
   },
   "walleterror": {
     "chain-title": "This wallet is on {net}",

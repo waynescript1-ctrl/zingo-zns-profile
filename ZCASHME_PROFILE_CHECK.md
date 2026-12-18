@@ -51,7 +51,9 @@ When the typed memo starts with `AQ1|`, the review parses the memo that goes on 
 
 ### AQ1 memos in history
 
-History reads each memo of a transfer with the same parser. A received donation or vote and a sent spend or anchor get a tag in the payment detail with the entry (Donation, Vote, Spend, Anchor), the campaign slug, and then the donor code or the proposal. The History row names the entry and the slug before the date, for example "Donation · baspana-almaty · Dec 3". The direction follows the ledger. The fund counts donations and votes when they arrive and spends and anchors when they leave. A sent donation or a received spend keeps its plain memo and gets no tag.
+History reads each memo of a transfer with the same parser. A received donation or vote and a sent spend or anchor get a tag in the payment detail with the entry (Donation, Vote, Spend, Anchor), the campaign slug, and then the donor code or the proposal. The History row names the entry and the slug before the date, for example "Donation · baspana-almaty · Dec 3". The direction follows the ledger. The fund counts donations and votes when they arrive and spends and anchors when they leave. A received spend or anchor keeps its plain memo and gets no tag. A donation or a vote that this wallet sent gets its own tag, Your donation or Your vote, in the neutral tone with the slug and the donor code. The counted entries keep the accent tone. The History filters sheet has a Fund memos chip that keeps the transfers with any of these tags.
+
+A `zcash:` payment URI (ZIP-321) whose memo is a donation or a vote adds one muted line under the memo field on Send, for example "Donation to baspana-almaty · your donor code 7KQ2M9XD". The line reads the memo that goes on chain and leaves once the memo changes.
 
 After a send whose memo is a donation or a vote, the sending screen shows the donor code with a copy action once the transaction exists. One line under it says that the fund's audit page lists the donation or the vote under this code. The code comes from the memo that went on chain, with the reply-to address. A vote that the reply-to address broke shows no code. Storybook holds the state as *LoadedApp/ComputingTx* (DonationInMempool).
 
@@ -94,7 +96,7 @@ The response fields were checked against the live API on 2026-12-18 (`/api/looku
 ## Tests
 
 ```
-npx jest                       # 353 suites, 2602 tests, all pass
+npx jest                       # 355 suites, 2613 tests
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -113,6 +115,7 @@ New tests:
 - `__tests__/nameSelfCheck.unit.test.ts`: the name rule, each registry here, elsewhere, not found and without an answer, and no request for an unsafe name.
 - `__tests__/CheckName.unit.tsx`: the sheet lines, the field error, the reset on a new name, the mainnet-only entry on the address card.
 - `__tests__/aq1Memo.unit.test.ts` (direction), `__tests__/History.aq1Row.unit.test.ts`, `__tests__/ValueTransferDetail.aq1.unit.tsx`: the entry in each direction, the row line, the tag in the payment detail, and the plain memo in the wrong direction.
+- `__tests__/History.fundFilter.unit.tsx`, `__tests__/History.filters.unit.tsx`, `__tests__/Send.aq1Uri.unit.tsx`: the own donation tag, the Fund memos chip and the list it leaves, the URI line for a donation and a vote, and the line leaving after an edit.
 - `__tests__/sendSubject.donor.unit.test.ts`, `__tests__/Computing.donor.unit.tsx`: the donor code from the memo on chain, the vote that the reply-to address breaks, the code with its copy action after the send, and no code before it or after a failure.
 - `__tests__/zcashMeSent.unit.test.ts`, `__tests__/Send.znsCheck.unit.tsx` (records), `__tests__/ValueTransferDetail.zcashMe.unit.tsx`: the record per txid, the 200 cap, damaged stored values, the write after a sent payment, and the line in the payment detail.
 

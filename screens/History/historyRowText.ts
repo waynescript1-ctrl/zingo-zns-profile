@@ -13,8 +13,8 @@ import { formatAmount } from '@app/utils/formatAmount';
 import { isMemoLeg } from '@screens/Swap/swapLegs';
 import { transferStatus } from '@app/utils/transferStatus';
 import { poolTitleKey } from '@screens/Pools/poolTitleKey';
-import { aq1BadgeFor } from '@app/utils/aq1Memo';
-import type { Aq1Badge } from '@app/utils/aq1Memo';
+import { aq1TagFor } from '@app/utils/aq1Memo';
+import type { Aq1Tag } from '@app/utils/aq1Memo';
 
 type Translate = (key: string) => string;
 
@@ -45,19 +45,22 @@ export type RowText = {
 
 const MINUTE_MS = 60_000;
 
-/** The AQ1 entry a transfer records: an arriving donation or vote, a leaving spend or anchor. */
-export function aq1BadgeOf(vt: ValueTransferType): Aq1Badge {
+/**
+ * The AQ1 tag of a transfer: an arriving donation or vote, a leaving spend
+ * or anchor, or a donation or vote this wallet sent.
+ */
+export function aq1BadgeOf(vt: ValueTransferType): Aq1Tag {
   if (vt.kind === ValueTransferKindEnum.Received) {
-    return aq1BadgeFor(vt.memos ?? [], 'in');
+    return aq1TagFor(vt.memos ?? [], 'in');
   }
   if (vt.kind === ValueTransferKindEnum.Sent) {
-    return aq1BadgeFor(vt.memos ?? [], 'out');
+    return aq1TagFor(vt.memos ?? [], 'out');
   }
   return { kind: 'none' };
 }
 
 /** The campaign slug of an AQ1 entry, then its donor code or proposal. */
-export function aq1Words(badge: Exclude<Aq1Badge, { kind: 'none' }>): string {
+export function aq1Words(badge: Exclude<Aq1Tag, { kind: 'none' }>): string {
   if ('code' in badge) {
     return `${badge.slug} · ${badge.code}`;
   }

@@ -620,6 +620,8 @@
     "donor-code": "Bağışçı kodu",
     "donor-note-donation": "Fonun denetim sayfası bu bağışı bağışçı kodunuzla gösterir.",
     "donor-note-vote": "Fonun denetim sayfası bu oyu bağışçı kodunuzla gösterir.",
+    "aq1-uri-donation": "{slug} için bağış · bağışçı kodunuz {code}",
+    "aq1-uri-vote": "{slug} için oy · bağışçı kodunuz {code}",
     "zns-pin-changed-title": "{name} son ödemenizde başka bir adresi gösteriyordu",
     "zns-pin-changed": "Zingo bu adın adresini son ödemenizde, Zcash.me bu adresi gösterirken kaydetti. ZNS şimdi başka bir adres veriyor. Ödeme yukarıdaki ZNS adresine gider. Adın sahibinin değişip değişmediğini alıcıya sorun.",
     "confirm-nym-new": "Yeni adrese gönder",
@@ -1216,7 +1218,10 @@
     "aq1-donation": "Bağış",
     "aq1-vote": "Oy",
     "aq1-spend": "Harcama",
-    "aq1-anchor": "Çapa"
+    "aq1-anchor": "Çapa",
+    "aq1-own-donation": "Bağışınız",
+    "aq1-own-vote": "Oyunuz",
+    "filter-fund": "Fon notları"
   },
   "walleterror": {
     "chain-title": "Bu cüzdan {net} ağında",

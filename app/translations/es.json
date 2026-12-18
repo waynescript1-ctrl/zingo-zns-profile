@@ -613,6 +613,8 @@
     "zcashme-other-address-title": "Zcash.me: {who} indica otra dirección",
     "zcashme-other-address": "Zcash.me y ZNS son dos registros de nombres, y este nombre puede ser de dos personas. El pago va a la dirección ZNS de arriba. Pregunta al destinatario si querías el perfil de Zcash.me.",
     "zcashme-unchecked": "Zcash.me no respondió a tiempo para {name}.",
+    "aq1-malformed": "Este memo empieza con AQ1 y rompe el formato del fondo AQ1. El fondo no lo contará.",
+    "aq1-reply-to": "La dirección de respuesta rompe este memo AQ1. El fondo lo cuenta sin la dirección de respuesta.",
     "confirm-nym-new": "Enviar a la dirección nueva",
     "review-transparent": "Va a una dirección transparente, así que la cantidad y la dirección son públicas.",
     "step-build": "Creando tu transacción",

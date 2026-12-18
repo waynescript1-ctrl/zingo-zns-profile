@@ -613,6 +613,8 @@
     "zcashme-other-address-title": "Zcash.me: {who} başka bir adres gösteriyor",
     "zcashme-other-address": "Zcash.me ve ZNS iki ayrı ad kaydıdır ve bu ad iki farklı kişiye ait olabilir. Ödeme yukarıdaki ZNS adresine gider. Zcash.me profilini kastettiyseniz alıcıya sorun.",
     "zcashme-unchecked": "Zcash.me, {name} için zamanında yanıt vermedi.",
+    "aq1-malformed": "Bu not AQ1 ile başlıyor ve AQ1 fon biçimine uymuyor. Fon bu notu saymaz.",
+    "aq1-reply-to": "Yanıt adresi bu AQ1 notunu bozuyor. Fon bu notu yanıt adresi olmadan sayar.",
     "confirm-nym-new": "Yeni adrese gönder",
     "review-transparent": "Bu şeffaf bir adrese gidiyor, bu yüzden tutar ve adres herkese açık.",
     "step-build": "İşleminiz oluşturuluyor",

@@ -92,18 +92,22 @@ The response fields were checked against the live API on 2026-12-18 (`/api/looku
 - Only names matching `^[A-Za-z0-9_-]{1,62}$` after trimming and the suffix drop are sent, in lower case. A name like `a/b`, `../x` or `\u212Aelvin` never leaves the device.
 - Profile links are shown as text and are not tappable. Only `https://` links are kept. The profile image URL is ignored, which avoids a second request to a third host.
 - Mainnet only. Zcash.me profiles hold mainnet addresses, so on testnet the comparison would always say "another address".
+- Settings → Privacy & Security holds Check names on Zcash.me, on by default and shown on mainnet. With the switch off, the review of a ZNS payment and Check my name send no request to zcash.me, the review shows no Zcash.me note, and Check my name shows the ZNS line alone. The setting lives in the app's settings file with the other switches.
+- Zingo has no Tor mode and no switch that blocks third-party requests. The ZNS indexer request depends on the chain alone. It goes over clearnet on mainnet and testnet, whatever the mixnet state. The Zcash.me lookup follows the same rule on mainnet and adds its own switch.
+- The lookup takes only a 200 answer with an `application/json` content type and at most 64 KB of body, by the `Content-Length` header and by the text it reads. Anything else reads as no answer. Every shown field loses C0 and C1 control characters and the bidi marks, embeddings, overrides and isolates (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069). The display name is cut to 64 characters, a link whose address holds such a character is dropped, and the review shows the username Zingo asked for, whatever the answer says. A profile can't reverse or reorder the text of the review.
+- The review notes, the AQ1 hint and badge, and the donor code copy button carry accessibility roles and labels. A screen reader reads each Zcash.me and pin note as one summary or alert with its title and body.
 
 ## Tests
 
 ```
-npx jest                       # 355 suites, 2613 tests
+npx jest                       # 358 suites, 2631 tests
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
 
 New tests:
 
-- `__tests__/zcashMeProfile.unit.test.ts`: the request URL, parsing, 404 / 500 / thrown fetch / malformed body, unsafe names never sent, link filtering, the verified flag, the four outcomes, name normalization and look-alike rejection, the ten-minute cache, abort with one and with two callers.
+- `__tests__/zcashMeProfile.unit.test.ts`: the request URL, parsing, 404 / 500 / thrown fetch / malformed body, hostile answers (another content type, a body over 64 KB, text that is not JSON, bidi overrides and control characters, an overlong display name, a foreign username), unsafe names never sent, link filtering, the verified flag, the four outcomes, name normalization and look-alike rejection, the ten-minute cache, abort with one and with two callers.
 - `__tests__/Confirm.zcashMe.unit.tsx`: the review shows each note and shows nothing without a profile.
 - `__tests__/Send.znsCheck.unit.tsx`: the lookup runs for a ZNS payment on mainnet and is skipped without a name. Unmounting Send during the lookup aborts it, and a recipient change during the ZNS recheck opens no review. The existing tests now stub the lookup.
 - `__tests__/aq1Memo.unit.test.ts`: 72 vectors from `core/memo.py`, and the malformed and reply-to hints.
@@ -115,6 +119,8 @@ New tests:
 - `__tests__/nameSelfCheck.unit.test.ts`: the name rule, each registry here, elsewhere, not found and without an answer, and no request for an unsafe name.
 - `__tests__/CheckName.unit.tsx`: the sheet lines, the field error, the reset on a new name, the mainnet-only entry on the address card.
 - `__tests__/aq1Memo.unit.test.ts` (direction), `__tests__/History.aq1Row.unit.test.ts`, `__tests__/ValueTransferDetail.aq1.unit.tsx`: the entry in each direction, the row line, the tag in the payment detail, and the plain memo in the wrong direction.
+- `__tests__/Settings.zcashMe.unit.tsx`, `__tests__/SettingsFileImpl.zcashMeCheck.ts`, `__tests__/Send.znsCheck.unit.tsx` (switch off), `__tests__/nameSelfCheck.unit.test.ts`, `__tests__/CheckName.unit.tsx`: the switch and its default, no request to zcash.me with the switch off.
+- `__tests__/Confirm.notesA11y.unit.tsx`, `__tests__/ValueTransferDetail.aq1.unit.tsx`, `__tests__/Computing.donor.unit.tsx`: the notes, the badge and the copy button found by role and label.
 - `__tests__/History.fundFilter.unit.tsx`, `__tests__/History.filters.unit.tsx`, `__tests__/Send.aq1Uri.unit.tsx`: the own donation tag, the Fund memos chip and the list it leaves, the URI line for a donation and a vote, and the line leaving after an edit.
 - `__tests__/sendSubject.donor.unit.test.ts`, `__tests__/Computing.donor.unit.tsx`: the donor code from the memo on chain, the vote that the reply-to address breaks, the code with its copy action after the send, and no code before it or after a failure.
 - `__tests__/zcashMeSent.unit.test.ts`, `__tests__/Send.znsCheck.unit.tsx` (records), `__tests__/ValueTransferDetail.zcashMe.unit.tsx`: the record per txid, the 200 cap, damaged stored values, the write after a sent payment, and the line in the payment detail.

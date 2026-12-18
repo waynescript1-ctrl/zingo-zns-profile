@@ -62,7 +62,13 @@ import { hasUnconfirmedFunds } from '@app/wallet/classes';
 import { isZnsAlias, resolveZnsName } from '@app/uris/resolveZnsName';
 import { recheckZnsContact, ZnsCheck } from '@app/uris/recheckZnsContact';
 import { znsName } from '@app/uris/znsName';
-import { lookupZcashMe, zcashMeCheckFor } from '@app/uris/zcashMeProfile';
+import {
+  lookupZcashMe,
+  zcashMeCheckFor,
+  type ZcashMeCheck,
+} from '@app/uris/zcashMeProfile';
+import { pinCheckFor, pinsAfterPay, type ZnsPins } from '@app/uris/znsPin';
+import { pinZnsAddress, readZnsPins } from '@app/services/ZnsPinImpl';
 import AddressBookFileImpl from '@app/services/AddressBookFileImpl';
 import {
   getSpendableBalanceWithAddress,
@@ -952,6 +958,12 @@ const Send: React.FunctionComponent<SendProps> = () => {
     );
 
     if (settlement.kind === 'sent') {
+      const paid = confirmedName.current;
+      if (paid && pinsAfterPay(paid.zcashMe)) {
+        pinZnsAddress(paid.name, sendPageStatePar.toaddr.to).catch(
+          () => undefined,
+        );
+      }
       const check = confirmedCheck.current;
       if (check.kind === 'changed') {
         setAddressBook(
@@ -1014,6 +1026,10 @@ const Send: React.FunctionComponent<SendProps> = () => {
   // The state Confirm was opened with, so the send matches what it shows.
   const confirmedState = useRef<SendPageStateClass | undefined>(undefined);
   const confirmedCheck = useRef<ZnsCheck>({ kind: 'none' });
+  /** The ZNS name of the confirmed payment and what Zcash.me said about it. */
+  const confirmedName = useRef<
+    { name: string; zcashMe: ZcashMeCheck } | undefined
+  >(undefined);
   useResult('send.confirm', () => {
     if (confirmedState.current) {
       confirmSend(confirmedState.current);
@@ -1102,6 +1118,9 @@ const Send: React.FunctionComponent<SendProps> = () => {
     const profileName = mainnet
       ? znsName(check.kind === 'none' ? shown.toaddr.znsAlias : check.alias)
       : null;
+    const pins = profileName
+      ? readZnsPins().catch((): ZnsPins => ({}))
+      : undefined;
     const zcashMe = profileName
       ? zcashMeCheckFor(
           profileName,
@@ -1111,6 +1130,10 @@ const Send: React.FunctionComponent<SendProps> = () => {
           shown.toaddr.to,
         )
       : undefined;
+    const znsPin =
+      profileName && pins
+        ? pinCheckFor(await pins, profileName, shown.toaddr.to)
+        : undefined;
     if (signal.aborted) {
       end();
       return;
@@ -1118,6 +1141,8 @@ const Send: React.FunctionComponent<SendProps> = () => {
     end();
     confirmedState.current = shown;
     confirmedCheck.current = check;
+    confirmedName.current =
+      profileName && zcashMe ? { name: profileName, zcashMe } : undefined;
     navigation.navigate(Route.Confirm, {
       calculatedFee: fee,
       proposalPools: proposalPools,
@@ -1125,6 +1150,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
       sendPageState: shown,
       znsCheck: check,
       zcashMe,
+      znsPin,
     });
   };
 

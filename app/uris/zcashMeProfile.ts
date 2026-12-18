@@ -12,6 +12,7 @@ const LOOKUP_URL = 'https://zcash.me/api/lookup/';
 const LOOKUP_TIMEOUT_MS = 5000;
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const MAX_LINKS = 4;
+const MAX_CACHED = 200;
 const USERNAME = /^[A-Za-z0-9_-]{1,62}$/;
 const MAX_BODY_CHARS = 64 * 1024;
 const MAX_DISPLAY_NAME = 64;
@@ -169,11 +170,29 @@ type Entry = {
   waiters: number;
 };
 
-/** Profiles and missing names by username for ten minutes, held in memory. */
+/** Profiles and missing names of up to 200 usernames for ten minutes, held in memory. */
 const cache: Map<string, Entry> = new Map();
 
 /** Forgets every cached lookup. */
 export const clearZcashMeCache = (): void => cache.clear();
+
+/** The number of names the cache holds. */
+export const zcashMeCacheSize = (): number => cache.size;
+
+/** Drops the expired answers, then the oldest names past 199. */
+const prune = (now: number) => {
+  for (const [name, entry] of cache) {
+    if (entry.until <= now) {
+      cache.delete(name);
+    }
+  }
+  for (const name of cache.keys()) {
+    if (cache.size < MAX_CACHED) {
+      break;
+    }
+    cache.delete(name);
+  }
+};
 
 /** Cancels the request of an entry in flight once its last waiter leaves. */
 const leave = (name: string, entry: Entry) => {
@@ -231,6 +250,7 @@ export const lookupZcashMe = (
   if (hit && hit.until > Date.now()) {
     return join(name, hit, signal);
   }
+  prune(Date.now());
   const stop = new AbortController();
   const entry: Entry = {
     lookup: ask(name, fetchImpl, stop),

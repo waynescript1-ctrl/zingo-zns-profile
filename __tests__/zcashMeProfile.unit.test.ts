@@ -2,6 +2,7 @@ import {
   clearZcashMeCache,
   lookupZcashMe,
   parseZcashMeProfile,
+  zcashMeCacheSize,
   zcashMeCheckFor,
   ZcashMeLookup,
   zcashMeUsername,
@@ -201,6 +202,31 @@ describe('lookupZcashMe cache', () => {
       'https://zcash.me/api/lookup/zcash',
       'https://zcash.me/api/lookup/alice',
     ]);
+  });
+});
+
+describe('lookupZcashMe cache size', () => {
+  test('Tests that the cache drops the answers older than ten minutes when a new name is asked', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    const fetchImpl = answer(200, zcash);
+    await lookupZcashMe('zcash', { fetchImpl });
+    await lookupZcashMe('alice', { fetchImpl });
+    expect(zcashMeCacheSize()).toBe(2);
+    now.mockReturnValue(1_000_000 + 10 * 60 * 1000 + 1);
+    await lookupZcashMe('bob', { fetchImpl });
+    expect(zcashMeCacheSize()).toBe(1);
+  });
+
+  test('Tests that the cache holds at most 200 names and drops the oldest first', async () => {
+    const fetchImpl = answer(200, zcash);
+    for (let i = 0; i <= 200; i += 1) {
+      await lookupZcashMe(`name${i}`, { fetchImpl });
+    }
+    expect(zcashMeCacheSize()).toBe(200);
+    await lookupZcashMe('name200', { fetchImpl });
+    expect(fetchImpl).toHaveBeenCalledTimes(201);
+    await lookupZcashMe('name0', { fetchImpl });
+    expect(fetchImpl).toHaveBeenCalledTimes(202);
   });
 });
 

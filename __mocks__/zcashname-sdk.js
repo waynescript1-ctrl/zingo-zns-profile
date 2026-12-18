@@ -1,12 +1,14 @@
 // The real SDK's CommonJS build requires `@noble/ed25519`, which ships ESM
-// only, so loading it under jest throws before any test runs. Nothing in the
-// suite wants a live name lookup anyway: the resolver is a network call.
+// only, and loading it under jest throws before any test runs. The suite
+// makes no live name lookups.
 //
-// `resolveName` answers "no such name" by default. A test that needs a hit can
-// override it:
+// `resolveName` answers "no such name" and `listAllRegistrations` answers an
+// empty registry by default. A test that needs a hit overrides them:
 //
 //   import { ZNS } from 'zcashname-sdk';
-//   ZNS.prototype.resolveName = jest.fn().mockResolvedValue({ address: 'u1...' });
+//   jest
+//     .spyOn(ZNS.prototype, 'listAllRegistrations')
+//     .mockResolvedValue([{ name: 'alice', address: 'u1...' }]);
 
 class ZNS {
   constructor(options = {}) {
@@ -15,6 +17,10 @@ class ZNS {
 
   async resolveName() {
     return null;
+  }
+
+  async listAllRegistrations() {
+    return [];
   }
 }
 

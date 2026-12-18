@@ -276,4 +276,11 @@ describe('Check my name with the private ZNS lookup', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(requestsWithName()).toEqual([]);
   });
+
+  test('Tests that two checks of a name within 60 s download the registry once', async () => {
+    const isMine = async (address: string) => address === NOW;
+    await checkOwnName('pepe.zec', { isMine, zcashMe: false });
+    await checkOwnName('pepe.zec', { isMine, zcashMe: false });
+    expect(listing).toHaveBeenCalledTimes(1);
+  });
 });

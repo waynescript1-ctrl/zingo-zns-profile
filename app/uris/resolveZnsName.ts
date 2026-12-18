@@ -21,6 +21,7 @@ import { znsName } from './znsName';
 
 const RESOLVE_TIMEOUT_MS = 5000;
 const CACHE_TTL_MS = 5 * 60 * 1000;
+const FRESH_TTL_MS = 60 * 1000;
 const PAGE_SIZE = 500;
 const MAX_PAGES = 40;
 
@@ -56,10 +57,10 @@ const clientFor = (chainName: ChainNameEnum): ZNS | undefined => {
 
 export { isSameZnsAlias, isZnsAlias } from './znsName';
 
-/** Downloaded registries by chain, kept for five minutes. */
+/** Downloaded registries by chain with the time of the download, held in memory only. */
 const cache: Map<
   ChainNameEnum,
-  { addresses: ReadonlyMap<string, string>; until: number }
+  { addresses: ReadonlyMap<string, string>; at: number }
 > = new Map();
 
 /** The download each chain is waiting on, shared by concurrent lookups. */
@@ -72,8 +73,8 @@ export const clearZnsCache = (): void => {
 };
 
 /**
- * Resolves "alice.zcash" or "alice.zec" to its unified address in the
- * downloaded registry, downloading it again when `fresh` is set.
+ * Resolves "alice.zcash" or "alice.zec" to its unified address in a registry
+ * downloaded within five minutes, or within 60 s when `fresh` is set.
  */
 export const resolveZnsName = async (
   alias: string,
@@ -103,11 +104,12 @@ const directoryFor = (
   fresh: boolean,
 ): Promise<Directory> => {
   const cached = cache.get(chainName);
-  if (!fresh && cached && cached.until > Date.now()) {
+  const age = fresh ? FRESH_TTL_MS : CACHE_TTL_MS;
+  if (cached && Date.now() - cached.at < age) {
     return Promise.resolve({ kind: 'directory', addresses: cached.addresses });
   }
   const shared = pending.get(chainName);
-  if (!fresh && shared) {
+  if (shared) {
     return shared;
   }
   const download = withDeadline(downloadAll(client)).then(directory => {
@@ -116,7 +118,7 @@ const directoryFor = (
       if (directory.kind === 'directory') {
         cache.set(chainName, {
           addresses: directory.addresses,
-          until: Date.now() + CACHE_TTL_MS,
+          at: Date.now(),
         });
       }
     }

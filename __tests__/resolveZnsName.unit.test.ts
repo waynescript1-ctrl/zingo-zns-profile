@@ -234,18 +234,71 @@ describe('resolveZnsName', () => {
     expect(list).toHaveBeenCalledTimes(2);
   });
 
-  it('Tests that the registry is downloaded again when the lookup is fresh. A change made a minute ago shows.', async () => {
+  it('Tests that a fresh lookup reuses the registry when it is under 60 s old. Typing a name and opening the review make one download.', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    const list = listing([{ name: 'alice', address: UA }]);
+
+    await resolveZnsName('alice.zec', ChainNameEnum.mainChainName);
+    now.mockReturnValue(1_000_000 + 60 * 1000 - 1);
+    await expect(
+      resolveZnsName('alice.zec', ChainNameEnum.mainChainName, { fresh: true }),
+    ).resolves.toEqual({ ok: true, address: UA });
+
+    expect(list).toHaveBeenCalledTimes(1);
+  });
+
+  it('Tests that a fresh lookup downloads the registry again when it is 60 s old. A change made a minute ago shows.', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
     const list = jest
       .spyOn(ZNS.prototype, 'listAllRegistrations')
       .mockResolvedValueOnce([{ name: 'alice', address: UA }] as never)
       .mockResolvedValueOnce([{ name: 'alice', address: 'u1moved' }] as never);
 
     await resolveZnsName('alice.zec', ChainNameEnum.mainChainName);
+    now.mockReturnValue(1_000_000 + 60 * 1000);
 
     await expect(
       resolveZnsName('alice.zec', ChainNameEnum.mainChainName, { fresh: true }),
     ).resolves.toEqual({ ok: true, address: 'u1moved' });
     expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it('Tests that a plain lookup keeps using the registry a fresh lookup downloaded', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    const list = jest
+      .spyOn(ZNS.prototype, 'listAllRegistrations')
+      .mockResolvedValueOnce([{ name: 'alice', address: UA }] as never)
+      .mockResolvedValueOnce([{ name: 'alice', address: 'u1moved' }] as never);
+
+    await resolveZnsName('alice.zec', ChainNameEnum.mainChainName);
+    now.mockReturnValue(1_000_000 + 2 * 60 * 1000);
+    await resolveZnsName('alice.zec', ChainNameEnum.mainChainName, {
+      fresh: true,
+    });
+
+    await expect(
+      resolveZnsName('alice.zec', ChainNameEnum.mainChainName),
+    ).resolves.toEqual({ ok: true, address: 'u1moved' });
+    expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it('Tests that concurrent fresh and plain lookups share one download', async () => {
+    const list = listing([{ name: 'alice', address: UA }]);
+
+    const answers = await Promise.all([
+      resolveZnsName('alice.zec', ChainNameEnum.mainChainName),
+      resolveZnsName('alice.zec', ChainNameEnum.mainChainName, { fresh: true }),
+      resolveZnsName('alice.zcash', ChainNameEnum.mainChainName, {
+        fresh: true,
+      }),
+    ]);
+
+    expect(answers).toEqual([
+      { ok: true, address: UA },
+      { ok: true, address: UA },
+      { ok: true, address: UA },
+    ]);
+    expect(list).toHaveBeenCalledTimes(1);
   });
 
   it('Tests that a failed download is retried on the next lookup', async () => {

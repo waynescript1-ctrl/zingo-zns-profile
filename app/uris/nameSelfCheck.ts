@@ -1,0 +1,104 @@
+import { ChainNameEnum, ErrorKeyed } from '@app/AppState';
+import { resolveZnsName, type ZnsResolution } from './resolveZnsName';
+import { lookupZcashMe, zcashMeUsername } from './zcashMeProfile';
+import type { ZcashMeLookup } from './zcashMeProfile';
+import { znsName } from './znsName';
+
+// The owner of a name checks where ZNS and Zcash.me send payments to it.
+// Each registry answers on its own, and each answer is compared with the
+// addresses of the open wallet.
+
+export type ZnsAnswer =
+  | { kind: 'here' }
+  | { kind: 'elsewhere' }
+  | { kind: 'not-found' }
+  | { kind: 'no-answer' };
+
+export type ZcashMeAnswer =
+  | { kind: 'here'; verified: boolean }
+  | { kind: 'elsewhere' }
+  | { kind: 'not-found' }
+  | { kind: 'no-answer' };
+
+export type NameSelfCheck =
+  | {
+      kind: 'checked';
+      username: string;
+      zns: ZnsAnswer;
+      zcashMe: ZcashMeAnswer;
+    }
+  | ErrorKeyed<'receive.checkname-invalid'>;
+
+type Deps = {
+  resolve: (alias: string) => Promise<ZnsResolution>;
+  lookup: (username: string) => Promise<ZcashMeLookup>;
+  isMine: (address: string) => Promise<boolean>;
+};
+
+/**
+ * The Zcash.me username for a typed name, bare or with a ZNS suffix, and the
+ * ZNS alias when the name also follows the ZNS rule.
+ */
+export const selfCheckNames = (
+  text: string,
+): { alias?: string; username: string } | undefined => {
+  const username = zcashMeUsername(text);
+  if (!username) {
+    return undefined;
+  }
+  const bare = znsName(`${username}.zcash`);
+  return bare ? { alias: `${bare}.zcash`, username } : { username };
+};
+
+const znsAnswer = async (
+  found: ZnsResolution,
+  isMine: Deps['isMine'],
+): Promise<ZnsAnswer> => {
+  if (!found.ok) {
+    return found.reason === 'not-found'
+      ? { kind: 'not-found' }
+      : { kind: 'no-answer' };
+  }
+  return (await isMine(found.address))
+    ? { kind: 'here' }
+    : { kind: 'elsewhere' };
+};
+
+const zcashMeAnswer = async (
+  found: ZcashMeLookup,
+  isMine: Deps['isMine'],
+): Promise<ZcashMeAnswer> => {
+  if (found.kind === 'not-found') {
+    return { kind: 'not-found' };
+  }
+  if (found.kind !== 'profile') {
+    return { kind: 'no-answer' };
+  }
+  return (await isMine(found.profile.address))
+    ? { kind: 'here', verified: found.profile.addressVerified }
+    : { kind: 'elsewhere' };
+};
+
+/** Asks ZNS and Zcash.me on mainnet where `text` points, and compares both with the wallet. */
+export const checkOwnName = async (
+  text: string,
+  {
+    resolve = alias =>
+      resolveZnsName(alias, ChainNameEnum.mainChainName, { fresh: true }),
+    lookup = username => lookupZcashMe(username),
+    isMine,
+  }: Partial<Deps> & Pick<Deps, 'isMine'>,
+): Promise<NameSelfCheck> => {
+  const names = selfCheckNames(text);
+  if (!names) {
+    return { kind: 'error', errorKey: 'receive.checkname-invalid' };
+  }
+  const { alias, username } = names;
+  const [zns, zcashMe] = await Promise.all([
+    alias
+      ? resolve(alias).then(found => znsAnswer(found, isMine))
+      : Promise.resolve<ZnsAnswer>({ kind: 'not-found' }),
+    lookup(username).then(found => zcashMeAnswer(found, isMine)),
+  ]);
+  return { kind: 'checked', username, zns, zcashMe };
+};

@@ -96,4 +96,19 @@ describe('Zcash.me sent records', () => {
     await recordSentZcashMe(['tx1'], { kind: 'verified', username: 'alice' });
     expect(storage.setItem).not.toHaveBeenCalled();
   });
+
+  test('Tests that two records written at once both persist', async () => {
+    await Promise.all([
+      recordSentZcashMe(['tx1'], { kind: 'verified', username: 'alice' }),
+      recordSentZcashMe(['tx2'], { kind: 'unchecked', username: 'bob' }),
+    ]);
+    await expect(readSentZcashMe('tx1')).resolves.toEqual({
+      kind: 'verified',
+      username: 'alice',
+    });
+    await expect(readSentZcashMe('tx2')).resolves.toEqual({
+      kind: 'unchecked',
+      username: 'bob',
+    });
+  });
 });

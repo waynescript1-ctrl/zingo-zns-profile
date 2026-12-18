@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { readOpenWalletId } from '@app/walletBackend/utils/walletStore';
 import type { ZcashMeCheck } from '@app/uris/zcashMeProfile';
+import { queued } from './keyQueue';
 
 /**
  * What Zcash.me said about the recipient of each sent payment, by txid, one
@@ -74,13 +75,15 @@ export async function recordSentZcashMe(
     return;
   }
   const key = ZCASHME_SENT_KEY_PREFIX + walletId;
-  const records = recordsIn(await AsyncStorage.getItem(key));
-  for (const txid of txids) {
-    delete records[txid];
-    records[txid] = record;
-  }
-  const kept = Object.entries(records).slice(-MAX_RECORDS);
-  await AsyncStorage.setItem(key, JSON.stringify(Object.fromEntries(kept)));
+  await queued(key, async () => {
+    const records = recordsIn(await AsyncStorage.getItem(key));
+    for (const txid of txids) {
+      delete records[txid];
+      records[txid] = record;
+    }
+    const kept = Object.entries(records).slice(-MAX_RECORDS);
+    await AsyncStorage.setItem(key, JSON.stringify(Object.fromEntries(kept)));
+  });
 }
 
 /** The record of the sent payment `txid` in the loaded wallet. */

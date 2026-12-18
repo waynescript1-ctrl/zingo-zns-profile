@@ -79,4 +79,35 @@ describe('ZNS pin store', () => {
       await expect(readZnsPins()).resolves.toEqual({});
     }
   });
+
+  test('Tests that two pins written at once both persist', async () => {
+    await Promise.all([
+      pinZnsAddress('pepe', 'u1pepe'),
+      pinZnsAddress('maria', 'u1maria'),
+    ]);
+    await expect(readZnsPins()).resolves.toEqual({
+      pepe: pinFingerprint('u1pepe'),
+      maria: pinFingerprint('u1maria'),
+    });
+  });
+
+  test('Tests that a pin and a forget written at once both apply', async () => {
+    await pinZnsAddress('pepe', 'u1pepe');
+    await Promise.all([
+      pinZnsAddress('maria', 'u1maria'),
+      forgetZnsPin('pepe'),
+    ]);
+    await expect(readZnsPins()).resolves.toEqual({
+      maria: pinFingerprint('u1maria'),
+    });
+  });
+
+  test('Tests that a failed write leaves the next write working', async () => {
+    storage.setItem.mockRejectedValueOnce(new Error('disk'));
+    await expect(pinZnsAddress('pepe', 'u1pepe')).rejects.toThrow('disk');
+    await pinZnsAddress('maria', 'u1maria');
+    await expect(readZnsPins()).resolves.toEqual({
+      maria: pinFingerprint('u1maria'),
+    });
+  });
 });

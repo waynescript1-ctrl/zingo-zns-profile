@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { readOpenWalletId } from '@app/walletBackend/utils/walletStore';
 import { pinFingerprint, type ZnsPins } from '@app/uris/znsPin';
+import { queued } from './keyQueue';
 
 /**
  * The ZNS pins of each wallet, one JSON object per wallet id in the app's
@@ -36,14 +37,16 @@ const update = async (change: (pins: ZnsPins) => void): Promise<ZnsPins> => {
     return {};
   }
   const key = ZNS_PINS_KEY_PREFIX + walletId;
-  const pins = pinsIn(await AsyncStorage.getItem(key));
-  change(pins);
-  if (Object.keys(pins).length) {
-    await AsyncStorage.setItem(key, JSON.stringify(pins));
-  } else {
-    await AsyncStorage.removeItem(key);
-  }
-  return pins;
+  return queued(key, async () => {
+    const pins = pinsIn(await AsyncStorage.getItem(key));
+    change(pins);
+    if (Object.keys(pins).length) {
+      await AsyncStorage.setItem(key, JSON.stringify(pins));
+    } else {
+      await AsyncStorage.removeItem(key);
+    }
+    return pins;
+  });
 };
 
 /** The pins of the loaded wallet. */

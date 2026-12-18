@@ -136,7 +136,7 @@ After a send whose memo is a donation or a vote, the sending screen shows the do
 ## Tests
 
 ```
-npx jest                       # 360 suites, 2659 tests, all pass
+npx jest                       # 360 suites, 2670 tests, all pass
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -183,6 +183,11 @@ AQ1 fund memos
 - `__tests__/History.fundFilter.unit.tsx`, `__tests__/History.filters.unit.tsx`, `__tests__/Send.aq1Uri.unit.tsx`: the own donation tag, the Fund memos chip and the list it leaves, the URI line for a donation and a vote, and the line leaving after an edit.
 - `__tests__/sendSubject.donor.unit.test.ts`, `__tests__/Computing.donor.unit.tsx`: the donor code from the memo on chain, the vote that the reply-to address breaks, the code with its copy action after the send, and no code before it or after a failure.
 
+Kazakh
+
+- `__tests__/translations.keyParity.unit.test.ts`: every key in every catalog, the same placeholders and line breaks in each Kazakh text as in English, and Kazakh in the language picker of every catalog.
+- `__tests__/Utils.unit.test.ts`: a month and a duration in Kazakh.
+
 Accessibility
 
 - `__tests__/Confirm.notesA11y.unit.tsx`, `__tests__/ValueTransferDetail.aq1.unit.tsx`, `__tests__/Computing.donor.unit.tsx`: the notes, the badge and the copy button found by role and label.
@@ -193,7 +198,8 @@ Accessibility
 - A Zcash.me username and a ZNS name are matched by exact text after normalization, and the check never guesses that two different spellings are the same person.
 - The notes reuse the existing `Banner` and `Text` components.
 - The review notes, the AQ1 hint and badge, and the donor code copy button carry accessibility roles and labels. A screen reader reads each Zcash.me and pin note as one summary or alert with its title and body.
-- The comparison logic lives in `app/uris/` and knows nothing about display. Copy exists in `en`, `ru`, `es`, `pt`, `tr`.
+- The comparison logic lives in `app/uris/` and knows nothing about display. Copy exists in `en`, `ru`, `es`, `pt`, `tr` and `kk`.
+- Zingo also ships in Kazakh. `app/translations/kk.json` holds all 1,654 keys of the English catalog (1,695 texts), and Settings → Language offers Қазақша. Dates and durations use the date-fns `kk` locale.
 
 ## Use of AI
 

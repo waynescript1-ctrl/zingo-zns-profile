@@ -29,6 +29,25 @@ jest.mock('@app/uris/recheckZnsContact', () => ({
   recheckZnsContact: (...args: unknown[]) => mockRecheck(...args),
 }));
 
+const mockLookup = jest.fn();
+jest.mock('@app/uris/zcashMeProfile', () => ({
+  ...jest.requireActual('@app/uris/zcashMeProfile'),
+  lookupZcashMe: (...args: unknown[]) => mockLookup(...args),
+}));
+
+const mockReadPins = jest.fn();
+const mockPin = jest.fn();
+jest.mock('@app/services/ZnsPinImpl', () => ({
+  readZnsPins: () => mockReadPins(),
+  pinZnsAddress: (...args: unknown[]) => mockPin(...args),
+}));
+
+const mockRecordSent = jest.fn();
+jest.mock('@app/services/ZcashMeSentImpl', () => ({
+  ...jest.requireActual('@app/services/ZcashMeSentImpl'),
+  recordSentZcashMe: (...args: unknown[]) => mockRecordSent(...args),
+}));
+
 jest.mock('@app/RPCModule', () =>
   require('../__mocks__/rpcModuleProxy').rpcModuleProxyMock(),
 );
@@ -66,6 +85,7 @@ import {
   screen,
 } from '@testing-library/react-native';
 import { deliver } from '@app/navigation/results';
+import { pinFingerprint } from '@app/uris/znsPin';
 import { useNavigation } from '@react-navigation/native';
 import Send from '@screens/Send';
 import {
@@ -132,6 +152,7 @@ const sendUi = (
   inputs: SendPermitInputs,
   sendTransaction: jest.Mock,
   addLastSnackbar: jest.Mock,
+  zcashMeCheck = true,
 ) => {
   appState = inputs;
   const state = { ...defaultAppContextLoaded };
@@ -148,6 +169,7 @@ const sendUi = (
   state.sendPermitNow = () => sendPermit(appState);
   state.sendTransaction = sendTransaction;
   state.setAddressBook = setAddressBook;
+  state.zcashMeCheck = zcashMeCheck;
   return (
     <ContextAppLoadedProvider value={state}>
       <Send {...makeDrawerProps()} />
@@ -178,6 +200,10 @@ const openConfirmScreen = async (view: ReturnType<typeof render>) => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockLookup.mockResolvedValue({ kind: 'not-found' });
+  mockReadPins.mockResolvedValue({});
+  mockPin.mockResolvedValue({});
+  mockRecordSent.mockResolvedValue(undefined);
   (useNavigation as jest.Mock).mockReturnValue(mockNavigation);
   jest
     .spyOn(Utils, 'isValidAddress')
@@ -247,5 +273,308 @@ describe('Send ZNS name check', () => {
       ),
     );
     expect(setAddressBook).toHaveBeenCalledWith(followed);
+  });
+
+  test('Tests that the review gets the Zcash.me profile of the name the payment goes to on mainnet', async () => {
+    mockRecheck.mockResolvedValue({
+      kind: 'current',
+      alias: 'pepe.zec',
+      address: sendPageState.toaddr.to,
+    });
+    const profile = {
+      username: 'pepe',
+      address: sendPageState.toaddr.to,
+      addressVerified: true,
+      links: [],
+    };
+    mockLookup.mockResolvedValue({ kind: 'profile', profile });
+    const view = render(sendUi(online, jest.fn(), jest.fn()));
+    layoutSend();
+    await openConfirmScreen(view);
+    const [, params] = navigate.mock.calls.find(
+      ([route]) => route === Route.Confirm,
+    );
+    expect(mockLookup).toHaveBeenCalledWith('pepe', {
+      signal: expect.any(AbortSignal),
+    });
+    expect(params.zcashMe).toEqual({ kind: 'verified', profile });
+  });
+
+  test('Tests that Zcash.me gets no request and the review gets no note when the user turned the check off', async () => {
+    mockRecheck.mockResolvedValue({
+      kind: 'current',
+      alias: 'pepe.zec',
+      address: sendPageState.toaddr.to,
+    });
+    const view = render(sendUi(online, jest.fn(), jest.fn(), false));
+    layoutSend();
+    await openConfirmScreen(view);
+    const [, params] = navigate.mock.calls.find(
+      ([route]) => route === Route.Confirm,
+    );
+    expect(mockLookup).not.toHaveBeenCalled();
+    expect(params.zcashMe).toBeUndefined();
+  });
+
+  test('Tests that Zcash.me is never asked when the payment has no ZNS name', async () => {
+    mockRecheck.mockResolvedValue({ kind: 'none' });
+    const view = render(sendUi(online, jest.fn(), jest.fn()));
+    layoutSend();
+    await openConfirmScreen(view);
+    const [, params] = navigate.mock.calls.find(
+      ([route]) => route === Route.Confirm,
+    );
+    expect(mockLookup).not.toHaveBeenCalled();
+    expect(params.zcashMe).toBeUndefined();
+  });
+
+  test('Tests that the Zcash.me lookup stops and the review never opens when Send unmounts during the lookup', async () => {
+    mockRecheck.mockResolvedValue({
+      kind: 'current',
+      alias: 'pepe.zec',
+      address: sendPageState.toaddr.to,
+    });
+    const signals: AbortSignal[] = [];
+    mockLookup.mockImplementation(
+      (_name: string, { signal }: { signal: AbortSignal }) => {
+        signals.push(signal);
+        return new Promise(resolve =>
+          signal.addEventListener('abort', () => resolve({ kind: 'aborted' })),
+        );
+      },
+    );
+    const view = render(sendUi(online, jest.fn(), jest.fn()));
+    layoutSend();
+    const sendButton = await waitFor(() => view.getByTestId('send.button'), {
+      timeout: 5000,
+    });
+    fireEvent.press(sendButton);
+    await waitFor(() => expect(signals).toHaveLength(1));
+    view.unmount();
+    expect(signals[0].aborted).toBe(true);
+    await act(async () => {});
+    expect(
+      navigate.mock.calls.find(([route]) => route === Route.Confirm),
+    ).toBeUndefined();
+  });
+
+  test('Tests that the review never opens and the button leaves the checking state when the recipient changes during the name check', async () => {
+    let finish: (check: unknown) => void = () => {};
+    mockRecheck.mockReturnValue(
+      new Promise(resolve => {
+        finish = resolve;
+      }),
+    );
+    const view = render(sendUi(online, jest.fn(), jest.fn()));
+    layoutSend();
+    const sendButton = await waitFor(() => view.getByTestId('send.button'), {
+      timeout: 5000,
+    });
+    fireEvent.press(sendButton);
+    await waitFor(() => expect(mockRecheck).toHaveBeenCalled());
+    await waitFor(() => view.getByText('send.zns-checking'));
+    fireEvent.changeText(
+      view.getByTestId('send.addressplaceholder'),
+      'u1other',
+    );
+    await act(async () => {
+      finish({
+        kind: 'current',
+        alias: 'pepe.zec',
+        address: sendPageState.toaddr.to,
+      });
+    });
+    expect(
+      navigate.mock.calls.find(([route]) => route === Route.Confirm),
+    ).toBeUndefined();
+    expect(mockLookup).not.toHaveBeenCalled();
+    expect(view.queryByText('send.zns-checking')).toBeNull();
+  });
+
+  describe('pins', () => {
+    const to = sendPageState.toaddr.to;
+    const profile = {
+      username: 'pepe',
+      address: to,
+      addressVerified: true,
+      links: [],
+    };
+    const reviewParams = () =>
+      navigate.mock.calls.find(([route]) => route === Route.Confirm)[1];
+
+    beforeEach(() => {
+      mockRecheck.mockResolvedValue({
+        kind: 'current',
+        alias: 'pepe.zec',
+        address: to,
+      });
+      mockLookup.mockResolvedValue({ kind: 'profile', profile });
+    });
+
+    test('Tests that the review gets a changed pin when the name pointed to another address at the last payment', async () => {
+      mockReadPins.mockResolvedValue({ pepe: pinFingerprint('u1old') });
+      const view = render(sendUi(online, jest.fn(), jest.fn()));
+      layoutSend();
+      await openConfirmScreen(view);
+      expect(reviewParams().znsPin).toEqual({ kind: 'changed', name: 'pepe' });
+    });
+
+    test('Tests that the review gets an unpinned check when the name was never paid', async () => {
+      const view = render(sendUi(online, jest.fn(), jest.fn()));
+      layoutSend();
+      await openConfirmScreen(view);
+      expect(reviewParams().znsPin).toEqual({ kind: 'unpinned' });
+    });
+
+    test('Tests that the review opens with an unpinned check when the pins cannot be read', async () => {
+      mockReadPins.mockRejectedValue(new Error('storage'));
+      const view = render(sendUi(online, jest.fn(), jest.fn()));
+      layoutSend();
+      await openConfirmScreen(view);
+      expect(reviewParams().znsPin).toEqual({ kind: 'unpinned' });
+    });
+
+    test('Tests that a sent payment pins the address when the Zcash.me profile held it', async () => {
+      const sendTransaction = jest.fn().mockResolvedValue(sent);
+      const view = render(sendUi(online, sendTransaction, jest.fn()));
+      layoutSend();
+      const confirm = await openConfirmScreen(view);
+      await confirm();
+      await waitFor(() => expect(mockPin).toHaveBeenCalledWith('pepe', to));
+    });
+
+    test('Tests that a sent payment pins and records the name it was confirmed for when another review opens during the send', async () => {
+      let settle: (receipt: unknown) => void = () => {};
+      const sendTransaction = jest.fn().mockReturnValue(
+        new Promise(resolve => {
+          settle = resolve;
+        }),
+      );
+      const view = render(sendUi(online, sendTransaction, jest.fn()));
+      layoutSend();
+      const confirm = await openConfirmScreen(view);
+      await confirm();
+      await waitFor(() => expect(sendTransaction).toHaveBeenCalled());
+      navigate.mockClear();
+      mockRecheck.mockResolvedValue({
+        kind: 'current',
+        alias: 'bob.zec',
+        address: to,
+      });
+      mockLookup.mockResolvedValue({
+        kind: 'profile',
+        profile: { ...profile, username: 'bob' },
+      });
+      await openConfirmScreen(view);
+      expect(reviewParams().zcashMe.profile.username).toBe('bob');
+      await act(async () => {
+        settle(sent);
+      });
+      await waitFor(() => expect(mockPin).toHaveBeenCalled());
+      expect(mockPin.mock.calls).toEqual([['pepe', to]]);
+      expect(mockRecordSent).toHaveBeenCalledWith(expect.any(Array), {
+        kind: 'verified',
+        username: 'pepe',
+      });
+    });
+
+    test('Tests that the send completes when the pin cannot be written', async () => {
+      mockPin.mockRejectedValue(new Error('storage'));
+      const sendTransaction = jest.fn().mockResolvedValue(sent);
+      const view = render(sendUi(online, sendTransaction, jest.fn()));
+      layoutSend();
+      const confirm = await openConfirmScreen(view);
+      await confirm();
+      await waitFor(() => expect(mockPin).toHaveBeenCalled());
+      await waitFor(() =>
+        expect(
+          navigate.mock.calls.some(
+            ([route, params]) =>
+              route === Route.Computing && params?.phase !== 'failed',
+          ),
+        ).toBe(true),
+      );
+    });
+
+    test('Tests that a sent payment pins the address it went to whatever Zcash.me said. The user saw the note and chose to pay.', async () => {
+      for (const lookup of [
+        { kind: 'profile', profile: { ...profile, address: 'u1elsewhere' } },
+        { kind: 'not-found' },
+        { kind: 'network' },
+      ]) {
+        mockPin.mockClear();
+        mockLookup.mockResolvedValue(lookup);
+        const sendTransaction = jest.fn().mockResolvedValue(sent);
+        const view = render(sendUi(online, sendTransaction, jest.fn()));
+        layoutSend();
+        const confirm = await openConfirmScreen(view);
+        await confirm();
+        await waitFor(() => expect(mockPin).toHaveBeenCalledWith('pepe', to));
+        view.unmount();
+        navigate.mockClear();
+      }
+    });
+
+    test('Tests that a sent payment pins the address it went to when the user turned the Zcash.me check off', async () => {
+      const sendTransaction = jest.fn().mockResolvedValue(sent);
+      const view = render(sendUi(online, sendTransaction, jest.fn(), false));
+      layoutSend();
+      const confirm = await openConfirmScreen(view);
+      await confirm();
+      await waitFor(() => expect(mockPin).toHaveBeenCalledWith('pepe', to));
+      expect(mockRecordSent).not.toHaveBeenCalled();
+    });
+
+    test('Tests that the pins are never read when the payment has no ZNS name', async () => {
+      mockRecheck.mockResolvedValue({ kind: 'none' });
+      const view = render(sendUi(online, jest.fn(), jest.fn()));
+      layoutSend();
+      await openConfirmScreen(view);
+      expect(mockReadPins).not.toHaveBeenCalled();
+      expect(reviewParams().znsPin).toBeUndefined();
+    });
+
+    test('Tests that a sent payment records its Zcash.me outcome under its txids', async () => {
+      const sendTransaction = jest.fn().mockResolvedValue(sent);
+      const view = render(sendUi(online, sendTransaction, jest.fn()));
+      layoutSend();
+      const confirm = await openConfirmScreen(view);
+      await confirm();
+      await waitFor(() =>
+        expect(mockRecordSent).toHaveBeenCalledWith(expect.any(Array), {
+          kind: 'verified',
+          username: 'pepe',
+        }),
+      );
+    });
+
+    test('Tests that the send completes when the Zcash.me record cannot be written', async () => {
+      mockRecordSent.mockRejectedValue(new Error('storage'));
+      const sendTransaction = jest.fn().mockResolvedValue(sent);
+      const view = render(sendUi(online, sendTransaction, jest.fn()));
+      layoutSend();
+      const confirm = await openConfirmScreen(view);
+      await confirm();
+      await waitFor(() => expect(mockRecordSent).toHaveBeenCalled());
+      await waitFor(() =>
+        expect(
+          navigate.mock.calls.some(
+            ([route, params]) =>
+              route === Route.Computing && params?.phase !== 'failed',
+          ),
+        ).toBe(true),
+      );
+    });
+
+    test('Tests that a payment records nothing when Zcash.me had no profile', async () => {
+      mockLookup.mockResolvedValue({ kind: 'not-found' });
+      const sendTransaction = jest.fn().mockResolvedValue(sent);
+      const view = render(sendUi(online, sendTransaction, jest.fn()));
+      layoutSend();
+      const confirm = await openConfirmScreen(view);
+      await confirm();
+      await waitFor(() => expect(sendTransaction).toHaveBeenCalled());
+      expect(mockRecordSent).not.toHaveBeenCalled();
+    });
   });
 });

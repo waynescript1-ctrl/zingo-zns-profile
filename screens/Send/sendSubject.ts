@@ -9,16 +9,25 @@ import Utils from '@app/utils';
 import { isSameZnsAlias } from '@app/uris/znsName';
 import { formatAmount } from '@app/utils/formatAmount';
 import type { ComputingSubject } from '@app/walletBackend/transforms/sendSettlement';
+import { aq1DonorOf } from '@app/utils/aq1Memo';
 
 /** A TEX address only takes transparent funds, so a send to it goes in two transactions. */
 const TEX = /^tex(test)?1/i;
 
-/** What the sending screen names: how much goes, and the contact, Zcash Name or short address it goes to. */
+/**
+ * What the sending screen names: how much goes, the contact, Zcash Name or
+ * short address it goes to, and the donor code of an AQ1 donation or vote.
+ */
 export function sendSubject(
   to: ToAddrClass,
   addressBook: AddressBookFileClass[],
+  uAddress: string,
 ): ComputingSubject {
+  const donor = aq1DonorOf(
+    Utils.buildMemo(to.memo, to.includeUAMemo, uAddress),
+  );
   return {
+    ...(donor.kind === 'none' ? {} : { donor }),
     amount: formatAmount(Utils.parseStringLocaleToNumberFloat(to.amount)),
     who:
       addressBook.find(

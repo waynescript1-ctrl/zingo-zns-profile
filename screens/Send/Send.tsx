@@ -53,13 +53,23 @@ import {
   Route,
   ProposalPoolsType,
   SnackbarDurationEnum,
+  ChainNameEnum,
 } from '@app/AppState';
 import { hasUnconfirmedFunds } from '@app/wallet/classes';
 // Imported straight from the module rather than through the `uris` barrel, so
 // the ZNS SDK stays out of the module graph of everything else that barrel
 // serves (the wallet backend among them).
-import { isZnsAlias, resolveZnsName } from '@app/uris/resolveZnsName';
+import { resolveZnsName } from '@app/uris/resolveZnsName';
 import { recheckZnsContact, ZnsCheck } from '@app/uris/recheckZnsContact';
+import { parseTypedName, znsName } from '@app/uris/znsName';
+import {
+  lookupZcashMe,
+  zcashMeCheckFor,
+  type ZcashMeCheck,
+} from '@app/uris/zcashMeProfile';
+import { pinCheckFor, type ZnsPins } from '@app/uris/znsPin';
+import { pinZnsAddress, readZnsPins } from '@app/services/ZnsPinImpl';
+import { recordSentZcashMe, sentRecordOf } from '@app/services/ZcashMeSentImpl';
 import AddressBookFileImpl from '@app/services/AddressBookFileImpl';
 import {
   getSpendableBalanceWithAddress,
@@ -81,6 +91,7 @@ import {
 } from '@app/utils/formatAmount';
 /** After utils: the uris barrel and utils import each other, and this order resolves it. */
 import { parseZcashURI } from '@app/uris';
+import { aq1DonorOf } from '@app/utils/aq1Memo';
 import { useResult } from '@app/navigation/results';
 import { sendSubject } from './sendSubject';
 import {
@@ -116,11 +127,13 @@ type SendProps = HomeTabScreenProps<'Send'>;
 
 /** How long a typed name sits still before it is looked up. */
 const NAME_LOOKUP_MS = 700;
+/** The registered name inside a ZNS alias. */
+const bareName = (alias: string) => znsName(alias) ?? undefined;
+/** How long a resolved name sits still before its Zcash.me profile is asked for. */
+const ZCASHME_PREFETCH_MS = 400;
 /** Text that starts like a Zcash address or URI, never a name. */
 const ADDRESS_LIKE =
   /^(u1|utest1|uregtest1|zs1|ztestsapling|zregtestsapling|t1|t3|tm|tex|zcash:)/i;
-/** A name the protocol allows, typed without its suffix. */
-const BARE_NAME = /^[a-z0-9]{1,62}$/;
 
 const Send: React.FunctionComponent<SendProps> = () => {
   const { edges, fades } = useScrollEdges({
@@ -155,6 +168,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
     setPrivacyOption,
     mixnetView,
     sendPermitNow,
+    zcashMeCheck,
   } = context;
   const { colors } = useTheme();
   const showFiat = fiatEligible(server, server.chainName);
@@ -178,6 +192,10 @@ const Send: React.FunctionComponent<SendProps> = () => {
   );
   /** The recipient's name is being asked again before the review opens. */
   const [checkingName, setCheckingName] = useState<boolean>(false);
+  /** The check before the review, the recipient it checks and whether Send left. */
+  const review = useRef<
+    { stop: AbortController; to: string; left: boolean } | undefined
+  >(undefined);
   const [validAmount, setValidAmount] = useState<number>(0); // 1 - OK, 0 - Empty, -1 - Invalid number, -2 - Invalid Amount
   /** The field that has focus, for its blue edge. */
   const [focusedField, setFocusedField] = useState<
@@ -205,6 +223,8 @@ const Send: React.FunctionComponent<SendProps> = () => {
     sendPageState.toaddr.to,
   );
   const [memoText, setMemoText] = useState<string>(sendPageState.toaddr.memo);
+  /** The memo the last payment URI carried. */
+  const [uriMemo, setUriMemo] = useState<string>('');
   const [amountText, setAmountText] = useState<string>(
     sendPageState.toaddr.amount,
   );
@@ -217,16 +237,10 @@ const Send: React.FunctionComponent<SendProps> = () => {
   /** The memo field opens on "Add a memo", or by itself once it has text. */
   const [memoOpen, setMemoOpen] = useState<boolean>(false);
   /** A name typed in To, as the Zcash Name it would be: "maria" reads "maria.zec". */
-  const nameQuery = (() => {
-    const typed = addressText.trim().toLowerCase();
-    if (!typed || ADDRESS_LIKE.test(typed)) {
-      return '';
-    }
-    if (isZnsAlias(typed)) {
-      return typed;
-    }
-    return BARE_NAME.test(typed) ? `${typed}.zec` : '';
-  })();
+  const fieldName = parseTypedName(addressText);
+  const nameQuery = fieldName.kind === 'alias' ? fieldName.alias : '';
+  /** A name with letters outside a–z: the field flags it and asks no one. */
+  const lookalike = fieldName.kind === 'lookalike';
   const [containerH, setContainerH] = useState<number>(0);
 
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
@@ -245,6 +259,17 @@ const Send: React.FunctionComponent<SendProps> = () => {
   // a tappable "calculation error" button that opens SendErrorSheet, which
   // lists BOTH errors (they are often the same failure, shown under each label
   // so that is explicit).
+  /** The AQ1 donation or vote of a payment URI's memo, while the memo stays as the URI gave it. */
+  const uriDonor =
+    !!uriMemo && uriMemo === memoText
+      ? aq1DonorOf(
+          Utils.buildMemo(
+            memoText,
+            includeUAMemoBoolean,
+            defaultUnifiedAddress,
+          ),
+        )
+      : ({ kind: 'none' } as const);
   const showCalcError = !!(spendableBalanceLastError || proposeSendLastError);
   // Nothing to spend or a failed read turn Available red.
   const spendableError = negativeMaxAmount || !!spendableBalanceLastError;
@@ -575,6 +600,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
             if (tgt.amount) {
               setAmountText(toAmountInput(tgt.amount));
             }
+            setUriMemo(tgt.memoString ?? '');
             if (tgt.memoString) {
               setMemoText(tgt.memoString);
             }
@@ -654,11 +680,32 @@ const Send: React.FunctionComponent<SendProps> = () => {
     };
   }, [addressText, validAddress]);
 
+  useEffect(() => {
+    if (review.current && review.current.to !== addressText) {
+      review.current.stop.abort();
+    }
+  }, [addressText]);
+
+  useEffect(
+    () => () => {
+      if (review.current) {
+        review.current.left = true;
+        review.current.stop.abort();
+      }
+    },
+    [],
+  );
+
   // Zcash Name Service: a name in the recipient field ("maria" or
   // "maria.zec") is looked up after a pause and shown in the results box
   // under the field; it goes into the field only when the user picks it, so
   // nothing replaces what they are still typing.
   useEffect(() => {
+    if (lookalike) {
+      setValidAddress(0);
+      setNameLookup({ kind: 'lookalike' });
+      return;
+    }
     if (!nameQuery) {
       setNameLookup({ kind: 'none' });
       setZns(previous =>
@@ -688,7 +735,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
     };
     // addressText only matters through nameQuery, which it derives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nameQuery, server.chainName]);
+  }, [nameQuery, lookalike, server.chainName]);
 
   useEffect(() => {
     const getMemoEnabled = async (
@@ -725,7 +772,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
     let cancelled = false;
     if (addressText) {
       // A name is not an address: the lookup above owns what it shows.
-      if (!nameQuery) {
+      if (!nameQuery && !lookalike) {
         Utils.isValidAddress(addressText, server.chainName).then(r => {
           if (cancelled) {
             return;
@@ -798,6 +845,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
     server.chainName,
     addressText,
     nameQuery,
+    lookalike,
     amountCurrencyText,
     amountText,
     memoText,
@@ -905,7 +953,11 @@ const Send: React.FunctionComponent<SendProps> = () => {
   // Confirm has already replaced itself with the sending screen, so a send
   // that went never has its review under it.
   const confirmSend = async (sendPageStatePar: SendPageStateClass) => {
-    const subject = sendSubject(sendPageStatePar.toaddr, addressBook);
+    const subject = sendSubject(
+      sendPageStatePar.toaddr,
+      addressBook,
+      defaultUnifiedAddress,
+    );
     const permit = sendPermitNow();
     if (permit.kind === 'error') {
       navigation.navigate(Route.Computing, {
@@ -924,12 +976,22 @@ const Send: React.FunctionComponent<SendProps> = () => {
     // The MAX send travels the send-all path all the way: quoted and sent by
     // the same proposal, so the amount confirmed is the amount broadcast.
     const sendAllSend = isSendAllAmount(sendPageStatePar.toaddr.amount);
+    const paid = confirmedName.current;
+    const check = confirmedCheck.current;
     const settlement = await settleSend(() =>
       sendTransaction(sendPageStatePar, sendAllSend),
     );
 
     if (settlement.kind === 'sent') {
-      const check = confirmedCheck.current;
+      if (paid) {
+        pinZnsAddress(paid.name, sendPageStatePar.toaddr.to).catch(
+          () => undefined,
+        );
+      }
+      const record = paid?.zcashMe && sentRecordOf(paid.zcashMe);
+      if (record) {
+        recordSentZcashMe(settlement.txids, record).catch(() => undefined);
+      }
       if (check.kind === 'changed') {
         setAddressBook(
           await AddressBookFileImpl.followZnsAlias(
@@ -991,6 +1053,10 @@ const Send: React.FunctionComponent<SendProps> = () => {
   // The state Confirm was opened with, so the send matches what it shows.
   const confirmedState = useRef<SendPageStateClass | undefined>(undefined);
   const confirmedCheck = useRef<ZnsCheck>({ kind: 'none' });
+  /** The ZNS name of the confirmed payment and what Zcash.me said about it. */
+  const confirmedName = useRef<
+    { name: string; zcashMe?: ZcashMeCheck } | undefined
+  >(undefined);
   useResult('send.confirm', () => {
     if (confirmedState.current) {
       confirmSend(confirmedState.current);
@@ -1027,15 +1093,42 @@ const Send: React.FunctionComponent<SendProps> = () => {
    */
   const setConfirmModalShow = async () => {
     const shown = buildSendState();
+    review.current?.stop.abort();
+    const current = {
+      stop: new AbortController(),
+      to: shown.toaddr.to,
+      left: false,
+    };
+    review.current = current;
+    const { signal } = current.stop;
+    const end = () => {
+      current.stop.abort();
+      if (review.current === current) {
+        review.current = undefined;
+      }
+      if (!current.left) {
+        setCheckingName(false);
+      }
+    };
     setCheckingName(true);
+    const mainnet = server.chainName === ChainNameEnum.mainChainName;
+    const typedName = mainnet ? bareName(shown.toaddr.znsAlias) : undefined;
+    const early =
+      typedName && zcashMeCheck
+        ? lookupZcashMe(typedName, { signal })
+        : undefined;
     const check = await recheckZnsContact(
       shown.toaddr.to,
       shown.toaddr.znsAlias,
       addressBook,
       server.chainName,
     );
-    setCheckingName(false);
+    if (signal.aborted) {
+      end();
+      return;
+    }
     if (check.kind === 'gone') {
+      end();
       addLastSnackbar(
         (translate('send.zns-gone') as string).replace('{name}', check.alias),
         SnackbarDurationEnum.longer,
@@ -1048,17 +1141,48 @@ const Send: React.FunctionComponent<SendProps> = () => {
     ) {
       shown.toaddr.to = check.address;
       shown.toaddr.znsAlias = check.alias;
+      current.to = check.address;
       setZns({ alias: check.alias, address: check.address });
       setAddressText(check.address);
     }
+    const profileName = mainnet
+      ? bareName(check.kind === 'none' ? shown.toaddr.znsAlias : check.alias)
+      : undefined;
+    const pins = profileName
+      ? readZnsPins().catch((): ZnsPins => ({}))
+      : undefined;
+    const zcashMe =
+      profileName && zcashMeCheck
+        ? zcashMeCheckFor(
+            profileName,
+            await (profileName === typedName && early
+              ? early
+              : lookupZcashMe(profileName, { signal })),
+            shown.toaddr.to,
+          )
+        : undefined;
+    const znsPin =
+      profileName && pins
+        ? pinCheckFor(await pins, profileName, shown.toaddr.to)
+        : undefined;
+    if (signal.aborted) {
+      end();
+      return;
+    }
+    end();
     confirmedState.current = shown;
     confirmedCheck.current = check;
+    confirmedName.current = profileName
+      ? { name: profileName, zcashMe }
+      : undefined;
     navigation.navigate(Route.Confirm, {
       calculatedFee: fee,
       proposalPools: proposalPools,
       sendAllAmount: isSendAllAmount(amountText),
       sendPageState: shown,
       znsCheck: check,
+      zcashMe,
+      znsPin,
     });
   };
 
@@ -1081,6 +1205,31 @@ const Send: React.FunctionComponent<SendProps> = () => {
             entry.swapChain === GlobalConst.zecSwapChain,
         )
       : undefined;
+  /** The ZNS name whose Zcash.me profile the review will show. */
+  const prefetchName =
+    zcashMeCheck && server.chainName === ChainNameEnum.mainChainName
+      ? bareName(
+          nameLookup.kind === 'found'
+            ? nameLookup.name
+            : zns?.address === addressText
+              ? zns.alias
+              : (recipientContact?.znsAlias ?? ''),
+        )
+      : undefined;
+  useEffect(() => {
+    if (!prefetchName) {
+      return;
+    }
+    const stop = new AbortController();
+    const timerId = setTimeout(
+      () => lookupZcashMe(prefetchName, { signal: stop.signal }),
+      ZCASHME_PREFETCH_MS,
+    );
+    return () => {
+      clearTimeout(timerId);
+      stop.abort();
+    };
+  }, [prefetchName]);
   /** Contacts whose name starts with what is typed, while it is not an address. */
   const contactMatches = (() => {
     const typed = addressText.trim().toLowerCase();
@@ -1425,6 +1574,20 @@ const Send: React.FunctionComponent<SendProps> = () => {
                           ) : undefined
                         }
                       />
+                      {uriDonor.kind !== 'none' && (
+                        <Text
+                          testID="send.aq1-uri"
+                          variant="caption"
+                          tone="muted"
+                          style={{ marginTop: space8 }}
+                        >
+                          {(
+                            translate(`send.aq1-uri-${uriDonor.kind}`) as string
+                          )
+                            .replace('{slug}', uriDonor.slug)
+                            .replace('{code}', uriDonor.code)}
+                        </Text>
+                      )}
                     </View>
                   ) : (
                     <View

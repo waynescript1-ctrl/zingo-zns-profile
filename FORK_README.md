@@ -1,20 +1,22 @@
-# Zingo × Zcash Name Service: profile check before payment (work in progress)
+# Zingo × Zcash Name Service: profile check before payment
 
-Status: **started**. Nothing below is implemented yet; this file is updated as work lands.
+Status: **implemented and unit-tested**, not yet run on a device. Details, screenshots, privacy notes and limits: [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md).
 
 ## Goal
 When a user sends to a Zcash name (for example `alice.zec`), show the recipient's public profile and verification status before the payment is confirmed, using the ZNS resolver and the Zcash.me profile API. If the name does not resolve, or the profile cannot be verified, say so plainly and let the user decide.
 
 ## Plan
-1. Resolve the name through the ZNS JSON-RPC resolver (testnet: `https://light.zcash.me/zns-testnet`; methods `resolve`, `reverse_lookup`).
-2. Fetch the profile and verification status from the Zcash.me API.
-3. Show it on the payment confirmation screen.
-4. Tests with recorded responses; works offline with a clear message when the services are down.
+1. Resolve the name through the ZNS JSON-RPC resolver. Zingo already did this, and re-resolves the name right before the review; the branch reuses it.
+2. Fetch the profile and verification status from the Zcash.me API (`GET https://zcash.me/api/lookup/<username>`). Done in `app/uris/zcashMeProfile.ts`.
+3. Show it on the payment confirmation screen. Done in `screens/Confirm/components/ZcashMeNote.tsx`, mainnet only (Zcash.me profiles hold mainnet addresses).
+4. Tests with recorded responses, and a clear message when Zcash.me does not answer. Done: 18 new tests, full suite 2412/2412 passing.
 
 ## Status log
 | Date | What | State |
 |---|---|---|
 | 18.12.2026 | Repository prepared from `zingolabs/zingo-mobile` (branch `dev`, MIT) | done |
+| 18.12.2026 | Zcash.me lookup module, review-screen note in 5 languages, Storybook story, tests | done |
+| — | Run on an emulator or a phone, Maestro flow, demo video | open |
 
 ## Author and tools
 One author (Begzat Amangeldi). Code is written with an AI coding assistant (Claude Code) under the author's direction; commits from a second computer are signed "Wayne (laptop)".

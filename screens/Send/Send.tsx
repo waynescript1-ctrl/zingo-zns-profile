@@ -91,6 +91,7 @@ import {
 } from '@app/utils/formatAmount';
 /** After utils: the uris barrel and utils import each other, and this order resolves it. */
 import { parseZcashURI } from '@app/uris';
+import { aq1DonorOf } from '@app/utils/aq1Memo';
 import { useResult } from '@app/navigation/results';
 import { sendSubject } from './sendSubject';
 import {
@@ -219,6 +220,8 @@ const Send: React.FunctionComponent<SendProps> = () => {
     sendPageState.toaddr.to,
   );
   const [memoText, setMemoText] = useState<string>(sendPageState.toaddr.memo);
+  /** The memo the last payment URI carried. */
+  const [uriMemo, setUriMemo] = useState<string>('');
   const [amountText, setAmountText] = useState<string>(
     sendPageState.toaddr.amount,
   );
@@ -259,6 +262,17 @@ const Send: React.FunctionComponent<SendProps> = () => {
   // a tappable "calculation error" button that opens SendErrorSheet, which
   // lists BOTH errors (they are often the same failure, shown under each label
   // so that is explicit).
+  /** The AQ1 donation or vote of a payment URI's memo, while the memo stays as the URI gave it. */
+  const uriDonor =
+    !!uriMemo && uriMemo === memoText
+      ? aq1DonorOf(
+          Utils.buildMemo(
+            memoText,
+            includeUAMemoBoolean,
+            defaultUnifiedAddress,
+          ),
+        )
+      : ({ kind: 'none' } as const);
   const showCalcError = !!(spendableBalanceLastError || proposeSendLastError);
   // Nothing to spend or a failed read turn Available red.
   const spendableError = negativeMaxAmount || !!spendableBalanceLastError;
@@ -589,6 +603,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
             if (tgt.amount) {
               setAmountText(toAmountInput(tgt.amount));
             }
+            setUriMemo(tgt.memoString ?? '');
             if (tgt.memoString) {
               setMemoText(tgt.memoString);
             }
@@ -1526,6 +1541,20 @@ const Send: React.FunctionComponent<SendProps> = () => {
                           ) : undefined
                         }
                       />
+                      {uriDonor.kind !== 'none' && (
+                        <Text
+                          testID="send.aq1-uri"
+                          variant="caption"
+                          tone="muted"
+                          style={{ marginTop: space8 }}
+                        >
+                          {(
+                            translate(`send.aq1-uri-${uriDonor.kind}`) as string
+                          )
+                            .replace('{slug}', uriDonor.slug)
+                            .replace('{code}', uriDonor.code)}
+                        </Text>
+                      )}
                     </View>
                   ) : (
                     <View

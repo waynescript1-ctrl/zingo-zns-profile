@@ -202,3 +202,57 @@ export const aq1HintFor = (typed: string, sent: string): Aq1Hint => {
   }
   return parseAq1Memo(sent).kind === 'foreign' ? 'reply-to' : 'none';
 };
+
+export type Aq1Entry =
+  | { kind: 'donation' | 'vote'; slug: string; code: string }
+  | { kind: 'spend'; slug: string; proposal?: number }
+  | { kind: 'anchor'; slug: string; proposal: number };
+
+export type Aq1Badge = Aq1Entry | { kind: 'none' };
+
+const entryOf = (memo: Aq1Memo): Aq1Badge => {
+  switch (memo.kind) {
+    case 'donation':
+    case 'vote':
+      return { kind: memo.kind, slug: memo.slug, code: memo.code };
+    case 'spend':
+      return memo.proposal === undefined
+        ? { kind: 'spend', slug: memo.slug }
+        : { kind: 'spend', slug: memo.slug, proposal: memo.proposal };
+    case 'anchor':
+      return { kind: 'anchor', slug: memo.slug, proposal: memo.proposal };
+    default:
+      return { kind: 'none' };
+  }
+};
+
+const INCOMING: ReadonlyArray<Aq1Badge['kind']> = ['donation', 'vote'];
+const OUTGOING: ReadonlyArray<Aq1Badge['kind']> = ['spend', 'anchor'];
+
+/**
+ * The first AQ1 entry among the memos of one transfer that the fund counts
+ * in its direction: donations and votes arrive, spends and anchors leave.
+ */
+export const aq1BadgeFor = (
+  memos: ReadonlyArray<string>,
+  direction: 'in' | 'out',
+): Aq1Badge => {
+  const counted = direction === 'in' ? INCOMING : OUTGOING;
+  for (const memo of memos) {
+    const entry = entryOf(parseAq1Memo(memo));
+    if (counted.includes(entry.kind)) {
+      return entry;
+    }
+  }
+  return { kind: 'none' };
+};
+
+/** The donation or vote a sent memo makes, with its donor code. */
+export const aq1DonorOf = (
+  sent: string,
+): Extract<Aq1Badge, { code: string }> | { kind: 'none' } => {
+  const entry = entryOf(parseAq1Memo(sent));
+  return entry.kind === 'donation' || entry.kind === 'vote'
+    ? entry
+    : { kind: 'none' };
+};

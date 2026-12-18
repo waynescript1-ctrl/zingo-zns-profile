@@ -40,6 +40,7 @@ import {
 } from './sendProgress';
 import ErrorDetails from '@ui/widgets/ErrorDetails';
 import TransactionsSheet from './TransactionsSheet';
+import DetailRows from '@screens/Swap/components/DetailRows';
 
 /**
  * How long Creating is told before Through NYM. The backend creates and
@@ -294,6 +295,12 @@ const ComputingTxContent: React.FunctionComponent<ComputingTxContentProps> = ({
     </ButtonStack>
   );
 
+  /** The donor code of an AQ1 donation or vote, once the send has gone. */
+  const donor =
+    params?.phase === 'created' && view.kind !== 'failed'
+      ? subject?.donor
+      : undefined;
+
   const step = STEPS.indexOf(
     flightFailure ? FAILED_AT[flightFailure] : (progressStep ?? 'build'),
   );
@@ -353,6 +360,32 @@ const ComputingTxContent: React.FunctionComponent<ComputingTxContentProps> = ({
             <StepDot key={key} state={dotState(index)} />
           ))}
         </View>
+        {!!donor && (
+          <RiseIn>
+            <View
+              testID="computing.donor"
+              style={{ alignSelf: 'stretch', marginTop: 20 }}
+            >
+              <DetailRows
+                rows={[
+                  {
+                    label: t('send.donor-code'),
+                    value: donor.code,
+                    copy: donor.code,
+                    testID: 'computing.donor-code',
+                  },
+                ]}
+              />
+              <Text
+                variant="caption"
+                tone="muted"
+                style={{ marginTop: 8, textAlign: 'center' }}
+              >
+                {t(`send.donor-note-${donor.kind}`)}
+              </Text>
+            </View>
+          </RiseIn>
+        )}
         {view.kind === 'failed' && failure !== undefined && (
           <RiseIn delay={ERROR_AFTER_MS}>
             <ErrorDetails

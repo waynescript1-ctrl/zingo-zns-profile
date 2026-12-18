@@ -935,7 +935,11 @@ const Send: React.FunctionComponent<SendProps> = () => {
   // Confirm has already replaced itself with the sending screen, so a send
   // that went never has its review under it.
   const confirmSend = async (sendPageStatePar: SendPageStateClass) => {
-    const subject = sendSubject(sendPageStatePar.toaddr, addressBook);
+    const subject = sendSubject(
+      sendPageStatePar.toaddr,
+      addressBook,
+      defaultUnifiedAddress,
+    );
     const permit = sendPermitNow();
     if (permit.kind === 'error') {
       navigation.navigate(Route.Computing, {

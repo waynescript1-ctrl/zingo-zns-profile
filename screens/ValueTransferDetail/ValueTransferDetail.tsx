@@ -45,6 +45,7 @@ import { PlaneIcon } from '@ui/primitives/Icons/PlaneIcon';
 import DetailRows from '@screens/Swap/components/DetailRows';
 import type { DetailRow } from '@screens/Swap/components/DetailRows';
 import { transferIcon } from '@screens/History/transferIcon';
+import { aq1BadgeOf, aq1Words } from '@screens/History/historyRowText';
 import Avatar, { avatarCategoryOf } from '@ui/widgets/Avatar';
 import { poolTitleKey } from '@screens/Pools/poolTitleKey';
 import {
@@ -99,6 +100,7 @@ const ValueTransferDetail: React.FunctionComponent<
     : undefined;
   const ownAddress = (address: string) =>
     !!addresses?.some(entry => entry.address === address);
+  const aq1 = aq1BadgeOf(vt);
 
   /** What Zcash.me said about the recipient when this payment went. */
   const [zcashMe, setZcashMe] = useState<SentZcashMe | undefined>(undefined);
@@ -386,6 +388,29 @@ const ValueTransferDetail: React.FunctionComponent<
       <View style={{ marginTop: 24 }}>
         <DetailRows rows={rows} />
       </View>
+
+      {aq1.kind !== 'none' && (
+        <View
+          testID={`valuetransferdetail.aq1-${aq1.kind}`}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            columnGap: 8,
+            marginTop: 12,
+          }}
+        >
+          <Tag tone="accent">{t(`history.aq1-${aq1.kind}`)}</Tag>
+          <Text
+            variant="caption"
+            tone="muted"
+            numberOfLines={1}
+            style={{ flexShrink: 1 }}
+          >
+            {aq1Words(aq1)}
+          </Text>
+        </View>
+      )}
 
       {!!zcashMe && (
         <Text

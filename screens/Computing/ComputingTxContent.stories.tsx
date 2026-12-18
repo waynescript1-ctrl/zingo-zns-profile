@@ -83,6 +83,24 @@ export const InMempool: Story = {
   }),
 };
 
+export const DonationInMempool: Story = {
+  tags: ['static'],
+  decorators: [
+    withAppContext({
+      valueTransfers: [tx('abc', RPCValueTransfersStatusEnum.mempool)],
+    }),
+  ],
+  args: screenProps(Route.Computing, {
+    phase: 'created',
+    txids: ['abc'],
+    subject: {
+      ...subject,
+      who: 'Baspana Almaty',
+      donor: { kind: 'donation', slug: 'baspana-almaty', code: '7KQ2M9XD' },
+    },
+  }),
+};
+
 export const Confirming: Story = {
   tags: ['static'],
   decorators: [

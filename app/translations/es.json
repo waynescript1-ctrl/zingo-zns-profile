@@ -617,6 +617,9 @@
     "zcashme-unchecked": "Zcash.me no respondió a tiempo para {name}.",
     "aq1-malformed": "Este memo empieza con AQ1 y rompe el formato del fondo AQ1. El fondo no lo contará.",
     "aq1-reply-to": "La dirección de respuesta rompe este memo AQ1. El fondo lo cuenta sin la dirección de respuesta.",
+    "donor-code": "Código de donante",
+    "donor-note-donation": "La página de auditoría del fondo muestra esta donación con tu código de donante.",
+    "donor-note-vote": "La página de auditoría del fondo muestra este voto con tu código de donante.",
     "zns-pin-changed-title": "{name} apuntaba a otra dirección en tu último pago",
     "zns-pin-changed": "Zingo guardó la dirección de este nombre en tu último pago, cuando Zcash.me la mostraba. Ahora ZNS da otra dirección. El pago va a la dirección ZNS de arriba. Pregunta al destinatario si el nombre cambió de dueño.",
     "confirm-nym-new": "Enviar a la dirección nueva",
@@ -1209,7 +1212,11 @@
     "zcashme-verified": "Zcash.me: perfil verificado @{name} al enviar.",
     "zcashme-unverified": "Zcash.me: el perfil @{name} mostraba esta dirección al enviar, sin verificar.",
     "zcashme-other-address": "Zcash.me: el perfil @{name} mostraba otra dirección al enviar.",
-    "zcashme-unchecked": "Zcash.me no respondió por @{name} al enviar."
+    "zcashme-unchecked": "Zcash.me no respondió por @{name} al enviar.",
+    "aq1-donation": "Donación",
+    "aq1-vote": "Voto",
+    "aq1-spend": "Gasto",
+    "aq1-anchor": "Ancla"
   },
   "walleterror": {
     "chain-title": "Esta billetera es de {net}",

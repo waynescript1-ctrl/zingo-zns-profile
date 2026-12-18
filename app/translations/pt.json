@@ -617,6 +617,9 @@
     "zcashme-unchecked": "O Zcash.me não respondeu a tempo para {name}.",
     "aq1-malformed": "Este memo começa com AQ1 e quebra o formato do fundo AQ1. O fundo não vai contá-lo.",
     "aq1-reply-to": "O endereço de resposta quebra este memo AQ1. O fundo o conta sem o endereço de resposta.",
+    "donor-code": "Código de doador",
+    "donor-note-donation": "A página de auditoria do fundo mostra esta doação com o seu código de doador.",
+    "donor-note-vote": "A página de auditoria do fundo mostra este voto com o seu código de doador.",
     "zns-pin-changed-title": "{name} apontava para outro endereço no seu último pagamento",
     "zns-pin-changed": "O Zingo guardou o endereço deste nome no seu último pagamento, quando o Zcash.me o mostrava. Agora o ZNS dá outro endereço. O pagamento vai para o endereço ZNS acima. Pergunte ao destinatário se o nome mudou de dono.",
     "confirm-nym-new": "Enviar para o endereço novo",
@@ -1209,7 +1212,11 @@
     "zcashme-verified": "Zcash.me: perfil verificado @{name} no envio.",
     "zcashme-unverified": "Zcash.me: o perfil @{name} mostrava este endereço no envio, sem verificação.",
     "zcashme-other-address": "Zcash.me: o perfil @{name} mostrava outro endereço no envio.",
-    "zcashme-unchecked": "O Zcash.me não respondeu por @{name} no envio."
+    "zcashme-unchecked": "O Zcash.me não respondeu por @{name} no envio.",
+    "aq1-donation": "Doação",
+    "aq1-vote": "Voto",
+    "aq1-spend": "Gasto",
+    "aq1-anchor": "Âncora"
   },
   "walleterror": {
     "chain-title": "Esta carteira é da {net}",

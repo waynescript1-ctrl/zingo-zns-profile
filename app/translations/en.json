@@ -617,6 +617,9 @@
     "zcashme-unchecked": "Zcash.me did not answer for {name} in time.",
     "aq1-malformed": "This memo starts with AQ1 and breaks the AQ1 fund format. The fund will not count it.",
     "aq1-reply-to": "The reply-to address breaks this AQ1 memo. The fund counts it without the reply-to address.",
+    "donor-code": "Donor code",
+    "donor-note-donation": "The fund's audit page lists this donation under your donor code.",
+    "donor-note-vote": "The fund's audit page lists this vote under your donor code.",
     "zns-pin-changed-title": "{name} pointed to another address at your last payment",
     "zns-pin-changed": "Zingo saved the address of this name at your last payment, when Zcash.me listed it. ZNS now gives another address. The payment goes to the ZNS address above. Ask the recipient if the name changed hands.",
     "confirm-nym-new": "Send to the new address",
@@ -1209,7 +1212,11 @@
     "zcashme-verified": "Zcash.me: verified profile @{name} at send time.",
     "zcashme-unverified": "Zcash.me: profile @{name} listed this address at send time, unverified.",
     "zcashme-other-address": "Zcash.me: profile @{name} listed another address at send time.",
-    "zcashme-unchecked": "Zcash.me did not answer for @{name} at send time."
+    "zcashme-unchecked": "Zcash.me did not answer for @{name} at send time.",
+    "aq1-donation": "Donation",
+    "aq1-vote": "Vote",
+    "aq1-spend": "Spend",
+    "aq1-anchor": "Anchor"
   },
   "walleterror": {
     "chain-title": "This wallet is on {net}",

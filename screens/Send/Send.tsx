@@ -53,6 +53,7 @@ import {
   Route,
   ProposalPoolsType,
   SnackbarDurationEnum,
+  ChainNameEnum,
 } from '@app/AppState';
 import { hasUnconfirmedFunds } from '@app/wallet/classes';
 // Imported straight from the module rather than through the `uris` barrel, so
@@ -60,6 +61,8 @@ import { hasUnconfirmedFunds } from '@app/wallet/classes';
 // serves (the wallet backend among them).
 import { isZnsAlias, resolveZnsName } from '@app/uris/resolveZnsName';
 import { recheckZnsContact, ZnsCheck } from '@app/uris/recheckZnsContact';
+import { znsName } from '@app/uris/znsName';
+import { lookupZcashMe, zcashMeCheckFor } from '@app/uris/zcashMeProfile';
 import AddressBookFileImpl from '@app/services/AddressBookFileImpl';
 import {
   getSpendableBalanceWithAddress,
@@ -1028,14 +1031,19 @@ const Send: React.FunctionComponent<SendProps> = () => {
   const setConfirmModalShow = async () => {
     const shown = buildSendState();
     setCheckingName(true);
+    const profileName =
+      server.chainName === ChainNameEnum.mainChainName
+        ? (znsName(shown.toaddr.znsAlias) ?? undefined)
+        : undefined;
+    const profile = profileName ? lookupZcashMe(profileName) : undefined;
     const check = await recheckZnsContact(
       shown.toaddr.to,
       shown.toaddr.znsAlias,
       addressBook,
       server.chainName,
     );
-    setCheckingName(false);
     if (check.kind === 'gone') {
+      setCheckingName(false);
       addLastSnackbar(
         (translate('send.zns-gone') as string).replace('{name}', check.alias),
         SnackbarDurationEnum.longer,
@@ -1051,6 +1059,11 @@ const Send: React.FunctionComponent<SendProps> = () => {
       setZns({ alias: check.alias, address: check.address });
       setAddressText(check.address);
     }
+    const zcashMe =
+      profileName && profile
+        ? zcashMeCheckFor(profileName, await profile, shown.toaddr.to)
+        : undefined;
+    setCheckingName(false);
     confirmedState.current = shown;
     confirmedCheck.current = check;
     navigation.navigate(Route.Confirm, {
@@ -1059,6 +1072,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
       sendAllAmount: isSendAllAmount(amountText),
       sendPageState: shown,
       znsCheck: check,
+      zcashMe,
     });
   };
 

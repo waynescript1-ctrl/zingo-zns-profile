@@ -24,6 +24,7 @@ import { fiatQuote } from '@app/price/fiatQuote';
 import { formatAmount, formatFiat } from '@app/utils/formatAmount';
 import { sendPermit } from '@app/walletBackend/transforms/sendPermit';
 import { isSameZnsAlias } from '@app/uris/znsName';
+import ZcashMeNote from '@screens/Confirm/components/ZcashMeNote';
 import { Route, ProposalPoolsType } from '@app/AppState';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -78,6 +79,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     sendAllAmount,
     sendPageState,
     znsCheck = { kind: 'none' },
+    zcashMe = { kind: 'none' },
   } = route.params;
   const to = sendPageState.toaddr;
 
@@ -289,6 +291,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
           {t('send.zns-unchecked').replace('{name}', znsCheck.alias)}
         </Text>
       )}
+      <ZcashMeNote check={zcashMe} />
       {transparent && (
         <View style={{ marginTop: space16 }}>
           <Banner tone="warning" title={t('send.review-transparent')} />

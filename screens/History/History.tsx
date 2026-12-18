@@ -1025,7 +1025,6 @@ const History: React.FunctionComponent<HistoryProps> = () => {
                         setFilterFailed(false);
                         setFilterMemos(false);
                         setFilterFund(false);
-                        setFilterFund(false);
                         setFilterWithFunds(false);
                       }}
                       style={{

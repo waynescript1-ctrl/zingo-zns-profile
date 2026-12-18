@@ -162,13 +162,13 @@ describe('aq1BadgeFor', () => {
 });
 
 describe('aq1DonorOf', () => {
-  test('Tests that a sent donation or vote gives its donor code', () => {
+  test('Tests that a sent donation or vote gives its kind and donor code', () => {
     expect(aq1DonorOf(donation + replyTo)).toEqual({
-      kind: 'donor',
+      kind: 'donation',
       slug: 'baspana-almaty',
       code: '7KQ2M9XD',
     });
-    expect(aq1DonorOf(vote).kind).toBe('donor');
+    expect(aq1DonorOf(vote).kind).toBe('vote');
   });
 
   test('Tests that a spend, an anchor, a foreign or a plain memo gives no donor code. A vote that the reply-to address breaks is foreign.', () => {

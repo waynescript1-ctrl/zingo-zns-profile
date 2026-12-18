@@ -247,12 +247,12 @@ export const aq1BadgeFor = (
   return { kind: 'none' };
 };
 
-/** The donor code of a sent memo that the fund reads as a donation or a vote. */
+/** The donation or vote a sent memo makes, with its donor code. */
 export const aq1DonorOf = (
   sent: string,
-): { kind: 'donor'; slug: string; code: string } | { kind: 'none' } => {
+): Extract<Aq1Badge, { code: string }> | { kind: 'none' } => {
   const entry = entryOf(parseAq1Memo(sent));
   return entry.kind === 'donation' || entry.kind === 'vote'
-    ? { kind: 'donor', slug: entry.slug, code: entry.code }
+    ? entry
     : { kind: 'none' };
 };

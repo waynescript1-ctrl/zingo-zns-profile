@@ -81,7 +81,7 @@ Status values:
 | Names in History | `__tests__/reverseZns.unit.test.ts`, `__tests__/History.znsNames.unit.tsx` | test |
 | Address words | `__tests__/addressWords.unit.test.ts`, `__tests__/AddressWords.screens.unit.tsx`, `__tests__/Confirm.addressWords.unit.tsx`. The review words on the emulator: `docs/img/testnet-b3-zingo-review.png` | test, emulator |
 | The Zcash.me switch, off for a new wallet, no request with it off | `__tests__/Settings.zcashMe.unit.tsx`, `__tests__/SettingsFileImpl.zcashMeCheck.ts` | test |
-| Private lookups, no clearnet fallback | `scripts/verify-no-clearnet.sh` (8 suites, PASS on 20 Dec 2026) | test |
+| Private lookups, no clearnet fallback | `scripts/verify-no-clearnet.sh` (10 suites, PASS on 19 Dec 2026) | test |
 | The private lookup branch | As in FORK_README | rewritten in `fc5c569` |
 | AQ1 memos: 72 vectors from `core/memo.py` | `__mocks__/dataMocks/aq1MemoVectors.json` holds 72, `__tests__/aq1Memo.unit.test.ts` | code, test |
 | 46 donor search vectors shared with the Android fork | `__mocks__/dataMocks/donorSearchVectors.json` holds 46 cases, `__tests__/sharedVectorFiles.unit.test.ts` | code, test |

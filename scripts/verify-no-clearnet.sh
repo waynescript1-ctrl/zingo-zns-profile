@@ -16,6 +16,8 @@ suites=(
   __tests__/privateLookups.cacheRoute.unit.test.ts
   __tests__/privateLookups.ui.unit.tsx
   __tests__/Settings.privateLookups.unit.tsx
+  __tests__/znsRegistry.unit.test.ts
+  __tests__/localRegistry.lookups.unit.test.ts
 )
 
 out=$(mktemp -d)

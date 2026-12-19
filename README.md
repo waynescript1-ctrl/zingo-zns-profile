@@ -46,6 +46,18 @@ Not proven:
 - The Nym lookup time (about 40 s for the first lookup) was measured once, on one emulator run.
 - The Ashyq Qor fund's own donation request is a testnet one. A mainnet Zingo refuses it as "Was not a valid Zcash address" and fills nothing (`__tests__/Send.scanEntry.unit.tsx`); the fund has no ZNS name. A testnet Zingo opened it on the emulator.
 
+## Who learns what
+
+| Party | Private lookups off | Private lookups on (Nym) |
+| --- | --- | --- |
+| ZNS indexer (`light.zcash.me`) | The name, or a paid address with Show names in history on, and the phone's IP | The same, with a Nym exit's IP |
+| `zcash.me` | The name, when the profile check runs, and the phone's IP | The name and a Nym exit's IP |
+| Nym gateway and exit | Nothing | The gateway sees the phone's IP. The exit sees the host and the timing and size of the TLS stream |
+| The phone's network | DNS and TLS to both hosts | Traffic to a Nym gateway |
+| Wallet server (lightwalletd) | Nothing about names | Nothing about names |
+
+The forward and reverse lookups row by row, with the code behind each row: [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md). This branch has no local registry mode.
+
 ## How to verify our claims
 
 Five commands. The first needs the APK from [Try it in 2 minutes](#try-it-in-2-minutes); the others run in a clone of this repository after `yarn install`, and the script makes its own fresh clone.
@@ -59,6 +71,8 @@ FUZZ_SEED=12345 npx jest __tests__/nameParsers.fuzz.unit.test.ts __tests__/Send.
 ```
 
 `verify-from-clone.sh` takes an optional repository URL and branch, and needs git, Node (see `.nvmrc`) and Yarn 1. It builds no app and starts no emulator. `FUZZ_SEED` adds a run with that seed to the fixed ones; any whole number works.
+
+`bash scripts/verify-no-clearnet.sh` runs the 8 suites of the no-clearnet-fallback rule and the pcap reader self-test, and prints a PASS/FAIL table. It uses a mocked network and captures no device traffic.
 
 The latest full run on this branch: 431 suites and 3660 tests pass at `6d37688` (`npx jest --maxWorkers=1`).
 
@@ -79,6 +93,8 @@ The latest full run on this branch: 431 suites and 3660 tests pass at `6d37688` 
 | The label of a payment request checked against ZNS | Yes | Not found in the files read; not verified for the whole repository |
 
 One thing this fork has that we did not find in Zeno: a scanned, pasted or linked payment request whose label names a ZNS name is checked against ZNS, and Review waits for a tick unless ZNS points that name at the address of the request.
+
+A third fork, Names in Zingo (azaslight/zingo-pc), downloads the whole ZNS registry by its own description. The three side by side, their columns from their own statements: [docs/COMPARISON.md](docs/COMPARISON.md).
 
 ## 1. Team
 

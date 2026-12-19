@@ -1,0 +1,33 @@
+#!/bin/bash
+# Runs the tests of the no-clearnet-fallback rule for private lookups and the
+# self-test of the pcap reader, then prints a PASS/FAIL table.
+#
+# Usage: scripts/verify-no-clearnet.sh (from the repository root, after yarn install)
+
+set -u
+cd "$(dirname "$0")/.."
+
+suites=(
+  __tests__/lookupTransport.unit.test.ts
+  __tests__/lookupRoute.unit.test.ts
+  __tests__/privateLookups.unit.test.ts
+  __tests__/privateLookups.noFallback.unit.test.ts
+  __tests__/privateLookups.everyCaller.unit.test.ts
+  __tests__/privateLookups.cacheRoute.unit.test.ts
+  __tests__/privateLookups.ui.unit.tsx
+  __tests__/Settings.privateLookups.unit.tsx
+)
+
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+
+npx jest --maxWorkers=1 --json --outputFile="$out/jest.json" "${suites[@]}" >"$out/jest.log" 2>&1
+python3 scripts/nym-pcap-report.py --self-test >"$out/pcap.log" 2>&1
+pcap=$?
+
+python3 scripts/verify-no-clearnet-table.py "$out/jest.json" "$pcap" "${suites[@]}"
+status=$?
+if [ "$status" -ne 0 ]; then
+  tail -n 40 "$out/jest.log" "$out/pcap.log"
+fi
+exit "$status"

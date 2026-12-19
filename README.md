@@ -62,13 +62,14 @@ Proven:
 - The `rc3` History labels the paid invoice "Invoice payment · dukeni-almaty" ([screen](docs/img/rc3-history-invoice-tag.png)).
 - The `rc3` APK on the emulator, mainnet Wallet 1, private lookups on: `aaron.zec` typed in Send resolved over Nym and showed "aaron.zec · Not in your contacts · u12zsp...a7s5td · via Nym" ([screen](docs/img/rc3-mainnet-aaron-lookup.png)). Review stayed disabled because the wallet holds 0.0 ZEC.
 - Match names locally (Settings, off by default) matches typed names and History addresses against the registry downloaded to memory, and no request carries the name or the address. The download goes over Nym only when private lookups are on, fails closed and is never written to storage: `__tests__/localRegistry.lookups.unit.test.ts`, `__tests__/znsRegistry.unit.test.ts`, `__tests__/localRegistry.memoryOnly.unit.tsx`. These are Jest tests with a mocked indexer.
+- On 19 Dec 2026 an APK built from `5882a85` (prod release, arm64, SHA-256 `16f79c30…97885352`, not published) ran on the Android emulator, mainnet Wallet 1, Private lookups (Nym) on, with Match names locally turned on. The first lookup of `aaron.zec` on Send downloaded the registry: "Looking it up…" for about 20 s, then "Not in your contacts · u12zsp...a7s5td · via Nym". Settings then showed "439 names in memory, downloaded over Nym. SHA-256 1b9efb1b6f9ba737" and the counters "ZNS indexer: 5, over Nym: 5" and "zcash.me: 0, over Nym: 0", five pages of 100 for 439 names. From the tap on Send to the return to Settings took 39 s, navigation included. After the app went through its lock screen and was unlocked, with the process kept, Settings said "The registry downloads at the first name lookup." The lock screen leaves the wallet screen, and its unmount clears the registry (`componentWillUnmount` in `app/LoadedApp/LoadedApp.tsx`). A second lookup of `aaron.zec` downloaded it again: the same SHA-256 `1b9efb1b6f9ba737`, 439 names, and the counters at "ZNS indexer: 10, over Nym: 10", "zcash.me: 0". Two downloads of 5 requests each, all over Nym by the app's own counter ([Send](docs/img/live-local-registry-send.png), [cleared](docs/img/live-local-registry-cleared.png), [second download](docs/img/live-local-registry-settings.png)). No capture backs the counters.
 - Every statement in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) names the test behind it. The three rows that happen outside the JavaScript runtime say how they were checked instead.
 
 Not proven, the most important first:
 
-- No capture of a device's traffic. The rule that a private lookup never falls back to clearnet is shown by Jest tests with a mocked network (`scripts/verify-no-clearnet.sh`).
+- No usable capture of a device's traffic. One emulator capture with `-tcpdump` on 19 Dec 2026 held only Android system traffic and none of the wallet's own, not even its sync with `zec.global`. The wallet's packets took a path the capture did not record, and the PASS of `nym-pcap-report.py` on it shows nothing about the app. The rule that a private lookup never falls back to clearnet is shown by Jest tests with a mocked network (`scripts/verify-no-clearnet.sh`).
 - Nothing ran on a physical phone, and iOS was not built.
-- Match names locally has not run on a device or against the live indexer, and is not in the `rc3` APK. The page size of 100 names under the 64 KB mixnet answer limit and the download time over Nym are estimates. With the setting off, the default, every forward lookup sends the name to the ZNS indexer, over Nym or over clearnet.
+- Match names locally ran on one emulator, with two downloads, over Nym, from an unpublished APK. It is not in the `rc3` APK. The download time was not measured apart from navigation, and the direct route, History names and a failed download were not tried on a device. With the setting off, the default, every forward lookup sends the name to the ZNS indexer, over Nym or over clearnet.
 - The name warnings on the review (the pin, the Zcash.me note, the request label row) were never reached on a device. The testnet payments went to links without a ZNS name. The mainnet `aaron.zec` lookup stopped before Review because the wallet holds 0.0 ZEC.
 - The Nym lookup time (about 40 s for the first lookup) was measured once, on one emulator run.
 
@@ -79,7 +80,7 @@ Also not proven:
 
 ## Who learns what
 
-| Party | Private lookups off | Private lookups on (Nym) | Match names locally on (Jest tests only) |
+| Party | Private lookups off | Private lookups on (Nym) | Match names locally on (one emulator run over Nym, Jest tests) |
 | --- | --- | --- | --- |
 | ZNS indexer (`light.zcash.me`) | The name, or a paid address with Show names in history on, and the phone's IP | The same, with a Nym exit's IP | That the registry was downloaded, and the phone's IP or, with private lookups on, a Nym exit's IP. No name or address |
 | `zcash.me` | The name, when the profile check runs, and the phone's IP | The name and a Nym exit's IP | As in the other two columns |

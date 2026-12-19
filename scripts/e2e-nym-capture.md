@@ -72,3 +72,7 @@ The report shows each name the phone asks the system DNS for. A Nym host in the 
 - The script reads the SNI of TCP flows. QUIC on UDP 443 is listed with its bytes, and its SNI is left unread. The app's lookups use OkHttp over TCP.
 - The Nym host list comes from the strings of `libzingo_nym_proxy_ffi.so` in zingo-binding-layer 9.0.0. Gateway addresses come from the Nym API at run time and are absent from that list.
 - The ZNS, lightwalletd and app host lists are read from `app/uris/znsRpc.ts`, `app/uris/zcashMeProfile.ts`, `app/uris/serverUris.ts`, `app/uris/fetchServerList.ts` and the files under `app/price`, `app/swap` and `app/utils` when the script runs.
+
+## Run of 19 Dec 2026
+
+One capture with the emulator option `-tcpdump` ran during the Match names locally run on mainnet. The report listed DNS, Google services of the system image, mDNS and nothing of the wallet. Its own sync with `zec.global` was missing too. The wallet's packets took a path this capture did not record, and its `RESULT: PASS` shows nothing about the app. The report also noted DNS over TLS on port 853. The capture this file describes is still to be made.

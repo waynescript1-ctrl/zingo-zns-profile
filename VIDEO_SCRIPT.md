@@ -2,7 +2,7 @@
 
 A storyboard in the style of the owner's sample: a dark background, gold chapter numbers, text on the left, a phone frame on the right with real footage. Every phone shot is a real emulator recording or screenshot. Its caption says the network it ran on. Shots without a recording remain text or motion until one exists.
 
-The voice is English, at most 2.3 words a second, 1,097 characters in all. The last column gives words and seconds per shot.
+The voice is English, at most 2.3 words a second, 1,100 characters in all. The last column gives words and seconds per shot.
 
 ## Shots
 
@@ -16,7 +16,7 @@ The voice is English, at most 2.3 words a second, 1,097 characters in all. The l
 | 0:57–1:10 | The QR label is not trusted | `zns-qr-label.mp4` 2.0–14.0 s (3.5 s "Checking aaron.zec from this QR", 7.5 s the red row). Why? is never opened in this clip | Android emulator, mainnet | A payment link can call itself aaron dot zec. Zingo checks that label and waits for a tick. | 18 / 13 s |
 | 1:10–1:24 | Your contacts and the 4 words | Still `A1-zingo-fund-review.png` ("Check by voice: truck · cotton · meteor · pillow"). The contact re-check was not recorded | Android emulator, testnet | The review shows four words from the address. Read them to the recipient to check it. | 16 / 14 s |
 | 1:24–1:38 | A shop invoice is an invoice | Stills `docs/img/testnet-z-invoice-fixed.png` (Invoice #8 · 300 ₸ · dukeni-almaty), then `docs/img/rc3-history-invoice-tag.png` | Android emulator, testnet | A shop invoice reads as an invoice, with its amount, its shop and its code. | 15 / 14 s |
-| 1:38–1:50 | Match names locally | Clip from the APK built from 5882a85 if it exists by then. Else a still of the Jest output of `__tests__/localRegistry.lookups.unit.test.ts` with the label "Jest only, not on a device" | Jest only (or the true run caption) | Optionally, Zingo downloads the whole registry and matches names on the phone. | 12 / 12 s |
+| 1:38–1:50 | Match names locally | Stills `docs/img/live-local-registry-send.png` (`aaron.zec` via Nym), then `docs/img/live-local-registry-settings.png` ("439 names in memory, downloaded over Nym. SHA-256 1b9efb1b6f9ba737", "ZNS indexer: 10, over Nym: 10", "zcash.me: 0"). Text left: "439 names, 5 pages, over Nym" | Android emulator, mainnet | Optionally, Zingo downloads all 439 names over Nym and matches them on the phone. | 14 / 12 s |
 | 1:50–2:05 | 03 · A real payment | Stills `docs/img/testnet-b3-zingo-review.png` → `docs/img/testnet-b5a-zingo-nym-timeout.png` → `docs/img/testnet-b5-zingo-sent.png`, then `B6-zingo-tx.png` cropped to the Transaction ID row (`7001c6…59cde7`) | Android emulator, testnet | A testnet payment over Nym. The first try failed, and no coins left. The second confirmed in three blocks. | 19 / 15 s |
 | 2:05–2:13 | 3723 tests pass | Text left: "439 suites, 3723 tests pass at 5882a85" and the own/upstream line from `scripts/count-own-tests.sh` (rerun at 5882a85 before recording). Right: README "What is proven" in a browser |  | Every security statement names the test behind it. | 8 / 8 s |
 | 2:13–2:20 | Check it in 5 minutes | README "Check it in 5 minutes (no phone needed)" in a browser, the three commands |  | Three commands check it in five minutes, with no phone. | 10 / 7 s |
@@ -34,6 +34,7 @@ The voice is English, at most 2.3 words a second, 1,097 characters in all. The l
 | `B6-zingo-tx.png` | still | Testnet, "Sent −0.00097291 TAZ · Confirmed", 3 confirmations, Transaction ID `7001c6…59cde7`. It also shows "Your donation dukeni-almaty", the wording of `4a9245e` that `3718f94` fixed. Crop to the ID row | Screenshot, release `4a9245e` |
 | `docs/img/testnet-b3-zingo-review.png`, `testnet-b5a-zingo-nym-timeout.png`, `testnet-b5-zingo-sent.png` | stills | The invoice payment: review over Nym, the failed first try, the confirmed second | In the repository |
 | `docs/img/testnet-z-invoice-fixed.png`, `docs/img/rc3-history-invoice-tag.png` | stills | `rc3`: invoice #8 on Send, the History label | In the repository |
+| `docs/img/live-local-registry-send.png`, `docs/img/live-local-registry-settings.png` | stills, 405×900 | Unpublished APK of `5882a85`, mainnet, Match names locally and Nym on: the Send row, the 439 line with the counters after the second download. `live-local-registry-cleared.png` shows the registry cleared after the lock screen | In the repository |
 | `docs/img/rc3-mainnet-aaron-lookup.png` | still | `rc3`, mainnet: `aaron.zec` via Nym, Review disabled at 0.0 ZEC | In the repository. A fallback for 0:30 |
 
 The two clips and `A1`, `B6` sit in the session scratchpad `/private/tmp/claude-501/s/884174938128/scratchpad/shots/`, which a reboot clears. Copy them to the video project before editing.
@@ -42,7 +43,7 @@ The two clips and `A1`, `B6` sit in the session scratchpad `/private/tmp/claude-
 
 - Look-alike names (0:44). No recording of `аaron.zec` exists.
 - The address book re-check of a saved name (1:10). Only the four words are on screen.
-- Match names locally (1:38). It ran only in Jest at the time of writing.
+- Match names locally (1:38) has stills only, no clip.
 - The review warnings (the pin, the Zcash.me note, the request label row) on a device. Not shown, and listed as not proven at 2:40.
 - `B7-cashier-paid8.png` shows the Unstoppable cashier, a separate project. It is left out.
 

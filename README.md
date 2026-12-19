@@ -23,6 +23,25 @@ Step 3 of the path of one donation: a payer is sure the name leads to the real r
 
 The APK is a release build of `da5fc83` (`assembleProdRelease`, arm64-v8a). Building from source is in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
 
+## Check it in 5 minutes (no phone needed)
+
+Three screens from emulator runs: [`aaron.zec` over Nym on mainnet](docs/img/rc3-mainnet-aaron-lookup.png), [the testnet payment confirmed in 3 blocks](docs/img/testnet-b5-zingo-sent.png) and [History labelling the paid invoice](docs/img/rc3-history-invoice-tag.png). There is no 30-second clip. The [76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) shows the review.
+
+In a clone after `yarn install`:
+
+```
+bash scripts/verify-no-clearnet.sh
+# a PASS/FAIL table of 10 suites and the pcap reader self-test, ending in: RESULT: PASS
+
+bash scripts/count-own-tests.sh
+# at 6843cf7: Test files now 439, added after upstream 103, it/test call sites now 2893
+
+npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.unit.tsx __tests__/Confirm.znsPin.unit.tsx __tests__/znsRegistry.unit.test.ts __tests__/localRegistry.lookups.unit.test.ts
+# Test Suites: 5 passed, 5 total
+```
+
+The first command runs the lookup code with a mocked network. The second counts from git and runs no test. The third covers look-alike names, what Zcash.me receives, the moved-name warning and Match names locally. What these show and what they leave open: [What is proven, what is not](#what-is-proven-what-is-not), [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md), [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
+
 ## What is proven, what is not
 
 Proven:

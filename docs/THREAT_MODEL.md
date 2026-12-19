@@ -1,6 +1,6 @@
 # Threat model of the fork's additions
 
-This file covers what the fork added to Zingo Mobile: the Zcash.me profile check on the review, the ZNS address pins and their warning, the look-alike rule in the recipient field, Check my name, the Zcash.me lines in the address book, private lookups over Nym, and the AQ1 memo tags. The wallet, the transaction and lightwalletd traffic are upstream Zingo and sit outside this file.
+This file covers what the fork added to Zingo Mobile: the Zcash.me profile check on the review, the ZNS address pins and their warning, the look-alike rule in the recipient field, Check my name, the Zcash.me lines in the address book, private lookups over Nym, the ZNS names in History, and the AQ1 memo tags. The wallet, the transaction and lightwalletd traffic are upstream Zingo and sit outside this file.
 
 Each row below is one privacy or security statement from [README.md section 3](../README.md#3-zcash-integration), [ZCASHME_PROFILE_CHECK.md](../ZCASHME_PROFILE_CHECK.md) or [docs/nym/README.md](nym/README.md). The observer column names who the statement protects against. The last column names the Jest test that checks it, as `file › test name`. Tests marked "new" were added with this file.
 
@@ -8,7 +8,7 @@ Each row below is one privacy or security statement from [README.md section 3](.
 
 | Observer | What it can do |
 | --- | --- |
-| ZNS indexer | Runs `light.zcash.me/zns-mainnet` or `/zns-testnet`. Sees each name the app resolves and the IP address it came from. Can answer with any address |
+| ZNS indexer | Runs `light.zcash.me/zns-mainnet` or `/zns-testnet`. Sees each name the app resolves, each address it asks names for, and the IP address they came from. Can answer with any address or any list of names |
 | Zcash.me server | Runs `zcash.me/api/lookup`. Sees each username asked and the IP address it came from. Can answer with any body, status or content type |
 | Network observer | The ISP or Wi-Fi operator of the phone. Sees connections, DNS queries, timing and sizes |
 | Nym exit | The exit node of the mixnet. Sees the destination host and port, and the timing and size of the TLS stream |
@@ -93,7 +93,21 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 49 | The AQ1 hint on the review informs, and the send button keeps its state. | Recipient | `__tests__/Confirm.aq1Hint.unit.tsx` › Tests that the send button stays enabled when the AQ1 hint shows |
 | 50 | The AQ1 parser runs on the device and sends nothing. | Network observer | Not covered by tests. `app/utils/aq1Memo.ts` imports no network module |
 
-50 statements, 45 of them checked by a Jest test. Rows 13, 44, 45, 46 and 50 are not covered by tests.
+### Names in History
+
+| # | Statement | Observer | Test |
+| --- | --- | --- | --- |
+| 51 | Show names in history is off until the user turns it on, and with it off no reverse lookup leaves the phone. | ZNS indexer | `__tests__/History.znsNames.unit.tsx` › Tests that turning History names on and saving writes the setting on. The switch starts off., and › Tests that no lookup leaves the device when the History names setting is off |
+| 52 | A reverse lookup carries a unified address of the wallet's network, and a transparent, Sapling or other-network address never leaves. | ZNS indexer | `__tests__/reverseZns.unit.test.ts` › Tests that no request leaves when the address is transparent, Sapling or from another network. ZNS registrations hold unified addresses only. |
+| 53 | A name from the reverse lookup shows only when its forward lookup returns the History address. | ZNS indexer | `__tests__/reverseZns.unit.test.ts` › Tests that a name is dropped when its forward lookup returns another address. A malicious indexer maps the paid address to a name it does not hold. `__tests__/History.znsNames.unit.tsx` › Tests that the row keeps the short address when the forward lookup returns another address |
+| 54 | A reverse name outside a to z and 0 to 9 gets no forward lookup and never shows. | ZNS indexer, name squatter | `__tests__/reverseZns.unit.test.ts` › Tests that the next name shows when the first one fails the forward check. Names outside a-z and 0-9 get no forward lookup. |
+| 55 | With private lookups on, the reverse lookup and its forward check go to the mixnet and never to `fetch` or the ZNS SDK. | Network observer, ZNS indexer | `__tests__/reverseZns.unit.test.ts` › Tests that both lookups travel the mixnet and the name carries via Nym when private lookups are on. Neither fetch nor the SDK sees a request. |
+| 56 | A reverse lookup the mixnet cannot carry fails and is never sent over clearnet. | Network observer, ZNS indexer | `__tests__/reverseZns.unit.test.ts` › Tests that the lookup fails as mixnet with no clearnet retry when the mixnet fails. |
+| 57 | One address shown in many rows makes one reverse lookup, at most two run at once, and the cache keeps each network apart. | ZNS indexer | `__tests__/reverseZns.unit.test.ts` › Tests that one address asked by many rows makes one reverse lookup and every row reads the cached name., › Tests that at most two lookups run at once when many addresses wait., and › Tests that the cache keeps names apart by network. A mainnet answer is never read on testnet. |
+| 58 | The "via Nym" mark on a History name means both of its lookups came over the mixnet. | Network observer | `__tests__/History.znsNames.unit.tsx` › Tests that the row and the detail carry via Nym when both lookups came over the mixnet. `__tests__/reverseZns.unit.test.ts` › Tests that a name shows when its forward lookup returns the paid address. The SDK asks for at most five names. |
+| 59 | History names live in memory, and a change of either switch forgets them. | Device storage | Not covered by tests. The cache is a module-level `Map` in `app/uris/reverseZns.ts`, and `LoadedApp` calls `clearHistoryNames` in both setters |
+
+59 statements, 53 of them checked by a Jest test. Rows 13, 44, 45, 46, 50 and 59 are not covered by tests.
 
 ## What is not protected
 
@@ -107,4 +121,6 @@ Each row below is one privacy or security statement from [README.md section 3](.
 - The ZNS indexer decides the address of a name. A compromised indexer can answer with its own address, and Zcash.me then shows another address or nothing. Zingo pays the ZNS answer.
 - Zcash.me decides the verified flag. Zingo shows what the server says.
 - A timing observer on the phone's network can link a burst of mixnet traffic to typing on Send.
+- With Show names in history on, the ZNS indexer receives the unified addresses the wallet paid. Over the mixnet it cannot tie them to the phone's IP address, and it can still link requests that arrive close together as one wallet's list.
+- The forward check of a History name asks the same indexer. An indexer that lies the same way in both directions passes it, as it would pass a payment typed in Send.
 - Lookups of a ZNS name typed in Send start before the user decides to pay. The 700 ms and 400 ms pauses limit them to names the user stopped on.

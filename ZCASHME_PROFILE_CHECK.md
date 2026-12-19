@@ -120,9 +120,17 @@ A sent payment to a ZNS name keeps what Zcash.me said at the review: the outcome
 
 Each contact with a ZNS name shows one line under its name and address. The line comes from what the app already holds: the settled answer in the lookup cache, else the newest send record for that username. A name with neither shows "Zcash.me: no check of @alice yet." Opening the book reads the cache and the store and sends no request. Check now runs the same lookup as the review and replaces the line with its answer. With the switch off, Check now leaves the row and a name without a record shows no line. A testnet wallet and the book opened to pick an address show no line. The choice of outcome lives in `app/uris/contactZcashMe.ts` and knows nothing about display.
 
+### ZNS names in History
+
+With Settings → Privacy & Security → Show names in history on, a sent payment to a unified address that is not a contact shows the ZNS name of that address in its History row and in its payment detail, as `alice.zcash` in place of the shortened address. The detail adds a "ZNS name" row under "To". A name that came over the mixnet carries "via Nym", in the row's line and in Nym green after the detail value.
+
+`app/uris/reverseZns.ts` asks the indexer which names point to the address. Over clearnet it calls zcashname-sdk's `resolveAddress(address, 5)`. With private lookups on it sends the same JSON-RPC `resolve` call, with the address as the query, through `lookup()` in `app/uris/lookupRoute.ts`, with no clearnet retry. It then resolves up to three of the returned names forward with `resolveZnsName`, on the same route, and keeps the first whose address equals the History address. A name the indexer lists for the address but resolves to another address never shows. A row asks for its address when it renders. The queue runs two addresses at a time, asks each address once, and caches the answer in memory for 30 minutes per network (a failure for 1 minute). Changing either switch empties the cache. Transparent and Sapling addresses get no request, because ZNS registrations hold unified addresses only. A received payment carries no sender address and shows no name.
+
+The switch is off by default and separate from Private lookups. A reverse lookup hands the indexer the list of addresses the wallet paid, and the mixnet hides who asks, not that list. It shows on mainnet and testnet.
+
 ## Privacy and security
 
-The Zcash.me request carries the bare username, in lower case. It leaves the phone 400 ms after the recipient field settles on a ZNS name, at the review (served from the same cached request), when the owner presses Check in Check my name, and when the user presses Check now in the address book. The address, the amount and the memo remain on the device. By default the request goes over clearnet, the same path Zingo already takes for the ZNS indexer, and zcash.me sees the IP address with the name. The pins and the send records live in the app's key-value store on the device.
+The Zcash.me request carries the bare username, in lower case. It leaves the phone 400 ms after the recipient field settles on a ZNS name, at the review (served from the same cached request), when the owner presses Check in Check my name, and when the user presses Check now in the address book. The address, the amount and the memo never reach zcash.me. By default the request goes over clearnet, the same path Zingo already takes for the ZNS indexer, and zcash.me sees the IP address with the name. The pins and the send records live in the app's key-value store on the device.
 
 Settings → Privacy & Security holds Check names on Zcash.me, on by default and shown on mainnet. With the switch off, the review of a ZNS payment, Check my name and the address book send no request to zcash.me. The review shows no Zcash.me note, Check my name shows the ZNS line alone, and the address book offers no Check now. The setting lives in the app's settings file with the other switches.
 
@@ -168,7 +176,7 @@ After a send whose memo is a donation or a vote, the sending screen shows the do
 ## Tests
 
 ```
-npx jest                       # 380 suites, 2981 tests, all pass
+npx jest                       # 383 suites, 3003 tests, all pass
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -223,6 +231,12 @@ Private lookups (Nym)
 - `__tests__/privateLookups.unit.test.ts`: the setting, a Zcash.me profile and a ZNS address over the mixnet, mixnet failures that stay out of the cache and never reach clearnet or the SDK, the SDK path with the setting off, and the arguments and failures of the native `mixnetHttpRequest` call.
 - `__tests__/privateLookups.noFallback.unit.test.ts`: the default wiring with a native request that fails, hangs past 30 s or is missing, as on iOS. No ZNS or Zcash.me lookup reaches fetch or the ZNS SDK.
 - `__tests__/privateLookups.ui.unit.tsx`, `__tests__/Settings.privateLookups.unit.tsx`: the "via Nym" tag, the mixnet caption on the review, the retry row in the recipient field, the Settings switch, and the switch hidden where the native module has no mixnet request.
+
+Names in History
+
+- `__tests__/reverseZns.unit.test.ts`: a name shown when the forward lookup returns the paid address, a name dropped when it returns another one, the next name after a failed check, a look-alike name never resolved, no request for a transparent, Sapling or other-network address, an indexer that throws, both lookups over the mixnet with no `fetch` or SDK call, a mixnet failure with no clearnet retry, one lookup per address, two at a time, the cache per network, the reverse request and the parser.
+- `__tests__/History.znsNames.unit.tsx`: the name in the History row and in the payment detail, the short address after a failed forward check, no request with the switch off, "via Nym" in the row and the detail, the Settings switch, its default and its label, and the switch hidden on regtest.
+- `__tests__/History.znsNameStories.unit.tsx`: the History row stories.
 
 Stored records
 

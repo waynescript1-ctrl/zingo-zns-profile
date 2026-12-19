@@ -43,13 +43,18 @@ Proven:
 - The `rc3` History labels the paid invoice "Invoice payment · dukeni-almaty" ([screen](docs/img/rc3-history-invoice-tag.png)).
 - Every statement in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) names the test behind it, or says that none covers it.
 
-Not proven:
+Not proven. Known gaps first:
 
+- No capture of a device's traffic. The rule that a private lookup never falls back to clearnet is shown by Jest tests with a mocked network (`scripts/verify-no-clearnet.sh`).
 - Nothing ran on a physical phone, and iOS was not built.
+- No local registry. Every forward lookup sends the name to the ZNS indexer, over Nym or over clearnet.
 - The name warnings on the review (the pin, the Zcash.me note, the request label row) were never reached on a device: the testnet payments went to links without a ZNS name.
-- The clipboard swap check, contact look-alikes, the sent name line and the other features not listed above are shown by Jest tests and Storybook only.
 - The Nym lookup time (about 40 s for the first lookup) was measured once, on one emulator run.
-- The Ashyq Qor fund's own donation request is a testnet one. A mainnet Zingo refuses it as "Was not a valid Zcash address" and fills nothing (`__tests__/Send.scanEntry.unit.tsx`); the fund has no ZNS name. A testnet Zingo opened it on the emulator.
+
+Also not proven:
+
+- The clipboard swap check, contact look-alikes, the sent name line and the other features not listed above are shown by Jest tests and Storybook only.
+- The Ashyq Qor fund's own donation request is a testnet one. A mainnet Zingo refuses it as "Was not a valid Zcash address" and fills nothing (`__tests__/Send.scanEntry.unit.tsx`). The fund has no ZNS name. A testnet Zingo opened it on the emulator.
 
 ## Who learns what
 

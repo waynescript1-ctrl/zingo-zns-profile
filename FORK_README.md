@@ -26,6 +26,7 @@ When a user sends to a Zcash name (for example `alice.zec`), show the recipient'
 | 19.12.2026 | Kazakh catalog, recipient name input rules, Zcash.me outcome in the address book | done |
 | 19.12.2026 | Donor code search in History with 46 vectors shared with the Android fork, campaign totals | done |
 | 19.12.2026 | Review fixes: the address prefix rule for typed names, the campaign chip label, Check now on two contacts at once, one read of each fund tag per transfer | done |
+| 19–20.12.2026 | Private lookups over Nym, names in History, the name in a QR label, Public Wi-Fi mode, Only checked recipients, What was checked with the check report, address words, Request with my name | done |
 
 ## Upstream branches
 Both branches start from `dev` at `93dc58a`.

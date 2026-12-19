@@ -1,6 +1,6 @@
 # Threat model of the fork's additions
 
-This file covers what the fork added to Zingo Mobile: the Zcash.me profile check on the review, the ZNS address pins and their warnings, the note of what a payment shows, the look-alike rules in the recipient field, Check my name, the Zcash.me lines in the address book, private lookups over Nym, the ZNS names in History, and the AQ1 memo tags. The wallet, the transaction and lightwalletd traffic are upstream Zingo and sit outside this file.
+This file covers what the fork added to Zingo Mobile: the Zcash.me profile check on the review, the ZNS address pins and their warnings, the note of what a payment shows, the look-alike rules in the recipient field, Check my name, the Zcash.me lines in the address book, private lookups over Nym, the ZNS names in History, the AQ1 memo tags, and the four words that name an address for a check by voice. The wallet, the transaction and lightwalletd traffic are upstream Zingo and sit outside this file.
 
 Each row below is one privacy or security statement from [README.md section 3](../README.md#3-zcash-integration), [ZCASHME_PROFILE_CHECK.md](../ZCASHME_PROFILE_CHECK.md) or [docs/nym/README.md](nym/README.md). The observer column names who the statement protects against. The last column names the Jest test that checks it, as `file › test name`. Tests marked "new" were added with this file.
 
@@ -164,7 +164,15 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 58 | The "via Nym" mark on a History name means both of its lookups came over the mixnet. | Network observer | `__tests__/History.znsNames.unit.tsx` › Tests that the row and the detail carry via Nym when both lookups came over the mixnet. `__tests__/reverseZns.unit.test.ts` › Tests that a name shows when its forward lookup returns the paid address. The SDK asks for at most five names. |
 | 59 | History names live in memory, and a change of either switch forgets them. | Device storage | Not covered by tests. The cache is a module-level `Map` in `app/uris/reverseZns.ts`, and `LoadedApp` calls `clearHistoryNames` in both setters |
 
-110 statements, 104 of them checked by a Jest test. Rows 13, 44, 45, 46, 50 and 59 are not covered by tests. A row keeps its number when later rows join its section, so numbers within a section are not always in order.
+### Address words
+
+| # | Statement | Observer | Test |
+| --- | --- | --- | --- |
+| 111 | 4 words = 32 bits: a quick voice check against mistakes and casual swaps, not a guarantee against an attacker who grinds addresses. An attacker needs about 4 billion addresses on average to match the words of one given address. In the test, no two of 1000 random addresses shared all four words. | Recipient, name squatter | `__tests__/addressWords.unit.test.ts` › Tests that no two of 1000 random addresses share all four words when each is hashed (new) |
+| 112 | The words are computed on the phone from the address alone. No request leaves and nothing is stored. | Network observer, device storage | `__tests__/addressWords.unit.test.ts` › Tests that the words module imports only the hash library and its word lists when its source is read (new) |
+| 113 | Every word holds plain letters of its alphabet, and any two words of a list differ by at least two letters. | Recipient | `__tests__/addressWords.unit.test.ts` › Tests that every %s word holds lower-case letters of its alphabet only when it is checked (new) |
+
+113 statements, 107 of them checked by a Jest test. Rows 13, 44, 45, 46, 50 and 59 are not covered by tests. A row keeps its number when later rows join its section, so numbers within a section are not always in order.
 
 ## What is not protected
 
@@ -188,4 +196,6 @@ Each row below is one privacy or security statement from [README.md section 3](.
 - With Show names in history on, the ZNS indexer receives the unified addresses the wallet paid. Over the mixnet it cannot tie them to the phone's IP address, and it can still link requests that arrive close together as one wallet's list.
 - A History name proves only that the holder of the name pointed it at the address. The holder picks the address, and anyone can register `kaspi-shop` and point it at a shop's address that has no other name. The detail row says the holder set the name.
 - The forward check of a History name asks the same indexer. An indexer that lies the same way in both directions passes it, as it would pass a payment typed in Send.
+- The address words depend on the app language. A phone in Russian and a phone in English show different words for one address. Spanish, Portuguese and Turkish show the English words.
+- The address words prove only that two screens show the same address. They prove nothing about who holds the address, and a person who reads the words of a wrong address over the phone passes the check.
 - The ZNS lookup of a name typed in Send starts before the user decides to pay. The 700 ms pause limits it to names the user stopped on. The Zcash.me request waits for the pick.

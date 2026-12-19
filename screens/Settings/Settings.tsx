@@ -81,6 +81,7 @@ import { useStartInitialTour } from '@app/context/spotlightTour';
 import { mixnetLookupsAvailable } from '@app/walletBackend/utils/mixnetHttp';
 import { requestCounts } from '@app/uris/requestCounter';
 import NetworkMap from './components/NetworkMap';
+import RegistryNetwork from './components/RegistryNetwork';
 import RegistryStatus from './components/RegistryStatus';
 import {
   PUBLIC_WIFI,
@@ -995,6 +996,7 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
                         {translate('settings.local-registry-title') as string}
                       </Text>
                     </InfoTooltip>
+                    <RegistryNetwork chain={server.chainName} />
                     {localRegistryContext && localRegistry && (
                       <RegistryStatus
                         chain={server.chainName}

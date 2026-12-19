@@ -76,7 +76,7 @@ import {
 import QrLabelNote from './components/QrLabelNote';
 import { recheckZnsContact, ZnsCheck } from '@app/uris/recheckZnsContact';
 import { parseTypedName, znsName } from '@app/uris/znsName';
-import { confusableWith, knownNames } from '@app/uris/confusable';
+import { confusableWith, contactTwin, knownNames } from '@app/uris/confusable';
 import {
   freshCheckFor,
   minutesSince,
@@ -97,6 +97,9 @@ import {
   onCheckedOnlyChange,
   readCheckedOnly,
 } from '@app/services/CheckedOnlyImpl';
+import ClipboardSwapNote from './components/ClipboardSwapNote';
+import ContactTwinNote from './components/ContactTwinNote';
+import { swappedPaste } from '@app/utils/copyWatch';
 import CheckedOnlyNote from './components/CheckedOnlyNote';
 import { currentLookupRoute } from '@app/uris/lookupRoute';
 import {
@@ -106,6 +109,7 @@ import {
 } from '@app/uris/paymentLeaks';
 import { pinZnsAddress, readZnsPins } from '@app/services/ZnsPinImpl';
 import { recordSentZcashMe, sentRecordOf } from '@app/services/ZcashMeSentImpl';
+import { recordZnsSent, type ZnsSent } from '@app/services/ZnsSentImpl';
 import AddressBookFileImpl from '@app/services/AddressBookFileImpl';
 import {
   getSpendableBalanceWithAddress,
@@ -226,6 +230,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
   const [validAddress, setValidAddress] = useState<number>(0); // 1 - OK, 0 - Empty, -1 - KO, -2 - Sapling, -3 - unsupported
   const [publicReceiver, setPublicReceiver] = useState<boolean>(false);
   const [legacyReceiver, setLegacyReceiver] = useState<boolean>(false);
+  const [shieldedReceiver, setShieldedReceiver] = useState<boolean>(false);
   const [ownAddress, setOwnAddress] = useState<boolean>(false);
   // A ZNS alias the indexer does not know. Reported in place of the
   // invalid-address text, which would be wrong: the address is not malformed,
@@ -280,6 +285,9 @@ const Send: React.FunctionComponent<SendProps> = () => {
   >(undefined);
   const [labelCheck, setLabelCheck] = useState<QrLabelCheck>({ kind: 'none' });
   const [labelAck, setLabelAck] = useState(false);
+  /** A pasted address that is not the one this app copied a moment ago. */
+  const [pasteSwap, setPasteSwap] = useState('');
+  const [pasteSwapAck, setPasteSwapAck] = useState(false);
   /** The wallet pays only recipients a contact, a name answer or a matching request label vouches for. */
   const [checkedOnly, setCheckedOnlyState] = useState(false);
   useEffect(() => {
@@ -790,7 +798,10 @@ const Send: React.FunctionComponent<SendProps> = () => {
   useEffect(() => {
     if (lookalike) {
       setValidAddress(0);
-      setNameLookup({ kind: 'lookalike' });
+      setNameLookup({
+        kind: 'lookalike',
+        known: contactTwin(addressText, knownNames(addressBook, paidNames)),
+      });
       return;
     }
     if (twinName) {
@@ -928,6 +939,11 @@ const Send: React.FunctionComponent<SendProps> = () => {
           setValidAddress(code);
           setPublicReceiver(r.isValid && r.reach === 'transparentOnly');
           setLegacyReceiver(r.isValid && r.reach === 'ironwoodOverSapling');
+          setShieldedReceiver(
+            r.isValid &&
+              r.reach === 'payable' &&
+              /^u(?:1|test1|regtest1)/i.test(addressText),
+          );
           if (code !== 1) {
             setSpendableBalanceLastError('');
           }
@@ -1140,6 +1156,11 @@ const Send: React.FunctionComponent<SendProps> = () => {
           .then(pins => setPaidNames(Object.keys(pins)))
           .catch(() => undefined);
         markZnsChecked(paid.name, dayOf(Date.now())).catch(() => undefined);
+        recordZnsSent(settlement.txids, {
+          name: paid.name,
+          route: paid.route,
+          at: Date.now(),
+        }).catch(() => undefined);
       }
       const record = paid?.zcashMe && sentRecordOf(paid.zcashMe);
       if (record) {
@@ -1208,7 +1229,12 @@ const Send: React.FunctionComponent<SendProps> = () => {
   const confirmedCheck = useRef<ZnsCheck>({ kind: 'none' });
   /** The ZNS name of the confirmed payment, what Zcash.me said about it and its registration. */
   const confirmedName = useRef<
-    | { name: string; zcashMe?: ZcashMeCheck; registration?: ZnsRegistration }
+    | {
+        name: string;
+        zcashMe?: ZcashMeCheck;
+        registration?: ZnsRegistration;
+        route: ZnsSent['route'];
+      }
     | undefined
   >(undefined);
   useResult('send.confirm', () => {
@@ -1292,7 +1318,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
   const labelHold = qrLabelNeedsTick(labelCheck) && !labelAck;
 
   const setConfirmModalShow = async () => {
-    if (labelHold || checkedHold) {
+    if (labelHold || checkedHold || swapHold) {
       return;
     }
     const shown = buildSendState();
@@ -1426,7 +1452,15 @@ const Send: React.FunctionComponent<SendProps> = () => {
     confirmedState.current = shown;
     confirmedCheck.current = check;
     confirmedName.current = pinName
-      ? { name: pinName, zcashMe, registration }
+      ? {
+          name: pinName,
+          zcashMe,
+          registration,
+          route:
+            check.kind === 'unchecked'
+              ? 'unchecked'
+              : (lookups.name ?? 'unchecked'),
+        }
       : undefined;
     navigation.navigate(Route.Confirm, {
       calculatedFee: fee,
@@ -1477,6 +1511,19 @@ const Send: React.FunctionComponent<SendProps> = () => {
             entry.swapChain === GlobalConst.zecSwapChain,
         )
       : undefined;
+  /** The saved or paid name the label of the request in To is drawn like without being it. */
+  const labelTwin =
+    qrLabel && qrLabel.address === addressText
+      ? qrLabel.claim.kind === 'name'
+        ? contactTwin(qrLabel.claim.alias, knownNames(addressBook, paidNames))
+        : qrLabel.claim.kind === 'lookalike'
+          ? contactTwin(qrLabel.claim.label, knownNames(addressBook, paidNames))
+          : undefined
+      : undefined;
+  /** The red row shows while To still holds the address of a swapped paste. */
+  const swapShown =
+    !!pasteSwap && validAddress === 1 && addressText.trim() === pasteSwap;
+  const swapHold = swapShown && !pasteSwapAck;
   /** Only checked recipients is on and nothing vouches for the valid address in To. */
   const checkedHold = checkedOnlyHolds(
     checkedOnly,
@@ -1609,13 +1656,19 @@ const Send: React.FunctionComponent<SendProps> = () => {
               >
                 <RecipientField
                   text={addressText}
-                  onChangeText={text =>
-                    updateToField(text, null, null, null, null)
-                  }
+                  onChangeText={text => {
+                    const swapped = swappedPaste(addressText, text);
+                    if (swapped) {
+                      setPasteSwap(swapped);
+                      setPasteSwapAck(false);
+                    }
+                    updateToField(text, null, null, null, null);
+                  }}
                   onClear={() => updateToField('', null, null, null, null)}
                   valid={validAddress}
                   publicReceiver={publicReceiver}
                   legacyReceiver={legacyReceiver}
+                  shieldedReceiver={shieldedReceiver}
                   focused={focusedField === 'address'}
                   onFocus={() => setFocusedField('address')}
                   onBlur={() => setFocusedField('none')}
@@ -1667,6 +1720,13 @@ const Send: React.FunctionComponent<SendProps> = () => {
                   acknowledged={labelAck}
                   onAcknowledge={setLabelAck}
                 />
+                {!!labelTwin && <ContactTwinNote known={labelTwin} />}
+                {swapShown && (
+                  <ClipboardSwapNote
+                    acknowledged={pasteSwapAck}
+                    onAcknowledge={setPasteSwapAck}
+                  />
+                )}
                 {checkedHold && (
                   <CheckedOnlyNote
                     onSave={() =>
@@ -1974,7 +2034,8 @@ const Send: React.FunctionComponent<SendProps> = () => {
                         !sendButtonEnabled ||
                         checkingName ||
                         labelHold ||
-                        checkedHold
+                        checkedHold ||
+                        swapHold
                       }
                       onPress={async () => {
                         if (

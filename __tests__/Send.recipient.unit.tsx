@@ -185,9 +185,30 @@ describe('RecipientField', () => {
     expect(view.queryByTestId('send.add-address')).toBeNull();
   });
 
-  test('Tests that a unified address warns that the payment is public when it lands in the transparent receiver', () => {
+  test('Tests that a unified address says it has only a transparent receiver and that the amount and both addresses are public when it lands there', () => {
     const { view } = field({ text: 'u1abc', valid: 1, publicReceiver: true });
-    expect(view.getByText('send.to-public')).toBeTruthy();
+    expect(view.getByTestId('send.address.transparent')).toHaveTextContent(
+      'send.to-public-ua',
+    );
+  });
+
+  test('Tests that a unified address with an Ironwood receiver says the payment arrives shielded', () => {
+    const { view } = field({ text: 'u1abc', valid: 1, shieldedReceiver: true });
+    expect(view.getByTestId('send.address.check')).toHaveTextContent(
+      'addressbook.kind-unified · send.to-shielded',
+    );
+  });
+
+  test('Tests that the legacy receiver note wins over the shielded line when the address also has Sapling', () => {
+    const { view } = field({
+      text: 'u1abc',
+      valid: 1,
+      shieldedReceiver: true,
+      legacyReceiver: true,
+    });
+    expect(view.getByTestId('send.address.check')).toHaveTextContent(
+      'send.to-legacy-receiver',
+    );
   });
 });
 

@@ -100,6 +100,7 @@ import Utils from '@app/utils';
 import RPCModule from '@app/RPCModule';
 import { sendPermit } from '@app/walletBackend/transforms/sendPermit';
 import { advance } from '../__mocks__/advanceTimers';
+import { forgetCopy, noteCopy } from '@app/utils/copyWatch';
 import { mockAddresses } from '../__mocks__/dataMocks/mockAddresses';
 import { mockInfo } from '../__mocks__/dataMocks/mockInfo';
 import mockNavigation from '../__mocks__/dataMocks/mockNavigation';
@@ -465,6 +466,149 @@ describe('Send hint for a pasted address of a named contact', () => {
     expect(screen.getByTestId('send.address.contact-name')).toBeTruthy();
     expect(mockResolve).not.toHaveBeenCalled();
     expect(mockLookup).not.toHaveBeenCalled();
+  });
+});
+
+describe('Send look-alikes of a saved contact name', () => {
+  const aaron = new AddressBookFileClass(
+    'Aaron',
+    'u1aaron0000000000000000000000000000000000',
+    '#e35f36',
+    false,
+    ChainNameEnum.mainChainName,
+    'ZEC',
+    'aaron.zec',
+  );
+  const paste = async (text: string) => {
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('send.addressplaceholder'), text);
+    });
+    advance(700);
+    await settle();
+  };
+
+  test('Tests that a typed name with a Cyrillic letter names the saved contact it is drawn like', async () => {
+    render(sendUi({ addressBook: [aaron] }));
+    await settle();
+    await paste('\u0430aron.zec');
+    expect(screen.getByTestId('send.result.name-lookalike')).toHaveTextContent(
+      'send.contact-twin',
+      { exact: false },
+    );
+    expect(mockResolve).not.toHaveBeenCalled();
+  });
+
+  test('Tests that a request label drawn like a saved contact shows the yellow row even when the name service agrees', async () => {
+    mockResolve.mockResolvedValue({ ok: true, address: MARIA });
+    render(sendUi({ addressBook: [aaron], privateLookups: true }));
+    await settle();
+    await paste(`zcash:${MARIA}?amount=0.1&label=aar0n.zec`);
+    expect(screen.getByTestId('send.qr-label-match')).toBeTruthy();
+    expect(screen.getByTestId('send.contact-twin')).toBeTruthy();
+    expect(screen.getByTestId('send.button')).toBeEnabled();
+  });
+
+  test('Tests that a request label equal to the saved name or unlike any shows no yellow row', async () => {
+    mockResolve.mockResolvedValue({ ok: true, address: MARIA });
+    render(sendUi({ addressBook: [aaron], privateLookups: true }));
+    await settle();
+    await paste(`zcash:${MARIA}?amount=0.1&label=aaron.zec`);
+    expect(screen.queryByTestId('send.contact-twin')).toBeNull();
+    await paste('');
+    await paste(`zcash:${MARIA}?amount=0.1&label=bob.zec`);
+    expect(screen.queryByTestId('send.contact-twin')).toBeNull();
+  });
+});
+
+describe('Send receivers of a pasted unified address', () => {
+  const paste = async (text: string) => {
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('send.addressplaceholder'), text);
+    });
+    advance(700);
+    await settle();
+  };
+
+  test('Tests that a unified address the wallet pays in Ironwood says it arrives shielded', async () => {
+    render(sendUi());
+    await settle();
+    await paste(MARIA);
+    expect(screen.getByTestId('send.address.check')).toHaveTextContent(
+      'send.to-shielded',
+      { exact: false },
+    );
+  });
+
+  test('Tests that a unified address with only a transparent receiver says the amount and both addresses are public', async () => {
+    jest.spyOn(Utils, 'isValidAddress').mockResolvedValue({
+      isValid: true,
+      shieldedOnlyUA: '',
+      reach: 'transparentOnly',
+    });
+    render(sendUi());
+    await settle();
+    await paste(MARIA);
+    expect(screen.getByTestId('send.address.transparent')).toHaveTextContent(
+      'send.to-public-ua',
+    );
+    expect(screen.queryByText(/send\.to-shielded/)).toBeNull();
+  });
+});
+
+describe('Send check of a pasted address against the one just copied', () => {
+  const COPIED = 'u1copied0000000000000000000000000000000000';
+  const paste = async (text: string) => {
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('send.addressplaceholder'), text);
+    });
+    advance(700);
+    await settle();
+  };
+  afterEach(() => forgetCopy());
+
+  test('Tests that pasting another address within a minute of a copy shows the red row and holds the review until the tick', async () => {
+    render(sendUi());
+    await settle();
+    noteCopy(COPIED);
+    await paste(MARIA);
+    expect(screen.getByTestId('send.clipboard-swap')).toHaveTextContent(
+      'send.clipboard-swap',
+      { exact: false },
+    );
+    expect(screen.getByTestId('send.why.clipboard-swap')).toBeTruthy();
+    expect(screen.getByTestId('send.button')).toBeDisabled();
+    fireEvent.press(screen.getByTestId('send.clipboard-swap-ack'));
+    await settle();
+    expect(screen.getByTestId('send.button')).toBeEnabled();
+  });
+
+  test('Tests that pasting the address just copied shows nothing', async () => {
+    render(sendUi());
+    await settle();
+    noteCopy(MARIA);
+    await paste(MARIA);
+    expect(screen.queryByTestId('send.clipboard-swap')).toBeNull();
+    expect(screen.getByTestId('send.button')).toBeEnabled();
+  });
+
+  test('Tests that a paste more than a minute after the copy shows nothing', async () => {
+    render(sendUi());
+    await settle();
+    noteCopy(COPIED);
+    advance(61_000);
+    await paste(MARIA);
+    expect(screen.queryByTestId('send.clipboard-swap')).toBeNull();
+  });
+
+  test('Tests that the row leaves once To holds another address', async () => {
+    render(sendUi());
+    await settle();
+    noteCopy(COPIED);
+    await paste(MARIA);
+    expect(screen.getByTestId('send.clipboard-swap')).toBeTruthy();
+    await paste('');
+    await paste(COPIED);
+    expect(screen.queryByTestId('send.clipboard-swap')).toBeNull();
   });
 });
 

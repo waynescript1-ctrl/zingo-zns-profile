@@ -19,7 +19,8 @@ export type WhyTopic =
   | 'qr-nobody'
   | 'qr-unreachable'
   | 'qr-unchecked'
-  | 'qr-lookalike';
+  | 'qr-lookalike'
+  | 'clipboard-swap';
 
 export const WHY_TOPICS: readonly WhyTopic[] = [
   'lookalike',
@@ -35,6 +36,7 @@ export const WHY_TOPICS: readonly WhyTopic[] = [
   'qr-unreachable',
   'qr-unchecked',
   'qr-lookalike',
+  'clipboard-swap',
 ];
 
 type Props = {

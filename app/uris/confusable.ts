@@ -58,3 +58,84 @@ export const confusableWith = (name: string, known: string[]): Confusable => {
   const twin = known.find(other => skeleton(other) === folded);
   return twin ? { kind: 'confusable', known: twin } : { kind: 'distinct' };
 };
+
+/** Letters of other alphabets that are drawn like a Latin letter, with that letter. */
+const HOMOGLYPHS: Record<string, string> = {
+  а: 'a',
+  в: 'b',
+  е: 'e',
+  ё: 'e',
+  к: 'k',
+  м: 'm',
+  н: 'h',
+  о: 'o',
+  р: 'p',
+  с: 'c',
+  т: 't',
+  у: 'y',
+  х: 'x',
+  і: 'i',
+  ї: 'i',
+  ј: 'j',
+  ѕ: 's',
+  һ: 'h',
+  ԁ: 'd',
+  ԛ: 'q',
+  ԝ: 'w',
+  ӏ: 'l',
+  ү: 'y',
+  ә: 'e',
+  ө: 'o',
+  α: 'a',
+  β: 'b',
+  ε: 'e',
+  η: 'n',
+  ι: 'i',
+  κ: 'k',
+  ν: 'v',
+  ο: 'o',
+  ρ: 'p',
+  τ: 't',
+  υ: 'u',
+  χ: 'x',
+  ω: 'w',
+  ı: 'i',
+  ɑ: 'a',
+  ɡ: 'g',
+};
+const HIDDEN =
+  /[\p{Cf}\p{Cc}\p{Mn}\p{Me}\p{Z}\u115f\u1160\u3164\uffa0\u180e]/gu;
+const SUFFIX = /\.(?:zcash|zec)$/;
+
+/** The bare Latin name `text` is drawn as: hidden characters dropped, wide forms and look-alike letters of other alphabets mapped to a-z. */
+const drawnAs = (text: string): string =>
+  [...text.normalize('NFKC').toLowerCase().replace(HIDDEN, '')]
+    .map(ch => HOMOGLYPHS[ch] ?? ch)
+    .join('')
+    .replace(/\.$/, '')
+    .replace(SUFFIX, '');
+
+/**
+ * The known name that `text`, a typed name or a request label, is drawn
+ * like without being it, or undefined. Local only: it compares against
+ * names the user saved or paid.
+ */
+export const contactTwin = (
+  text: string,
+  known: string[],
+): string | undefined => {
+  const drawn = drawnAs(text);
+  if (!BARE_NAME.test(drawn)) {
+    return undefined;
+  }
+  const exact = text
+    .trim()
+    .toLowerCase()
+    .replace(/\.$/, '')
+    .replace(SUFFIX, '');
+  if (known.includes(exact)) {
+    return undefined;
+  }
+  const folded = skeleton(drawn);
+  return known.find(name => skeleton(name) === folded);
+};

@@ -48,6 +48,12 @@ jest.mock('@app/services/ZcashMeSentImpl', () => ({
   recordSentZcashMe: (...args: unknown[]) => mockRecordSent(...args),
 }));
 
+const mockRecordName = jest.fn();
+jest.mock('@app/services/ZnsSentImpl', () => ({
+  ...jest.requireActual('@app/services/ZnsSentImpl'),
+  recordZnsSent: (...args: unknown[]) => mockRecordName(...args),
+}));
+
 jest.mock('@app/RPCModule', () =>
   require('../__mocks__/rpcModuleProxy').rpcModuleProxyMock(),
 );
@@ -204,6 +210,7 @@ beforeEach(() => {
   mockReadPins.mockResolvedValue({});
   mockPin.mockResolvedValue({});
   mockRecordSent.mockResolvedValue(undefined);
+  mockRecordName.mockResolvedValue(undefined);
   (useNavigation as jest.Mock).mockReturnValue(mockNavigation);
   jest
     .spyOn(Utils, 'isValidAddress')
@@ -589,6 +596,74 @@ describe('Send ZNS name check', () => {
       const confirm = await openConfirmScreen(view);
       await confirm();
       await waitFor(() => expect(mockRecordSent).toHaveBeenCalled());
+      await waitFor(() =>
+        expect(
+          navigate.mock.calls.some(
+            ([route, params]) =>
+              route === Route.Computing && params?.phase !== 'failed',
+          ),
+        ).toBe(true),
+      );
+    });
+
+    test('Tests that a sent payment keeps the name, the route of its check and the time under its txids and no address', async () => {
+      mockRecheck.mockResolvedValue({
+        kind: 'current',
+        alias: 'pepe.zec',
+        address: to,
+        via: 'nym',
+      });
+      const sendTransaction = jest.fn().mockResolvedValue(sent);
+      const view = render(sendUi(online, sendTransaction, jest.fn()));
+      layoutSend();
+      const confirm = await openConfirmScreen(view);
+      await confirm();
+      await waitFor(() => expect(mockRecordName).toHaveBeenCalled());
+      const [txids, record] = mockRecordName.mock.calls[0];
+      expect(txids).toEqual(['txid']);
+      expect(record).toEqual({
+        name: 'pepe',
+        route: 'nym',
+        at: expect.any(Number),
+      });
+      expect(JSON.stringify(record)).not.toContain(to);
+    });
+
+    test('Tests that a sent payment whose name lookup went over the clear net records that route', async () => {
+      const sendTransaction = jest.fn().mockResolvedValue(sent);
+      const view = render(sendUi(online, sendTransaction, jest.fn()));
+      layoutSend();
+      const confirm = await openConfirmScreen(view);
+      await confirm();
+      await waitFor(() =>
+        expect(mockRecordName).toHaveBeenCalledWith(['txid'], {
+          name: 'pepe',
+          route: 'clearnet',
+          at: expect.any(Number),
+        }),
+      );
+    });
+
+    test('Tests that a payment without a ZNS name keeps no name record', async () => {
+      mockRecheck.mockResolvedValue({ kind: 'none' });
+      const sendTransaction = jest.fn().mockResolvedValue(sent);
+      const view = render(sendUi(online, sendTransaction, jest.fn()));
+      layoutSend();
+      const confirm = await openConfirmScreen(view);
+      await confirm();
+      await waitFor(() => expect(sendTransaction).toHaveBeenCalled());
+      await act(async () => {});
+      expect(mockRecordName).not.toHaveBeenCalled();
+    });
+
+    test('Tests that the send completes when the name record cannot be written', async () => {
+      mockRecordName.mockRejectedValue(new Error('storage'));
+      const sendTransaction = jest.fn().mockResolvedValue(sent);
+      const view = render(sendUi(online, sendTransaction, jest.fn()));
+      layoutSend();
+      const confirm = await openConfirmScreen(view);
+      await confirm();
+      await waitFor(() => expect(mockRecordName).toHaveBeenCalled());
       await waitFor(() =>
         expect(
           navigate.mock.calls.some(

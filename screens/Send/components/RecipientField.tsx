@@ -43,7 +43,8 @@ export type NameLookup =
   | { kind: 'mixnet'; name: string }
   /** The phone has no network: only saved contacts are searched. */
   | { kind: 'offline'; name: string }
-  | { kind: 'lookalike' }
+  /** `known`: the saved or paid name the typed one is drawn like. */
+  | { kind: 'lookalike'; known?: string }
   | { kind: 'confusable'; name: string; known: string };
 
 /** The catalog key naming a Zcash address kind, from its prefix. */
@@ -66,6 +67,8 @@ type RecipientFieldProps = {
   publicReceiver: boolean;
   /** A unified address whose Sapling receiver is passed over for Ironwood. */
   legacyReceiver: boolean;
+  /** A unified address whose payment arrives in its shielded Ironwood receiver. */
+  shieldedReceiver?: boolean;
   focused: boolean;
   onFocus: () => void;
   onBlur: () => void;
@@ -103,6 +106,7 @@ export default function RecipientField({
   valid,
   publicReceiver,
   legacyReceiver,
+  shieldedReceiver = false,
   focused,
   onFocus,
   onBlur,
@@ -208,7 +212,11 @@ export default function RecipientField({
                 color={colors.fgTransparent}
                 style={{ flexShrink: 1 }}
               >
-                {t('send.to-public')}
+                {t(
+                  publicReceiver && !/^t/i.test(text)
+                    ? 'send.to-public-ua'
+                    : 'send.to-public',
+                )}
               </Text>
               {!token && saveContact}
             </>,
@@ -224,9 +232,11 @@ export default function RecipientField({
                   tone="muted"
                   style={{ flexShrink: 1 }}
                 >
-                  {t(
-                    legacyReceiver ? 'send.to-legacy-receiver' : kindKey(text),
-                  )}
+                  {legacyReceiver
+                    ? t('send.to-legacy-receiver')
+                    : shieldedReceiver
+                      ? `${t(kindKey(text))} · ${t('send.to-shielded')}`
+                      : t(kindKey(text))}
                 </Text>
                 {!token && saveContact}
               </>,
@@ -334,7 +344,11 @@ export default function RecipientField({
           divider={rows.length > 0}
           leading={searchAvatar}
           title={t('send.name-lookalike-title')}
-          subtitle={t('send.name-lookalike')}
+          subtitle={
+            lookup.known
+              ? `${t('send.contact-twin').replace('{known}', lookup.known)} ${t('send.name-lookalike')}`
+              : t('send.name-lookalike')
+          }
         />,
         <WhyNote key="why" topic={WARNING_KEYS.lookalike.why} />,
       );

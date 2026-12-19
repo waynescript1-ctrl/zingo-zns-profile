@@ -991,7 +991,7 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
                       }
                       alignStart
                     >
-                      <Text variant="bodyStrong">
+                      <Text variant="bodyStrong" style={{ flexShrink: 1 }}>
                         {translate('settings.local-registry-title') as string}
                       </Text>
                     </InfoTooltip>

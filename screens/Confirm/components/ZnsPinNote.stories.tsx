@@ -26,3 +26,17 @@ export const Changed: Story = {
 export const Acknowledged: Story = {
   args: { ...Changed.args, acknowledged: true },
 };
+
+export const Reregistered: Story = {
+  args: {
+    ...Changed.args,
+    check: { kind: 'reregistered', name: 'alice', moved: false },
+  },
+};
+
+export const ReregisteredMoved: Story = {
+  args: {
+    ...Changed.args,
+    check: { kind: 'reregistered', name: 'alice', moved: true },
+  },
+};

@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
   forget: { marginTop: space8, alignItems: 'center' },
 });
 
-/** The warning and the acknowledgement for a ZNS name that pointed to another address when the user last paid it. */
+/** The warning and the acknowledgement for a ZNS name that moved or was registered again since the user last paid it. */
 const ZnsPinNote = ({
   check,
   alias,
@@ -31,16 +31,30 @@ const ZnsPinNote = ({
 }: Props) => {
   const { translate } = useContext(ContextAppLoaded);
   const t = (key: string) => translate(key) as string;
-  if (check.kind !== 'changed') {
+  if (check.kind !== 'changed' && check.kind !== 'reregistered') {
     return undefined;
   }
-  const title = t('send.zns-pin-changed-title').replace(
-    '{name}',
-    alias || check.name,
-  );
-  const body = t('send.zns-pin-changed');
+  const name = alias || check.name;
+  const again = check.kind === 'reregistered';
+  const title = again
+    ? t('send.zns-pin-reregistered-title')
+    : t('send.zns-pin-changed-title').replace('{name}', name);
+  const body = again
+    ? t(
+        check.moved
+          ? 'send.zns-pin-reregistered-moved'
+          : 'send.zns-pin-reregistered',
+      ).replace('{name}', name)
+    : t('send.zns-pin-changed');
   return (
-    <View testID="send.confirm.zns-pin-changed" style={{ marginTop: space16 }}>
+    <View
+      testID={
+        again
+          ? 'send.confirm.zns-pin-reregistered'
+          : 'send.confirm.zns-pin-changed'
+      }
+      style={{ marginTop: space16 }}
+    >
       <View
         accessible
         accessibilityRole="alert"
@@ -52,7 +66,9 @@ const ZnsPinNote = ({
       </View>
       <Checkbox
         testID="send.confirm.zns-pin-ack"
-        label={t('send.zns-pin-ack')}
+        label={t(
+          again && !check.moved ? 'send.zns-pin-ack-owner' : 'send.zns-pin-ack',
+        )}
         checked={acknowledged}
         onChange={onAcknowledge}
       />

@@ -69,6 +69,7 @@ import {
   type ZcashMeCheck,
 } from '@app/uris/zcashMeProfile';
 import { pinCheckFor, type ZnsPins } from '@app/uris/znsPin';
+import type { ZnsRegistration } from '@app/uris/znsRpc';
 import { pinZnsAddress, readZnsPins } from '@app/services/ZnsPinImpl';
 import { recordSentZcashMe, sentRecordOf } from '@app/services/ZcashMeSentImpl';
 import AddressBookFileImpl from '@app/services/AddressBookFileImpl';
@@ -128,6 +129,14 @@ type SendProps = HomeTabScreenProps<'Send'>;
 
 /** How long a typed name sits still before it is looked up. */
 const NAME_LOOKUP_MS = 700;
+/** A ZNS name the recipient came from, with the route and the registration of its lookup. */
+type PickedName = {
+  alias: string;
+  address: string;
+  via?: 'nym';
+  registration?: ZnsRegistration;
+};
+
 /** The registered name inside a ZNS alias. */
 const bareName = (alias: string) => znsName(alias) ?? undefined;
 /** How long a resolved name sits still before its Zcash.me profile is asked for. */
@@ -189,9 +198,9 @@ const Send: React.FunctionComponent<SendProps> = () => {
   // Resolving replaces the alias in the field with a unified address, and
   // without this the origin of that address would be lost — the user typed
   // "pepe.zcash" and would be looking at a string of base32.
-  const [zns, setZns] = useState<{ alias: string; address: string } | null>(
-    null,
-  );
+  const [zns, setZns] = useState<PickedName | null>(null);
+  /** The route and the registration of the last name the lookup found. */
+  const foundName = useRef<PickedName | undefined>(undefined);
   /** The recipient's name is being asked again before the review opens. */
   const [checkingName, setCheckingName] = useState<boolean>(false);
   /** The check before the review, the recipient it checks and whether Send left. */
@@ -748,6 +757,14 @@ const Send: React.FunctionComponent<SendProps> = () => {
       if (cancelled) {
         return;
       }
+      foundName.current = resolution.ok
+        ? {
+            alias: nameQuery,
+            address: resolution.address,
+            via: resolution.via,
+            registration: resolution.registration,
+          }
+        : undefined;
       setNameLookup(
         resolution.ok
           ? {
@@ -1018,7 +1035,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
 
     if (settlement.kind === 'sent') {
       if (paid) {
-        pinZnsAddress(paid.name, sendPageStatePar.toaddr.to)
+        pinZnsAddress(paid.name, sendPageStatePar.toaddr.to, paid.registration)
           .then(pins => setPaidNames(Object.keys(pins)))
           .catch(() => undefined);
       }
@@ -1087,9 +1104,10 @@ const Send: React.FunctionComponent<SendProps> = () => {
   // The state Confirm was opened with, so the send matches what it shows.
   const confirmedState = useRef<SendPageStateClass | undefined>(undefined);
   const confirmedCheck = useRef<ZnsCheck>({ kind: 'none' });
-  /** The ZNS name of the confirmed payment and what Zcash.me said about it. */
+  /** The ZNS name of the confirmed payment, what Zcash.me said about it and its registration. */
   const confirmedName = useRef<
-    { name: string; zcashMe?: ZcashMeCheck } | undefined
+    | { name: string; zcashMe?: ZcashMeCheck; registration?: ZnsRegistration }
+    | undefined
   >(undefined);
   useResult('send.confirm', () => {
     if (confirmedState.current) {
@@ -1176,7 +1194,12 @@ const Send: React.FunctionComponent<SendProps> = () => {
       shown.toaddr.to = check.address;
       shown.toaddr.znsAlias = check.alias;
       current.to = check.address;
-      setZns({ alias: check.alias, address: check.address });
+      setZns({
+        alias: check.alias,
+        address: check.address,
+        via: check.via,
+        registration: check.registration,
+      });
       setAddressText(check.address);
     }
     const profileName = mainnet
@@ -1195,9 +1218,15 @@ const Send: React.FunctionComponent<SendProps> = () => {
             shown.toaddr.to,
           )
         : undefined;
+    const registration =
+      check.kind === 'current' || check.kind === 'changed'
+        ? check.registration
+        : zns?.address === shown.toaddr.to
+          ? zns.registration
+          : undefined;
     const znsPin =
       profileName && pins
-        ? pinCheckFor(await pins, profileName, shown.toaddr.to)
+        ? pinCheckFor(await pins, profileName, shown.toaddr.to, registration)
         : undefined;
     if (signal.aborted) {
       end();
@@ -1207,7 +1236,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
     confirmedState.current = shown;
     confirmedCheck.current = check;
     confirmedName.current = profileName
-      ? { name: profileName, zcashMe }
+      ? { name: profileName, zcashMe, registration }
       : undefined;
     navigation.navigate(Route.Confirm, {
       calculatedFee: fee,
@@ -1383,7 +1412,12 @@ const Send: React.FunctionComponent<SendProps> = () => {
                   }
                   onRetryName={() => setNameAttempt(n => n + 1)}
                   onPickName={(name, address) => {
-                    setZns({ alias: name, address });
+                    const found = foundName.current;
+                    setZns(
+                      found?.alias === name && found.address === address
+                        ? found
+                        : { alias: name, address },
+                    );
                     updateToField(address, null, null, null, null);
                   }}
                   onOpenBook={openBook}

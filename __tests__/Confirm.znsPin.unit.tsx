@@ -212,3 +212,53 @@ describe('Confirm ZNS pin', () => {
     expect(addLastSnackbar).not.toHaveBeenCalled();
   });
 });
+
+describe('Confirm ZNS registration', () => {
+  test('Tests that the review shows the registration warning and holds the payment when the name was registered again at the same address', async () => {
+    const { getByTestId, getByText, queryByTestId } = render(
+      confirmUi({ kind: 'reregistered', name: 'pepe', moved: false }),
+    );
+    expect(getByTestId('send.confirm.zns-pin-reregistered')).toBeTruthy();
+    expect(queryByTestId('send.confirm.zns-pin-changed')).toBeNull();
+    expect(getByText('send.zns-pin-reregistered-title')).toBeTruthy();
+    expect(getByText('send.zns-pin-reregistered')).toBeTruthy();
+    expect(getByText('send.zns-pin-ack-owner')).toBeTruthy();
+    expect(getByTestId('send.confirm.button')).toBeDisabled();
+    fireEvent.press(getByTestId('send.confirm.zns-pin-ack'));
+    expect(getByTestId('send.confirm.button')).toBeEnabled();
+    await act(async () => {
+      fireEvent.press(getByTestId('send.confirm.button'));
+    });
+    expect(mockNavigation.replace).toHaveBeenCalledWith(
+      Route.Computing,
+      expect.anything(),
+    );
+  });
+
+  test('Tests that the registration warning names the new address and asks for the address tick when the name was registered again at another address', () => {
+    const { getByTestId, getByText } = render(
+      confirmUi({ kind: 'reregistered', name: 'pepe', moved: true }),
+    );
+    expect(getByTestId('send.confirm.zns-pin-reregistered')).toBeTruthy();
+    expect(getByText('send.zns-pin-reregistered-moved')).toBeTruthy();
+    expect(getByText('send.zns-pin-ack')).toBeTruthy();
+    expect(getByTestId('send.confirm.button')).toBeDisabled();
+  });
+
+  test('Tests that the registration warning and its tick show beside the contact warning when the saved contact also points to another address', () => {
+    const { getByTestId } = render(
+      confirmUi(
+        { kind: 'reregistered', name: 'pepe', moved: true },
+        {
+          kind: 'changed',
+          alias: 'pepe.zcash',
+          previous: 'u1pay',
+          address: 'u1new',
+        },
+      ),
+    );
+    expect(getByTestId('send.confirm.zns-changed')).toBeTruthy();
+    expect(getByTestId('send.confirm.zns-pin-reregistered')).toBeTruthy();
+    expect(getByTestId('send.confirm.button')).toBeDisabled();
+  });
+});

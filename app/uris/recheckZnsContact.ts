@@ -7,20 +7,29 @@ import { resolveZnsName, ZnsResolution } from './resolveZnsName';
 import { isSameZnsAlias } from './znsName';
 import { currentLookupRoute } from './lookupRoute';
 import { NYM_TIMEOUT_MS } from './lookupTransport';
+import type { ZnsRegistration } from './znsRpc';
 
 /** The wait for a clearnet answer before the payment goes unchecked. */
 const RECHECK_TIMEOUT_MS = 8000;
 /** The wait for a mixnet answer, the route deadline and 3 s. */
 const NYM_RECHECK_TIMEOUT_MS = NYM_TIMEOUT_MS + 3000;
 
+/** The route and the registration of an answer that named an address. */
+type ZnsFound = { via?: 'nym'; registration?: ZnsRegistration };
+
 /** What the lookup right before a payment found for its recipient. */
 export type ZnsCheck =
   /** The recipient is no contact saved from a name. */
   | { kind: 'none' }
   /** The name points to `address`, the address the contact holds. */
-  | { kind: 'current'; alias: string; address: string }
+  | ({ kind: 'current'; alias: string; address: string } & ZnsFound)
   /** The owner pointed the name from `previous` to `address`. */
-  | { kind: 'changed'; alias: string; previous: string; address: string }
+  | ({
+      kind: 'changed';
+      alias: string;
+      previous: string;
+      address: string;
+    } & ZnsFound)
   /** The resolver did not answer: the payment goes to the address shown. */
   | { kind: 'unchecked'; alias: string }
   /** Nobody holds the name any more: the payment does not go ahead. */
@@ -77,13 +86,18 @@ export const recheckZnsContact = async (
     return { kind: 'unchecked', alias };
   }
   if (answer.ok) {
+    const found: ZnsFound = {
+      ...(answer.via ? { via: answer.via } : {}),
+      ...(answer.registration ? { registration: answer.registration } : {}),
+    };
     return answer.address === contact.address
-      ? { kind: 'current', alias, address: answer.address }
+      ? { kind: 'current', alias, address: answer.address, ...found }
       : {
           kind: 'changed',
           alias,
           previous: contact.address,
           address: answer.address,
+          ...found,
         };
   }
   return answer.reason === 'not-found'

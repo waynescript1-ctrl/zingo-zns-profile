@@ -440,7 +440,9 @@ describe('Send ZNS name check', () => {
       layoutSend();
       const confirm = await openConfirmScreen(view);
       await confirm();
-      await waitFor(() => expect(mockPin).toHaveBeenCalledWith('pepe', to));
+      await waitFor(() =>
+        expect(mockPin).toHaveBeenCalledWith('pepe', to, undefined),
+      );
     });
 
     test('Tests that a sent payment pins and records the name it was confirmed for when another review opens during the send', async () => {
@@ -509,7 +511,9 @@ describe('Send ZNS name check', () => {
         layoutSend();
         const confirm = await openConfirmScreen(view);
         await confirm();
-        await waitFor(() => expect(mockPin).toHaveBeenCalledWith('pepe', to));
+        await waitFor(() =>
+          expect(mockPin).toHaveBeenCalledWith('pepe', to, undefined),
+        );
         view.unmount();
         navigate.mockClear();
       }
@@ -521,7 +525,9 @@ describe('Send ZNS name check', () => {
       layoutSend();
       const confirm = await openConfirmScreen(view);
       await confirm();
-      await waitFor(() => expect(mockPin).toHaveBeenCalledWith('pepe', to));
+      await waitFor(() =>
+        expect(mockPin).toHaveBeenCalledWith('pepe', to, undefined),
+      );
       expect(mockRecordSent).not.toHaveBeenCalled();
     });
 

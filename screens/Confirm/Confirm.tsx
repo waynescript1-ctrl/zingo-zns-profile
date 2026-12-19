@@ -91,9 +91,11 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
   /** The user dropped the saved address of the recipient's name on this review. */
   const [pinForgotten, setPinForgotten] = useState(false);
   const [pinAcknowledged, setPinAcknowledged] = useState(false);
-  /** The payment waits for the user to check the new address of a repointed name. */
-  const pinAckNeeded =
-    znsPin.kind === 'changed' && znsCheck.kind !== 'changed' && !pinForgotten;
+  /** Shows the pin note for a repointed name the contact check missed, or for a name registered again. */
+  const pinNote =
+    !pinForgotten &&
+    ((znsPin.kind === 'changed' && znsCheck.kind !== 'changed') ||
+      znsPin.kind === 'reregistered');
 
   const forgetPin = (name: string) =>
     forgetZnsPin(name)
@@ -221,7 +223,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
                 deliver('send.confirm', '');
               }}
               disabled={
-                permit.kind === 'error' || (pinAckNeeded && !pinAcknowledged)
+                permit.kind === 'error' || (pinNote && !pinAcknowledged)
               }
             />
           </ButtonStack>
@@ -307,7 +309,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
           </Banner>
         </View>
       )}
-      {znsCheck.kind !== 'changed' && !pinForgotten && (
+      {pinNote && (
         <ZnsPinNote
           check={znsPin}
           alias={to.znsAlias}

@@ -152,7 +152,7 @@ yarn android:prod             # builds prodDebug and installs it on a running em
 
 Or open `android/` in Android Studio, pick the `prodDebug` build variant and run `app`. An AVD with API 30 or higher matching the CPU (`arm64-v8a` on Apple Silicon, `x86_64` otherwise) is recommended in the quickstart.
 
-**Network.** Zingo fixes the network (Mainnet, Testnet or Regtest) when a wallet is created. Testnet is supported: ZNS names resolve on testnet through `light.zcash.me/zns-testnet`, and the lookalike row works there too. The Zcash.me check, the pin warning, Check my name and the address book lines run on mainnet only, because Zcash.me profiles hold mainnet addresses (on testnet the comparison would always say "another address").
+**Network.** Zingo fixes the network (Mainnet, Testnet or Regtest) when a wallet is created. Testnet is supported: ZNS names resolve on testnet through `light.zcash.me/zns-testnet`, and the lookalike row, the pins with their address and registration warnings, and the fresh-name caution work there too. Each wallet keeps its own pins, and a wallet holds one network. The Zcash.me check, Check my name and the address book lines run on mainnet only, because Zcash.me profiles hold mainnet addresses (on testnet the comparison would always say "another address").
 
 **Storybook (no wallet, no phone)**
 
@@ -229,7 +229,7 @@ The Storybook toolbar has a Locale switch. `kk` renders the stories in Kazakh.
 
 **Incomplete features**
 
-- The check runs on mainnet only. Zcash.me profiles hold mainnet addresses. A testnet wallet shows no Zcash.me note, pin warning, Check my name or address book line.
+- The check runs on mainnet only. Zcash.me profiles hold mainnet addresses. A testnet wallet shows no Zcash.me note, Check my name or address book line. Its pins and their warnings work as on mainnet.
 - The fork reads Zcash.me profiles and does not register or edit names in ZNS or on Zcash.me.
 - Profile links are shown as text and cannot be tapped, and the profile picture is not shown. Both are deliberate (no second request to a third host).
 - A Zcash.me username and a ZNS name are matched by exact text after normalization. Zingo never guesses that two spellings belong to one person.

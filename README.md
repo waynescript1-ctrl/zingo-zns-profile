@@ -82,7 +82,7 @@ The category asks a user to prove an identity or an access right and to reveal o
 | Private lookups over Nym | [`app/uris/lookupTransport.ts`](app/uris/lookupTransport.ts), [`app/uris/lookupRoute.ts`](app/uris/lookupRoute.ts), [`MixnetHttp.kt`](android/app/src/main/java/org/ZingoLabs/Zingo/MixnetHttp.kt) | `__tests__/lookupRoute.unit.test.ts`, `__tests__/privateLookups.unit.test.ts`, `__tests__/privateLookups.noFallback.unit.test.ts`, `__tests__/privateLookups.cacheRoute.unit.test.ts` |
 | Public-name note, age of a cached answer, name service down | [`screens/Send/components/RecipientField.tsx`](screens/Send/components/RecipientField.tsx), [`screens/Confirm/Confirm.tsx`](screens/Confirm/Confirm.tsx), [`app/uris/znsAge.ts`](app/uris/znsAge.ts) | `__tests__/Send.typedName.unit.tsx`, `__tests__/Confirm.cachedAnswer.unit.tsx`, `__tests__/privateLookups.unit.test.ts` |
 | What this payment shows | [`app/uris/paymentLeaks.ts`](app/uris/paymentLeaks.ts), [`screens/Confirm/components/PaymentLeaksNote.tsx`](screens/Confirm/components/PaymentLeaksNote.tsx) | `__tests__/paymentLeaks.unit.test.ts`, `__tests__/Confirm.leaks.unit.tsx` |
-| Check my name (the owner's side) | [`app/uris/nameSelfCheck.ts`](app/uris/nameSelfCheck.ts), [`screens/Receive/components/CheckName.tsx`](screens/Receive/components/CheckName.tsx) | `__tests__/nameSelfCheck.unit.test.ts` |
+| Check my name (the owner's side) | [`app/uris/nameSelfCheck.ts`](app/uris/nameSelfCheck.ts), [`screens/Receive/components/CheckName.tsx`](screens/Receive/components/CheckName.tsx) | `__tests__/nameSelfCheck.unit.test.ts`, `__tests__/CheckName.unit.tsx`, `__tests__/Receive.nameRequest.unit.tsx` |
 
 What these checks prove is narrow. A ZNS name proves that someone holds the name and pointed it at an address. A wallet or a name proves nothing about a person's legal name, age or status. A Zcash.me profile is published by its owner, and its "verified" flag is Zcash.me's own statement about the address. The review shows what each registry says and pays the ZNS address.
 
@@ -247,6 +247,7 @@ Only the tests for this entry:
 npx jest zcashMe ZcashMe znsPin znsName znsRegistration paymentLeaks Confirm.leaks Send.typedName confusable nameSelfCheck CheckName contactZcashMe Send.nameInput Send.znsCheck
 npx jest lookupTransport lookupRoute znsRpc privateLookups Settings.privateLookups   # Private lookups (Nym)
 npx jest reverseZns History.znsName                                                  # Names in History
+npx jest qrLabel checkedSummary Confirm.checkedSummary Confirm.checkReport addressWords AddressWords Confirm.addressWords nameRequest Receive.nameRequest memoNames checkedRecipient   # labels, summary, words, name request
 ```
 
 The mixnet run from a Mac uses the same lookup code with Nym's `mixFetch` as the transport. Node 22 or later:
@@ -276,6 +277,9 @@ What each test file covers is listed in [ZCASHME_PROFILE_CHECK.md → Tests](ZCA
 | Send / Recipient field → Lookalike | The "Letters from another alphabet" row |
 | AddressBook / Zcash.me line → Contacts | Four contacts: verified, another address at send time, unverified at send time, no check yet |
 | Receive / Check my name → Empty | Type a name and press Check. One line per registry |
+| Receive / Address words → OwnAddress, ContactRow | Four words and the note |
+| Receive / Request with my name → OwnName | The QR of `zcash:…?label=alice.zcash` with Copy |
+| Send / What was checked → TypedNameOverNym, RequestLabelMismatch | The What was checked table with Copy check report |
 
 The Storybook toolbar has a Locale switch. `kk` renders the stories in Kazakh.
 

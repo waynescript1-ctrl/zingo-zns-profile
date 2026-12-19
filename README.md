@@ -196,6 +196,8 @@ yarn                          # installs dependencies
 
 `yarn` runs `postinstall`, which applies `patch-package` and runs `node scripts/generate-swapkit-secrets.js`. That script writes the gitignored `app/swap/swapKitSecrets.ts`. Without a `SWAPKIT_API_KEY` environment variable it writes a placeholder, which is enough for TypeScript, Jest, Storybook and a build. Only swaps (an upstream feature, not part of this entry) need a real key. If the file is missing, run `node scripts/generate-swapkit-secrets.js` again.
 
+Optional: `scripts/verify-from-clone.sh [repository URL] [branch]` does the same from a fresh clone in a new temporary directory (by default this fork, branch `zcashme-profile-check`): `yarn install --frozen-lockfile` with the placeholder swapKit file, then `tsc --noEmit`, `eslint .` and `jest --maxWorkers=1`, and prints the Jest totals and the path of the logs. It builds no app. The full Jest run takes several minutes.
+
 ## 5. Running the Project
 
 Configuration requirements: none for tests and Storybook. The app needs `android/local.properties` with `sdk.dir`, as in the quickstart. Private lookups (Nym) are off by default and turn on in Settings.

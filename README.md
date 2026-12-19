@@ -354,3 +354,4 @@ Not part of the ZNS entry, listed for completeness. Details in [ZCASHME_PROFILE_
 
 - AQ1 fund memos: History tags donations, votes, spends and anchors of the Ashyq Qor fund format, with a donor code search and campaign totals.
 - Zingo in Kazakh: Settings → Language → Қазақша.
+- Address words: Receive and an open contact row show four words from the SHA-256 of the address, to read over the phone. They are 32 bits, a voice check against mistakes and casual swaps. Details in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md#address-words) and row 116 of [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).

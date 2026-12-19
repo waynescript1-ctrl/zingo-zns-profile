@@ -13,6 +13,7 @@ import {
 import ContactSheet, { ContactEdit } from '@ui/widgets/ContactSheet';
 import { AddressBookFileClass, ChainNameEnum } from '@app/AppState';
 import { mockTranslate } from '../__mocks__/dataMocks/mockTranslate';
+import * as zns from '@app/uris/resolveZnsName';
 
 jest.mock('@app/RPCModule', () => ({
   __esModule: true,
@@ -117,4 +118,55 @@ describe('ContactSheet ZNS name', () => {
     fireEvent.press(screen.getByTestId('addressbook.save'));
     expect(onSave).not.toHaveBeenCalled();
   });
+
+  test('Tests that a contact typed as a name is saved with the address the name resolved to and follows that name', async () => {
+    jest
+      .spyOn(zns, 'resolveZnsName')
+      .mockResolvedValue({ ok: true, address: 'u1pepe' });
+    const onSave = jest.fn(async () => {});
+    const screen = sheet({ kind: 'new', preset: '', label: '' }, [], onSave);
+    fireEvent.changeText(
+      screen.getByTestId('addressbook.address-field'),
+      'pepe.zec',
+    );
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    fireEvent.press(screen.getByTestId('addressbook.save'));
+    expect(onSave).toHaveBeenCalledWith(
+      'pepe.zec',
+      'u1pepe',
+      'ZEC',
+      'pepe.zec',
+    );
+  });
+
+  test.each([
+    ['nobody holds it', { ok: false, reason: 'not-found' }],
+    ['the lookup got no answer', { ok: false, reason: 'network' }],
+    ['the mixnet gave no answer', { ok: false, reason: 'mixnet' }],
+  ])(
+    'Tests that a contact typed as a name cannot be saved when %s',
+    async (_case, answer) => {
+      jest.spyOn(zns, 'resolveZnsName').mockResolvedValue(answer as never);
+      const onSave = jest.fn(async () => {});
+      const screen = sheet(
+        { kind: 'new', preset: '', label: 'Pepe' },
+        [],
+        onSave,
+      );
+      fireEvent.changeText(
+        screen.getByTestId('addressbook.address-field'),
+        'pepe.zec',
+      );
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
+      fireEvent.press(screen.getByTestId('addressbook.save'));
+      expect(onSave).not.toHaveBeenCalled();
+    },
+  );
 });

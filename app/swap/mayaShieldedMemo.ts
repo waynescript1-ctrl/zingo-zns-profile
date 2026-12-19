@@ -18,7 +18,8 @@ export type ShieldedMemoTarget = {
   unifiedAddress: string;
 };
 
-const MAYANODE_INBOUND_URL =
+/** Mayanode's list of inbound addresses, read for the ZEC shielded memo target. */
+export const MAYANODE_INBOUND_URL =
   'https://mayanode.mayachain.info/mayachain/inbound_addresses';
 const MAYANODE_TIMEOUT_MS = 10 * 1000;
 

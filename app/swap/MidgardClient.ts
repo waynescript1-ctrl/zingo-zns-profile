@@ -29,7 +29,8 @@ import { SwapKitProviderEnum } from './enums/SwapKitProviderEnum';
  * client class handles both providers with only the host swap.
  */
 
-const MIDGARD_HOSTS: Partial<Record<SwapKitProviderEnum, string>> = {
+/** The Midgard host of each provider that has one. */
+export const MIDGARD_HOSTS: Partial<Record<SwapKitProviderEnum, string>> = {
   [SwapKitProviderEnum.MayachainStreaming]: 'https://midgard.mayachain.info',
   [SwapKitProviderEnum.ThorchainStreaming]:
     'https://gateway.liquify.com/chain/thorchain_midgard',

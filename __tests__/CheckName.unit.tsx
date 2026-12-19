@@ -20,13 +20,14 @@ import CheckName from '@screens/Receive/components/CheckName';
 import AddressCard from '@screens/Receive/components/AddressCard';
 import { mockAddresses } from '../__mocks__/dataMocks/mockAddresses';
 
-const ui = (zcashMeCheck = true) =>
+const ui = (zcashMeCheck = true, latestBlock = 3_000_000) =>
   render(
     <ContextAppLoadedProvider
       value={{
         ...defaultAppContextLoaded,
         translate: (key: string): TranslateType => `${key}|{name}`,
         zcashMeCheck,
+        info: { ...defaultAppContextLoaded.info, latestBlock },
       }}
     >
       <CheckName />
@@ -227,5 +228,43 @@ describe('AddressCard check-name entry', () => {
 
   test('Tests that the card hides Check my name when Receive passes no handler. Receive passes none off mainnet.', () => {
     expect(card().queryByTestId('receive.checkname')).toBeNull();
+  });
+});
+
+describe('CheckName shareable result', () => {
+  test('Tests that the sheet shows a result card and shares its text with the name and the height and no address when ZNS points to this wallet', async () => {
+    const RN: typeof import('react-native') = require('react-native');
+    const share = jest
+      .spyOn(RN.Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction' });
+    mockCheck.mockResolvedValue({
+      kind: 'checked',
+      username: 'alice',
+      zns: { kind: 'here' },
+      zcashMe: { kind: 'here', verified: true },
+    });
+    const view = ui();
+    await typeAndRun(view, 'alice');
+    expect(view.getByTestId('receive.checkname-proof')).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(view.getByTestId('receive.checkname-proof-share'));
+    });
+    const message: string = share.mock.calls[0][0].message ?? '';
+    expect(message).toContain('alice.zcash');
+    expect(message).toContain('receive.checkname-proof-height');
+    expect(message).toContain('receive.checkname-proof-zcashme-verified');
+    expect(message).not.toMatch(/u1|utest1|zs1|t1[a-z0-9]{10}/i);
+  });
+
+  test('Tests that the sheet shows no result card when ZNS points elsewhere', async () => {
+    mockCheck.mockResolvedValue({
+      kind: 'checked',
+      username: 'alice',
+      zns: { kind: 'elsewhere' },
+      zcashMe: { kind: 'off' },
+    });
+    const view = ui();
+    await typeAndRun(view, 'alice');
+    expect(view.queryByTestId('receive.checkname-proof')).toBeNull();
   });
 });

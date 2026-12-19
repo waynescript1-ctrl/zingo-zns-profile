@@ -1,6 +1,6 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { Keyboard, View } from 'react-native';
+import { Keyboard, Share, View } from 'react-native';
 import {
   iconSizeSm,
   space4,
@@ -13,6 +13,7 @@ import { ContextAppLoaded } from '@app/context';
 import Button from '@ui/primitives/Button';
 import ButtonStack from '@ui/primitives/ButtonStack';
 import Text from '@ui/primitives/Text';
+import Card from '@ui/widgets/Card';
 import TextField from '@ui/primitives/TextField';
 import { SheetFooter } from '@ui/primitives/AppSheetModal';
 import { VerifyCheckIcon } from '@ui/primitives/Icons/VerifyCheckIcon';
@@ -20,6 +21,7 @@ import { VerifyXIcon } from '@ui/primitives/Icons/VerifyXIcon';
 import { isWalletAddress } from '@app/walletBackend';
 import {
   checkOwnName,
+  nameProofOf,
   type NameSelfCheck,
   type ZcashMeAnswer,
   type ZnsAnswer,
@@ -39,7 +41,7 @@ const lineKind = (answer: ZnsAnswer | ZcashMeAnswer): Line['kind'] =>
 
 /** The sheet where the user checks where ZNS and Zcash.me send payments for their own name. */
 const CheckName = () => {
-  const { translate, zcashMeCheck } = useContext(ContextAppLoaded);
+  const { translate, zcashMeCheck, info } = useContext(ContextAppLoaded);
   const { colors } = useTheme();
   const t = (key: string) => translate(key) as string;
   const [name, setName] = useState('');
@@ -97,6 +99,32 @@ const CheckName = () => {
               ]),
         ]
       : [];
+
+  const proof =
+    check?.kind === 'checked'
+      ? nameProofOf(check, info.latestBlock)
+      : undefined;
+  const proofLines = proof
+    ? [
+        t('receive.checkname-proof-title').replace(
+          '{name}',
+          `${proof.name}.zcash`,
+        ),
+        t('receive.checkname-proof-zns'),
+        ...(proof.zcashMe
+          ? [t(`receive.checkname-proof-zcashme-${proof.zcashMe}`)]
+          : []),
+        ...(proof.height
+          ? [
+              t('receive.checkname-proof-height').replace(
+                '{height}',
+                String(proof.height),
+              ),
+            ]
+          : []),
+        t('receive.checkname-proof-note'),
+      ]
+    : [];
 
   return (
     <View style={{ paddingHorizontal: space20 }}>
@@ -158,6 +186,36 @@ const CheckName = () => {
           </Text>
         </View>
       ))}
+      {proof && (
+        <View testID="receive.checkname-proof" style={{ marginTop: space16 }}>
+          <Card>
+            {proofLines.map((line, index) => (
+              <Text
+                key={line}
+                variant={index === 0 ? 'body' : 'bodySmall'}
+                tone={index === proofLines.length - 1 ? 'muted' : undefined}
+                style={{ marginTop: index === 0 ? 0 : space4 }}
+              >
+                {line}
+              </Text>
+            ))}
+          </Card>
+          <View style={{ marginTop: space8, alignItems: 'center' }}>
+            <Button
+              testID="receive.checkname-proof-share"
+              variant="text"
+              size="small"
+              inline
+              title={t('receive.checkname-proof-share')}
+              onPress={() =>
+                Share.share({ message: proofLines.join('\n') }).catch(
+                  () => undefined,
+                )
+              }
+            />
+          </View>
+        </View>
+      )}
       <SheetFooter style={{ paddingHorizontal: space20 }}>
         <View style={{ marginTop: space16, marginBottom: space4 }}>
           <ButtonStack>

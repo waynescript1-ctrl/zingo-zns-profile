@@ -22,7 +22,8 @@ export type ZcashUriErrorKey =
   | 'uris.noparameter'
   | 'uris.noaddress'
   | 'uris.multiple-payments'
-  | 'uris.memo-not-allowed';
+  | 'uris.memo-not-allowed'
+  | 'uris.memo-hidden-text';
 
 // Audit Issue H — a failure result carries no target at all, so a
 // malformed URI cannot prefill Send state. Audit Issue R — the parser
@@ -42,6 +43,8 @@ const zecDecimal = /^\d+(\.\d{1,8})?$/;
 const paramIndex = /^[1-9]\d{0,3}$/;
 /** ZIP 321 memo text: base64url without `=` padding. */
 const base64url = /^[A-Za-z0-9_-]*$/;
+/** A bidi embedding, override or isolate, or a zero-width space, word joiner or BOM. */
+const HIDDEN_TEXT = /[\u202a-\u202e\u2066-\u2069\u200b\u2060\ufeff]/;
 
 /**
  * The query of a URI as ordered name and value pairs, percent-decoded with
@@ -168,6 +171,9 @@ const parseZcashURI = async (
           return err('uris.memo-too-long', qName);
         }
         target.memoString = Base64.decode(value);
+        if (HIDDEN_TEXT.test(target.memoString)) {
+          return err('uris.memo-hidden-text');
+        }
         target.memoBase64 = Base64.encode(target.memoString);
         break;
       case ZcashUriFieldEnum.amount:

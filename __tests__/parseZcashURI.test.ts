@@ -228,3 +228,43 @@ describe('parseZcashURI — requests with several payments', () => {
     expect(r).toEqual({ kind: 'error', errorKey: 'uris.multiple-payments' });
   });
 });
+
+describe('parseZcashURI memo text', () => {
+  const UA_ADDR = 'u1validUnifiedAddressPlaceholder';
+
+  beforeEach(() => {
+    mockIsValidAddress.mockResolvedValue({ isValid: true });
+  });
+
+  test.each([
+    ['a right-to-left override', 'pay \u202Eexe.txt'],
+    ['a left-to-right isolate', 'a\u2066b\u2069'],
+    ['a zero-width space', 'ali\u200Bce'],
+    ['a word joiner', 'a\u2060b'],
+    ['a byte order mark', '\uFEFFmemo'],
+  ])(
+    'Tests that the parser rejects the URI when the memo holds %s.',
+    async (_label, memo) => {
+      const r = await parseZcashURI(
+        `zcash:${UA_ADDR}?amount=1&memo=${Base64.encodeURI(memo)}`,
+        mainnetServer,
+      );
+      expect(r).toEqual({
+        kind: 'error',
+        errorKey: 'uris.memo-hidden-text',
+      });
+    },
+  );
+
+  test('Tests that the parser keeps a memo with an emoji joined by a zero-width joiner.', async () => {
+    const memo = 'family \u{1F468}\u200D\u{1F469}\u200D\u{1F467}';
+    const r = await parseZcashURI(
+      `zcash:${UA_ADDR}?amount=1&memo=${Base64.encodeURI(memo)}`,
+      mainnetServer,
+    );
+    expect(r).toMatchObject({
+      kind: 'paymentTarget',
+      target: { memoString: memo },
+    });
+  });
+});

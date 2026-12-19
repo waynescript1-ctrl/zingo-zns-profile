@@ -26,12 +26,13 @@ On mainnet, this fork asks Zcash.me for the profile with the same username and p
 | Zcash.me did not answer in 5 s | A muted caption |
 | No Zcash.me profile with that name | Nothing |
 
-The payment always goes to the address the ZNS recheck returned. The notes inform, and the send button keeps its state.
+The payment always goes to the address the ZNS recheck returned. The Zcash.me notes inform, and the send button keeps its state.
 
 Protections around the check:
 
 - **Lookalike letters.** A name typed with a letter from another alphabet, such as a Cyrillic `а` in `аlice.zec`, shows a "Letters from another alphabet" row under the recipient field and reaches no registry.
-- **Name → address pin.** After each completed payment to a name, Zingo keeps a fingerprint of the address paid (the first 32 hex digits of its SHA-256). If ZNS later gives another address for that name, the review shows "alice.zcash pointed to a different address when you last paid it", with "Forget this name's saved address" under it.
+- **Latin look-alikes of known names.** A name that reads like a name in the address book or a name the wallet paid before, such as `rnaria` with `maria` saved, `a1ice` after a payment to `alice`, or `paypa1`, shows "Looks like maria" under the field and reaches no registry. The check folds `rn`, `vv`, `0`, `1` and `i` into `m`, `w`, `o`, `l` and `l` and runs on the phone.
+- **Name → address pin.** After each completed payment to a name, Zingo keeps a fingerprint of the address paid (the first 32 hex digits of its SHA-256). If ZNS later gives another address for that name, the review shows "alice.zcash pointed to a different address when you last paid it", with "Forget this name's saved address" under it. The send button is disabled until the user ticks "I checked the new address with the recipient".
 - **Check my name** on Receive: the owner of a name sees where ZNS and Zcash.me send payments for it, and whether that is this wallet.
 - **Address book:** each contact with a ZNS name shows the last known Zcash.me outcome. Opening the book sends no request. Check now asks again.
 - **Switch:** Settings → Privacy & Security → Check names on Zcash.me (on by default, mainnet).
@@ -70,7 +71,7 @@ The wallet, the transaction and the review screen are upstream Zingo. This fork 
 | `zcash.me` | The bare username in lower case (`alice` for `alice.zcash`), and the IP address of the phone. With Private lookups (Nym) on, the IP address of a Nym exit node | Mainnet only: 400 ms after the recipient field settles on a ZNS name, at the review (served from the same cached request), when the owner presses Check in Check my name, and when the user presses Check now in the address book. Never with the switch off |
 | lightwalletd and the Nym mixnet, through zingolib | Upstream Zingo traffic: wallet sync, and every payment over the mixnet | Unchanged by this fork |
 
-**What remains on the phone:** the payment address, the amount and the memo are never sent to zcash.me. The amount and the memo are never sent to the ZNS indexer, and a paid address reaches it only with Show names in history on. A name with a non-ASCII letter, or outside `^[A-Za-z0-9_-]{1,62}$`, reaches no server. A bare word that starts like an address (`t1`, `u1`, `zs`…) is never looked up as a name. The address pins (`zns:pins:<wallet id>`, fingerprints only) and the Zcash.me outcome kept per sent payment (`zcashme:sent:<wallet id>`, newest 200, no address) live in the app's key-value store and are deleted with the wallet.
+**What remains on the phone:** the payment address, the amount and the memo are never sent to zcash.me. The amount and the memo are never sent to the ZNS indexer, and a paid address reaches it only with Show names in history on. A name with a non-ASCII letter, or outside `^[A-Za-z0-9_-]{1,62}$`, reaches no server, and neither does a Latin name that reads like a saved or paid name. A bare word that starts like an address (`t1`, `u1`, `zs`…) is never looked up as a name. The address pins (`zns:pins:<wallet id>`, fingerprints only) and the Zcash.me outcome kept per sent payment (`zcashme:sent:<wallet id>`, newest 200, no address) live in the app's key-value store and are deleted with the wallet.
 
 **Who can see what:** by default both lookups go over clearnet HTTPS, outside the mixnet, as upstream Zingo already does for ZNS. The operator of the ZNS indexer and the operator of zcash.me can see the IP address together with the name looked up. With Private lookups (Nym) on, both requests go through the Nym proxy that zingolib already runs in the app for Mixnet Mode, and the servers see the name with a Nym exit address. The entry gateway sees the phone's address and no destination. The full table is in [docs/nym/README.md](docs/nym/README.md#who-sees-what). They do not see the amount, the memo or whether a payment was sent. The payment itself is a Zcash transaction sent by zingolib over the Nym mixnet, as in upstream Zingo.
 
@@ -141,7 +142,7 @@ npx eslint .                  # ESLint
 
 | Check | Result on this branch (clean `yarn` install) |
 | --- | --- |
-| `npx jest` | 384 suites, 3020 tests, all pass |
+| `npx jest` | 386 suites, 3050 tests, all pass |
 | `npx tsc --noEmit` | no errors |
 | `npx eslint .` | 0 errors, 14 warnings in files this fork does not change |
 
@@ -150,7 +151,7 @@ A checkout that symlinks `node_modules` from another folder fails 9 snapshot sui
 Only the tests for this entry:
 
 ```sh
-npx jest zcashMe ZcashMe znsPin znsName nameSelfCheck CheckName contactZcashMe Send.nameInput Send.znsCheck
+npx jest zcashMe ZcashMe znsPin znsName confusable nameSelfCheck CheckName contactZcashMe Send.nameInput Send.znsCheck
 npx jest lookupTransport lookupRoute znsRpc privateLookups Settings.privateLookups   # Private lookups (Nym)
 npx jest reverseZns History.znsName                                                  # Names in History
 ```
@@ -175,7 +176,8 @@ What each test file covers is listed in [ZCASHME_PROFILE_CHECK.md → Tests](ZCA
 | Send / Zcash.me note → Verified, Unverified, OtherAddress, Unchecked | The four review notes |
 | Send / Zcash.me note → VerifiedViaNym, MixnetUnreachable | The "via Nym" tag over a verified note, and the mixnet failure caption |
 | Send / Recipient field → NameViaNym, MixnetUnreachable | A found name with "via Nym" in its row, and the "Couldn't reach the mixnet" row |
-| Send / ZNS pin note → Changed | The pin warning with "Forget this name's saved address" |
+| Send / ZNS pin note → Changed, Acknowledged | The pin warning with "Forget this name's saved address" and the tick box, clear and ticked |
+| Send / Recipient field → LooksLikeKnownName | The "Looks like maria" row for `rnaria` |
 | Send / Recipient field → Lookalike | The "Letters from another alphabet" row |
 | AddressBook / Zcash.me line → Contacts | Four contacts: verified, another address at send time, unverified at send time, no check yet |
 | Receive / Check my name → Empty | Type a name and press Check. One line per registry |
@@ -187,7 +189,7 @@ The Storybook toolbar has a Locale switch. `kk` renders the stories in Kazakh.
 1. **Profile on the review.** On Send, type a ZNS name whose username also has a Zcash.me profile. Pick the resolved name, enter an amount and open the review. Expected: one Zcash.me note under the details (verified, unverified or another address), with the profile's links as text. Zingo opens the review for a valid send only, and the wallet needs some spendable ZEC. Cancel on the review sends nothing.
 2. **Settings switch.** Settings → Privacy & Security → Check names on Zcash.me off. Expected: no Zcash.me note on the review, only the ZNS line in Check my name, no Check now in the address book.
 3. **Lookalike letters.** Paste `аlice.zec` where the first letter is Cyrillic `а` (U+0430). Expected: the "Letters from another alphabet" row under the field and no lookup. This also works on testnet.
-4. **Pin change.** Pay a name once, then have the name's owner point it to another address in ZNS, and start a new payment to the same name. Expected: the warning "… pointed to a different address when you last paid it" with "Forget this name's saved address". A tap on it hides the banner and shows a snackbar. This step needs a name whose address changes. The Storybook story and `__tests__/Confirm.znsPin.unit.tsx` show the same state without one.
+4. **Pin change.** Pay a name once, then have the name's owner point it to another address in ZNS, and start a new payment to the same name. Expected: the warning "… pointed to a different address when you last paid it" with "Forget this name's saved address" and a tick box. The send button is disabled until the box is ticked. A tap on it hides the banner and shows a snackbar. This step needs a name whose address changes. The Storybook story and `__tests__/Confirm.znsPin.unit.tsx` show the same state without one.
 5. **Private lookups (Nym).** Settings → Privacy & Security → Private lookups (Nym) on, save, then type a ZNS name on Send. Expected: the name row shows "via Nym" after up to 30 s, and the review's Zcash.me note carries the "via Nym" tag. With the network off, expected: "Couldn't reach the mixnet. Tap to retry, or turn off private lookups in Settings." This step was not run for this entry (see section 7).
 6. **Check my name.** Receive → Check my name under the address card, type a name. Expected: one line for ZNS and one for Zcash.me, accent with a check mark when the name points to this wallet, danger with a cross when it points elsewhere. No funds needed.
 
@@ -199,6 +201,7 @@ The Storybook toolbar has a Locale switch. `kk` renders the stories in Kazakh.
 - The fork reads Zcash.me profiles and does not register or edit names in ZNS or on Zcash.me.
 - Profile links are shown as text and cannot be tapped, and the profile picture is not shown. Both are deliberate (no second request to a third host).
 - A Zcash.me username and a ZNS name are matched by exact text after normalization. Zingo never guesses that two spellings belong to one person.
+- The Latin look-alike check knows only the names on this phone. A first payment to `a1ice` with no `alice` saved or paid passes, as does `alice2`. A user who means `rnaria` while `maria` is saved pays it by address.
 
 **Known issues**
 

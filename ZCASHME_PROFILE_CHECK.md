@@ -16,9 +16,10 @@ A ZNS name maps to an address, and a person is known by a profile. Zingo resolve
 | The profile holds the payment address, unverified | Info note: the profile lists this address, and Zcash.me has no verification for it yet | <img src="docs/zcashme-check/unverified.png" width="300" alt="Info note: the profile lists this address without verification"> |
 | The profile holds another address | Warning: Zcash.me and ZNS are two registries and the name may belong to two people. The payment goes to the ZNS address | <img src="docs/zcashme-check/other-address.png" width="300" alt="Warning: the Zcash.me profile holds another address"> |
 | Zcash.me did not answer in 5 s | Muted caption under the details | <img src="docs/zcashme-check/unchecked.png" width="300" alt="Muted caption: Zcash.me did not answer"> |
-| The name pointed to a different address when the user last paid it | Warning banner, with Forget this name's saved address under it | <img src="docs/zcashme-check/zns-pin-changed.png" width="300" alt="Warning banner: alice.zcash pointed to a different address when you last paid it, with the Forget action under it"> |
+| The name pointed to a different address when the user last paid it | Warning banner, with Forget this name's saved address and the box "I checked the new address with the recipient" under it. The send button waits for the tick | <img src="docs/zcashme-check/zns-pin-changed.png" width="300" alt="Warning banner: alice.zcash pointed to a different address when you last paid it, with the Forget action under it"> |
 | The user opens the address book | Under each contact with a ZNS name, the last known Zcash.me outcome: this session's lookup, else the record of the last payment, else "no check yet". Check now asks Zcash.me again. Opening the book sends no request | <img src="docs/zcashme-check/contacts.png" width="300" alt="Four contacts with Zcash.me lines: verified, another address at send time, unverified at send time, no check yet, each with Check now"> |
 | The user types a name with a letter from another alphabet, such as a Cyrillic `а` in `аlice.zec` | A "Letters from another alphabet" row under the field. The name reaches no registry | <img src="docs/zcashme-check/name-lookalike.png" width="300" alt="Recipient field with alice.zec typed with a Cyrillic a, and the Letters from another alphabet row"> |
+| The user types a Latin name that reads like a saved or paid one, such as `rnaria` with `maria` saved or `a1ice` after a payment to `alice` | A "Looks like maria" row under the field that names both names. The name reaches no registry | Storybook story *Send/Recipient field → LooksLikeKnownName* |
 | The memo starts with `AQ1\|` and the fund ledger reads it as foreign | Muted caption under the details. The send button keeps its state | <img src="docs/zcashme-check/aq1-malformed.png" width="300" alt="Muted caption: the memo breaks the AQ1 fund format"> |
 | A donation or a vote was sent | The donor code with a copy action on the sending screen | <img src="docs/zcashme-check/donor-code.png" width="200" alt="In the mempool, donor code 7KQ2M9XD with a copy action"> |
 | The Fund memos filter is on and the user types the donor code from a receipt | A donor code field over the list keeps the donations and votes with that code. A wrong check symbol adds one line, Check symbol does not match | <img src="docs/zcashme-check/donor-search-mismatch.png" width="300" alt="Donor code field with 7KQ2-M9XD-Z and the line Check symbol does not match"> |
@@ -40,14 +41,14 @@ npx jest zcashMe ZcashMe znsPin znsName aq1Memo donorCodeSearch campaignTotals C
 | Story | States | Image |
 | --- | --- | --- |
 | *Send/Zcash.me note* | Verified, Unverified, OtherAddress, Unchecked | <img src="docs/zcashme-check/all-four.png" width="260" alt="The four notes, top to bottom: verified, unverified, another address, no answer"> |
-| *Send/ZNS pin note* | Changed | [zns-pin-changed.png](docs/zcashme-check/zns-pin-changed.png) |
+| *Send/ZNS pin note* | Changed, Acknowledged | [zns-pin-changed.png](docs/zcashme-check/zns-pin-changed.png) |
 | *Send/AQ1 memo hint* | Malformed, ReplyTo | [aq1-malformed.png](docs/zcashme-check/aq1-malformed.png), <img src="docs/zcashme-check/aq1-reply-to.png" width="300" alt="Muted caption: the reply-to address breaks this AQ1 memo"> |
 | *LoadedApp/ComputingTx* | DonationInMempool | [donor-code.png](docs/zcashme-check/donor-code.png) |
 | *LoadedApp/ValueTransferDetail* | ReceivedDonation, SentAnchor | <img src="docs/zcashme-check/detail-donation.png" width="200" alt="Donation tag with baspana-almaty and the donor code"> <img src="docs/zcashme-check/detail-anchor.png" width="200" alt="Anchor tag with baspana-almaty and P3"> |
 | *AddressBook/Zcash.me line* | Contacts | [contacts.png](docs/zcashme-check/contacts.png) |
 | *History/Donor code search* | Empty, Receipt, Mismatch | [donor-search-mismatch.png](docs/zcashme-check/donor-search-mismatch.png) |
 | *History/Campaign totals* | Totals, Chosen | [campaign-totals.png](docs/zcashme-check/campaign-totals.png) |
-| *Send/Recipient field* | Lookalike | [name-lookalike.png](docs/zcashme-check/name-lookalike.png) |
+| *Send/Recipient field* | Lookalike, LooksLikeKnownName | [name-lookalike.png](docs/zcashme-check/name-lookalike.png) |
 | *Receive/Check my name* | Empty (type a name and press Check) | [check-name-here.png](docs/zcashme-check/check-name-here.png), <img src="docs/zcashme-check/check-name-elsewhere.png" width="300" alt="ZNS line with a check mark, Zcash.me line in danger with a cross"> |
 
 `all-four.png` is the *Send/Zcash.me note* story at 390 px width. The other images were captured with `yarn build-storybook`, then Playwright's Chromium at 390 px width and three times the pixel density. The Check my name captures typed `alice` into the story and pressed Check, with the ZNS indexer and Zcash.me answers served by the capture script.
@@ -83,7 +84,7 @@ The response fields were checked against the live API on 2026-12-18 (`/api/looku
 
 `zcashMeUsername` trims the text, drops a trailing `.zcash` or `.zec` (the suffixes the ZNS resolver accepts), checks the rest against `^[A-Za-z0-9_-]{1,62}$` and only then lower-cases it. `ALICE.zcash` and ` alice ` become `alice`. A Cyrillic `а`, a Kelvin sign `K` or a dotted capital `İ` fails the ASCII rule before lower-casing can turn it into a Latin letter, and the name remains on the device. A name like `a/b`, `../x` or `\u212Aelvin` never leaves the device. A Zcash.me username and a ZNS name match by exact text after normalization.
 
-The recipient field reads a name through `parseTypedName` in `app/uris/znsName.ts`. It drops spaces, NBSP and zero-width characters at both ends, reads `．`, `。` and `｡` as a dot, drops one closing dot and matches the suffix in any case: `\u200BPepe.ZEC.` looks up `pepe.zec`. The a–z rule runs before lower-casing, which keeps a Kelvin sign out of `kelvin.zec`. A name with the suffix, or a Latin name, that holds a Cyrillic, full-width or other non-ASCII letter shows a "Letters from another alphabet" row and reaches no registry. A bare word that starts like an address (`t1`, `t3`, `tm`, `tex`, `u1`, `utest`, `uregtest`, `zs`, `ztestsapling`, `zregtestsapling`) is never looked up as a name, whatever its length, so an address typed one character at a time never reaches the indexer as `<prefix>.zec`. With the suffix such a word is a name: `tmax.zec` looks up `tmax.zec`. A `zcash:` URI is never a name.
+The recipient field reads a name through `parseTypedName` in `app/uris/znsName.ts`. It drops spaces, NBSP and zero-width characters at both ends, reads `．`, `。` and `｡` as a dot, drops one closing dot and matches the suffix in any case: `\u200BPepe.ZEC.` looks up `pepe.zec`. The a–z rule runs before lower-casing, which keeps a Kelvin sign out of `kelvin.zec`. A name with the suffix, or a Latin name, that holds a Cyrillic, full-width or other non-ASCII letter shows a "Letters from another alphabet" row and reaches no registry. A Latin name that reads like a name the user knows shows a "Looks like" row and reaches no registry. `app/uris/confusable.ts` folds `rn` to `m`, `vv` to `w`, `0` to `o`, and `1` and `i` to `l`, and compares the result with the Zcash labels of the address book that pass the ZNS rule, the ZNS names saved with them and the names of the pins. A name equal to a known one is looked up as before. A bare word that starts like an address (`t1`, `t3`, `tm`, `tex`, `u1`, `utest`, `uregtest`, `zs`, `ztestsapling`, `zregtestsapling`) is never looked up as a name, whatever its length, so an address typed one character at a time never reaches the indexer as `<prefix>.zec`. With the suffix such a word is a name: `tmax.zec` looks up `tmax.zec`. A `zcash:` URI is never a name.
 
 ### Response hardening
 
@@ -95,7 +96,7 @@ Profile links are shown as text and are not tappable. Only `https://` links are 
 
 Zingo pins the address of a ZNS name on first use. After each completed payment to a name, the wallet keeps the first 32 hex digits of the SHA-256 of the address paid under the bare name. The Zcash.me outcome changes the review note and leaves the pin alone. The user saw every warning and chose to pay. The pins live in the app's key-value store under `zns:pins:<wallet id>`, hold fingerprints only, and leave with the wallet.
 
-Before the next review of a payment to the same name, Send reads the pins together with the Zcash.me lookup. When ZNS now gives another address, the review shows a warning banner in the style of the Zcash.me notes: the name pointed to a different address when the user last paid it. When the saved contact also moved, the existing contact warning takes its place. The send button keeps its state, and the completed payment moves the pin to the new address. Under the banner, Forget this name's saved address drops the pin, hides the banner and confirms it in a snackbar. It covers names that have no contact. A store that fails to read gives an unpinned check, and a pin that fails to write leaves the payment as it is.
+Before the next review of a payment to the same name, Send reads the pins together with the Zcash.me lookup. When ZNS now gives another address, the review shows a warning banner in the style of the Zcash.me notes: the name pointed to a different address when the user last paid it. When the saved contact also moved, the existing contact warning takes its place. Under the banner sits a tick box, "I checked the new address with the recipient", in the style of the memo check on the swap review. The send button is disabled until the user ticks it, and the completed payment moves the pin to the new address. Under the banner, Forget this name's saved address drops the pin, hides the banner and confirms it in a snackbar. It covers names that have no contact. A store that fails to read gives an unpinned check, and a pin that fails to write leaves the payment as it is.
 
 An open contact row in the address book offers Forget when the contact's ZNS name holds a pin. The action drops the pin and confirms it in a snackbar. The picker mode hides it.
 
@@ -176,7 +177,7 @@ After a send whose memo is a donation or a vote, the sending screen shows the do
 ## Tests
 
 ```
-npx jest                       # 384 suites, 3020 tests, all pass
+npx jest                       # 386 suites, 3050 tests, all pass
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -199,7 +200,9 @@ Address pins
 
 - `__tests__/znsPin.unit.test.ts` and `__tests__/znsPinStore.unit.test.ts`: the fingerprint, the first payment, the same and the changed address, the per-wallet store, two writes at once and damaged stored values.
 - `__tests__/Send.znsCheck.unit.tsx` (pins): the review gets the pin outcome, a sent payment pins the address paid whatever Zcash.me said or with the check off, a store failure on read or write leaves the payment as it is.
-- `__tests__/Confirm.znsPin.unit.tsx`, `__tests__/AddressBook.pin.unit.tsx`: the warning banner and both Forget actions.
+- `__tests__/Confirm.znsPin.unit.tsx`, `__tests__/AddressBook.pin.unit.tsx`: the warning banner, both Forget actions, and the send button that waits for the tick.
+- `__tests__/SendConfirm.znsPin.flow.unit.tsx`: Send opens the review with a changed pin and keeps running under it. Without the tick nothing is sent. With it the payment leaves and the name is pinned to the new address.
+- `__tests__/Confirm.notesA11y.unit.tsx`: a screen reader reads the tick box as a checkbox with its words and its state.
 
 Address book
 
@@ -210,7 +213,8 @@ Address book
 Recipient name input
 
 - `__tests__/znsName.typed.unit.test.ts`: a table of typed and pasted names: case, edge spaces and zero-width characters, wide dots, a closing dot, address prefixes of any length, look-alike letters, URIs and very long input.
-- `__tests__/Send.nameInput.unit.tsx`: Send looks up the cleaned name, shows the other-alphabet row without a request, asks no registry for a `zcash:` URI that carries a name, and sends no part of a unified, transparent, Sapling or TEX address typed one character at a time to ZNS or Zcash.me.
+- `__tests__/Send.nameInput.unit.tsx`: Send looks up the cleaned name, shows the other-alphabet row without a request, asks no registry for a `zcash:` URI that carries a name, and sends no part of a unified, transparent, Sapling or TEX address typed one character at a time to ZNS or Zcash.me. A name that reads like a saved name or a pin shows the "Looks like" row with no request, and a known name or a name with no known twin is looked up.
+- `__tests__/confusable.unit.test.ts`: the folded groups, Latin look-alikes of known names, names that pass, the known names taken from the address book and the pins, and no network request.
 
 Check my name
 

@@ -1,6 +1,6 @@
 # Threat model of the fork's additions
 
-This file covers what the fork added to Zingo Mobile: the Zcash.me profile check on the review, the ZNS address pins and their warning, the look-alike rule in the recipient field, Check my name, the Zcash.me lines in the address book, private lookups over Nym, the ZNS names in History, and the AQ1 memo tags. The wallet, the transaction and lightwalletd traffic are upstream Zingo and sit outside this file.
+This file covers what the fork added to Zingo Mobile: the Zcash.me profile check on the review, the ZNS address pins and their warning, the look-alike rules in the recipient field, Check my name, the Zcash.me lines in the address book, private lookups over Nym, the ZNS names in History, and the AQ1 memo tags. The wallet, the transaction and lightwalletd traffic are upstream Zingo and sit outside this file.
 
 Each row below is one privacy or security statement from [README.md section 3](../README.md#3-zcash-integration), [ZCASHME_PROFILE_CHECK.md](../ZCASHME_PROFILE_CHECK.md) or [docs/nym/README.md](nym/README.md). The observer column names who the statement protects against. The last column names the Jest test that checks it, as `file › test name`. Tests marked "new" were added with this file.
 
@@ -66,6 +66,12 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 32 | A send record keeps the outcome and the username, with no address, for the newest 200 payments. | Device storage | `__tests__/zcashMeSent.unit.test.ts` › Tests that a payment keeps the outcome and the username of its Zcash.me check, and › Tests that the store keeps the newest 200 records |
 | 33 | Check my name compares each registry's address with every address of this wallet. | Name squatter | `__tests__/nameSelfCheck.unit.test.ts` › Tests that ZNS reads as elsewhere when the name points to an address of another wallet |
 | 34 | Check my name sends nothing for a name outside the safe rule. | ZNS indexer, Zcash.me server | `__tests__/nameSelfCheck.unit.test.ts` › Tests that a name outside the safe rule asks no registry and reads as invalid |
+| 60 | A Latin name that reads like a name in the address book or a paid ZNS name (`a1ice`, `paypa1`, `rnaria`, `b0b`) shows "Looks like" with the known name and reaches no registry. The check folds `rn` to `m`, `vv` to `w`, `0` to `o`, and `1` and `i` to `l`. | Name squatter | `__tests__/Send.nameInput.unit.tsx` › Tests that %j shows the look-alike row for %j and asks no registry when it reads like a known name (new). `__tests__/confusable.unit.test.ts` › Tests that %j reads like %j when the user knows the second name (new) |
+| 61 | A name the user knows, and a name with no known twin, are looked up as before. | Name squatter | `__tests__/Send.nameInput.unit.tsx` › Tests that %j is looked up when no known name reads like it. A saved name and a name with no known twin pass. (new). `__tests__/confusable.unit.test.ts` › Tests that %j reads as distinct when the known names are %j. A name the user knows and a name with no known twin pass. (new) |
+| 62 | The look-alike check runs on the device and sends nothing. | Network observer | `__tests__/confusable.unit.test.ts` › Tests that the check makes no network request when it compares names (new) |
+| 63 | A payment to a name that ZNS now points to another address waits until the user ticks "I checked the new address with the recipient". | Name squatter | `__tests__/Confirm.znsPin.unit.tsx` › Tests that the send button is disabled when the pin warning shows and the user has not ticked the acknowledgement (new), and › Tests that the payment leaves when the user ticks the acknowledgement and presses send. A second tick clears it and disables the button again. (new). `__tests__/SendConfirm.znsPin.flow.unit.tsx` › Tests that nothing is sent and the pin keeps the old address when the user presses send without the acknowledgement (new) |
+| 64 | After the tick the payment leaves and the name is pinned to the new address. | Name squatter | `__tests__/SendConfirm.znsPin.flow.unit.tsx` › Tests that the payment leaves and the name is pinned to the new address when the user acknowledges the changed pin on the review (new) |
+| 65 | A screen reader reads the tick box as a checkbox with its words and its state. | Name squatter | `__tests__/Confirm.notesA11y.unit.tsx` › Tests that a screen reader reads the pin acknowledgement as a checkbox with its words and state when the pin warning shows (new) |
 
 ### Private lookups over Nym
 
@@ -107,7 +113,7 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 58 | The "via Nym" mark on a History name means both of its lookups came over the mixnet. | Network observer | `__tests__/History.znsNames.unit.tsx` › Tests that the row and the detail carry via Nym when both lookups came over the mixnet. `__tests__/reverseZns.unit.test.ts` › Tests that a name shows when its forward lookup returns the paid address. The SDK asks for at most five names. |
 | 59 | History names live in memory, and a change of either switch forgets them. | Device storage | Not covered by tests. The cache is a module-level `Map` in `app/uris/reverseZns.ts`, and `LoadedApp` calls `clearHistoryNames` in both setters |
 
-59 statements, 53 of them checked by a Jest test. Rows 13, 44, 45, 46, 50 and 59 are not covered by tests.
+65 statements, 59 of them checked by a Jest test. Rows 13, 44, 45, 46, 50 and 59 are not covered by tests. Rows 60 to 65 sit at the end of the table of look-alike and changed names to keep the older row numbers.
 
 ## What is not protected
 
@@ -116,8 +122,10 @@ Each row below is one privacy or security statement from [README.md section 3](.
 - The Nym entry gateway sees the phone's IP address. The Nym exit sees the host, the port, and the timing and size of each TLS stream.
 - The native Nym path (`mixnetHttpRequest` through the zingolib proxy shim) has never run on an Android emulator or a device. Rows 44 to 46 rest on the Mac runs and the desktop JVM run.
 - iOS has no Nym transport. A user on iOS has clearnet lookups or no lookups.
-- The pin warning and the Zcash.me warning inform. The send button keeps its state, and a user can pay a repointed name after reading the warning. The first payment to a name has no pin to compare with.
-- A name squatter who registers a Latin-only name close to a trusted one (`a1ice`, `alice2`) passes the look-alike rule. The rule catches letters outside a to z only.
+- The Zcash.me warning informs, and the send button keeps its state. The pin warning holds the payment until the user ticks the box, and a user who ticks it pays the repointed name. "Forget this name's saved address" removes the pin and the box with it. The first payment to a name has no pin to compare with.
+- The address book warning ("… points to a new address") keeps its own button, "Send to the new address", with no tick box.
+- The Latin look-alike check compares a typed name with the names on this phone only. A first payment to `a1ice`, with no `alice` in the address book or the pins, passes. A name with an extra character (`alice2`, `alicee`) or a swap outside the folded groups (`5` for `s`) passes too.
+- A user who means a name that reads like a known one, such as `rnaria` with `maria` saved, pays it by address. The field looks the name up only after the known entry is renamed or removed.
 - The ZNS indexer decides the address of a name. A compromised indexer can answer with its own address, and Zcash.me then shows another address or nothing. Zingo pays the ZNS answer.
 - Zcash.me decides the verified flag. Zingo shows what the server says.
 - A timing observer on the phone's network can link a burst of mixnet traffic to typing on Send.

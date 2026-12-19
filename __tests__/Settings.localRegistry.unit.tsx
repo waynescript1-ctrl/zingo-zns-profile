@@ -181,3 +181,41 @@ test('Tests that the screen shows no registry line when local matching is off.',
   await renderSettings();
   expect(screen.queryByTestId('settings.local-registry-status')).toBeNull();
 });
+
+test('Tests that the screen says how long ago the registry in memory was downloaded when the download is done. A fresh download reads less than a minute.', async () => {
+  serveRegistry(true);
+  setLookupTransports();
+  setLocalRegistry(true);
+  clearRegistry();
+  const start = Date.now();
+  await loadRegistry('mainnet', 'clearnet');
+  await renderSettings(mockServer, false, true);
+  expect(
+    screen.getByTestId('settings.local-registry-status.age').props.children,
+  ).toBe('settings.local-registry-age-now');
+  screen.unmount();
+  const later = jest.spyOn(Date, 'now').mockReturnValue(start + 3 * 60_000);
+  await renderSettings(mockServer, false, true);
+  expect(
+    screen.getByTestId('settings.local-registry-status.age').props.children,
+  ).toBe('settings.local-registry-age');
+  later.mockRestore();
+});
+
+test('Tests that the screen shows no download time when the registry was cleared. Nothing is asked.', async () => {
+  serveRegistry(true);
+  setLookupTransports();
+  setLocalRegistry(true);
+  clearRegistry();
+  await loadRegistry('mainnet', 'clearnet');
+  clearRegistry();
+  (global.fetch as jest.Mock).mockClear();
+  await renderSettings(mockServer, false, true);
+  expect(screen.queryByTestId('settings.local-registry-status.age')).toBeNull();
+  expect(global.fetch).not.toHaveBeenCalled();
+});
+
+test('Tests that the screen shows no download time when local matching is off.', async () => {
+  await renderSettings();
+  expect(screen.queryByTestId('settings.local-registry-status.age')).toBeNull();
+});

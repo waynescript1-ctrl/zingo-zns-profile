@@ -404,6 +404,8 @@
     "local-registry-too-large": "El registro tiene más de {max} nombres. Zingo no muestra nombres. Desactiva esta opción para buscar los nombres uno a uno.",
     "local-registry-failed": "El registro no se descargó. Zingo no muestra nombres hasta que se descargue. Desactiva esta opción para buscar los nombres uno a uno.",
     "local-registry-none": "El registro se descarga en la primera búsqueda de un nombre.",
+    "local-registry-age-now": "Descargado hace menos de un minuto.",
+    "local-registry-age": "Descargado hace {n} min.",
     "checked-only-title": "Solo destinatarios comprobados",
     "checked-only-hint": "La revisión se abre solo para un contacto guardado, un nombre que el servicio de nombres respondió en esta sesión o una solicitud de pago cuyo nombre coincidió con la dirección. Cualquier otra dirección espera hasta que la guarde como contacto. Se guarda solo para esta cartera y se borra con ella. Desactivado por defecto.",
     "requests-title": "Solicitudes en esta sesión",

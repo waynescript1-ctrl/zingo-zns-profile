@@ -5,6 +5,7 @@ jest.mock('@app/RPCModule', () =>
 import { AddressBookFileClass, ChainNameEnum } from '@app/AppState';
 import AddressBookFileImpl from '@app/services/AddressBookFileImpl';
 import { recheckZnsContact } from '@app/uris/recheckZnsContact';
+import { setPrivateLookups } from '@app/uris/lookupRoute';
 
 const MAIN = ChainNameEnum.mainChainName;
 
@@ -104,6 +105,51 @@ describe('recheckZnsContact', () => {
       alias: 'pepe.zec',
     });
     jest.useRealTimers();
+  });
+});
+
+describe('recheckZnsContact with private lookups on', () => {
+  beforeEach(() => setPrivateLookups(true));
+  afterEach(() => {
+    setPrivateLookups(false);
+    jest.useRealTimers();
+  });
+
+  test('Tests that the check waits for a mixnet answer that takes longer than the clearnet 8 s. A Nym lookup may take up to 30 s.', async () => {
+    jest.useFakeTimers();
+    const check = recheckZnsContact(
+      'u1old',
+      '',
+      [pepe],
+      MAIN,
+      () =>
+        new Promise(done =>
+          setTimeout(() => done({ ok: true, address: 'u1new' }), 20000),
+        ),
+    );
+    jest.advanceTimersByTime(20000);
+    await expect(check).resolves.toEqual({
+      kind: 'changed',
+      alias: 'pepe.zec',
+      previous: 'u1old',
+      address: 'u1new',
+    });
+  });
+
+  test('Tests that the saved address is paid unchecked when the mixnet does not answer past its own deadline', async () => {
+    jest.useFakeTimers();
+    const check = recheckZnsContact(
+      'u1old',
+      '',
+      [pepe],
+      MAIN,
+      () => new Promise(() => {}),
+    );
+    jest.advanceTimersByTime(33000);
+    await expect(check).resolves.toEqual({
+      kind: 'unchecked',
+      alias: 'pepe.zec',
+    });
   });
 });
 

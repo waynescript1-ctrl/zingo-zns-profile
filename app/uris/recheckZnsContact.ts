@@ -5,8 +5,13 @@ import {
 } from '@app/AppState';
 import { resolveZnsName, ZnsResolution } from './resolveZnsName';
 import { isSameZnsAlias } from './znsName';
+import { currentLookupRoute } from './lookupRoute';
+import { NYM_TIMEOUT_MS } from './lookupTransport';
 
+/** The wait for a clearnet answer before the payment goes unchecked. */
 const RECHECK_TIMEOUT_MS = 8000;
+/** The wait for a mixnet answer, the route deadline and 3 s. */
+const NYM_RECHECK_TIMEOUT_MS = NYM_TIMEOUT_MS + 3000;
 
 /** What the lookup right before a payment found for its recipient. */
 export type ZnsCheck =
@@ -41,7 +46,7 @@ export const znsContactFor = (
   );
 
 /**
- * Resolves again, past the cache and within 8 s, the name of the contact a
+ * Resolves again, past the cache and within 8 s (33 s over the mixnet), the name of the contact a
  * payment to `to` reaches, and compares it with the address the contact holds.
  */
 export const recheckZnsContact = async (
@@ -59,7 +64,12 @@ export const recheckZnsContact = async (
   const alias = contact.znsAlias;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<'late'>(done => {
-    timer = setTimeout(() => done('late'), RECHECK_TIMEOUT_MS);
+    timer = setTimeout(
+      () => done('late'),
+      currentLookupRoute() === 'nym'
+        ? NYM_RECHECK_TIMEOUT_MS
+        : RECHECK_TIMEOUT_MS,
+    );
   });
   const answer = await Promise.race([resolve(alias), late]);
   clearTimeout(timer);

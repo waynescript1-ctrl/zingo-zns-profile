@@ -3,6 +3,7 @@ import {
   historyNameMatches,
   historyNameQuery,
 } from '@app/uris/historyNameSearch';
+import { historyNameMatch } from '@app/uris/znsName';
 import {
   clearHistoryNames,
   historyNamesVersion,
@@ -36,4 +37,14 @@ test('Tests that the names version changes when a name is kept and when the name
   expect(kept).not.toBe(start);
   clearHistoryNames();
   expect(historyNamesVersion()).not.toBe(kept);
+});
+
+test('Tests that historyNameMatch finds where the query sits in a name when the case differs. The query is already lowercase.', () => {
+  expect(historyNameMatch('Alice', 'lic')).toEqual({ start: 1, end: 4 });
+  expect(historyNameMatch('alice', 'alice')).toEqual({ start: 0, end: 5 });
+});
+
+test('Tests that historyNameMatch gives nothing when the query is empty or absent from the name', () => {
+  expect(historyNameMatch('alice', '')).toBeUndefined();
+  expect(historyNameMatch('alice', 'bob')).toBeUndefined();
 });

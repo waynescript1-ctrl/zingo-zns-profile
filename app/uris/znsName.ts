@@ -83,3 +83,15 @@ export const isSameZnsAlias = (a: string, b: string): boolean => {
 
 /** True when `text` reads as a ZNS alias, e.g. "alice.zcash" or "alice.zec". */
 export const isZnsAlias = (text: string): boolean => znsName(text) !== null;
+
+/** Where `query` sits in `name`, ignoring case, or undefined without a match. */
+export const historyNameMatch = (
+  name: string,
+  query: string,
+): { start: number; end: number } | undefined => {
+  if (!query) {
+    return undefined;
+  }
+  const start = name.toLowerCase().indexOf(query);
+  return start < 0 ? undefined : { start, end: start + query.length };
+};

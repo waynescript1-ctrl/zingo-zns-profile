@@ -15,6 +15,7 @@ import { transferStatus } from '@app/utils/transferStatus';
 import { poolTitleKey } from '@screens/Pools/poolTitleKey';
 import { aq1BadgeFor, aq1TagFor } from '@app/utils/aq1Memo';
 import type { Aq1Tag } from '@app/utils/aq1Memo';
+import { historyNameMatch } from '@app/uris/znsName';
 
 type Translate = (key: string) => string;
 
@@ -32,6 +33,8 @@ export type RowText = {
   titleMono: boolean;
   /** What the title names, which privacy masks: a contact or an address. */
   titleHides?: 'name' | 'address';
+  /** The part of the title the History name search matched. */
+  titleMatch?: { start: number; end: number };
   state?: RowState;
   line: string;
   /** An amount after the line, masked with the figures. */
@@ -150,8 +153,10 @@ function transferRowTextOf(args: {
   contactName?: string;
   /** The checked ZNS name of the address, which names a row without a contact. */
   zns?: { name: string; via?: 'nym' };
+  /** The query of the History name search, matched against `zns`. */
+  nameQuery?: string;
 }): RowText {
-  const { vt, when, currency, usd, t, contactName, zns } = args;
+  const { vt, when, currency, usd, t, contactName, zns, nameQuery } = args;
   const failed = vt.status === RPCValueTransfersStatusEnum.failed;
   const amount = `${formatAmount(vt.amount)} ${currency}`;
   const base = { bottom: usd, titleMono: false };
@@ -166,6 +171,10 @@ function transferRowTextOf(args: {
       const named = contactName ?? (zns ? `${zns.name}.zcash` : undefined);
       const via =
         !contactName && zns?.via === 'nym' ? `${t('send.via-nym')} · ` : '';
+      const titleMatch =
+        !contactName && zns && nameQuery
+          ? historyNameMatch(zns.name, nameQuery)
+          : undefined;
       return {
         ...base,
         title: named
@@ -175,6 +184,7 @@ function transferRowTextOf(args: {
             : t('history.sent'),
         titleMono: !named && !!vt.address,
         titleHides: named ? 'name' : vt.address ? 'address' : undefined,
+        ...(titleMatch ? { titleMatch } : {}),
         line: fund
           ? `${fund}${via}${when}`
           : `${t('history.sent')} · ${via}${when}`,

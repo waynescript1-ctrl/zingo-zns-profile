@@ -92,6 +92,12 @@ import {
 import { pinCheckFor, type ZnsPins } from '@app/uris/znsPin';
 import type { ZnsRegistration } from '@app/uris/znsRpc';
 import type { ReviewLabel } from '@app/uris/checkedSummary';
+import { checkedOnlyHolds, recipientProof } from '@app/uris/checkedRecipient';
+import {
+  onCheckedOnlyChange,
+  readCheckedOnly,
+} from '@app/services/CheckedOnlyImpl';
+import CheckedOnlyNote from './components/CheckedOnlyNote';
 import { currentLookupRoute } from '@app/uris/lookupRoute';
 import {
   isTransparentAddress,
@@ -274,6 +280,19 @@ const Send: React.FunctionComponent<SendProps> = () => {
   >(undefined);
   const [labelCheck, setLabelCheck] = useState<QrLabelCheck>({ kind: 'none' });
   const [labelAck, setLabelAck] = useState(false);
+  /** The wallet pays only recipients a contact, a name answer or a matching request label vouches for. */
+  const [checkedOnly, setCheckedOnlyState] = useState(false);
+  useEffect(() => {
+    let live = true;
+    readCheckedOnly()
+      .then(on => live && setCheckedOnlyState(on))
+      .catch(() => undefined);
+    const stop = onCheckedOnlyChange(setCheckedOnlyState);
+    return () => {
+      live = false;
+      stop();
+    };
+  }, []);
   /** The route and answer time of the last label lookup, for the review's summary. */
   const [labelAsked, setLabelAsked] = useState<Omit<ReviewLabel, 'check'>>({});
   const labelRun = useRef(0);
@@ -295,6 +314,8 @@ const Send: React.FunctionComponent<SendProps> = () => {
   const lookalike = fieldName.kind === 'lookalike';
   /** The bare names of past ZNS payments of this wallet. */
   const [paidNames, setPaidNames] = useState<string[]>([]);
+  /** The phone reports no network: names are matched against saved contacts only and nothing is looked up. */
+  const offline = netInfo.isConnected === false;
   /** A known name that the typed name reads like: the field flags it and asks no one. */
   const typedBare = bareName(nameQuery) ?? '';
   const twin = confusableWith(typedBare, knownNames(addressBook, paidNames));
@@ -785,6 +806,12 @@ const Send: React.FunctionComponent<SendProps> = () => {
       return;
     }
     setValidAddress(0);
+    // Offline nothing is sent and nothing waits to be sent: the user types
+    // again or taps the row once the phone is back online.
+    if (offline) {
+      setNameLookup({ kind: 'offline', name: nameQuery });
+      return;
+    }
     setNameLookup({ kind: 'loading', name: nameQuery });
     let cancelled = false;
     const timerId = setTimeout(async () => {
@@ -1265,7 +1292,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
   const labelHold = qrLabelNeedsTick(labelCheck) && !labelAck;
 
   const setConfirmModalShow = async () => {
-    if (labelHold) {
+    if (labelHold || checkedHold) {
       return;
     }
     const shown = buildSendState();
@@ -1450,6 +1477,17 @@ const Send: React.FunctionComponent<SendProps> = () => {
             entry.swapChain === GlobalConst.zecSwapChain,
         )
       : undefined;
+  /** Only checked recipients is on and nothing vouches for the valid address in To. */
+  const checkedHold = checkedOnlyHolds(
+    checkedOnly,
+    validAddress === 1,
+    recipientProof({
+      contact: !!recipientContact,
+      nameAddress: zns?.address ?? '',
+      labelMatched: labelCheck.kind === 'match',
+      address: addressText,
+    }),
+  );
   /** The picked ZNS name, or the name of the picked contact, whose Zcash.me profile the review will show. */
   const prefetchName =
     zcashMeCheck && server.chainName === ChainNameEnum.mainChainName
@@ -1460,7 +1498,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
         )
       : undefined;
   useEffect(() => {
-    if (!prefetchName) {
+    if (!prefetchName || offline) {
       return;
     }
     const stop = new AbortController();
@@ -1472,6 +1510,8 @@ const Send: React.FunctionComponent<SendProps> = () => {
       clearTimeout(timerId);
       stop.abort();
     };
+    // The prefetch for a name picked while offline is skipped, not kept for later.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefetchName]);
   /** Contacts whose name starts with what is typed, while it is not an address. */
   const contactMatches = (() => {
@@ -1627,6 +1667,20 @@ const Send: React.FunctionComponent<SendProps> = () => {
                   acknowledged={labelAck}
                   onAcknowledge={setLabelAck}
                 />
+                {checkedHold && (
+                  <CheckedOnlyNote
+                    onSave={() =>
+                      launchAddTagModal(addressText, undefined, undefined)
+                    }
+                    onCheck={
+                      (labelCheck.kind === 'unchecked' ||
+                        labelCheck.kind === 'unreachable') &&
+                      qrLabel
+                        ? () => checkLabel(labelCheck.alias, qrLabel.address)
+                        : undefined
+                    }
+                  />
+                )}
 
                 <AmountCard
                   value={inputZec ? amountText : amountCurrencyText}
@@ -1916,7 +1970,12 @@ const Send: React.FunctionComponent<SendProps> = () => {
                           checkingName ? 'send.zns-checking' : 'send.review',
                         ) as string
                       }
-                      disabled={!sendButtonEnabled || checkingName || labelHold}
+                      disabled={
+                        !sendButtonEnabled ||
+                        checkingName ||
+                        labelHold ||
+                        checkedHold
+                      }
                       onPress={async () => {
                         if (
                           review.current &&

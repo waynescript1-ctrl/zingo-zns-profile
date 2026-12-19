@@ -46,6 +46,9 @@ Protections around the check:
 - **Check again over Nym.** When a name came over clearnet and the phone can send lookups over the mixnet, the review offers one tap to resolve it again over Nym. The recipient never changes; another address over Nym holds the send button until the tick.
 - **Whose address this is.** A pasted address that belongs to a contact saved from a name shows "This is the address of Maria (maria.zec)". It is read from the address book and sends no request.
 - **Why?** Each warning about a name or a request label has a Why? link that opens, in place, what the attack looks like and what to do. Each warning has its own text and its own tick: a request label row says the sender wrote the label and asks you to check with the recipient that the address is theirs.
+- **Offline.** With no network a typed name shows "No connection: only your contacts are searched" and lists matching saved contacts. Nothing is looked up, and nothing waits to be sent when the network returns.
+- **Names in memos.** The transaction detail notes that a ZNS name mentioned in a memo was not checked: memos are free text. A mentioned name with hidden characters or letters from another alphabet is flagged, with each hidden character shown as its code point. Nothing is looked up.
+- **Only checked recipients** (Settings, off by default, kept per wallet). When on, Review opens only for a saved contact, a name ZNS answered in this session, or a payment request whose name matched; any other address waits, with Save as contact on the row.
 - **What was checked.** When a name or a request label was involved, the review shows one table: the name, where it came from (typed, saved contact, payment request), whether it was looked up over Nym or directly, how old the answer is, and the saved address of an earlier payment or the label check. It reads what Send already had and sends nothing.
 - **What this payment shows.** One note on the review lists, only when they apply: a transparent recipient (amount and address public on the chain), a memo Send left out because a transparent address carries none, a name looked up over clearnet (the ZNS indexer saw the name and the IP address), and a Zcash.me profile fetched over clearnet.
 - **Check my name** on Receive: the owner of a name sees where ZNS and Zcash.me send payments for it, and whether that is this wallet. When ZNS points to this wallet, a card lists the name, "ZNS → this wallet: yes", the Zcash.me answer and the block height, and Share result hands that text to the phone's share sheet. A QR code on the card holds the same text. The card and its QR code hold no address and no balance. The wallet wrote it, and a reader checks it by resolving the name.
@@ -169,7 +172,7 @@ The wallet, the transaction and the review screen are upstream Zingo. This fork 
 
 ## 4. Installation
 
-**Without building (about a minute):** the pre-release [build-weekend-2026-rc1](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc1) has `zingo-zns-profile-arm64.apk` (arm64, Android 9+, JavaScript bundled, debug-signed, Zcash mainnet), built from `ce53ba0`, SHA-256 `84866b4feb62c2a5ff465b739093c69bf4afd3a8fbf4be3895d2eb9f6299b848`. Check it with `shasum -a 256`, install with `adb install`, create a new wallet without funds, open Send and type a name such as `aaron.zec`. It ran on an Android 14 emulator on 19 Dec 2026, not on a phone. Commits after `ce53ba0` (the QR label check, Public Wi-Fi mode, the Why? notes, the request counter) need a build from source.
+**Without building (about a minute):** the pre-release [build-weekend-2026-rc2](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc2) has `zingo-zns-profile-arm64.apk` (arm64, Android 9+, JavaScript bundled, debug-signed, Zcash mainnet), built from `768063e`, SHA-256 `f9a0e803a4732ed3553d3197cd5c4d6cc6e190bebb1f5d8d47284339c05c9e00`. Check it with `shasum -a 256`, install with `adb install`, create a new wallet without funds, open Send and type a name such as `aaron.zec`. It ran on an Android 14 emulator on 19 Dec 2026, not on a phone: the name resolved via Nym, and a `zcash:` link opened from another app with `label=aaron.zec` and a different address showed the red QR label row with its own Why? text and tick. Commits after `768063e` need a build from source.
 
 Prerequisites, from [docs/android_developer_quickstart.md](docs/android_developer_quickstart.md):
 
@@ -232,7 +235,7 @@ npx eslint .                  # ESLint
 
 | Check | Result on this branch |
 | --- | --- |
-| `npx jest` | 409 suites, 3349 tests, all pass (full run on 19 Dec 2026 at `44c8798`, `--maxWorkers=1`). Later commits change the totals; the CI run of a commit (`ci.yaml` calls `jest-test.yaml`) has its own |
+| `npx jest` | 412 suites, 3428 tests, all pass (full run on 19 Dec 2026 at `768063e`, `--maxWorkers=1`). Later commits change the totals; the CI run of a commit (`ci.yaml` calls `jest-test.yaml`) has its own |
 | `npx tsc --noEmit` | No errors on the commit that last edited this table |
 | `npx eslint .` | 0 errors, 14 warnings, all in upstream files (same run) |
 
@@ -351,5 +354,5 @@ Not part of the ZNS entry, listed for completeness. Details in [ZCASHME_PROFILE_
 
 - AQ1 fund memos: History tags donations, votes, spends and anchors of the Ashyq Qor fund format, with a donor code search and campaign totals.
 - Zingo in Kazakh: Settings → Language → Қазақша.
-- Address words: Receive, an open contact row and the review show four words from the SHA-256 of the address, to read over the phone. They are 32 bits, a voice check against mistakes and casual swaps. Details in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md#address-words) and row 111 of [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+- Address words: Receive, an open contact row and the review show four words from the SHA-256 of the address, to read over the phone. They are 32 bits, a voice check against mistakes and casual swaps. Details in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md#address-words) and row 116 of [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 - Request with my name: after Check my name finds the ZNS name on the shown address, Receive offers a `zcash:` request with the name as its label, for the payer's label check. Details in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md#check-my-name).

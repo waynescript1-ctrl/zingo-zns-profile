@@ -71,6 +71,7 @@ import { createAlert } from '@app/services/createAlert';
 import { sendEmail } from '@app/services/sendEmail';
 import SaveSheet from '@ui/widgets/SaveSheet';
 import Switch from '@ui/primitives/Switch';
+import { readCheckedOnly, setCheckedOnly } from '@app/services/CheckedOnlyImpl';
 import { ChevronRight } from '@ui/primitives/Icons/Chevron';
 import { useBottomActionPad } from '@app/hooks/useBottomActionPad';
 import { useScrollEdges } from '@ui/widgets/ScrollEdges';
@@ -103,6 +104,7 @@ type SettingName =
   | 'zcashme'
   | 'private-lookups'
   | 'history-names'
+  | 'checked-only'
   | 'public-wifi'
   | 'biometrics'
   | 'blockexplorer';
@@ -205,6 +207,25 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
   );
   const [historyNames, setHistoryNames] =
     useState<boolean>(historyNamesContext);
+  /** Only checked recipients as stored for this wallet, undefined until read. */
+  const [checkedOnlyStored, setCheckedOnlyStored] = useState<boolean>();
+  const [checkedOnly, setCheckedOnlyLocal] = useState<boolean>(false);
+  useEffect(() => {
+    let live = true;
+    readCheckedOnly()
+      .catch(() => false)
+      .then(on => {
+        if (live) {
+          setCheckedOnlyStored(on);
+          setCheckedOnlyLocal(on);
+        }
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
+  const checkedOnlyChanged =
+    checkedOnlyStored !== undefined && checkedOnly !== checkedOnlyStored;
   /** Public Wi-Fi mode is on only while it holds the values it replaced and its two values are set. */
   const wifiOn =
     wifiKept !== undefined && isPublicWifi({ privateLookups, zcashMeCheck });
@@ -316,6 +337,7 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       zcashMeCheckContext === zcashMeCheck &&
       privateLookupsContext === privateLookups &&
       historyNamesContext === historyNames &&
+      !checkedOnlyChanged &&
       biometricsContext === biometrics &&
       blockExplorerContext === blockExplorer
     ) {
@@ -338,6 +360,7 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
     privateLookupsContext,
     historyNames,
     historyNamesContext,
+    checkedOnlyChanged,
     blockExplorer,
     blockExplorerContext,
     biometrics,
@@ -364,6 +387,7 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       ['zcashme', zcashMeCheckContext !== zcashMeCheck],
       ['private-lookups', privateLookupsContext !== privateLookups],
       ['history-names', historyNamesContext !== historyNames],
+      ['checked-only', checkedOnlyChanged],
       ['biometrics', biometricsContext !== biometrics],
       ['blockexplorer', blockExplorerContext !== blockExplorer],
     ] as const
@@ -452,6 +476,10 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       }
       if (historyNamesContext !== historyNames) {
         await setHistoryNamesOption(historyNames);
+      }
+      if (checkedOnlyChanged) {
+        await setCheckedOnly(checkedOnly);
+        setCheckedOnlyStored(checkedOnly);
       }
       if (wifiRead.current) {
         await writePublicWifiKept(wifiOn ? wifiKept : undefined);
@@ -927,6 +955,34 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
                   />
                 </View>
               )}
+
+              <View style={rowStyle(false)}>
+                <View style={{ flex: 1 }}>
+                  <InfoTooltip
+                    testID="settings.checked-only-info"
+                    label={translate('settings.checked-only-title') as string}
+                    text={translate('settings.checked-only-hint') as string}
+                    open={openInfoSection === 'checked-only'}
+                    onToggle={open =>
+                      setOpenInfoSection(open ? 'checked-only' : null)
+                    }
+                    alignStart
+                  >
+                    <Text variant="bodyStrong">
+                      {translate('settings.checked-only-title') as string}
+                    </Text>
+                  </InfoTooltip>
+                </View>
+                <Switch
+                  testID="settings.checked-only"
+                  value={checkedOnly}
+                  disabled={disabled || checkedOnlyStored === undefined}
+                  onValueChange={next => setCheckedOnlyLocal(next)}
+                  accessibilityLabel={
+                    translate('settings.checked-only-title') as string
+                  }
+                />
+              </View>
 
               {(server.chainName === ChainNameEnum.mainChainName ||
                 server.chainName === ChainNameEnum.testChainName) && (

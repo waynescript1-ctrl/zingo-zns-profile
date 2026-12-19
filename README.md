@@ -41,14 +41,16 @@ Proven:
   Review over Nym, the first try failed with no TAZ spent, the second confirmed as tx `7001c619…b959cde7` (emulator, testnet, build `4a9245e`).
 - The `rc3` APK on the testnet emulator shows the cashier's invoice #8 link as "Invoice #8 · 300 ₸ · dukeni-almaty · invoice code E7G2V9F5".
 - The `rc3` History labels the paid invoice "Invoice payment · dukeni-almaty" ([screen](docs/img/rc3-history-invoice-tag.png)).
+- The `rc3` APK on the emulator, mainnet Wallet 1, private lookups on: `aaron.zec` typed in Send resolved over Nym and showed "aaron.zec · Not in your contacts · u12zsp...a7s5td · via Nym" ([screen](docs/img/rc3-mainnet-aaron-lookup.png)). Review stayed disabled because the wallet holds 0.0 ZEC.
+- Match names locally (Settings, off by default) matches typed names and History addresses against the registry downloaded to memory, and no request carries the name or the address. The download goes over Nym only when private lookups are on, fails closed and is never written to storage: `__tests__/localRegistry.lookups.unit.test.ts`, `__tests__/znsRegistry.unit.test.ts`, `__tests__/localRegistry.memoryOnly.unit.tsx`. These are Jest tests with a mocked indexer.
 - Every statement in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) names the test behind it. The three rows that happen outside the JavaScript runtime say how they were checked instead.
 
 Not proven, the most important first:
 
 - No capture of a device's traffic. The rule that a private lookup never falls back to clearnet is shown by Jest tests with a mocked network (`scripts/verify-no-clearnet.sh`).
 - Nothing ran on a physical phone, and iOS was not built.
-- No local registry. Every forward lookup sends the name to the ZNS indexer, over Nym or over clearnet.
-- The name warnings on the review (the pin, the Zcash.me note, the request label row) were never reached on a device: the testnet payments went to links without a ZNS name.
+- Match names locally has not run on a device or against the live indexer, and is not in the `rc3` APK. The page size of 100 names under the 64 KB mixnet answer limit and the download time over Nym are estimates. With the setting off, the default, every forward lookup sends the name to the ZNS indexer, over Nym or over clearnet.
+- The name warnings on the review (the pin, the Zcash.me note, the request label row) were never reached on a device. The testnet payments went to links without a ZNS name. The mainnet `aaron.zec` lookup stopped before Review because the wallet holds 0.0 ZEC.
 - The Nym lookup time (about 40 s for the first lookup) was measured once, on one emulator run.
 
 Also not proven:
@@ -58,15 +60,15 @@ Also not proven:
 
 ## Who learns what
 
-| Party | Private lookups off | Private lookups on (Nym) |
-| --- | --- | --- |
-| ZNS indexer (`light.zcash.me`) | The name, or a paid address with Show names in history on, and the phone's IP | The same, with a Nym exit's IP |
-| `zcash.me` | The name, when the profile check runs, and the phone's IP | The name and a Nym exit's IP |
-| Nym gateway and exit | Nothing | The gateway sees the phone's IP. The exit sees the host and the timing and size of the TLS stream |
-| The phone's network | DNS and TLS to both hosts | Traffic to a Nym gateway |
-| Wallet server (lightwalletd) | Nothing about names | Nothing about names |
+| Party | Private lookups off | Private lookups on (Nym) | Match names locally on (Jest tests only) |
+| --- | --- | --- | --- |
+| ZNS indexer (`light.zcash.me`) | The name, or a paid address with Show names in history on, and the phone's IP | The same, with a Nym exit's IP | That the registry was downloaded, and the phone's IP or, with private lookups on, a Nym exit's IP. No name or address |
+| `zcash.me` | The name, when the profile check runs, and the phone's IP | The name and a Nym exit's IP | As in the other two columns |
+| Nym gateway and exit | Nothing | The gateway sees the phone's IP. The exit sees the host and the timing and size of the TLS stream | As in the column of the private lookups setting |
+| The phone's network | DNS and TLS to both hosts | Traffic to a Nym gateway | As in the column of the private lookups setting |
+| Wallet server (lightwalletd) | Nothing about names | Nothing about names | Nothing about names |
 
-The forward and reverse lookups row by row, with the code behind each row: [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md). This branch has no local registry mode.
+The forward and reverse lookups row by row, with the code behind each row: [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md). Match names locally is the third mode there.
 
 ## How to verify our claims
 

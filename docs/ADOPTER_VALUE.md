@@ -34,7 +34,7 @@ The size of the change, counted with `git diff --stat 93dc58abb778860cd6a7ed4450
 | Translations, `app/translations/` (Kazakh included) | 6 | 3 440 | 35 |
 | Tests, `__tests__/` | 106 | 16 546 | 13 |
 
-For Zingo the branch [`pr/zcashme-check`](https://github.com/waynescript1-ctrl/zingo-zns-profile/tree/pr/zcashme-check) holds the code in one commit per area. For another wallet the place to start is `app/uris/` and the tests named in the README table *Category II: what is asked and where it is*.
+For Zingo the branch [`pr/zcashme-check`](https://github.com/waynescript1-ctrl/zingo-zns-profile/tree/pr/zcashme-check) holds the code in one commit per area. For another wallet the place to start is `app/uris/` and the tests named in the table *Category II: what is asked and where it is* of [FEATURES.md](FEATURES.md#category-ii-what-is-asked-and-where-it-is).
 
 ## What it costs
 
@@ -45,13 +45,13 @@ What is not measured: how many payments to a wrong name the checks would stop. N
 
 ## Security
 
-What each server sees is listed in the README, [section 3](../README.md#3-zcash-integration), table *What is sent, to which server, and when*. In short:
+What each server sees is listed in [INTEGRATION.md](INTEGRATION.md), table *What is sent, to which server, and when*. In short:
 
 - The ZNS indexer sees the name looked up, and the phone's IP address unless Private lookups (Nym) is on. It sees a paid address only with Show names in history on.
 - zcash.me sees the bare username and the phone's IP address unless Private lookups (Nym) is on. It is asked on mainnet only, and with the Zcash.me switch off only after a press on the review.
 - Neither sees the amount, the memo, or whether a payment was sent.
 - With Nym on, the servers see a Nym exit address, and the Nym entry gateway sees the phone's address with no destination.
 
-What each check proves and does not prove is in the README table under [Category II](../README.md#category-ii-what-is-asked-and-where-it-is). The checks inform the user. The payment always goes to the address ZNS returned.
+What each check proves and does not prove is in the table under [Category II](FEATURES.md#category-ii-what-is-asked-and-where-it-is). The checks inform the user. The payment always goes to the address ZNS returned.
 
 Not covered: the review with its warnings was not reached on a device, because the emulator wallet had no balance. iOS was not built.

@@ -4,6 +4,17 @@
 > **What anyone can check:** where ZNS says a name points, what the Zcash.me profile with the same name says about that address, and whether the name moved to another address since your last payment.\
 > **Why both:** [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
 
+## Try it in 2 minutes
+
+1. Download `zingo-zns-profile-arm64.apk` from the pre-release [build-weekend-2026-rc2](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc2) (arm64, Android 9+, Zcash mainnet). Check it with `shasum -a 256`: `f9a0e803a4732ed3553d3197cd5c4d6cc6e190bebb1f5d8d47284339c05c9e00`.
+2. Install it with `adb install zingo-zns-profile-arm64.apk` or open the file on the phone.
+3. Create a new wallet. No funds are needed.
+4. Open Send and type `aaron.zec`. After a short pause the row shows the address the name points to.
+5. Type `аaron.zec` with a Cyrillic `а`. The row says "Letters from another alphabet" and nothing is looked up.
+6. Settings → Privacy & Security → Private lookups (Nym) on, then type the name again. The row adds "via Nym". The first lookup can take about 40 s.
+
+The APK was built from `768063e`. Address words, Request with my name and Copy check report came later and need a build from source (section 4) or the Storybook (section 6).
+
 A fork of [zingolabs/zingo-mobile](https://github.com/zingolabs/zingo-mobile) for Zcash Build Weekend ([buildz.cash](https://buildz.cash)), challenge "Integrating Zcash Names into Zingo". The README of the original app is kept in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
 
 ## 1. Team

@@ -2,7 +2,7 @@ import { ChainNameEnum, ErrorKeyed } from '@app/AppState';
 import { resolveZnsName, type ZnsResolution } from './resolveZnsName';
 import { lookupZcashMe, zcashMeUsername } from './zcashMeProfile';
 import type { ZcashMeLookup } from './zcashMeProfile';
-import { znsName } from './znsName';
+import { cleaned, znsName } from './znsName';
 
 // The owner of a name checks where ZNS and Zcash.me send payments to it.
 // Each registry answers on its own, and each answer is compared with the
@@ -39,13 +39,13 @@ type Deps = {
 };
 
 /**
- * The Zcash.me username for a typed name, bare or with a ZNS suffix, and the
- * ZNS alias when the name also follows the ZNS rule.
+ * The Zcash.me username for a name cleaned as the Send field cleans it, and
+ * the ZNS alias when the name also follows the ZNS rule.
  */
 export const selfCheckNames = (
   text: string,
 ): { alias?: string; username: string } | undefined => {
-  const username = zcashMeUsername(text);
+  const username = zcashMeUsername(cleaned(text));
   if (!username) {
     return undefined;
   }

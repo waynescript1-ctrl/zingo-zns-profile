@@ -33,7 +33,7 @@ const ADDRESS_PREFIX =
   /^(u1|utest|uregtest|zs|ztestsapling|zregtestsapling|t1|t3|tm|tex)/i;
 
 /** The text of a typed or pasted name without invisible edges, with wide dots as dots and one closing dot dropped. */
-const cleaned = (text: string): string =>
+export const cleaned = (text: string): string =>
   text.replace(EDGES, '').replace(WIDE_DOTS, '.').replace(/\.$/, '');
 
 /** The registered name inside an alias, or null when `text` is not one. */

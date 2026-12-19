@@ -22,6 +22,20 @@ describe('selfCheckNames', () => {
     }
   });
 
+  test('Tests that a pasted name reads as the Send field reads it: zero-width edges, a wide dot and a closing dot give the same names', () => {
+    for (const text of [
+      '\u200balice.zcash\ufeff',
+      'alice\uff0ezcash',
+      'alice.zcash.',
+      'Alice.ZEC\u3002',
+    ]) {
+      expect(selfCheckNames(text)).toEqual({
+        alias: 'alice.zcash',
+        username: 'alice',
+      });
+    }
+  });
+
   test('Tests that a Zcash.me username outside the ZNS rule gets no alias', () => {
     expect(selfCheckNames('bob_x')).toEqual({ username: 'bob_x' });
   });

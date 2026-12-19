@@ -39,7 +39,7 @@ One author (Begzat Amangeldi). Code is written with an AI coding assistant (Clau
 
 Upstream: https://github.com/zingolabs/zingo-mobile (MIT). This repository is an independent fork for a hackathon entry and is not endorsed by Zingo Labs.
 
-Settings → Match names locally (off by default) resolves ZNS names against the registry downloaded to memory. The typed name reaches the indexer in no request. The download takes the route of Private lookups, Nym only when it is on. It is shown by Jest tests with a mocked indexer, is not in the `rc3` APK and has not run on a device. [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md#match-names-locally-a-third-mode).
+Settings → Match names locally (off by default) resolves ZNS names against the registry downloaded to memory. The typed name reaches the indexer in no request. The download takes the route of Private lookups, Nym only when it is on. Jest tests with a mocked indexer show it, and one emulator run over Nym on mainnet downloaded 439 names in 5 pages from an unpublished APK of `5882a85`. It is not in the `rc3` APK. [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md#match-names-locally-a-third-mode).
 
 ---
 

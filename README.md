@@ -43,7 +43,7 @@ Proven:
 - The `rc3` History labels the paid invoice "Invoice payment · dukeni-almaty" ([screen](docs/img/rc3-history-invoice-tag.png)).
 - Every statement in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) names the test behind it, or says that none covers it.
 
-Not proven. Known gaps first:
+Not proven, the most important first:
 
 - No capture of a device's traffic. The rule that a private lookup never falls back to clearnet is shown by Jest tests with a mocked network (`scripts/verify-no-clearnet.sh`).
 - Nothing ran on a physical phone, and iOS was not built.
@@ -84,7 +84,7 @@ FUZZ_SEED=12345 npx jest __tests__/nameParsers.fuzz.unit.test.ts __tests__/Send.
 
 `bash scripts/verify-no-clearnet.sh` runs the 8 suites of the no-clearnet-fallback rule and the pcap reader self-test, and prints a PASS/FAIL table. It uses a mocked network and captures no device traffic.
 
-The latest full run on this branch: 431 suites and 3660 tests pass at `6d37688` (`npx jest --maxWorkers=1`). 95 of the 431 test files and 778 of the 2850 `it`/`test` call sites were added after upstream `93dc58a` (a static count from git by `scripts/count-own-tests.sh`, `.each` tables counted once).
+The latest full run on this branch: 431 suites and 3660 tests pass at `6d37688` (`npx jest --maxWorkers=1`, a local run whose log is not kept here, `scripts/verify-from-clone.sh` reruns it). 95 of the 431 test files and 778 of the 2850 `it`/`test` call sites were added after upstream `93dc58a` (a static count from git by `scripts/count-own-tests.sh`, `.each` tables counted once).
 
 ## This fork and Zeno
 

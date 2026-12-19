@@ -1,3 +1,4 @@
+import type { ReviewLabel } from '@app/uris/checkedSummary';
 import type {
   CompositeNavigationProp,
   CompositeScreenProps,
@@ -233,6 +234,8 @@ export type ConfirmNavigationState = {
   lookups?: ReviewLookups;
   /** Send left out a memo the user wrote for a transparent recipient. */
   memoDropped?: boolean;
+  /** The label check of the scanned, pasted or linked request, when it claimed a name. */
+  label?: ReviewLabel;
 };
 
 // What the swap form agreed to, copied when Continue was pressed so a

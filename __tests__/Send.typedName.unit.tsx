@@ -563,6 +563,31 @@ describe('Send check of the ZNS name in a request label', () => {
     expect(screen.getByTestId('send.button')).toBeEnabled();
   });
 
+  test('Tests that the review gets the label check with its route and answer time when the label was looked up', async () => {
+    mockResolve.mockResolvedValue({ ok: true, address: 'u1someoneelse' });
+    await pasteRequest('maria.zec', { privateLookups: true });
+    fireEvent.press(screen.getByTestId('send.qr-label-ack'));
+    await settle();
+    fireEvent.press(screen.getByTestId('send.button'));
+    await settle();
+    expect(reviewParams().label).toEqual({
+      check: { kind: 'mismatch', alias: 'maria.zec' },
+      route: 'nym',
+      at: expect.any(Number),
+    });
+  });
+
+  test('Tests that the review gets a label with no route and no answer time when the label was never looked up', async () => {
+    await pasteRequest('maria.zec');
+    fireEvent.press(screen.getByTestId('send.qr-label-ack'));
+    await settle();
+    fireEvent.press(screen.getByTestId('send.button'));
+    await settle();
+    expect(reviewParams().label).toEqual({
+      check: { kind: 'unchecked', alias: 'maria.zec' },
+    });
+  });
+
   test('Tests that a request with no label or a plain label shows no row and sends no lookup', async () => {
     await pasteRequest(undefined, { privateLookups: true });
     expect(screen.queryByTestId(/send\.qr-label/)).toBeNull();

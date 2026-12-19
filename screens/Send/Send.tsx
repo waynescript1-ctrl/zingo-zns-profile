@@ -91,6 +91,7 @@ import {
 } from '@app/uris/zcashMeProfile';
 import { pinCheckFor, type ZnsPins } from '@app/uris/znsPin';
 import type { ZnsRegistration } from '@app/uris/znsRpc';
+import type { ReviewLabel } from '@app/uris/checkedSummary';
 import { currentLookupRoute } from '@app/uris/lookupRoute';
 import {
   isTransparentAddress,
@@ -273,6 +274,8 @@ const Send: React.FunctionComponent<SendProps> = () => {
   >(undefined);
   const [labelCheck, setLabelCheck] = useState<QrLabelCheck>({ kind: 'none' });
   const [labelAck, setLabelAck] = useState(false);
+  /** The route and answer time of the last label lookup, for the review's summary. */
+  const [labelAsked, setLabelAsked] = useState<Omit<ReviewLabel, 'check'>>({});
   const labelRun = useRef(0);
   const [amountText, setAmountText] = useState<string>(
     sendPageState.toaddr.amount,
@@ -1220,11 +1223,18 @@ const Send: React.FunctionComponent<SendProps> = () => {
     const run = ++labelRun.current;
     setLabelAck(false);
     setLabelCheck({ kind: 'checking', alias });
-    const found = await resolveZnsName(alias, server.chainName, {
-      route: privateLookups ? 'nym' : 'clearnet',
-    });
+    setLabelAsked({});
+    const route = privateLookups ? 'nym' : 'clearnet';
+    const found = await resolveZnsName(alias, server.chainName, { route });
     if (run === labelRun.current) {
       setLabelCheck(qrLabelVerdict(alias, found, address));
+      const answered = found.ok || found.reason === 'not-found';
+      setLabelAsked({
+        route,
+        at: answered
+          ? (znsAnsweredAt(alias, server.chainName) ?? Date.now())
+          : undefined,
+      });
     }
   };
 
@@ -1234,6 +1244,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
   useEffect(() => {
     labelRun.current += 1;
     setLabelAck(false);
+    setLabelAsked({});
     if (!qrLabel || qrLabel.address !== addressText) {
       setLabelCheck({ kind: 'none' });
       return;
@@ -1413,6 +1424,10 @@ const Send: React.FunctionComponent<SendProps> = () => {
       zcashMeAsk: profileName && !zcashMeCheck ? profileName : undefined,
       lookups,
       memoDropped,
+      label:
+        labelCheck.kind === 'none'
+          ? undefined
+          : { check: labelCheck, ...labelAsked },
     });
   };
 

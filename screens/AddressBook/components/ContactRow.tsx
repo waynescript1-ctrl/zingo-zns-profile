@@ -12,15 +12,16 @@ import Animated, {
 } from 'react-native-reanimated';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 
-import { textVariants, useTheme } from '@app/theme';
+import { space8, space16, textVariants, useTheme } from '@app/theme';
 import { duration, ease } from '@app/theme/motion';
 import { AddressBookFileClass } from '@app/AppState';
 import { ContextAppLoaded } from '@app/context';
 import Utils, { type RecipientReach } from '@app/utils/Utils';
 import Pressable from '@ui/primitives/Pressable';
 import Text from '@ui/primitives/Text';
-import AddressRowHead from './AddressRowHead';
+import AddressRowHead, { ROW_TEXT_INSET } from './AddressRowHead';
 import InfoTooltip from '@ui/widgets/InfoTooltip';
+import AddressWords from '@ui/widgets/AddressWords';
 import { CheckIcon } from '@ui/primitives/Icons/CheckIcon';
 import { CopyIcon } from '@ui/primitives/Icons/CopyIcon';
 import { PinIcon } from '@ui/primitives/Icons/PinIcon';
@@ -423,6 +424,15 @@ const ContactRow: React.FunctionComponent<ContactRowProps> = ({
           />
           {zcashMe}
           {znsRecheck}
+          {open && (
+            <View style={styles.words}>
+              <AddressWords
+                testID={`addressbook.row.${contact.address}.words`}
+                address={contact.address}
+                alignStart
+              />
+            </View>
+          )}
           <Animated.View style={[{ overflow: 'hidden' }, unfoldStyle]}>
             <Animated.View
               style={[
@@ -504,5 +514,13 @@ const ContactRow: React.FunctionComponent<ContactRowProps> = ({
     </Animated.View>
   );
 };
+
+const styles = StyleSheet.create({
+  words: {
+    paddingLeft: ROW_TEXT_INSET,
+    paddingRight: space16,
+    paddingBottom: space8,
+  },
+});
 
 export default React.memo(ContactRow);

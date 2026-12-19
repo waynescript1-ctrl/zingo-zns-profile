@@ -35,6 +35,7 @@ import { getZingoLogo } from '@app/utils/ZingoAppData';
 import Text from '@ui/primitives/Text';
 import Banner from '@ui/widgets/Banner';
 import Card from '@ui/widgets/Card';
+import AddressWords from '@ui/widgets/AddressWords';
 import Button from '@ui/primitives/Button';
 import { CopyIcon } from '@ui/primitives/Icons/CopyIcon';
 import { CheckCircleLineIcon } from '@ui/primitives/Icons/CheckCircleLineIcon';
@@ -114,8 +115,8 @@ type AddressCardProps = {
 /**
  * The address Receive shows: its kind, the QR on the light plate with the
  * Zingo logo, the tag (or Add tag), and the address shortened to its first
- * and last ten characters, which copies on a tap. The pin in the corner
- * makes Receive open on it. Copy and Verify sit under the card; a
+ * and last ten characters, which copies on a tap, then its four words for a
+ * check by voice. The pin in the corner makes Receive open on it. Copy and Verify sit under the card; a
  * transparent address warns that it is public.
  */
 export default function AddressCard({
@@ -226,6 +227,7 @@ export default function AddressCard({
                 </Text>
               </Pressable>
             </View>
+            <AddressWords testID="receive.words" address={address.address} />
           </View>
           <View style={{ position: 'absolute', right: space8, top: space8 }}>
             <PinButton

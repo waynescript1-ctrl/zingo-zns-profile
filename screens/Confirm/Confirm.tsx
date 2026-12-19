@@ -26,6 +26,7 @@ import { sendPermit } from '@app/walletBackend/transforms/sendPermit';
 import { isSameZnsAlias } from '@app/uris/znsName';
 import ZcashMeNote from '@screens/Confirm/components/ZcashMeNote';
 import ZnsPinNote from '@screens/Confirm/components/ZnsPinNote';
+import Checkbox from '@ui/primitives/Checkbox';
 import Aq1MemoHint from '@screens/Confirm/components/Aq1MemoHint';
 import PaymentLeaksNote from '@screens/Confirm/components/PaymentLeaksNote';
 import { paymentLeaks } from '@app/uris/paymentLeaks';
@@ -94,12 +95,13 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
   const to = sendPageState.toaddr;
   /** The user dropped the saved address of the recipient's name on this review. */
   const [pinForgotten, setPinForgotten] = useState(false);
-  const [pinAcknowledged, setPinAcknowledged] = useState(false);
+  const [acknowledged, setAcknowledged] = useState(false);
   /** Shows the pin note for a repointed name the contact check missed, or for a name registered again. */
   const pinNote =
-    !pinForgotten &&
-    ((znsPin.kind === 'changed' && znsCheck.kind !== 'changed') ||
-      znsPin.kind === 'reregistered');
+    (znsPin.kind === 'changed' && znsCheck.kind !== 'changed') ||
+    znsPin.kind === 'reregistered';
+  /** The payment waits for the tick while the review warns of a new address or a new registration. */
+  const ackNeeded = pinNote || znsCheck.kind === 'changed';
 
   const forgetPin = (name: string) =>
     forgetZnsPin(name)
@@ -230,9 +232,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
                 });
                 deliver('send.confirm', '');
               }}
-              disabled={
-                permit.kind === 'error' || (pinNote && !pinAcknowledged)
-              }
+              disabled={permit.kind === 'error' || (ackNeeded && !acknowledged)}
             />
           </ButtonStack>
         </View>
@@ -315,15 +315,23 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
               Utils.trimToSmall(znsCheck.previous, 6),
             )}
           </Banner>
+          {!pinNote && (
+            <Checkbox
+              testID="send.confirm.zns-changed-ack"
+              label={t('send.zns-pin-ack')}
+              checked={acknowledged}
+              onChange={setAcknowledged}
+            />
+          )}
         </View>
       )}
       {pinNote && (
         <ZnsPinNote
           check={znsPin}
           alias={to.znsAlias}
-          onForget={forgetPin}
-          acknowledged={pinAcknowledged}
-          onAcknowledge={setPinAcknowledged}
+          onForget={pinForgotten ? undefined : forgetPin}
+          acknowledged={acknowledged}
+          onAcknowledge={setAcknowledged}
         />
       )}
       {znsCheck.kind === 'unchecked' && (

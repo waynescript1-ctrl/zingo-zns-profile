@@ -148,14 +148,15 @@ describe('Confirm ZNS pin', () => {
     }
   });
 
-  test('Tests that the send button is enabled when the user forgets the saved address of the name. The review then reads as a first payment.', async () => {
-    const { getByTestId, queryByTestId } = render(
+  test('Tests that the send button stays disabled until the tick when the user forgets the saved address of the name. Forget alone never clears the acknowledgement.', async () => {
+    const { getByTestId } = render(
       confirmUi({ kind: 'changed', name: 'pepe' }),
     );
     await act(async () => {
       fireEvent.press(getByTestId('send.confirm.zns-pin-forget'));
     });
-    expect(queryByTestId('send.confirm.zns-pin-ack')).toBeNull();
+    expect(getByTestId('send.confirm.button')).toBeDisabled();
+    fireEvent.press(getByTestId('send.confirm.zns-pin-ack'));
     expect(getByTestId('send.confirm.button')).toBeEnabled();
   });
 
@@ -185,7 +186,7 @@ describe('Confirm ZNS pin', () => {
     expect(queryByTestId('send.confirm.zns-pin-changed')).toBeNull();
   });
 
-  test('Tests that the pin warning goes and the saved address of the name is forgotten when the user taps Forget', async () => {
+  test('Tests that the saved address is forgotten and the Forget action goes when the user taps Forget. The warning and its tick box remain on this review.', async () => {
     const { getByTestId, queryByTestId } = render(
       confirmUi({ kind: 'changed', name: 'pepe' }),
     );
@@ -193,7 +194,8 @@ describe('Confirm ZNS pin', () => {
       fireEvent.press(getByTestId('send.confirm.zns-pin-forget'));
     });
     expect(mockForget).toHaveBeenCalledWith('pepe');
-    expect(queryByTestId('send.confirm.zns-pin-changed')).toBeNull();
+    expect(getByTestId('send.confirm.zns-pin-changed')).toBeTruthy();
+    expect(queryByTestId('send.confirm.zns-pin-forget')).toBeNull();
     expect(addLastSnackbar).toHaveBeenCalledWith(
       'send.zns-pin-forgot',
       expect.anything(),
@@ -260,5 +262,45 @@ describe('Confirm ZNS registration', () => {
     expect(getByTestId('send.confirm.zns-changed')).toBeTruthy();
     expect(getByTestId('send.confirm.zns-pin-reregistered')).toBeTruthy();
     expect(getByTestId('send.confirm.button')).toBeDisabled();
+  });
+});
+
+describe('Confirm contact address change', () => {
+  const changed: ZnsCheck = {
+    kind: 'changed',
+    alias: 'pepe.zcash',
+    previous: 'u1pay',
+    address: 'u1new',
+  };
+
+  test('Tests that the payment waits for the address tick when the saved contact name now points to a new address. The pin agrees with the new address.', async () => {
+    for (const pin of [
+      undefined,
+      { kind: 'same' },
+      { kind: 'changed', name: 'pepe' },
+    ] as (ZnsPinCheck | undefined)[]) {
+      const { getByTestId, unmount } = render(confirmUi(pin, changed));
+      expect(getByTestId('send.confirm.zns-changed')).toBeTruthy();
+      expect(getByTestId('send.confirm.button')).toBeDisabled();
+      fireEvent.press(getByTestId('send.confirm.zns-changed-ack'));
+      expect(getByTestId('send.confirm.button')).toBeEnabled();
+      unmount();
+    }
+  });
+
+  test('Tests that the payment leaves after the address tick when the saved contact name points to a new address', async () => {
+    const { getByTestId } = render(confirmUi(undefined, changed));
+    await act(async () => {
+      fireEvent.press(getByTestId('send.confirm.button'));
+    });
+    expect(mockNavigation.replace).not.toHaveBeenCalled();
+    fireEvent.press(getByTestId('send.confirm.zns-changed-ack'));
+    await act(async () => {
+      fireEvent.press(getByTestId('send.confirm.button'));
+    });
+    expect(mockNavigation.replace).toHaveBeenCalledWith(
+      Route.Computing,
+      expect.anything(),
+    );
   });
 });

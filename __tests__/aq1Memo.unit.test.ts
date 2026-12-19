@@ -204,3 +204,10 @@ describe('aq1TagFor', () => {
     expect(aq1TagFor([vote + replyTo], 'out')).toEqual({ kind: 'none' });
   });
 });
+
+test.each([
+  ['AQ1|baspana|PROP|P0|' + 'a'.repeat(64), 'a proposal number of zero'],
+  ['AQ1|baspana|PROP|Px|' + 'a'.repeat(64), 'a proposal without a number'],
+])('Tests that %j reads as foreign when the anchor has %s', memo => {
+  expect(parseAq1Memo(memo).kind).toBe('foreign');
+});

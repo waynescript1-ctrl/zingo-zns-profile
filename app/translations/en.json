@@ -1386,6 +1386,8 @@
     "tx-zns-tip": "The holder of this name pointed it at this address. ZNS does not check who the holder is, and anyone can point a name at any address.",
     "tx-fee": "Network fee",
     "tx-memo": "Memo",
+    "memo-name": "This memo mentions {name}. Memos are free text: the name was not checked.",
+    "memo-name-lookalike": "This memo mentions {name}, written with hidden characters or letters from another alphabet. Memos are free text: the name was not checked.",
     "tx-op-return": "OP_RETURN",
     "send-more": "Send more",
     "op-return-copied": "OP_RETURN copied to Clipboard",

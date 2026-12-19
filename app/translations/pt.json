@@ -1386,6 +1386,8 @@
     "tx-zns-tip": "O titular deste nome o apontou para este endereço. O ZNS não verifica quem é o titular, e qualquer pessoa pode apontar um nome para qualquer endereço.",
     "tx-fee": "Taxa de rede",
     "tx-memo": "Memo",
+    "memo-name": "Este memo menciona {name}. Memos são texto livre: o nome não foi verificado.",
+    "memo-name-lookalike": "Este memo menciona {name}, escrito com caracteres ocultos ou letras de outro alfabeto. Memos são texto livre: o nome não foi verificado.",
     "tx-op-return": "OP_RETURN",
     "send-more": "Enviar mais",
     "op-return-copied": "OP_RETURN copiado para a Área de Transferência",

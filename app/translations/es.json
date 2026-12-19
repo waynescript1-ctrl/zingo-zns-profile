@@ -1386,6 +1386,8 @@
     "tx-zns-tip": "El titular de este nombre lo apuntó a esta dirección. ZNS no comprueba quién es el titular, y cualquiera puede apuntar un nombre a cualquier dirección.",
     "tx-fee": "Comisión de red",
     "tx-memo": "Memo",
+    "memo-name": "Este memo menciona {name}. Los memos son texto libre: el nombre no se comprobó.",
+    "memo-name-lookalike": "Este memo menciona {name}, escrito con caracteres ocultos o letras de otro alfabeto. Los memos son texto libre: el nombre no se comprobó.",
     "tx-op-return": "OP_RETURN",
     "send-more": "Enviar más",
     "op-return-copied": "OP_RETURN copiado al portapapeles",

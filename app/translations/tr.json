@@ -1386,6 +1386,8 @@
     "tx-zns-tip": "Bu adın sahibi onu bu adrese yönlendirdi. ZNS sahibin kim olduğunu kontrol etmez ve herkes bir adı herhangi bir adrese yönlendirebilir.",
     "tx-fee": "Ağ ücreti",
     "tx-memo": "Not",
+    "memo-name": "Bu not {name} adını anıyor. Notlar serbest metindir: ad kontrol edilmedi.",
+    "memo-name-lookalike": "Bu not {name} adını anıyor; adda gizli karakterler veya başka bir alfabeden harfler var. Notlar serbest metindir: ad kontrol edilmedi.",
     "tx-op-return": "OP_RETURN",
     "send-more": "Daha fazla gönder",
     "op-return-copied": "OP_RETURN panoya kopyalandı",

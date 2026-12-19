@@ -54,4 +54,4 @@ What each server sees is listed in [INTEGRATION.md](INTEGRATION.md), table *What
 
 What each check proves and does not prove is in the table under [Category II](FEATURES.md#category-ii-what-is-asked-and-where-it-is). The checks inform the user. The payment always goes to the address ZNS returned.
 
-Not covered: the review with its warnings was not reached on a device, because the emulator wallet had no balance. iOS was not built.
+Not covered: the pin warning and the Zcash.me note on the review were not reached on a device. A testnet Review on the emulator showed the fresh-name card and the request label check, with nothing sent. iOS was not built.

@@ -33,4 +33,4 @@ The fund ledger reads the invoice memo as an AQ1 donation, and the `4a9245e` bui
 
 ## What did not run
 
-The name warnings on the review (the pin, the Zcash.me note and the request label row) need a payment to a ZNS name, and this run paid two links without one. Nothing ran on a physical phone.
+The name warnings on the review (the pin, the Zcash.me note and the request label row) need a payment to a ZNS name, and this run paid two links without one. A later run that day showed the fresh-name card and the request label check on a testnet Review with nothing sent ([README](../README.md#what-is-proven-what-is-not)). Nothing ran on a physical phone.

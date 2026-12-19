@@ -9,7 +9,7 @@ Each idea, resource and criterion on the pages for Category II Identity and the 
 | Wallet authentication | Not done | None | The fork adds no sign-in |
 | Messaging interoperability | Not done | [COMPARISON.md](COMPARISON.md#not-in-this-fork) | The fork adds no messaging beyond payment memos |
 | Private contact directories | Partly | Match names locally: `__tests__/localRegistry.lookups.unit.test.ts`, `__tests__/localRegistry.memoryOnly.unit.tsx`, [img/live-local-registry-settings.png](img/live-local-registry-settings.png) | The registry downloads to memory and names match on the phone. It ran on one emulator from the unpublished APK of `5882a85`. The `rc3` APK lacks it, and a new release is pending |
-| Recipient verification | Partly | `__tests__/SendConfirm.zcashMe.flow.unit.tsx` › Tests that the send button waits for the tick when the Zcash.me profile holds another address. The note names both short addresses and the payment keeps the ZNS address. [CONFIRM_SCREEN.md](CONFIRM_SCREEN.md) | ZNS and Zcash.me are checked before Review, and a mismatch holds Send until a tick. These warnings were never reached on a device |
+| Recipient verification | Partly | `__tests__/SendConfirm.zcashMe.flow.unit.tsx` › Tests that the send button waits for the tick when the Zcash.me profile holds another address. The note names both short addresses and the payment keeps the ZNS address. [CONFIRM_SCREEN.md](CONFIRM_SCREEN.md) | ZNS and Zcash.me are checked before Review, and a mismatch holds Send until a tick. The Zcash.me warnings were not reached on a device. A testnet Review on the emulator showed the fresh-name card, and a QR label that names another address held Send until the tick ([BUILD_AND_TEST.md](BUILD_AND_TEST.md) steps 7 and 8) |
 | Spam prevention | Not done | None | Out of scope for this fork |
 | Membership credentials | Not done | None | Out of scope for this fork |
 | Pseudonymous reputation | Not done | None | Out of scope for this fork |
@@ -62,7 +62,7 @@ Each idea, resource and criterion on the pages for Category II Identity and the 
 
 | Item | Status | Proof | Why |
 | --- | --- | --- | --- |
-| Functionality | Partly | [../README.md](../README.md#what-is-proven-what-is-not) | Names resolved on the emulator and a testnet payment confirmed. The review warnings are shown by Jest tests only |
+| Functionality | Partly | [../README.md](../README.md#what-is-proven-what-is-not) | Names resolved on the emulator and a testnet payment confirmed. The fresh-name card and the QR label check were seen on a testnet Review. The other review warnings are shown by Jest tests only |
 | Use of Zcash | Done | ZNS, Zcash.me, Nym, ZIP-321, [RUN-TESTNET-2026-12-19.md](RUN-TESTNET-2026-12-19.md) | |
 | Usefulness and creativity | Done | [FEATURES.md](FEATURES.md) | Name pins, look-alike rows, the request label check, the Zcash.me tick |
 | Privacy and security | Done | [WHO_LEARNS_WHAT.md](WHO_LEARNS_WHAT.md), [THREAT_MODEL.md](THREAT_MODEL.md) | 153 statements, 150 of them checked by a Jest test. No device traffic capture exists |

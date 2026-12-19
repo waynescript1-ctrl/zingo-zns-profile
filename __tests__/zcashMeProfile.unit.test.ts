@@ -522,6 +522,29 @@ describe('lookupZcashMe status and field edges', () => {
     });
   });
 
+  test('Tests that zero-width characters leave the display name and the link text. Hidden between letters, they could make a look-alike read as a known name.', () => {
+    const profile = profileOf(
+      parseZcashMeProfile(
+        {
+          ...zcash,
+          display_name: 'Ali\u200bce\u200c\u200d\u2060\ufeff',
+          links: [
+            {
+              platform: 'X\u200b',
+              label: 'al\ufeffice',
+              url: 'https://x.com/a',
+            },
+          ],
+        },
+        'zcash',
+      ),
+    );
+    expect(profile.displayName).toBe('Alice');
+    expect(profile.links).toEqual([
+      { platform: 'X', label: 'alice', url: 'https://x.com/a' },
+    ]);
+  });
+
   test('Tests that a display name of spaces and control characters reads as absent when nothing else is left', () => {
     const profile = profileOf(
       parseZcashMeProfile(

@@ -654,6 +654,8 @@
     "to-sapling": "No se puede enviar a Sapling. Pide una dirección Ironwood.",
     "to-unsupported": "Tipo de dirección aún no soportado.",
     "to-public": "Este pago será público.",
+    "to-public-ua": "Esta dirección solo tiene un receptor transparente: el importe y ambas direcciones son públicos.",
+    "to-shielded": "Llega protegido (Ironwood)",
     "to-legacy-receiver": "Uno de los receptores es antiguo, los fondos se enviarán a Ironwood.",
     "results-contacts": "Contactos",
     "results-name": "Nombre de Zcash",

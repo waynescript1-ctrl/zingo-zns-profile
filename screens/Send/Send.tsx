@@ -228,6 +228,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
   const [validAddress, setValidAddress] = useState<number>(0); // 1 - OK, 0 - Empty, -1 - KO, -2 - Sapling, -3 - unsupported
   const [publicReceiver, setPublicReceiver] = useState<boolean>(false);
   const [legacyReceiver, setLegacyReceiver] = useState<boolean>(false);
+  const [shieldedReceiver, setShieldedReceiver] = useState<boolean>(false);
   const [ownAddress, setOwnAddress] = useState<boolean>(false);
   // A ZNS alias the indexer does not know. Reported in place of the
   // invalid-address text, which would be wrong: the address is not malformed,
@@ -933,6 +934,11 @@ const Send: React.FunctionComponent<SendProps> = () => {
           setValidAddress(code);
           setPublicReceiver(r.isValid && r.reach === 'transparentOnly');
           setLegacyReceiver(r.isValid && r.reach === 'ironwoodOverSapling');
+          setShieldedReceiver(
+            r.isValid &&
+              r.reach === 'payable' &&
+              /^u(?:1|test1|regtest1)/i.test(addressText),
+          );
           if (code !== 1) {
             setSpendableBalanceLastError('');
           }
@@ -1630,6 +1636,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
                   valid={validAddress}
                   publicReceiver={publicReceiver}
                   legacyReceiver={legacyReceiver}
+                  shieldedReceiver={shieldedReceiver}
                   focused={focusedField === 'address'}
                   onFocus={() => setFocusedField('address')}
                   onBlur={() => setFocusedField('none')}

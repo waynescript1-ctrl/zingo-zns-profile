@@ -469,6 +469,41 @@ describe('Send hint for a pasted address of a named contact', () => {
   });
 });
 
+describe('Send receivers of a pasted unified address', () => {
+  const paste = async (text: string) => {
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('send.addressplaceholder'), text);
+    });
+    advance(700);
+    await settle();
+  };
+
+  test('Tests that a unified address the wallet pays in Ironwood says it arrives shielded', async () => {
+    render(sendUi());
+    await settle();
+    await paste(MARIA);
+    expect(screen.getByTestId('send.address.check')).toHaveTextContent(
+      'send.to-shielded',
+      { exact: false },
+    );
+  });
+
+  test('Tests that a unified address with only a transparent receiver says the amount and both addresses are public', async () => {
+    jest.spyOn(Utils, 'isValidAddress').mockResolvedValue({
+      isValid: true,
+      shieldedOnlyUA: '',
+      reach: 'transparentOnly',
+    });
+    render(sendUi());
+    await settle();
+    await paste(MARIA);
+    expect(screen.getByTestId('send.address.transparent')).toHaveTextContent(
+      'send.to-public-ua',
+    );
+    expect(screen.queryByText(/send\.to-shielded/)).toBeNull();
+  });
+});
+
 describe('Send check of a pasted address against the one just copied', () => {
   const COPIED = 'u1copied0000000000000000000000000000000000';
   const paste = async (text: string) => {

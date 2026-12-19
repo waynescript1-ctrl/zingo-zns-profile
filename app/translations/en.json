@@ -654,6 +654,8 @@
     "to-sapling": "Can’t send to Sapling. Ask for an Ironwood address.",
     "to-unsupported": "This address type isn’t supported yet.",
     "to-public": "This payment will be public.",
+    "to-public-ua": "This address has only a transparent receiver: the amount and both addresses are public.",
+    "to-shielded": "Arrives shielded (Ironwood)",
     "to-legacy-receiver": "One of the receivers is legacy. The funds will go to Ironwood.",
     "results-contacts": "Contacts",
     "results-name": "Zcash Name",

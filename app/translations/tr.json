@@ -654,6 +654,8 @@
     "to-sapling": "Sapling'e gönderilemez. Bir Ironwood adresi isteyin.",
     "to-unsupported": "Bu adres türü henüz desteklenmiyor.",
     "to-public": "Bu ödeme herkese açık olacak.",
+    "to-public-ua": "Bu adresin yalnızca şeffaf alıcısı var: tutar ve iki adres de herkese açık olur.",
+    "to-shielded": "Korumalı olarak ulaşır (Ironwood)",
     "to-legacy-receiver": "Alıcılardan biri eski. Fonlar Ironwood'a gönderilecek.",
     "results-contacts": "Kişiler",
     "results-name": "Zcash adı",

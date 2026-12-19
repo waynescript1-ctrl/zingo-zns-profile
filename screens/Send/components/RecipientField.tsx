@@ -66,6 +66,8 @@ type RecipientFieldProps = {
   publicReceiver: boolean;
   /** A unified address whose Sapling receiver is passed over for Ironwood. */
   legacyReceiver: boolean;
+  /** A unified address whose payment arrives in its shielded Ironwood receiver. */
+  shieldedReceiver?: boolean;
   focused: boolean;
   onFocus: () => void;
   onBlur: () => void;
@@ -103,6 +105,7 @@ export default function RecipientField({
   valid,
   publicReceiver,
   legacyReceiver,
+  shieldedReceiver = false,
   focused,
   onFocus,
   onBlur,
@@ -208,7 +211,11 @@ export default function RecipientField({
                 color={colors.fgTransparent}
                 style={{ flexShrink: 1 }}
               >
-                {t('send.to-public')}
+                {t(
+                  publicReceiver && !/^t/i.test(text)
+                    ? 'send.to-public-ua'
+                    : 'send.to-public',
+                )}
               </Text>
               {!token && saveContact}
             </>,
@@ -224,9 +231,11 @@ export default function RecipientField({
                   tone="muted"
                   style={{ flexShrink: 1 }}
                 >
-                  {t(
-                    legacyReceiver ? 'send.to-legacy-receiver' : kindKey(text),
-                  )}
+                  {legacyReceiver
+                    ? t('send.to-legacy-receiver')
+                    : shieldedReceiver
+                      ? `${t(kindKey(text))} · ${t('send.to-shielded')}`
+                      : t(kindKey(text))}
                 </Text>
                 {!token && saveContact}
               </>,

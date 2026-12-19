@@ -16,6 +16,7 @@ import { IRONWOOD_HIDDEN_KEY_PREFIX } from './IronwoodNoticeImpl';
 import { SAVED_BALANCE_KEY_PREFIX } from './savedBalance';
 import { ZNS_PINS_KEY_PREFIX } from './ZnsPinImpl';
 import { ZCASHME_SENT_KEY_PREFIX } from './ZcashMeSentImpl';
+import { ZNS_CHECKED_KEY_PREFIX } from './ZnsCheckedImpl';
 
 /**
  * What the app keeps beside each wallet, keyed by the wallet's id: its swap
@@ -36,6 +37,7 @@ const WALLET_SCOPED_PREFIXES = [
   SAVED_BALANCE_KEY_PREFIX,
   ZNS_PINS_KEY_PREFIX,
   ZCASHME_SENT_KEY_PREFIX,
+  ZNS_CHECKED_KEY_PREFIX,
 ];
 
 /** The pointer single-wallet builds kept to the fingerprint on file. */
@@ -54,6 +56,7 @@ async function forget(owner: string): Promise<void> {
   await AsyncStorage.removeItem(SAVED_BALANCE_KEY_PREFIX + owner);
   await AsyncStorage.removeItem(ZNS_PINS_KEY_PREFIX + owner);
   await AsyncStorage.removeItem(ZCASHME_SENT_KEY_PREFIX + owner);
+  await AsyncStorage.removeItem(ZNS_CHECKED_KEY_PREFIX + owner);
 }
 
 /**

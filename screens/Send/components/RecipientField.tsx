@@ -35,6 +35,8 @@ export type NameLookup =
       via?: 'nym';
       /** The name was registered in the last day. */
       fresh?: boolean;
+      /** The name has a registration the wallet could not date. */
+      ageUnknown?: boolean;
       /** Minutes since the cached answer arrived, at least one. */
       checkedMinutes?: number;
     }
@@ -400,6 +402,8 @@ export default function RecipientField({
           } · ${Utils.trimToSmall(lookup.address, 6)}${
             lookup.via === 'nym' ? ` · ${t('send.via-nym')}` : ''
           }${lookup.fresh ? ` · ${t('send.name-fresh')}` : ''}${
+            lookup.ageUnknown ? ` · ${t('send.name-age-unknown')}` : ''
+          }${
             isTransparentAddress(lookup.address)
               ? ` · ${t('send.name-public')}`
               : ''

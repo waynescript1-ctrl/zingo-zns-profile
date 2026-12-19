@@ -81,6 +81,13 @@ const CheckedSummary = ({ summary }: Props) => {
       tone: WARN_PIN.has(pin) ? 'warning' : undefined,
     });
   }
+  if (summary.age) {
+    rows.push({
+      testID: 'send.confirm.checked.age',
+      label: t('send.checked-age'),
+      value: t(`send.checked-age-${summary.age}`),
+    });
+  }
   if (label) {
     rows.push({
       testID: 'send.confirm.checked.label',

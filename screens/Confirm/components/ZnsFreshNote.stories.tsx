@@ -30,3 +30,10 @@ export const FreshLookalike: Story = {
     alias: 'a1ice.zcash',
   },
 };
+
+export const AgeUnknown: Story = {
+  args: {
+    ...Fresh.args,
+    check: { kind: 'age-unknown', name: 'alice' },
+  },
+};

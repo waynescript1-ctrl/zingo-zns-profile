@@ -855,6 +855,9 @@ const Send: React.FunctionComponent<SendProps> = () => {
             registrationUnread: resolution.registrationUnread,
           }
         : undefined;
+      const age = resolution.ok
+        ? registrationAge(resolution.registration, info.latestBlock).kind
+        : 'unknown';
       setNameLookup(
         resolution.ok
           ? {
@@ -862,9 +865,8 @@ const Send: React.FunctionComponent<SendProps> = () => {
               name: nameQuery,
               address: resolution.address,
               via: resolution.via,
-              fresh:
-                registrationAge(resolution.registration, info.latestBlock)
-                  .kind === 'fresh',
+              fresh: age === 'fresh',
+              ageUnknown: age === 'no-tip',
               checkedMinutes: minutesSince(checkedAt, Date.now()),
             }
           : resolution.reason === 'mixnet'

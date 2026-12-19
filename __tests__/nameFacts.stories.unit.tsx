@@ -35,6 +35,7 @@ import {
 } from '@screens/Send/components/QrLabelNote.stories';
 import RecipientField from '@screens/Send/components/RecipientField';
 import {
+  NameAgeUnknown,
   NameCheckedMinutesAgo,
   NameFresh,
   NameNobodyHolds,
@@ -94,6 +95,7 @@ describe('Recipient field name stories', () => {
     ['fresh', NameFresh, /send\.name-fresh/],
     ['checked', NameCheckedMinutesAgo, /send\.checked-ago/],
     ['nobody', NameNobodyHolds, /send\.name-register/],
+    ['age unknown', NameAgeUnknown, /send\.name-age-unknown/],
   ])(
     'Tests that the %s story shows its note in the name row.',
     (_kind, story, note) => {

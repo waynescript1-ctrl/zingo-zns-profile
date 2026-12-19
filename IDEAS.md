@@ -1,5 +1,14 @@
 # Ideas
 
+## 14:53 — 5 ideas (Zingo × ZNS)
+
+1. **Resolve a fund by name.** Register/lookup a testnet ZNS name for the Ashyq Qor fund (e.g. ashyq-qor) and show Zingo paying it with a vote memo after the Zcash.me check. ~1.5 h. Cross-project pipeline, real Zcash use.
+2. **Viewing-key badge on profiles.** If a Zcash.me profile publishes a UFVK, show "books open" and a link to verify incoming totals; never import spend keys. ~2 h. Privacy-aware transparency.
+3. **Name history warning.** Store first-seen address per name; if ZNS later returns another address, block one-tap pay until the user confirms. Tests with fixtures. ~1.5 h. Security 15 %.
+4. **Lookup without leaking the name.** Batch the user's lookup with 3 decoy names (or registry snapshot) and document what the server learns. ~2 h. Privacy, measurable.
+5. **Error copy in kk/ru/en.** All verification states (verified, mismatch, unknown, offline) translated and screenshotted. ~1 h. Usefulness for local users.
+
+
 ## 14:05 — 5 ideas (Zingo × ZNS)
 
 1. **Emulator video of the whole check flow** (if idea 13:25-1 is done, this is the cut): 40 s: type name → Zcash.me verdict → lookalike warning → pin mismatch warning. Replace Storybook GIFs in README. ~1 h. Functionality evidence.

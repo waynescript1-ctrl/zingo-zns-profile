@@ -1241,7 +1241,13 @@
     "aq1-own-vote": "Oyunuz",
     "filter-fund": "Fon notları",
     "donor-search": "Makbuzdaki bağışçı kodu",
-    "donor-search-mismatch": "Kontrol simgesi eşleşmiyor"
+    "donor-search-mismatch": "Kontrol simgesi eşleşmiyor",
+    "campaigns": "Kampanyalar",
+    "campaign-received": "Bağışlar {count} · {amount}",
+    "campaign-yours": "Bağışlarınız {count} · {amount}",
+    "campaign-more": "{count} tane daha",
+    "campaign-show": "Yalnızca {slug} göster",
+    "campaign-clear": "Tüm kampanyaları göster"
   },
   "walleterror": {
     "chain-title": "Bu cüzdan {net} ağında",

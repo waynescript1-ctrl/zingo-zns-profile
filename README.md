@@ -1,6 +1,6 @@
 # Zingo — Zcash.me profile check before you pay
 
-> **What stays hidden:** the amount, the memo and whether you paid never reach the name servers. With Private lookups (Nym) on, they also do not see your IP address.\
+> **What is hidden:** the amount, the memo and whether you paid never reach the name servers. With Private lookups (Nym) on, they also do not see your IP address.\
 > **What anyone can check:** where ZNS says a name points, what the Zcash.me profile with the same name says about that address, and whether the name moved to another address since your last payment.\
 > **Why both:** [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
 
@@ -54,7 +54,7 @@ Protections around the check:
 
 Bugs found in upstream: nine defects in the `zcash:` request parser and the ZNS name path of upstream Zingo, each with a test that fails on the upstream code, are listed in [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md). This fork fixes all nine.
 
-[76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) with subtitles in [English](docs/zcashme-check/video/zingo-zcashme-check.en.srt), [Kazakh](docs/zcashme-check/video/zingo-zcashme-check.kk.srt) and [Russian](docs/zcashme-check/video/zingo-zcashme-check.ru.srt). Screens of every state, request flow and design notes: [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md).
+[76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) with subtitles in [English](docs/zcashme-check/video/zingo-zcashme-check.en.srt), [Kazakh](docs/zcashme-check/video/zingo-zcashme-check.kk.srt) and [Russian](docs/zcashme-check/video/zingo-zcashme-check.ru.srt). Screens of every state, request flow and design notes: [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md). Who can use the checks, what they cost and what each server sees: [docs/ADOPTER_VALUE.md](docs/ADOPTER_VALUE.md).
 
 ## Category II: what is asked and where it is
 
@@ -109,16 +109,16 @@ This fork is one of five separate projects by the same author. Each works alone 
 1. Aigerim scans the shelter's QR. The link is checked before she pays (zip321-kit).
 2. She pays in tenge, and the shop or fund sees "paid" only after the payment is in a block (Unstoppable Kazakhstan, category I).
 3. **She is sure she pays the real shelter: its name leads to its address, with a warning when that address changed (this fork, Zingo × ZNS, category II).**
-4. Her gift stays hidden, the fund's books stay open, and her vote is counted (Ashyq Qor, category IV).
+4. Her gift is hidden, the fund's books are open, and her vote is counted (Ashyq Qor, category IV).
 5. The fund decides by rules: discussion, quorum, veto, milestone reports (ZIP 1016).
 6. Reports and receipts are sealed in Zcash (Mor, category III).
-7. Anyone buys an AI check "is the fund honest" for cents in ZEC, and the AI pays for its own model (Overpay).
+7. Anyone buys an AI check "does the fund keep its word" for cents in ZEC, and the AI pays for its own model (Overpay).
 
 What this fork does today:
 
-- **Step 3.** A typed name resolves to its address on Send. Look-alike names are stopped before any lookup. The review shows the Zcash.me profile with the same name and warns when the name now points to another address than at the last payment. All of this is covered by Jest tests and Storybook stories. On an Android 14 emulator a name resolved over clearnet and over Nym. The review and its warnings were not reached there, because the wallet had no balance (section 7).
-- **Step 1.** The `zcash:` request parser fixes nine upstream defects, each shown by a test ([docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md)).
-- **Step 4.** History tags AQ1 donations, votes, spends and anchors of the Ashyq Qor fund format, with a donor code search (see *Also in this fork*).
+- Step 3. A typed name resolves to its address on Send. Look-alike names are stopped before any lookup. The review shows the Zcash.me profile with the same name and warns when the name now points to another address than at the last payment. All of this is covered by Jest tests and Storybook stories. On an Android 14 emulator a name resolved over clearnet and over Nym. The review and its warnings were not reached there, because the wallet had no balance (section 7).
+- Step 1. The `zcash:` request parser fixes nine upstream defects, each shown by a test ([docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md)).
+- Step 4. History tags AQ1 donations, votes, spends and anchors of the Ashyq Qor fund format, with a donor code search (see *Also in this fork*).
 - Steps 2, 5, 6 and 7 are not in this fork.
 
 Repository links of the other projects follow on Sunday.

@@ -100,6 +100,7 @@ import Utils from '@app/utils';
 import RPCModule from '@app/RPCModule';
 import { sendPermit } from '@app/walletBackend/transforms/sendPermit';
 import { advance } from '../__mocks__/advanceTimers';
+import { forgetCopy, noteCopy } from '@app/utils/copyWatch';
 import { mockAddresses } from '../__mocks__/dataMocks/mockAddresses';
 import { mockInfo } from '../__mocks__/dataMocks/mockInfo';
 import mockNavigation from '../__mocks__/dataMocks/mockNavigation';
@@ -465,6 +466,63 @@ describe('Send hint for a pasted address of a named contact', () => {
     expect(screen.getByTestId('send.address.contact-name')).toBeTruthy();
     expect(mockResolve).not.toHaveBeenCalled();
     expect(mockLookup).not.toHaveBeenCalled();
+  });
+});
+
+describe('Send check of a pasted address against the one just copied', () => {
+  const COPIED = 'u1copied0000000000000000000000000000000000';
+  const paste = async (text: string) => {
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('send.addressplaceholder'), text);
+    });
+    advance(700);
+    await settle();
+  };
+  afterEach(() => forgetCopy());
+
+  test('Tests that pasting another address within a minute of a copy shows the red row and holds the review until the tick', async () => {
+    render(sendUi());
+    await settle();
+    noteCopy(COPIED);
+    await paste(MARIA);
+    expect(screen.getByTestId('send.clipboard-swap')).toHaveTextContent(
+      'send.clipboard-swap',
+      { exact: false },
+    );
+    expect(screen.getByTestId('send.why.clipboard-swap')).toBeTruthy();
+    expect(screen.getByTestId('send.button')).toBeDisabled();
+    fireEvent.press(screen.getByTestId('send.clipboard-swap-ack'));
+    await settle();
+    expect(screen.getByTestId('send.button')).toBeEnabled();
+  });
+
+  test('Tests that pasting the address just copied shows nothing', async () => {
+    render(sendUi());
+    await settle();
+    noteCopy(MARIA);
+    await paste(MARIA);
+    expect(screen.queryByTestId('send.clipboard-swap')).toBeNull();
+    expect(screen.getByTestId('send.button')).toBeEnabled();
+  });
+
+  test('Tests that a paste more than a minute after the copy shows nothing', async () => {
+    render(sendUi());
+    await settle();
+    noteCopy(COPIED);
+    advance(61_000);
+    await paste(MARIA);
+    expect(screen.queryByTestId('send.clipboard-swap')).toBeNull();
+  });
+
+  test('Tests that the row leaves once To holds another address', async () => {
+    render(sendUi());
+    await settle();
+    noteCopy(COPIED);
+    await paste(MARIA);
+    expect(screen.getByTestId('send.clipboard-swap')).toBeTruthy();
+    await paste('');
+    await paste(COPIED);
+    expect(screen.queryByTestId('send.clipboard-swap')).toBeNull();
   });
 });
 

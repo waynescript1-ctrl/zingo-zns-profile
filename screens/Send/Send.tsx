@@ -97,6 +97,8 @@ import {
   onCheckedOnlyChange,
   readCheckedOnly,
 } from '@app/services/CheckedOnlyImpl';
+import ClipboardSwapNote from './components/ClipboardSwapNote';
+import { swappedPaste } from '@app/utils/copyWatch';
 import CheckedOnlyNote from './components/CheckedOnlyNote';
 import { currentLookupRoute } from '@app/uris/lookupRoute';
 import {
@@ -280,6 +282,9 @@ const Send: React.FunctionComponent<SendProps> = () => {
   >(undefined);
   const [labelCheck, setLabelCheck] = useState<QrLabelCheck>({ kind: 'none' });
   const [labelAck, setLabelAck] = useState(false);
+  /** A pasted address that is not the one this app copied a moment ago. */
+  const [pasteSwap, setPasteSwap] = useState('');
+  const [pasteSwapAck, setPasteSwapAck] = useState(false);
   /** The wallet pays only recipients a contact, a name answer or a matching request label vouches for. */
   const [checkedOnly, setCheckedOnlyState] = useState(false);
   useEffect(() => {
@@ -1292,7 +1297,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
   const labelHold = qrLabelNeedsTick(labelCheck) && !labelAck;
 
   const setConfirmModalShow = async () => {
-    if (labelHold || checkedHold) {
+    if (labelHold || checkedHold || swapHold) {
       return;
     }
     const shown = buildSendState();
@@ -1477,6 +1482,10 @@ const Send: React.FunctionComponent<SendProps> = () => {
             entry.swapChain === GlobalConst.zecSwapChain,
         )
       : undefined;
+  /** The red row shows while To still holds the address of a swapped paste. */
+  const swapShown =
+    !!pasteSwap && validAddress === 1 && addressText.trim() === pasteSwap;
+  const swapHold = swapShown && !pasteSwapAck;
   /** Only checked recipients is on and nothing vouches for the valid address in To. */
   const checkedHold = checkedOnlyHolds(
     checkedOnly,
@@ -1609,9 +1618,14 @@ const Send: React.FunctionComponent<SendProps> = () => {
               >
                 <RecipientField
                   text={addressText}
-                  onChangeText={text =>
-                    updateToField(text, null, null, null, null)
-                  }
+                  onChangeText={text => {
+                    const swapped = swappedPaste(addressText, text);
+                    if (swapped) {
+                      setPasteSwap(swapped);
+                      setPasteSwapAck(false);
+                    }
+                    updateToField(text, null, null, null, null);
+                  }}
                   onClear={() => updateToField('', null, null, null, null)}
                   valid={validAddress}
                   publicReceiver={publicReceiver}
@@ -1667,6 +1681,12 @@ const Send: React.FunctionComponent<SendProps> = () => {
                   acknowledged={labelAck}
                   onAcknowledge={setLabelAck}
                 />
+                {swapShown && (
+                  <ClipboardSwapNote
+                    acknowledged={pasteSwapAck}
+                    onAcknowledge={setPasteSwapAck}
+                  />
+                )}
                 {checkedHold && (
                   <CheckedOnlyNote
                     onSave={() =>
@@ -1974,7 +1994,8 @@ const Send: React.FunctionComponent<SendProps> = () => {
                         !sendButtonEnabled ||
                         checkingName ||
                         labelHold ||
-                        checkedHold
+                        checkedHold ||
+                        swapHold
                       }
                       onPress={async () => {
                         if (

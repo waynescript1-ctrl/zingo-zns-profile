@@ -17,7 +17,8 @@ export type WarningKind =
   | 'qr-nobody'
   | 'qr-unreachable'
   | 'qr-unchecked'
-  | 'qr-lookalike';
+  | 'qr-lookalike'
+  | 'clipboard-swap';
 
 /** The Why? text and, where the row holds the payment, the tick text of each warning. */
 export const WARNING_KEYS: Record<
@@ -40,4 +41,5 @@ export const WARNING_KEYS: Record<
   'qr-unreachable': { why: 'qr-unreachable', tick: 'send.qr-label-ack' },
   'qr-unchecked': { why: 'qr-unchecked', tick: 'send.qr-label-ack' },
   'qr-lookalike': { why: 'qr-lookalike', tick: 'send.qr-label-ack' },
+  'clipboard-swap': { why: 'clipboard-swap', tick: 'send.clipboard-swap-ack' },
 };

@@ -40,6 +40,7 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 13 | The Zcash.me cache lives in memory and is never written to disk. | Device storage | Not covered by tests. The cache is a module-level `Map` in `app/uris/zcashMeProfile.ts` |
 | 14 | The profile image URL is dropped, and the app makes no request to a third host. | Zcash.me server, network observer | `__tests__/zcashMeProfile.unit.test.ts` › Tests that a 200 answer becomes a profile with the verified flag and the links |
 | 102 | The QR code on the Check my name card holds the same text as Share result, and no address or balance. | Recipient | `__tests__/CheckName.unit.tsx` › Tests that the card QR holds the same text as Share and no address or balance (new) |
+| 104 | Where each request goes lists the hosts from the constants the requests use, and opening it sends nothing. | Network observer | `__tests__/networkMap.unit.test.ts` › Tests that each row names the hosts of the constants its requests use. `__tests__/Settings.networkMap.unit.tsx` › Tests that opening the list sends no request (new) |
 
 ### Answers the app accepts
 
@@ -100,6 +101,9 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 100 | With private lookups off, the label name of a scanned request leaves the phone only when the user presses Check, and until then Review waits for the tick. With private lookups on, it goes over the mixnet. | ZNS indexer, network observer | `__tests__/Send.typedName.unit.tsx` › Tests that with private lookups off the label name is not sent until the user presses Check (new). › Tests that a label name ZNS points at the paid address shows a quiet match and leaves the button as it was, with private lookups on: Send asks on the `nym` route (new) |
 | 101 | A request label written with a letter from another alphabet shows a red row and is never looked up. | Name squatter, ZNS indexer | `__tests__/Send.typedName.unit.tsx` › Tests that a label written with a letter from another alphabet shows the red row with no lookup (new) |
 | 103 | A pasted address that belongs to a contact saved from a name shows the contact and the name, and Send sends no lookup for it. | ZNS indexer | `__tests__/Send.typedName.unit.tsx` › Tests that pasting the address of a contact saved from a name names the contact and the name and sends no lookup (new) |
+| 106 | A contact whose pinned name was not paid or checked for more than 30 days shows Check again, and the address book sends nothing until the user presses it. | ZNS indexer, name squatter | `__tests__/AddressBook.recheck.unit.tsx` › Tests that a pinned name last checked 31 days ago shows Check again and sends nothing by itself, › Tests that a pinned name checked 29 days ago shows no reminder (new) |
+| 107 | Check again records the day only when the name still points to the address paid. Another address warns and records nothing, and no answer offers the button again. | Name squatter | `__tests__/AddressBook.recheck.unit.tsx` › Tests that a check that finds another address warns and records nothing, › Tests that a check the service does not answer offers the button again and records nothing (new) |
+| 108 | The check store keeps a UTC day number per bare name and nothing else, and leaves with the wallet. | Device storage | `__tests__/znsRecheckDue.unit.test.ts` › Tests that a check day is kept under the open wallet by bare name and a new check replaces it. `__tests__/walletLocalData.unit.test.ts` › Tests that forgetting a wallet clears its ZNS check days and keeps those of another wallet (new) |
 
 ### What a payment shows
 
@@ -129,6 +133,7 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 95 | Public Wi-Fi mode turns private lookups on and the Zcash.me check off in one switch, and turning it off puts back the two values it replaced. It keeps only those two values on the phone. | Network observer, device storage | `__tests__/Settings.publicWifi.unit.tsx` › Tests that Public Wi-Fi mode turns private lookups on and the Zcash.me check off, says so, and keeps the values it replaced, and › Tests that turning Public Wi-Fi mode off puts back the values it replaced and forgets them (new) |
 | 96 | The request counts in Settings live in memory for the app session, hold only numbers per service and route, and never a name or an address. | Device storage | `__tests__/requestCounter.unit.test.ts` › Tests that the counter starts at zero and holds only numbers. `__tests__/Settings.requests.unit.tsx` › Tests that Settings shows the requests of this session to each service, in all and over Nym (new) |
 | 97 | Check again over Nym on the review never changes the recipient. Another address over Nym clears an earlier tick and holds the send button until the user ticks again. | Name squatter, network observer | `__tests__/Confirm.nymRecheck.unit.tsx` › Tests that another address over Nym keeps the recipient and holds the send button until the tick (new) |
+| 105 | The Nym column of Where each request goes matches the code: ZNS and Zcash.me follow Private lookups, the price sources always take the mixnet, the server list takes it with a wallet open, and swaps go direct. | Network observer | `__tests__/networkMap.unit.test.ts` › Tests that the ZNS and Zcash.me rows follow Private lookups, as the lookup code routes them., › Tests that the price row is always over the mixnet: every source goes to the mixnet fetch and none to fetch., › Tests that the server list takes the mixnet with a wallet open and a direct fetch in onboarding., › Tests that the swap row is direct: its requests go to fetch and never to the mixnet. (new) |
 
 ### AQ1 memos
 
@@ -157,7 +162,7 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 58 | The "via Nym" mark on a History name means both of its lookups came over the mixnet. | Network observer | `__tests__/History.znsNames.unit.tsx` › Tests that the row and the detail carry via Nym when both lookups came over the mixnet. `__tests__/reverseZns.unit.test.ts` › Tests that a name shows when its forward lookup returns the paid address. The SDK asks for at most five names. |
 | 59 | History names live in memory, and a change of either switch forgets them. | Device storage | Not covered by tests. The cache is a module-level `Map` in `app/uris/reverseZns.ts`, and `LoadedApp` calls `clearHistoryNames` in both setters |
 
-103 statements, 97 of them checked by a Jest test. Rows 13, 44, 45, 46, 50 and 59 are not covered by tests. A row keeps its number when later rows join its section, so numbers within a section are not always in order.
+108 statements, 102 of them checked by a Jest test. Rows 13, 44, 45, 46, 50 and 59 are not covered by tests. A row keeps its number when later rows join its section, so numbers within a section are not always in order.
 
 ## What is not protected
 

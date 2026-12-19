@@ -107,11 +107,13 @@ const sendUi = ({
   includeUAMemo = false,
   privateLookups = false,
   latestBlock = mockInfo.latestBlock,
+  chain = ChainNameEnum.mainChainName,
 }: {
   zcashMeCheck?: boolean;
   includeUAMemo?: boolean;
   privateLookups?: boolean;
   latestBlock?: number;
+  chain?: ChainNameEnum;
 } = {}) => {
   const sendPageState = new SendPageStateClass(new ToAddrClass(0));
   sendPageState.toaddr.amount = '0.1';
@@ -123,7 +125,7 @@ const sendUi = ({
   state.info = { ...mockInfo, latestBlock };
   state.totalBalance = mockTotalBalance;
   state.sendPageState = sendPageState;
-  state.server = remoteServer(mockInfo.serverUri, ChainNameEnum.mainChainName);
+  state.server = remoteServer(mockInfo.serverUri, chain);
   state.netInfo = mockOnline.netInfo;
   state.mixnetView = mockOnline.mixnetView;
   state.sendPermitNow = () => sendPermit(mockOnline);
@@ -335,5 +337,29 @@ describe('Send review and the one-time Zcash.me check', () => {
   test('Tests that the review gets no name to check once when Zcash.me checks are on', async () => {
     const params = await reviewTypedName({ zcashMeCheck: true });
     expect(params.zcashMeAsk).toBeUndefined();
+  });
+});
+
+describe('Send review of a typed name on testnet', () => {
+  const TEST_MARIA = 'utest1maria0000000000000000000000000000000';
+
+  test('Tests that the review gets a registered-again check and no Zcash.me lookup when a testnet name carries another registration than its pin', async () => {
+    mockResolve.mockResolvedValue({
+      ok: true,
+      address: TEST_MARIA,
+      registration: again,
+    });
+    mockReadPins.mockResolvedValue({ maria: pinOf(TEST_MARIA, first) });
+    const params = await reviewTypedName({
+      chain: ChainNameEnum.testChainName,
+      zcashMeCheck: true,
+    });
+    expect(params.znsPin).toEqual({
+      kind: 'reregistered',
+      name: 'maria',
+      moved: false,
+    });
+    expect(params.zcashMeAsk).toBeUndefined();
+    expect(mockLookup).not.toHaveBeenCalled();
   });
 });

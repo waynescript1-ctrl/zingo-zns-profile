@@ -1224,12 +1224,11 @@ const Send: React.FunctionComponent<SendProps> = () => {
       });
       setAddressText(check.address);
     }
-    const profileName = mainnet
-      ? bareName(check.kind === 'none' ? shown.toaddr.znsAlias : check.alias)
-      : undefined;
-    const pins = profileName
-      ? readZnsPins().catch((): ZnsPins => ({}))
-      : undefined;
+    const pinName = bareName(
+      check.kind === 'none' ? shown.toaddr.znsAlias : check.alias,
+    );
+    const profileName = mainnet ? pinName : undefined;
+    const pins = pinName ? readZnsPins().catch((): ZnsPins => ({})) : undefined;
     const route = currentLookupRoute();
     const profile =
       profileName && zcashMeCheck
@@ -1262,24 +1261,16 @@ const Send: React.FunctionComponent<SendProps> = () => {
           ? zns.registration
           : undefined;
     const znsPin =
-      profileName && pins
-        ? pinCheckFor(await pins, profileName, shown.toaddr.to, registration)
+      pinName && pins
+        ? pinCheckFor(await pins, pinName, shown.toaddr.to, registration)
         : undefined;
-    const freshName = bareName(
-      check.kind === 'none' ? shown.toaddr.znsAlias : check.alias,
-    );
     const age = registrationAge(registration, info.latestBlock);
     const known =
-      freshName && age.kind === 'fresh'
-        ? knownNames(
-            addressBook,
-            Object.keys(
-              await (pins ?? readZnsPins().catch((): ZnsPins => ({}))),
-            ),
-          )
+      pins && age.kind === 'fresh'
+        ? knownNames(addressBook, Object.keys(await pins))
         : [];
-    const znsFresh: ZnsFreshCheck = freshName
-      ? freshCheckFor(freshName, age, confusableWith(freshName, known))
+    const znsFresh: ZnsFreshCheck = pinName
+      ? freshCheckFor(pinName, age, confusableWith(pinName, known))
       : { kind: 'none' };
     if (signal.aborted) {
       end();
@@ -1294,8 +1285,8 @@ const Send: React.FunctionComponent<SendProps> = () => {
     }
     confirmedState.current = shown;
     confirmedCheck.current = check;
-    confirmedName.current = profileName
-      ? { name: profileName, zcashMe, registration }
+    confirmedName.current = pinName
+      ? { name: pinName, zcashMe, registration }
       : undefined;
     navigation.navigate(Route.Confirm, {
       calculatedFee: fee,

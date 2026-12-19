@@ -1337,6 +1337,83 @@ exports[`Component Settings - test Settings - snapshot 1`] = `
                   {
                     "alignItems": "stretch",
                     "flexDirection": "column",
+                    "gap": 4,
+                  },
+                ]
+              }
+              testID="settings.requests"
+            >
+              <Text
+                maxFontSizeMultiplier={2}
+                style={
+                  {
+                    "color": "#c3c3c3",
+                    "fontSize": 15,
+                    "fontWeight": "600",
+                    "lineHeight": 21,
+                  }
+                }
+              >
+                text translated
+              </Text>
+              <Text
+                maxFontSizeMultiplier={2}
+                style={
+                  {
+                    "color": "#c3c3c3",
+                    "fontSize": 12,
+                    "fontWeight": "400",
+                    "lineHeight": 16,
+                  }
+                }
+                testID="settings.requests-zns"
+              >
+                text translated
+              </Text>
+              <Text
+                maxFontSizeMultiplier={2}
+                style={
+                  {
+                    "color": "#c3c3c3",
+                    "fontSize": 12,
+                    "fontWeight": "400",
+                    "lineHeight": 16,
+                  }
+                }
+                testID="settings.requests-zcashme"
+              >
+                text translated
+              </Text>
+              <Text
+                maxFontSizeMultiplier={2}
+                style={
+                  {
+                    "color": "#888888",
+                    "fontSize": 12,
+                    "fontWeight": "400",
+                    "lineHeight": 16,
+                  }
+                }
+              >
+                text translated
+              </Text>
+            </View>
+            <View
+              style={
+                [
+                  {
+                    "alignItems": "center",
+                    "borderTopColor": "#FFFFFF0F",
+                    "borderTopWidth": 1,
+                    "flexDirection": "row",
+                    "justifyContent": "space-between",
+                    "minHeight": 56,
+                    "paddingHorizontal": 16,
+                    "paddingVertical": 8,
+                  },
+                  {
+                    "alignItems": "stretch",
+                    "flexDirection": "column",
                     "justifyContent": "center",
                   },
                 ]

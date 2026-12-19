@@ -78,6 +78,7 @@ import { useCompact } from '@app/hooks/useCompact';
 import { closeOptionsPanel } from '@app/context/optionsPanel';
 import { useStartInitialTour } from '@app/context/spotlightTour';
 import { mixnetLookupsAvailable } from '@app/walletBackend/utils/mixnetHttp';
+import { requestCounts } from '@app/uris/requestCounter';
 
 type Options = {
   value: string;
@@ -171,6 +172,7 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
     useState<boolean>(zcashMeCheckContext);
   /** The app can send a lookup over the mixnet on this platform. */
   const [lookupsOverMixnet] = useState<boolean>(() => mixnetLookupsAvailable());
+  const [sessionRequests] = useState(requestCounts);
   const [privateLookups, setPrivateLookups] = useState<boolean>(
     privateLookupsContext,
   );
@@ -824,6 +826,34 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
                       translate('settings.history-names-title') as string
                     }
                   />
+                </View>
+              )}
+
+              {(server.chainName === ChainNameEnum.mainChainName ||
+                server.chainName === ChainNameEnum.testChainName) && (
+                <View
+                  testID="settings.requests"
+                  style={[
+                    rowStyle(false),
+                    { flexDirection: 'column', alignItems: 'stretch', gap: 4 },
+                  ]}
+                >
+                  <Text variant="bodyStrong">
+                    {translate('settings.requests-title') as string}
+                  </Text>
+                  <Text testID="settings.requests-zns" variant="caption">
+                    {(translate('settings.requests-zns') as string)
+                      .replace('{all}', String(sessionRequests.zns.all))
+                      .replace('{nym}', String(sessionRequests.zns.nym))}
+                  </Text>
+                  <Text testID="settings.requests-zcashme" variant="caption">
+                    {(translate('settings.requests-zcashme') as string)
+                      .replace('{all}', String(sessionRequests.zcashme.all))
+                      .replace('{nym}', String(sessionRequests.zcashme.nym))}
+                  </Text>
+                  <Text variant="caption" tone="muted">
+                    {translate('settings.requests-note') as string}
+                  </Text>
                 </View>
               )}
 

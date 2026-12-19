@@ -1,6 +1,6 @@
 # Zingo × Zcash Name Service: profile check before payment
 
-The entry is described in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md): what the review shows, screenshots, the video, privacy and tests. The feature is covered by jest (365 suites, 2757 tests pass) and its screens are rendered in the web Storybook. Zingo on this branch also ships in Kazakh: all 1,661 keys of the English catalog, picked in Settings → Language.
+The entry is described in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md): what the review shows, screenshots, the video, privacy and tests. The feature is covered by jest (372 suites, 2884 tests pass) and its screens are rendered in the web Storybook. Zingo on this branch also ships in Kazakh: all 1,670 keys of the English catalog, picked in Settings → Language.
 
 ![One memo format, one name client, three wallets: the donor pays from the Unstoppable fork with an AQ1 memo, a payer in Zingo pays a ZNS name after a Zcash.me profile check, the Ashyq Qor fund counts the gift by its public viewing key, and anyone audits with a watch-only wallet](docs/zcashme-check/pipeline.png)
 
@@ -24,11 +24,13 @@ When a user sends to a Zcash name (for example `alice.zec`), show the recipient'
 | 18.12.2026 | Video with en, kk and ru subtitles | done |
 | 19.12.2026 | Pin on every completed payment, lookup cache cap, queued storage writes, documentation | done |
 | 19.12.2026 | Kazakh catalog, recipient name input rules, Zcash.me outcome in the address book | done |
+| 19.12.2026 | Donor code search in History with 46 vectors shared with the Android fork, campaign totals | done |
+| 19.12.2026 | Review fixes: the address prefix rule for typed names, the campaign chip label, Check now on two contacts at once, one read of each fund tag per transfer | done |
 
 ## Upstream branches
 Both branches start from `dev` at `93dc58a`.
 
-- [`pr/zcashme-check`](https://github.com/waynescript1-ctrl/zingo-zns-profile/tree/pr/zcashme-check): the code of this branch in 12 commits, one per area, with [a PR description](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/pr/zcashme-check/docs/zcashme-check/PR_DESCRIPTION.md).
+- [`pr/zcashme-check`](https://github.com/waynescript1-ctrl/zingo-zns-profile/tree/pr/zcashme-check): the code of this branch in one commit per area, with [a PR description](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/pr/zcashme-check/docs/zcashme-check/PR_DESCRIPTION.md).
 - [`pr/kazakh-locale`](https://github.com/waynescript1-ctrl/zingo-zns-profile/tree/pr/kazakh-locale): the Kazakh catalog for the keys of `dev` and the Swap hop note fix, with [a PR description](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/pr/kazakh-locale/docs/kazakh/PR_DESCRIPTION.md).
 
 ## Author and tools

@@ -22,7 +22,7 @@ A ZNS name maps to an address, and a person is known by a profile. Zingo resolve
 | The memo starts with `AQ1\|` and the fund ledger reads it as foreign | Muted caption under the details. The send button keeps its state | <img src="docs/zcashme-check/aq1-malformed.png" width="300" alt="Muted caption: the memo breaks the AQ1 fund format"> |
 | A donation or a vote was sent | The donor code with a copy action on the sending screen | <img src="docs/zcashme-check/donor-code.png" width="200" alt="In the mempool, donor code 7KQ2M9XD with a copy action"> |
 | The Fund memos filter is on and the user types the donor code from a receipt | A donor code field over the list keeps the donations and votes with that code. A wrong check symbol adds one line, Check symbol does not match | <img src="docs/zcashme-check/donor-search-mismatch.png" width="300" alt="Donor code field with 7KQ2-M9XD-Z and the line Check symbol does not match"> |
-| The Fund memos filter is on | A Campaigns block over the list, one line per campaign with the donations received and the user's own donations in ZEC. A tap on a line keeps that campaign's transfers and shows it as a chip with Clear | <img src="docs/zcashme-check/campaign-totals.png" width="300" alt="Campaigns block with five campaign lines and 1 more"> |
+| The Fund memos filter is on | A Campaigns block over the list, one line per campaign with the donations received and the user's own donations in ZEC. A tap on a line keeps that campaign's transfers and shows it as a chip with Clear. A screen reader reads the chip as "Campaign baspana-almaty, tap to clear" | <img src="docs/zcashme-check/campaign-totals.png" width="300" alt="Campaigns block with five campaign lines and 1 more"> |
 | The owner of a name taps Check my name on Receive | One line per registry: accent with a check mark when the name points to this wallet | <img src="docs/zcashme-check/check-name-here.png" width="300" alt="Two accent lines with check marks for ZNS and Zcash.me"> |
 | The user picks Қазақша in Settings → Language | Every screen in Kazakh, the notes and lines above included. See [Қазақша](#қазақша) | <img src="docs/zcashme-check/kk/contacts.png" width="300" alt="The address book Zcash.me lines in Kazakh"> |
 
@@ -127,7 +127,7 @@ Settings → Privacy & Security holds Check names on Zcash.me, on by default and
 
 The check runs on mainnet only. Zcash.me profiles hold mainnet addresses, and on testnet the comparison would always say "another address".
 
-The ZNS indexer request depends on the chain alone. It goes over clearnet on mainnet and testnet, whatever the mixnet state. The Zcash.me lookup follows the same rule on mainnet and adds its own switch.
+The ZNS indexer request depends on the chain alone. It goes over clearnet on mainnet and testnet, whatever the mixnet state. A bare word that starts like an address goes to neither server (see [Name normalization](#name-normalization)). The Zcash.me lookup follows the same rule on mainnet and adds its own switch.
 
 Branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) is the maximum-privacy variant. It builds on this branch and resolves ZNS names against the whole registry downloaded from the indexer. The indexer receives requests for pages of the full list, and the typed name remains on the device. On that branch the typed name reaches one server, zcash.me, and Check names on Zcash.me turns that request off.
 
@@ -193,7 +193,8 @@ Address pins
 Address book
 
 - `__tests__/contactZcashMe.unit.test.ts`: the outcome of each cached answer, each send record, a name never checked, a contact without a name or with an unsafe one, a cache read that never starts a request, and the newest record per username.
-- `__tests__/AddressBook.zcashMe.unit.tsx`: the line from a record with no request on open, a cached answer, Check now with an answer and without one, the switch off, testnet, pick mode, and the Check now label for a screen reader.
+- `__tests__/AddressBook.zcashMe.unit.tsx`: the line from a record with no request on open, a cached answer, Check now with an answer and without one, two checks at once, the switch off, testnet, pick mode, and the Check now label for a screen reader.
+- `__tests__/ContactSheet.unmount.unit.tsx`: the contact sheet starts no address check and no ZNS lookup after it closes.
 
 Recipient name input
 
@@ -222,31 +223,33 @@ AQ1 fund memos
 - `__tests__/History.fundFilter.unit.tsx`, `__tests__/History.filters.unit.tsx`, `__tests__/Send.aq1Uri.unit.tsx`: the own donation tag, the Fund memos chip and the list it leaves, the URI line for a donation and a vote, and the line leaving after an edit.
 - `__tests__/donorCodeSearch.unit.test.ts`: the 46 donor search vectors that the Android fork checks too (the receipt form, case, Unicode dashes, I, L and O, queries of 3, 4, 8 and 9 characters, words of nine letters), the receipt form of each AQ1 vector code, and the tag match.
 - `__tests__/History.donorSearch.unit.tsx`: the field under the Fund memos chip, the donations and votes it keeps, the check symbol line, and an empty field after Clear.
+- `__tests__/sendSubject.donor.unit.test.ts`, `__tests__/Computing.donor.unit.tsx`: the donor code from the memo on chain, the vote that the reply-to address breaks, the code with its copy action after the send, and no code before it or after a failure.
 
 Campaign totals
 
 - `__tests__/campaignTotals.unit.test.ts`: a table of transfers with one and several memos per transfer (two campaigns, a vote, a spend or a plain memo first), each direction, failed transfers and transfers within the wallet, zatoshi sums, the order, five lines and the rest.
 - `__tests__/CampaignTotals.unit.tsx`: the lines, "N more", privacy masking, the tap, the chip with Clear, and the chip label a screen reader reads in each of the six languages.
 - `__tests__/History.campaignTotals.unit.tsx`: the block under the Fund memos chip, the list a tap leaves, the donor code query, and the reset after Clear.
-- `__tests__/sendSubject.donor.unit.test.ts`, `__tests__/Computing.donor.unit.tsx`: the donor code from the memo on chain, the vote that the reply-to address breaks, the code with its copy action after the send, and no code before it or after a failure.
+- `__tests__/aq1BadgeOf.reuse.unit.test.ts`: one read of each transfer's fund tag across the keystrokes of a donor code, and a fresh tag for new memos.
 
 Kazakh
 
 - `__tests__/translations.keyParity.unit.test.ts`: every key in every catalog, the same placeholders and line breaks in each Kazakh text as in English, and Kazakh in the language picker of every catalog.
 - `__tests__/Utils.unit.test.ts`: a month and a duration in Kazakh.
+- `__tests__/swap/hopNote.unit.test.ts`: the Swap hop note with the provider in the place each language needs.
 
 Accessibility
 
-- `__tests__/Confirm.notesA11y.unit.tsx`, `__tests__/ValueTransferDetail.aq1.unit.tsx`, `__tests__/Computing.donor.unit.tsx`: the notes, the badge and the copy button found by role and label.
+- `__tests__/Confirm.notesA11y.unit.tsx`, `__tests__/ValueTransferDetail.aq1.unit.tsx`, `__tests__/Computing.donor.unit.tsx`, `__tests__/CampaignTotals.unit.tsx`: the notes, the badge, the copy button and the campaign chip found by role and label.
 
 ## Design notes
 
 - The payment goes to the address the ZNS recheck returned. Every note on the review informs, and the send button keeps its state.
 - A Zcash.me username and a ZNS name are matched by exact text after normalization, and the check never guesses that two different spellings are the same person.
 - The notes reuse the existing `Banner` and `Text` components.
-- The review notes, the AQ1 hint and badge, and the donor code copy button carry accessibility roles and labels. A screen reader reads each Zcash.me and pin note as one summary or alert with its title and body.
+- The review notes, the AQ1 hint and badge, the donor code copy button, Check now and the campaign chip carry accessibility roles and labels. A screen reader reads each Zcash.me and pin note as one summary or alert with its title and body.
 - The comparison logic lives in `app/uris/` and knows nothing about display. Copy exists in `en`, `ru`, `es`, `pt`, `tr` and `kk`.
-- Zingo also ships in Kazakh. `app/translations/kk.json` holds all 1,669 keys of the English catalog (1,708 texts), and Settings → Language offers Қазақша. Dates and durations use the date-fns `kk` locale.
+- Zingo also ships in Kazakh. `app/translations/kk.json` holds all 1,670 keys of the English catalog (1,709 texts), and Settings → Language offers Қазақша. Dates and durations use the date-fns `kk` locale.
 
 ## Use of AI
 

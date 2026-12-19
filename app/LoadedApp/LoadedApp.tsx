@@ -202,6 +202,7 @@ import type { FfiResult } from '@app/walletBackend';
 import { writeSavedBalance } from '@app/services/savedBalance';
 import { isZnsAlias } from '@app/uris/znsName';
 import { setPrivateLookups } from '@app/uris/lookupRoute';
+import { clearHistoryNames } from '@app/uris/reverseZns';
 import {
   leaveHandoff,
   PendingHandoff,
@@ -293,6 +294,9 @@ export default function LoadedApp(props: LoadedAppProps) {
   );
   const [privateLookups, setPrivateLookupsState] = useState<boolean>(() =>
     carried(c => c.privateLookups, false),
+  );
+  const [historyNames, setHistoryNames] = useState<boolean>(() =>
+    carried(c => c.historyNames, false),
   );
   const [backgroundSyncInfo, setBackgroundSyncInfo] = useState<BackgroundType>(
     () =>
@@ -498,6 +502,14 @@ export default function LoadedApp(props: LoadedAppProps) {
         await SettingsFileImpl.writeSettings(
           SettingsNameEnum.privateLookups,
           privateLookups,
+        );
+      }
+      if (settings.historyNames === true || settings.historyNames === false) {
+        setHistoryNames(settings.historyNames);
+      } else {
+        await SettingsFileImpl.writeSettings(
+          SettingsNameEnum.historyNames,
+          historyNames,
         );
       }
       setSeedBackedUp(settings.seedBackedUp === true);
@@ -710,6 +722,7 @@ export default function LoadedApp(props: LoadedAppProps) {
         flipToHide={flipToHide}
         zcashMeCheck={zcashMeCheck}
         privateLookups={privateLookups}
+        historyNames={historyNames}
         backgroundSyncInfo={backgroundSyncInfo}
         readOnly={readOnly}
         orchardPool={orchardPool}
@@ -757,6 +770,7 @@ type LoadedAppClassProps = {
   flipToHide: boolean;
   zcashMeCheck: boolean;
   privateLookups: boolean;
+  historyNames: boolean;
   backgroundSyncInfo: BackgroundType;
   readOnly: boolean;
   orchardPool: boolean;
@@ -891,6 +905,8 @@ export class LoadedAppClass extends Component<
       setZcashMeCheckOption: this.setZcashMeCheckOption,
       privateLookups: props.privateLookups,
       setPrivateLookupsOption: this.setPrivateLookupsOption,
+      historyNames: props.historyNames,
+      setHistoryNamesOption: this.setHistoryNamesOption,
       flipHidden: false,
       seedBackedUp: props.seedBackedUp,
       seedBackedUpAt: props.seedBackedUpAt,
@@ -2024,7 +2040,14 @@ export class LoadedAppClass extends Component<
   setPrivateLookupsOption = async (value: boolean): Promise<void> => {
     await SettingsFileImpl.writeSettings(SettingsNameEnum.privateLookups, value);
     setPrivateLookups(value);
+    clearHistoryNames();
     this.setState({ privateLookups: value });
+  };
+
+  setHistoryNamesOption = async (value: boolean): Promise<void> => {
+    await SettingsFileImpl.writeSettings(SettingsNameEnum.historyNames, value);
+    clearHistoryNames();
+    this.setState({ historyNames: value });
   };
 
   toggleFlipHidden = (): void => {
@@ -2506,6 +2529,7 @@ export class LoadedAppClass extends Component<
         flipToHide: this.state.flipToHide,
         zcashMeCheck: this.state.zcashMeCheck,
         privateLookups: this.state.privateLookups,
+        historyNames: this.state.historyNames,
         biometrics: this.state.biometrics,
         blockExplorer: this.state.blockExplorer,
         fiatCurrency: this.state.fiatCurrency,
@@ -2752,6 +2776,7 @@ export class LoadedAppClass extends Component<
       setFlipToHideOption: this.setFlipToHideOption,
       setZcashMeCheckOption: this.setZcashMeCheckOption,
       setPrivateLookupsOption: this.setPrivateLookupsOption,
+      setHistoryNamesOption: this.setHistoryNamesOption,
       seedBackedUp: this.state.seedBackedUp,
       seedBackedUpAt: this.state.seedBackedUpAt,
       setSeedBackedUp: this.setSeedBackedUp,
@@ -2765,6 +2790,7 @@ export class LoadedAppClass extends Component<
       flipToHide: this.state.flipToHide,
       zcashMeCheck: this.state.zcashMeCheck,
       privateLookups: this.state.privateLookups,
+      historyNames: this.state.historyNames,
       biometrics: this.state.biometrics,
       selectServer: this.state.selectServer,
       walletChainName: this.state.walletChainName,

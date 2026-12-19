@@ -46,6 +46,18 @@ Not proven:
 - The Nym lookup time (about 40 s for the first lookup) was measured once, on one emulator run.
 - The Ashyq Qor fund's own donation request is a testnet one. A mainnet Zingo refuses it as "Was not a valid Zcash address" and fills nothing (`__tests__/Send.scanEntry.unit.tsx`); the fund has no ZNS name. A testnet Zingo opened it on the emulator.
 
+## Who learns what
+
+| Party | Private lookups off | Private lookups on (Nym) |
+| --- | --- | --- |
+| ZNS indexer (`light.zcash.me`) | The name, or a paid address with Show names in history on, and the phone's IP | The same, with a Nym exit's IP |
+| `zcash.me` | The name, when the profile check runs, and the phone's IP | The name and a Nym exit's IP |
+| Nym gateway and exit | Nothing | The gateway sees the phone's IP. The exit sees the host, timing and size inside TLS |
+| The phone's network | DNS and TLS to both hosts | Traffic to a Nym gateway |
+| Wallet server (lightwalletd) | Nothing about names | Nothing about names |
+
+The forward and reverse lookups row by row, with the code behind each row: [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md). This branch has no local registry mode.
+
 ## How to verify our claims
 
 Five commands. The first needs the APK from [Try it in 2 minutes](#try-it-in-2-minutes); the others run in a clone of this repository after `yarn install`, and the script makes its own fresh clone.

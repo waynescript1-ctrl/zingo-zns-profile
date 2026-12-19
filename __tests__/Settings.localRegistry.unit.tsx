@@ -7,7 +7,12 @@ import {
   defaultAppContextLoaded,
   ContextAppLoadedProvider,
 } from '@app/context';
-import { Route, SelectServerEnum } from '@app/AppState';
+import {
+  ChainNameEnum,
+  Route,
+  SelectServerEnum,
+  remoteServer,
+} from '@app/AppState';
 import { setLookupTransports } from '@app/uris/lookupRoute';
 import {
   clearRegistry,
@@ -124,7 +129,6 @@ const save = async () => {
   });
 };
 
-
 test('Tests that turning Match names locally on and saving writes the setting on. The switch starts off.', async () => {
   await renderSettings();
   expect(
@@ -218,4 +222,25 @@ test('Tests that the screen shows no download time when the registry was cleared
 test('Tests that the screen shows no download time when local matching is off.', async () => {
   await renderSettings();
   expect(screen.queryByTestId('settings.local-registry-status.age')).toBeNull();
+});
+
+test.each([
+  ['testnet', ChainNameEnum.testChainName, 'settings.zns-network-test'],
+  ['mainnet', ChainNameEnum.mainChainName, 'settings.zns-network-main'],
+])(
+  'Tests that Settings names the %s registry when the wallet is on that network. Nothing is asked.',
+  async (_label, chain, key) => {
+    const fetchMock = jest.fn();
+    global.fetch = fetchMock;
+    await renderSettings(remoteServer(mockServer.uri, chain));
+    expect(screen.getByTestId('settings.zns-network')).toHaveTextContent(key);
+    expect(fetchMock).not.toHaveBeenCalled();
+  },
+);
+
+test('Tests that Settings names no registry when the wallet is on regtest. ZNS has no regtest registry.', async () => {
+  await renderSettings(
+    remoteServer(mockServer.uri, ChainNameEnum.regtestChainName),
+  );
+  expect(screen.queryByTestId('settings.zns-network')).toBeNull();
 });

@@ -82,9 +82,15 @@ export async function recordZnsSent(
   const key = ZNS_SENT_KEY_PREFIX + walletId;
   await queued(key, async () => {
     const records = recordsIn(await AsyncStorage.getItem(key));
+    // Only the three fields are written, whatever else the caller passed.
+    const fields: ZnsSent = {
+      name: record.name,
+      route: record.route,
+      at: record.at,
+    };
     for (const txid of valid) {
       delete records[txid];
-      records[txid] = record;
+      records[txid] = fields;
     }
     const kept = Object.entries(records).slice(-MAX_RECORDS);
     await AsyncStorage.setItem(key, JSON.stringify(Object.fromEntries(kept)));

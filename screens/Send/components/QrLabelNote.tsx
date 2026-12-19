@@ -1,4 +1,5 @@
 import React, { useContext } from 'react';
+import { visibleForm } from '@app/uris/memoNames';
 import { StyleSheet, View } from 'react-native';
 import Banner from '@ui/widgets/Banner';
 import Button from '@ui/primitives/Button';
@@ -32,7 +33,10 @@ const QrLabelNote = ({
   if (check.kind === 'none') {
     return undefined;
   }
-  const name = check.kind === 'lookalike' ? check.label : check.alias;
+  // Hidden characters of a look-alike label are written as code points, so
+  // a direction override cannot turn the rest of the row around.
+  const name =
+    check.kind === 'lookalike' ? visibleForm(check.label) : check.alias;
   const keys =
     check.kind === 'match' || check.kind === 'checking'
       ? undefined

@@ -33,6 +33,27 @@ describe('qrLabelClaim', () => {
   });
 });
 
+describe('qrLabelClaim with hidden characters', () => {
+  test.each([
+    ['a zero-width space', 'alice\u200b.zec'],
+    ['a right-to-left override', '\u202ealice.zec'],
+    ['a combining mark', 'ali\u0301ce.zec'],
+    ['a soft hyphen', 'al\u00adice.zcash'],
+    ['a direction isolate after the suffix', 'alice.zec\u2067'],
+    ['a combining mark on the suffix', 'alice.zec\u0335'],
+  ])(
+    'Tests that a label hiding %s in a name claims a look-alike and no name to look up.',
+    (_case, label) => {
+      expect(qrLabelClaim(label)).toEqual({ kind: 'lookalike', label });
+    },
+  );
+
+  test('Tests that a plain label with a hidden character but no name still claims none.', () => {
+    expect(qrLabelClaim('Coffee\u200b shop')).toEqual({ kind: 'none' });
+    expect(qrLabelClaim('Shop for alice.zec')).toEqual({ kind: 'none' });
+  });
+});
+
 describe('qrLabelVerdict', () => {
   test('Tests that the same address matches and another address does not.', () => {
     expect(

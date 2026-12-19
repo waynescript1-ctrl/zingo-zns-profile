@@ -23,6 +23,8 @@ export type QrLabelCheck =
   | { kind: 'lookalike'; label: string };
 
 const SUFFIX = /\.(?:zcash|zec)$/i;
+/** Characters that draw nothing on their own: format and control characters and combining marks. */
+const INVISIBLE = /[\p{Cf}\p{Cc}\p{Mn}\p{Me}]/gu;
 
 /** The ZNS name a label claims: only a label that ends in .zcash or .zec, so a plain "Alice" claims none. */
 export const qrLabelClaim = (label: string | undefined): QrLabelClaim => {
@@ -30,14 +32,24 @@ export const qrLabelClaim = (label: string | undefined): QrLabelClaim => {
     return { kind: 'none' };
   }
   const text = cleaned(label);
-  if (!SUFFIX.test(text)) {
-    return { kind: 'none' };
+  if (SUFFIX.test(text)) {
+    const typed = parseTypedName(text);
+    if (typed.kind === 'alias') {
+      return { kind: 'name', alias: typed.alias };
+    }
+    if (typed.kind === 'lookalike') {
+      return { kind: 'lookalike', label: text };
+    }
   }
-  const typed = parseTypedName(text);
-  if (typed.kind === 'alias') {
-    return { kind: 'name', alias: typed.alias };
-  }
-  if (typed.kind === 'lookalike') {
+  // A name hidden behind invisible, direction or combining characters, the
+  // suffix included, reads as that name on screen, so it is flagged rather
+  // than ignored.
+  const shown = cleaned(text.replace(INVISIBLE, ''));
+  if (
+    shown !== text &&
+    SUFFIX.test(shown) &&
+    parseTypedName(shown).kind !== 'none'
+  ) {
     return { kind: 'lookalike', label: text };
   }
   return { kind: 'none' };

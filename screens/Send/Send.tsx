@@ -146,6 +146,7 @@ type PickedName = {
   address: string;
   via?: 'nym';
   registration?: ZnsRegistration;
+  registrationUnread?: true;
 };
 
 /** The registered name inside a ZNS alias. */
@@ -775,6 +776,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
             address: resolution.address,
             via: resolution.via,
             registration: resolution.registration,
+            registrationUnread: resolution.registrationUnread,
           }
         : undefined;
       setNameLookup(
@@ -1221,6 +1223,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
         address: check.address,
         via: check.via,
         registration: check.registration,
+        registrationUnread: check.registrationUnread,
       });
       setAddressText(check.address);
     }
@@ -1260,9 +1263,19 @@ const Send: React.FunctionComponent<SendProps> = () => {
         : zns?.address === shown.toaddr.to
           ? zns.registration
           : undefined;
+    const unread =
+      check.kind === 'current' || check.kind === 'changed'
+        ? !!check.registrationUnread
+        : zns?.address === shown.toaddr.to && !!zns.registrationUnread;
     const znsPin =
       pinName && pins
-        ? pinCheckFor(await pins, pinName, shown.toaddr.to, registration)
+        ? pinCheckFor(
+            await pins,
+            pinName,
+            shown.toaddr.to,
+            registration,
+            unread,
+          )
         : undefined;
     const age = registrationAge(registration, info.latestBlock);
     const known =
@@ -1297,6 +1310,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
       zcashMe,
       znsPin,
       znsFresh,
+      znsUnread: pinName && unread ? pinName : undefined,
       zcashMeAsk: profileName && !zcashMeCheck ? profileName : undefined,
       lookups,
       memoDropped,

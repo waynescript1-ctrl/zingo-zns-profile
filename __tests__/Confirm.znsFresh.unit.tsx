@@ -58,6 +58,7 @@ page.toaddr.znsAlias = 'pepe.zcash';
 function makeProps(
   znsFresh?: ZnsFreshCheck,
   znsPin?: ZnsPinCheck,
+  znsUnread?: string,
 ): NativeStackScreenProps<AppDrawerParamList, 'Confirm'> {
   return {
     navigation: mockNavigation,
@@ -71,6 +72,7 @@ function makeProps(
         sendPageState: page,
         znsFresh,
         znsPin,
+        znsUnread,
       },
     },
   };
@@ -82,7 +84,11 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
-const confirmUi = (znsFresh?: ZnsFreshCheck, znsPin?: ZnsPinCheck) => {
+const confirmUi = (
+  znsFresh?: ZnsFreshCheck,
+  znsPin?: ZnsPinCheck,
+  znsUnread?: string,
+) => {
   const inputs: SendPermitInputs = mockOnline;
   const state = { ...defaultAppContextLoaded };
   state.translate = translate;
@@ -96,7 +102,7 @@ const confirmUi = (znsFresh?: ZnsFreshCheck, znsPin?: ZnsPinCheck) => {
   state.addLastSnackbar = addLastSnackbar;
   return (
     <ContextAppLoadedProvider value={state}>
-      <Confirm {...makeProps(znsFresh, znsPin)} />
+      <Confirm {...makeProps(znsFresh, znsPin, znsUnread)} />
     </ContextAppLoadedProvider>
   );
 };
@@ -138,6 +144,14 @@ describe('Confirm fresh ZNS name', () => {
     const { getByTestId, queryByTestId } = render(confirmUi());
     expect(queryByTestId('send.confirm.zns-fresh')).toBeNull();
     expect(queryByTestId('send.confirm.zns-fresh-lookalike')).toBeNull();
+    expect(getByTestId('send.confirm.button')).toBeEnabled();
+  });
+});
+
+describe('Confirm unread ZNS registration', () => {
+  test('Tests that the review says the registration could not be checked and keeps the send button enabled when no pin holds a registration', () => {
+    const { getByTestId } = render(confirmUi(undefined, undefined, 'pepe'));
+    expect(getByTestId('send.confirm.zns-unread')).toBeTruthy();
     expect(getByTestId('send.confirm.button')).toBeEnabled();
   });
 });

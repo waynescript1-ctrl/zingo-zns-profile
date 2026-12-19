@@ -303,4 +303,14 @@ describe('Confirm contact address change', () => {
       expect.anything(),
     );
   });
+
+  test('Tests that the send button waits for the tick when the pin holds a registration the lookup could not read', () => {
+    const { getByTestId } = render(
+      confirmUi({ kind: 'unread', name: 'pepe', moved: false }),
+    );
+    expect(getByTestId('send.confirm.zns-pin-unread')).toBeTruthy();
+    expect(getByTestId('send.confirm.button')).toBeDisabled();
+    fireEvent.press(getByTestId('send.confirm.zns-pin-ack'));
+    expect(getByTestId('send.confirm.button')).toBeEnabled();
+  });
 });

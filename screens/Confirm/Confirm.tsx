@@ -99,6 +99,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     zcashMeAsk,
     znsPin = { kind: 'unpinned' },
     znsFresh = { kind: 'none' },
+    znsUnread,
     lookups = {},
     memoDropped = false,
   } = route.params;
@@ -109,7 +110,8 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
   /** Shows the pin note for a repointed name the contact check missed, or for a name registered again. */
   const pinNote =
     (znsPin.kind === 'changed' && znsCheck.kind !== 'changed') ||
-    znsPin.kind === 'reregistered';
+    znsPin.kind === 'reregistered' ||
+    znsPin.kind === 'unread';
   /** The payment waits for the tick while the review warns of a new address, a new registration or a fresh look-alike name. */
   const ackNeeded =
     pinNote ||
@@ -378,6 +380,16 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
         acknowledged={acknowledged}
         onAcknowledge={setAcknowledged}
       />
+      {znsUnread && znsPin.kind !== 'unread' && (
+        <Text
+          testID="send.confirm.zns-unread"
+          variant="caption"
+          tone="muted"
+          style={{ marginTop: space16, textAlign: 'center' }}
+        >
+          {t('send.zns-unread').replace('{name}', to.znsAlias || znsUnread)}
+        </Text>
+      )}
       {znsCheck.kind === 'unchecked' && (
         <Text
           testID="send.confirm.zns-unchecked"

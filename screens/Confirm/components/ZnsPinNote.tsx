@@ -31,27 +31,40 @@ const ZnsPinNote = ({
 }: Props) => {
   const { translate } = useContext(ContextAppLoaded);
   const t = (key: string) => translate(key) as string;
-  if (check.kind !== 'changed' && check.kind !== 'reregistered') {
+  if (
+    check.kind !== 'changed' &&
+    check.kind !== 'reregistered' &&
+    check.kind !== 'unread'
+  ) {
     return undefined;
   }
   const name = alias || check.name;
   const again = check.kind === 'reregistered';
-  const title = again
-    ? t('send.zns-pin-reregistered-title')
-    : t('send.zns-pin-changed-title').replace('{name}', name);
-  const body = again
+  const unread = check.kind === 'unread';
+  const title = unread
+    ? t('send.zns-pin-unread-title').replace('{name}', name)
+    : again
+      ? t('send.zns-pin-reregistered-title')
+      : t('send.zns-pin-changed-title').replace('{name}', name);
+  const body = unread
     ? t(
-        check.moved
-          ? 'send.zns-pin-reregistered-moved'
-          : 'send.zns-pin-reregistered',
+        check.moved ? 'send.zns-pin-unread-moved' : 'send.zns-pin-unread',
       ).replace('{name}', name)
-    : t('send.zns-pin-changed');
+    : again
+      ? t(
+          check.moved
+            ? 'send.zns-pin-reregistered-moved'
+            : 'send.zns-pin-reregistered',
+        ).replace('{name}', name)
+      : t('send.zns-pin-changed');
   return (
     <View
       testID={
-        again
-          ? 'send.confirm.zns-pin-reregistered'
-          : 'send.confirm.zns-pin-changed'
+        unread
+          ? 'send.confirm.zns-pin-unread'
+          : again
+            ? 'send.confirm.zns-pin-reregistered'
+            : 'send.confirm.zns-pin-changed'
       }
       style={{ marginTop: space16 }}
     >
@@ -67,7 +80,9 @@ const ZnsPinNote = ({
       <Checkbox
         testID="send.confirm.zns-pin-ack"
         label={t(
-          again && !check.moved ? 'send.zns-pin-ack-owner' : 'send.zns-pin-ack',
+          (again || unread) && !check.moved
+            ? 'send.zns-pin-ack-owner'
+            : 'send.zns-pin-ack',
         )}
         checked={acknowledged}
         onChange={onAcknowledge}

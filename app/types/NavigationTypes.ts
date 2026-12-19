@@ -225,6 +225,8 @@ export type ConfirmNavigationState = {
   znsPin?: ZnsPinCheck;
   /** The recipient's name was registered in the last day. */
   znsFresh?: ZnsFreshCheck;
+  /** The recipient's name, when the lookup could not read its registration. */
+  znsUnread?: string;
   /** The route each lookup behind the review took. */
   lookups?: ReviewLookups;
   /** Send left out a memo the user wrote for a transparent recipient. */

@@ -81,7 +81,6 @@ import { mixnetLookupsAvailable } from '@app/walletBackend/utils/mixnetHttp';
 import { requestCounts } from '@app/uris/requestCounter';
 import NetworkMap from './components/NetworkMap';
 import {
-  PLAIN,
   PUBLIC_WIFI,
   isPublicWifi,
   type LookupSettings,
@@ -187,11 +186,14 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
   const [sessionRequests] = useState(requestCounts);
   /** The two values Public Wi-Fi mode replaced, put back when it is turned off. */
   const [wifiKept, setWifiKept] = useState<LookupSettings | undefined>();
+  /** Set once the kept values were read, so a save never wipes values not read yet. */
+  const wifiRead = useRef(false);
   useEffect(() => {
     let live = true;
     readPublicWifiKept().then(kept => {
       if (live) {
-        setWifiKept(kept);
+        wifiRead.current = true;
+        setWifiKept(prev => prev ?? kept);
       }
     });
     return () => {
@@ -203,6 +205,9 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
   );
   const [historyNames, setHistoryNames] =
     useState<boolean>(historyNamesContext);
+  /** Public Wi-Fi mode is on only while it holds the values it replaced and its two values are set. */
+  const wifiOn =
+    wifiKept !== undefined && isPublicWifi({ privateLookups, zcashMeCheck });
   const [flipAvailable, setFlipAvailable] = useState<boolean>(false);
   const [biometrics, setBiometrics] = useState<boolean>(biometricsContext);
   const [blockExplorer, setBlockExplorer] =
@@ -448,9 +453,9 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       if (historyNamesContext !== historyNames) {
         await setHistoryNamesOption(historyNames);
       }
-      await writePublicWifiKept(
-        isPublicWifi({ privateLookups, zcashMeCheck }) ? wifiKept : undefined,
-      );
+      if (wifiRead.current) {
+        await writePublicWifiKept(wifiOn ? wifiKept : undefined);
+      }
       if (biometricsContext !== biometrics) {
         await setBiometricsOption(biometrics);
       }
@@ -861,25 +866,24 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
                       </View>
                       <Switch
                         testID="settings.public-wifi"
-                        value={isPublicWifi({ privateLookups, zcashMeCheck })}
+                        value={wifiOn}
                         disabled={disabled}
                         onValueChange={next => {
-                          const now = { privateLookups, zcashMeCheck };
-                          const back = next
-                            ? PUBLIC_WIFI
-                            : wifiKept && !isPublicWifi(wifiKept)
-                              ? wifiKept
-                              : PLAIN;
-                          setWifiKept(next ? now : undefined);
-                          setPrivateLookups(back.privateLookups);
-                          setZcashMeCheck(back.zcashMeCheck);
+                          const back = next ? PUBLIC_WIFI : wifiKept;
+                          setWifiKept(
+                            next ? { privateLookups, zcashMeCheck } : undefined,
+                          );
+                          if (back) {
+                            setPrivateLookups(back.privateLookups);
+                            setZcashMeCheck(back.zcashMeCheck);
+                          }
                         }}
                         accessibilityLabel={
                           translate('settings.public-wifi-title') as string
                         }
                       />
                     </View>
-                    {isPublicWifi({ privateLookups, zcashMeCheck }) && (
+                    {wifiOn && (
                       <Text
                         testID="settings.public-wifi-changed"
                         variant="caption"

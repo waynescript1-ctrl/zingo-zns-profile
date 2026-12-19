@@ -29,7 +29,8 @@ export type NameLookup =
   | { kind: 'missing'; name: string }
   | { kind: 'failed'; name: string }
   | { kind: 'mixnet'; name: string }
-  | { kind: 'lookalike' };
+  | { kind: 'lookalike' }
+  | { kind: 'confusable'; name: string; known: string };
 
 /** The catalog key naming a Zcash address kind, from its prefix. */
 export const kindKey = (address: string): string =>
@@ -283,6 +284,22 @@ export default function RecipientField({
           leading={searchAvatar}
           title={t('send.name-lookalike-title')}
           subtitle={t('send.name-lookalike')}
+        />,
+      );
+    } else if (lookup.kind === 'confusable') {
+      rows.push(
+        <ListRow
+          key="name"
+          testID="send.result.name-confusable"
+          divider={rows.length > 0}
+          leading={searchAvatar}
+          title={t('send.name-confusable-title').replace(
+            '{known}',
+            lookup.known,
+          )}
+          subtitle={t('send.name-confusable')
+            .replace('{name}', lookup.name)
+            .replaceAll('{known}', lookup.known)}
         />,
       );
     } else if (lookup.kind === 'found') {

@@ -613,6 +613,8 @@
     "name-not-contact": "Não está nos seus contatos",
     "name-lookalike-title": "Letras de outro alfabeto",
     "name-lookalike": "Os nomes ZNS usam só as letras a–z e os dígitos 0–9. Digite o nome de novo com letras latinas.",
+    "name-confusable-title": "Parece {known}",
+    "name-confusable": "{name} é diferente de {known}, um nome que você salvou ou pagou antes. Compare cada letra: rn e m, 0 e o, 1, l e i se parecem.",
     "available": "Disponível",
     "fee-line": "Taxa {fee}",
     "switch-unit-acc": "Alternar entre {currency} e {fiat}",

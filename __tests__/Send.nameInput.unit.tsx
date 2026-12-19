@@ -36,6 +36,12 @@ jest.mock('@app/uris/zcashMeProfile', () => ({
   lookupZcashMe: (...args: unknown[]) => mockLookup(...args),
 }));
 
+const mockReadPins = jest.fn();
+jest.mock('@app/services/ZnsPinImpl', () => ({
+  readZnsPins: () => mockReadPins(),
+  pinZnsAddress: jest.fn(),
+}));
+
 jest.mock('@app/RPCModule', () =>
   require('../__mocks__/rpcModuleProxy').rpcModuleProxyMock(),
 );
@@ -100,12 +106,16 @@ const props: HomeTabScreenProps<'Send'> = {
 
 type Setup = {
   to?: string;
+  book?: AddressBookFileClass[];
+  words?: Record<string, string>;
   zcashMeCheck?: boolean;
   chain?: ChainNameEnum;
 };
 
 const sendUi = ({
   to = '',
+  book = [pepe],
+  words = {},
   zcashMeCheck = true,
   chain = ChainNameEnum.mainChainName,
 }: Setup) => {
@@ -114,7 +124,7 @@ const sendUi = ({
   const state = { ...defaultAppContextLoaded };
   state.valueTransfers = mockValueTransfers;
   state.addresses = mockAddresses;
-  state.translate = (key: string): TranslateType => key;
+  state.translate = (key: string): TranslateType => words[key] ?? key;
   state.info = mockInfo;
   state.totalBalance = mockTotalBalance;
   state.sendPageState = sendPageState;
@@ -122,7 +132,7 @@ const sendUi = ({
   state.netInfo = mockOnline.netInfo;
   state.mixnetView = mockOnline.mixnetView;
   state.sendPermitNow = () => sendPermit(mockOnline);
-  state.addressBook = [pepe];
+  state.addressBook = book;
   state.zcashMeCheck = zcashMeCheck;
   return (
     <ContextAppLoadedProvider value={state}>
@@ -154,6 +164,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   jest.clearAllMocks();
   mockLookup.mockResolvedValue({ kind: 'not-found' });
+  mockReadPins.mockResolvedValue({});
   mockResolve.mockResolvedValue({ ok: true, address: PEPE });
   (useNavigation as jest.Mock).mockReturnValue(mockNavigation);
   jest
@@ -249,6 +260,72 @@ describe('Send recipient name input', () => {
     expect(mockResolve).not.toHaveBeenCalled();
     expect(mockLookup).not.toHaveBeenCalled();
   });
+
+  test.each([
+    ['rnaria', 'maria', 'contact'],
+    ['a1ice.zec', 'alice', 'pin'],
+    ['paypa1', 'paypal', 'pin'],
+  ])(
+    'Tests that %j shows the look-alike row for %j and asks no registry when it reads like a known name',
+    async (typed, known, source) => {
+      global.fetch = jest.fn();
+      if (source === 'pin') {
+        mockReadPins.mockResolvedValue({
+          alice: '0'.repeat(32),
+          paypal: '1'.repeat(32),
+        });
+      }
+      const words = {
+        'send.name-confusable-title': 'Looks like {known}',
+        'send.name-confusable': '{name} differs from {known}. {known} again.',
+      };
+      render(
+        sendUi(
+          source === 'contact'
+            ? {
+                words,
+                book: [
+                  new AddressBookFileClass(
+                    'Maria',
+                    'u1maria',
+                    '#3b82f6',
+                    false,
+                    ChainNameEnum.mainChainName,
+                    'ZEC',
+                  ),
+                ],
+              }
+            : { words },
+        ),
+      );
+      await settle();
+      await typeName(typed);
+      advance(1000);
+      await settle();
+      const bare = typed.toLowerCase().replace(/\.zec$/, '');
+      expect(screen.getByText(`Looks like ${known}`)).toBeTruthy();
+      expect(
+        screen.getByText(`${bare} differs from ${known}. ${known} again.`),
+      ).toBeTruthy();
+      expect(mockResolve).not.toHaveBeenCalled();
+      expect(mockLookup).not.toHaveBeenCalled();
+      expect(global.fetch).not.toHaveBeenCalled();
+    },
+  );
+
+  test.each([['pepe'], ['bob'], ['a1ice']])(
+    'Tests that %j is looked up when no known name reads like it. A saved name and a name with no known twin pass.',
+    async typed => {
+      render(sendUi({}));
+      await settle();
+      await typeName(typed);
+      expect(screen.queryByTestId('send.result.name-confusable')).toBeNull();
+      expect(mockResolve).toHaveBeenCalledWith(
+        `${typed}.zec`,
+        ChainNameEnum.mainChainName,
+      );
+    },
+  );
 
   test('Tests that a zcash: URI whose address is a name asks no registry when it is pasted in To', async () => {
     jest.spyOn(Utils, 'isValidAddress').mockImplementation(async address => ({

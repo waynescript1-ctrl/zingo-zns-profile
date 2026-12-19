@@ -613,6 +613,8 @@
     "name-not-contact": "Нет в ваших контактах",
     "name-lookalike-title": "Буквы другого алфавита",
     "name-lookalike": "Имена ZNS состоят только из букв a–z и цифр 0–9. Наберите имя латиницей.",
+    "name-confusable-title": "Похоже на {known}",
+    "name-confusable": "{name} и {known} разные имена. {known} вы уже сохраняли или оплачивали. Сверьте каждую букву: rn и m, 0 и o, 1, l и i похожи.",
     "available": "Доступно",
     "fee-line": "Комиссия {fee}",
     "switch-unit-acc": "Переключить {currency} и {fiat}",

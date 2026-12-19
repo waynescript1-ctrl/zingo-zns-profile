@@ -50,6 +50,13 @@ export const Lookalike: Story = {
   args: { text: '\u0430lice.zec', lookup: { kind: 'lookalike' } },
 };
 
+export const LooksLikeKnownName: Story = {
+  args: {
+    text: 'rnaria',
+    lookup: { kind: 'confusable', name: 'rnaria', known: 'maria' },
+  },
+};
+
 export const NameViaNym: Story = {
   args: {
     text: 'zooko.zcash',

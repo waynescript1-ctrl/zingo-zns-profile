@@ -62,6 +62,7 @@ import { hasUnconfirmedFunds } from '@app/wallet/classes';
 import { resolveZnsName } from '@app/uris/resolveZnsName';
 import { recheckZnsContact, ZnsCheck } from '@app/uris/recheckZnsContact';
 import { parseTypedName, znsName } from '@app/uris/znsName';
+import { confusableWith, knownNames } from '@app/uris/confusable';
 import {
   lookupZcashMe,
   zcashMeCheckFor,
@@ -242,6 +243,12 @@ const Send: React.FunctionComponent<SendProps> = () => {
   const nameQuery = fieldName.kind === 'alias' ? fieldName.alias : '';
   /** A name with letters outside a–z: the field flags it and asks no one. */
   const lookalike = fieldName.kind === 'lookalike';
+  /** The bare names of past ZNS payments of this wallet. */
+  const [paidNames, setPaidNames] = useState<string[]>([]);
+  /** A known name that the typed name reads like: the field flags it and asks no one. */
+  const typedBare = bareName(nameQuery) ?? '';
+  const twin = confusableWith(typedBare, knownNames(addressBook, paidNames));
+  const twinName = twin.kind === 'confusable' ? twin.known : '';
   const [containerH, setContainerH] = useState<number>(0);
 
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
@@ -702,9 +709,20 @@ const Send: React.FunctionComponent<SendProps> = () => {
   // under the field; it goes into the field only when the user picks it, so
   // nothing replaces what they are still typing.
   useEffect(() => {
+    readZnsPins()
+      .then(pins => setPaidNames(Object.keys(pins)))
+      .catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
     if (lookalike) {
       setValidAddress(0);
       setNameLookup({ kind: 'lookalike' });
+      return;
+    }
+    if (twinName) {
+      setValidAddress(0);
+      setNameLookup({ kind: 'confusable', name: typedBare, known: twinName });
       return;
     }
     if (!nameQuery) {
@@ -743,7 +761,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
     };
     // addressText only matters through nameQuery, which it derives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nameQuery, lookalike, server.chainName, nameAttempt]);
+  }, [nameQuery, lookalike, twinName, server.chainName, nameAttempt]);
 
   useEffect(() => {
     const getMemoEnabled = async (
@@ -992,9 +1010,9 @@ const Send: React.FunctionComponent<SendProps> = () => {
 
     if (settlement.kind === 'sent') {
       if (paid) {
-        pinZnsAddress(paid.name, sendPageStatePar.toaddr.to).catch(
-          () => undefined,
-        );
+        pinZnsAddress(paid.name, sendPageStatePar.toaddr.to)
+          .then(pins => setPaidNames(Object.keys(pins)))
+          .catch(() => undefined);
       }
       const record = paid?.zcashMe && sentRecordOf(paid.zcashMe);
       if (record) {

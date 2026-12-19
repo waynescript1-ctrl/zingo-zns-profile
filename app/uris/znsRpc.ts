@@ -32,8 +32,75 @@ export const znsResolveRequest = (
   }),
 });
 
+/** The transaction that gave the current holder a ZNS name. */
+export type ZnsRegistration = { txid: string; height: number };
+
+/**
+ * What a record says about the registration behind it: the registration it
+ * starts, or `kept` when its action leaves the holder as it was.
+ */
+export type ZnsHold =
+  { kind: 'start'; registration: ZnsRegistration } | { kind: 'kept' };
+
+/** The actions with which a holder changes a name they keep. */
+const KEEPS_HOLDER = new Set(['update', 'list', 'delist']);
+const TXID = /^[0-9a-f]{64}$/;
+
+const fieldOf = (record: unknown, key: string): unknown =>
+  typeof record === 'object' && record !== null
+    ? (record as Record<string, unknown>)[key]
+    : undefined;
+
+/**
+ * Reads the hold of an indexer record by its action, txid and height. The
+ * indexer writes `last_action` and the SDK `lastAction`, in either case.
+ */
+export const holdOf = (record: unknown): ZnsHold | undefined => {
+  const action =
+    fieldOf(record, 'action') ??
+    fieldOf(record, 'last_action') ??
+    fieldOf(record, 'lastAction');
+  const txid = fieldOf(record, 'txid');
+  const height = fieldOf(record, 'height');
+  if (
+    typeof action !== 'string' ||
+    typeof txid !== 'string' ||
+    !TXID.test(txid) ||
+    typeof height !== 'number' ||
+    !Number.isSafeInteger(height) ||
+    height < 0
+  ) {
+    return undefined;
+  }
+  return KEEPS_HOLDER.has(action.toLowerCase())
+    ? { kind: 'kept' }
+    : { kind: 'start', registration: { txid, height } };
+};
+
+/** The latest registration in a page of a name's events. */
+export const registrationInEvents = (
+  events: unknown,
+): ZnsRegistration | undefined => {
+  let latest: { registration: ZnsRegistration; id: number } | undefined;
+  for (const event of Array.isArray(events) ? events : []) {
+    const hold = holdOf(event);
+    const rawId = fieldOf(event, 'id');
+    const id = typeof rawId === 'number' ? rawId : 0;
+    if (
+      hold?.kind === 'start' &&
+      (!latest ||
+        hold.registration.height > latest.registration.height ||
+        (hold.registration.height === latest.registration.height &&
+          id > latest.id))
+    ) {
+      latest = { registration: hold.registration, id };
+    }
+  }
+  return latest?.registration;
+};
+
 export type ZnsAnswer =
-  | { kind: 'address'; address: string }
+  | { kind: 'address'; address: string; hold?: ZnsHold }
   | { kind: 'not-found' }
   | { kind: 'malformed' };
 
@@ -57,16 +124,71 @@ export const parseZnsResolve = (response: LookupResponse): ZnsAnswer => {
     }
     const address =
       typeof found === 'object' && 'address' in found ? found.address : '';
-    return typeof address === 'string' && address.trim() !== ''
-      ? { kind: 'address', address: address.trim() }
-      : { kind: 'malformed' };
+    if (typeof address !== 'string' || address.trim() === '') {
+      return { kind: 'malformed' };
+    }
+    const hold = holdOf(found);
+    return hold
+      ? { kind: 'address', address: address.trim(), hold }
+      : { kind: 'address', address: address.trim() };
   } catch {
     return { kind: 'malformed' };
   }
 };
 
+/** The most events of a name one request asks for. */
+export const EVENTS_LIMIT = 50;
+
+/** The `events` request for the newest events of a normalized name. */
+export const znsEventsRequest = (
+  network: ZnsNetwork,
+  name: string,
+): LookupRequest => ({
+  method: 'POST',
+  url: ZNS_INDEXER[network],
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    jsonrpc: '2.0',
+    id: 1,
+    method: 'events',
+    params: { name, limit: EVENTS_LIMIT },
+  }),
+});
+
+/** Reads the latest registration from the indexer's answer to `events`. */
+export const parseZnsEvents = (
+  response: LookupResponse,
+): ZnsRegistration | undefined => {
+  if (response.status !== 200) {
+    return undefined;
+  }
+  try {
+    const answer: unknown = JSON.parse(response.body);
+    return registrationInEvents(fieldOf(fieldOf(answer, 'result'), 'events'));
+  } catch {
+    return undefined;
+  }
+};
+
+/** Asks the indexer of `network` for the latest registration of a name with `send`. */
+export const askZnsRegistration = async (
+  network: ZnsNetwork,
+  name: string,
+  send: (request: LookupRequest) => Promise<LookupOutcome>,
+): Promise<ZnsRegistration | undefined> => {
+  const outcome = await send(znsEventsRequest(network, name));
+  return outcome.kind === 'answered'
+    ? parseZnsEvents(outcome.response)
+    : undefined;
+};
+
 export type ZnsIndexerAnswer =
-  | { kind: 'address'; address: string; via: LookupOutcome['route'] }
+  | {
+      kind: 'address';
+      address: string;
+      via: LookupOutcome['route'];
+      hold?: ZnsHold;
+    }
   | { kind: 'not-found' }
   | { kind: 'failed'; reason: 'mixnet' | 'network' };
 
@@ -87,9 +209,7 @@ export const askZnsIndexer = async (
   if (answer.kind === 'malformed') {
     return { kind: 'failed', reason: 'network' };
   }
-  return answer.kind === 'address'
-    ? { kind: 'address', address: answer.address, via: outcome.route }
-    : answer;
+  return answer.kind === 'address' ? { ...answer, via: outcome.route } : answer;
 };
 
 /** The most names one reverse lookup asks the indexer for. */

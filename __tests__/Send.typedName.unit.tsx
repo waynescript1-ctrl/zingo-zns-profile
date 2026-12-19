@@ -1,0 +1,254 @@
+jest.mock('@ui/widgets/priceFetcherStore', () => ({
+  __esModule: true,
+  PRICE_REFRESH_MAX_MS: 75_000,
+  PRICE_STALE_MS: 75_000 + 30_000,
+  priceFetcherStore: {
+    setDeps: jest.fn(),
+    attach: jest.fn(() => () => {}),
+    subscribe: jest.fn(() => () => {}),
+    snapshot: jest.fn(() => ({
+      loading: false,
+      nextFetchAt: 0,
+      nextFetchDelayMs: 0,
+      surfaceActive: false,
+    })),
+    foregroundReturned: jest.fn(),
+    fetch: jest.fn(),
+  },
+  usePriceFetcherStore: jest.fn(() => ({
+    loading: false,
+    nextFetchAt: 0,
+    nextFetchDelayMs: 0,
+    surfaceActive: false,
+  })),
+  usePriceHealth: jest.fn(() => 'live'),
+}));
+
+const mockResolve = jest.fn();
+jest.mock('@app/uris/resolveZnsName', () => ({
+  ...jest.requireActual('@app/uris/resolveZnsName'),
+  resolveZnsName: (...args: unknown[]) => mockResolve(...args),
+}));
+
+const mockLookup = jest.fn();
+jest.mock('@app/uris/zcashMeProfile', () => ({
+  ...jest.requireActual('@app/uris/zcashMeProfile'),
+  lookupZcashMe: (...args: unknown[]) => mockLookup(...args),
+}));
+
+const mockReadPins = jest.fn();
+jest.mock('@app/services/ZnsPinImpl', () => ({
+  readZnsPins: () => mockReadPins(),
+  pinZnsAddress: jest.fn(),
+}));
+
+const mockRecheck = jest.fn();
+jest.mock('@app/uris/recheckZnsContact', () => ({
+  recheckZnsContact: (...args: unknown[]) => mockRecheck(...args),
+}));
+
+jest.mock('@app/RPCModule', () =>
+  require('../__mocks__/rpcModuleProxy').rpcModuleProxyMock(),
+);
+
+jest.mock('@app/uris', () => ({
+  ...jest.requireActual('@app/uris'),
+  fetchServerList: jest.fn(),
+}));
+
+jest.mock('@app/services/selectingServer', () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
+
+import 'react-native';
+import React from 'react';
+
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { useNavigation } from '@react-navigation/native';
+import { pinOf } from '@app/uris/znsPin';
+import Send from '@screens/Send';
+import {
+  ContextAppLoadedProvider,
+  defaultAppContextLoaded,
+} from '@app/context';
+import {
+  ChainNameEnum,
+  remoteServer,
+  Route,
+  SendPageStateClass,
+  ToAddrClass,
+} from '@app/AppState';
+import type { TranslateType } from '@app/AppState';
+import { HomeTabScreenProps } from '@app/types';
+import Utils from '@app/utils';
+import RPCModule from '@app/RPCModule';
+import { sendPermit } from '@app/walletBackend/transforms/sendPermit';
+import { advance } from '../__mocks__/advanceTimers';
+import { mockAddresses } from '../__mocks__/dataMocks/mockAddresses';
+import { mockInfo } from '../__mocks__/dataMocks/mockInfo';
+import mockNavigation from '../__mocks__/dataMocks/mockNavigation';
+import { mockOnline } from '../__mocks__/dataMocks/mockOnline';
+import { mockTotalBalance } from '../__mocks__/dataMocks/mockTotalBalance';
+import { mockValueTransfers } from '../__mocks__/dataMocks/mockValueTransfers';
+
+const MARIA = 'u1maria00000000000000000000000000000000000';
+const first = { txid: 'a'.repeat(64), height: 10 };
+const again = { txid: 'c'.repeat(64), height: 20 };
+const navigate = mockNavigation.navigate as jest.Mock;
+
+const props: HomeTabScreenProps<'Send'> = {
+  navigation: mockNavigation,
+  route: { key: 'Key-1', name: Route.Send, params: undefined },
+};
+
+const sendUi = ({
+  zcashMeCheck = false,
+  includeUAMemo = false,
+}: { zcashMeCheck?: boolean; includeUAMemo?: boolean } = {}) => {
+  const sendPageState = new SendPageStateClass(new ToAddrClass(0));
+  sendPageState.toaddr.amount = '0.1';
+  sendPageState.toaddr.includeUAMemo = includeUAMemo;
+  const state = { ...defaultAppContextLoaded };
+  state.valueTransfers = mockValueTransfers;
+  state.addresses = mockAddresses;
+  state.translate = (key: string): TranslateType => key;
+  state.info = mockInfo;
+  state.totalBalance = mockTotalBalance;
+  state.sendPageState = sendPageState;
+  state.server = remoteServer(mockInfo.serverUri, ChainNameEnum.mainChainName);
+  state.netInfo = mockOnline.netInfo;
+  state.mixnetView = mockOnline.mixnetView;
+  state.sendPermitNow = () => sendPermit(mockOnline);
+  state.addressBook = [];
+  state.zcashMeCheck = zcashMeCheck;
+  return (
+    <ContextAppLoadedProvider value={state}>
+      <Send {...props} />
+    </ContextAppLoadedProvider>
+  );
+};
+
+/** Lets the pending promises of the render settle. */
+const settle = async () => {
+  const container = screen.queryByTestId('send.container');
+  if (container) {
+    fireEvent(container, 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 800 } },
+    });
+  }
+  for (let i = 0; i < 4; i += 1) {
+    await act(async () => {});
+  }
+};
+
+/** The params of the review Send opened. */
+const reviewParams = () => {
+  const call = navigate.mock.calls.find(([route]) => route === Route.Confirm);
+  expect(call).toBeDefined();
+  return call[1];
+};
+
+/** Types `maria.zec`, picks the name the lookup found and opens the review. */
+const reviewTypedName = async (setup?: Parameters<typeof sendUi>[0]) => {
+  render(sendUi(setup));
+  await settle();
+  fireEvent.changeText(
+    screen.getByTestId('send.addressplaceholder'),
+    'maria.zec',
+  );
+  advance(700);
+  await settle();
+  fireEvent.press(screen.getByTestId('send.result.name'));
+  await settle();
+  fireEvent.press(screen.getByTestId('send.button'));
+  await settle();
+  return reviewParams();
+};
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  jest.clearAllMocks();
+  mockLookup.mockResolvedValue({ kind: 'not-found' });
+  mockReadPins.mockResolvedValue({});
+  mockRecheck.mockResolvedValue({ kind: 'none' });
+  mockResolve.mockResolvedValue({
+    ok: true,
+    address: MARIA,
+    registration: again,
+  });
+  (useNavigation as jest.Mock).mockReturnValue(mockNavigation);
+  jest
+    .spyOn(Utils, 'isValidAddress')
+    .mockResolvedValue({ isValid: true, shieldedOnlyUA: '', reach: 'payable' });
+  jest.spyOn(Utils, 'isValidOrchardOrSaplingAddress').mockResolvedValue(true);
+  (RPCModule.previewSendProcess as jest.Mock).mockResolvedValue(
+    JSON.stringify({ fee: 10_000 }),
+  );
+  (RPCModule.getSpendableBalanceWithAddressInfo as jest.Mock).mockResolvedValue(
+    JSON.stringify({ spendable_balance: 100_000_000 }),
+  );
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+describe('Send review of a typed name', () => {
+  test('Tests that the review gets a registered-again check when a typed name carries another registration than its pin', async () => {
+    mockReadPins.mockResolvedValue({ maria: pinOf(MARIA, first) });
+    const params = await reviewTypedName();
+    expect(params.znsPin).toEqual({
+      kind: 'reregistered',
+      name: 'maria',
+      moved: false,
+    });
+  });
+
+  test('Tests that the review gets a same check when a typed name carries the pinned registration', async () => {
+    mockReadPins.mockResolvedValue({ maria: pinOf(MARIA, again) });
+    const params = await reviewTypedName();
+    expect(params.znsPin).toEqual({ kind: 'same' });
+  });
+});
+
+describe('Send review leaks', () => {
+  test('Tests that the review gets a clearnet name lookup and no profile lookup when the name resolved over clearnet and Zcash.me checks are off', async () => {
+    const params = await reviewTypedName();
+    expect(params.lookups).toEqual({ name: 'clearnet', profile: undefined });
+    expect(params.memoDropped).toBe(false);
+  });
+
+  test('Tests that the review gets a Nym name lookup when the name resolved over the mixnet', async () => {
+    mockResolve.mockResolvedValue({ ok: true, address: MARIA, via: 'nym' });
+    const params = await reviewTypedName();
+    expect(params.lookups.name).toBe('nym');
+  });
+
+  test('Tests that the review gets a clearnet profile lookup when Zcash.me answered over clearnet', async () => {
+    const params = await reviewTypedName({ zcashMeCheck: true });
+    expect(mockLookup).toHaveBeenCalled();
+    expect(params.lookups.profile).toBe('clearnet');
+  });
+
+  test('Tests that Send leaves the memo out and tells the review when the user asked for their address in the memo of a transparent payment', async () => {
+    jest
+      .spyOn(Utils, 'isValidOrchardOrSaplingAddress')
+      .mockResolvedValue(false);
+    render(sendUi({ includeUAMemo: true }));
+    await settle();
+    fireEvent.changeText(
+      screen.getByTestId('send.addressplaceholder'),
+      'tmXyz00000000000000000000000000000000',
+    );
+    await settle();
+    fireEvent.press(screen.getByTestId('send.button'));
+    await settle();
+    const params = reviewParams();
+    expect(params.memoDropped).toBe(true);
+    expect(params.sendPageState.toaddr.includeUAMemo).toBe(false);
+    expect(params.sendPageState.toaddr.memo).toBe('');
+    expect(params.lookups).toEqual({ name: undefined, profile: undefined });
+  });
+});

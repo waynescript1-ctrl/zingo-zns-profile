@@ -2,8 +2,8 @@
 // only, so loading it under jest throws before any test runs. Nothing in the
 // suite wants a live name lookup anyway: the resolver is a network call.
 //
-// `resolveName` answers "no such name" and `resolveAddress` no names by
-// default. A test that needs a hit can override it:
+// `resolveName` answers "no such name", `resolveAddress` no names and
+// `events` no events by default. A test that needs a hit can override it:
 //
 //   import { ZNS } from 'zcashname-sdk';
 //   ZNS.prototype.resolveName = jest.fn().mockResolvedValue({ address: 'u1...' });
@@ -19,6 +19,10 @@ class ZNS {
 
   async resolveAddress() {
     return [];
+  }
+
+  async events() {
+    return { events: [], total: 0 };
   }
 }
 

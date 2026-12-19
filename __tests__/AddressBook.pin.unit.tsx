@@ -23,7 +23,7 @@ import { AddressBook } from '@screens/AddressBook';
 import { AddressBookFileClass, ChainNameEnum } from '@app/AppState';
 import type { TranslateType } from '@app/AppState';
 import { remoteServer } from '@app/AppState/types/ServerType';
-import { pinFingerprint } from '@app/uris/znsPin';
+import { pinOf } from '@app/uris/znsPin';
 import mockNavigation from '../__mocks__/dataMocks/mockNavigation';
 
 const contact = (label: string, address: string, znsAlias?: string) =>
@@ -71,7 +71,7 @@ const renderBook = (addLastSnackbar = jest.fn(), pick = false) =>
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockReadPins.mockResolvedValue({ pepe: pinFingerprint('u1pepe') });
+  mockReadPins.mockResolvedValue({ pepe: pinOf('u1pepe') });
   mockForget.mockResolvedValue({});
 });
 

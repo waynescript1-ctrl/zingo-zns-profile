@@ -108,7 +108,7 @@ import {
 } from '@app/context';
 import { Route, SendPageStateClass, ToAddrClass } from '@app/AppState';
 import type { TranslateType } from '@app/AppState';
-import { pinFingerprint } from '@app/uris/znsPin';
+import { pinOf } from '@app/uris/znsPin';
 import Utils from '@app/utils';
 import RPCModule from '@app/RPCModule';
 import { sendPermit } from '@app/walletBackend/transforms/sendPermit';
@@ -182,8 +182,8 @@ const review = async () => {
 beforeEach(() => {
   jest.clearAllMocks();
   global.fetch = jest.fn();
-  mockReadPins.mockResolvedValue({ pepe: pinFingerprint('u1old') });
-  mockPin.mockResolvedValue({ pepe: pinFingerprint(PEPE) });
+  mockReadPins.mockResolvedValue({ pepe: pinOf('u1old') });
+  mockPin.mockResolvedValue({ pepe: pinOf(PEPE) });
   sendTransaction.mockResolvedValue({ kind: 'sent', receipt: 'txid' });
   mockRecheck.mockResolvedValue({
     kind: 'current',
@@ -216,7 +216,9 @@ describe('Send to review with a changed ZNS pin', () => {
       fireEvent.press(view.getByTestId('send.confirm.button'));
     });
     await waitFor(() => expect(sendTransaction).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(mockPin).toHaveBeenCalledWith('pepe', PEPE));
+    await waitFor(() =>
+      expect(mockPin).toHaveBeenCalledWith('pepe', PEPE, undefined),
+    );
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
@@ -227,5 +229,53 @@ describe('Send to review with a changed ZNS pin', () => {
     });
     expect(sendTransaction).not.toHaveBeenCalled();
     expect(mockPin).not.toHaveBeenCalled();
+  });
+});
+
+describe('Send to review with a name registered again', () => {
+  const first = { txid: 'a'.repeat(64), height: 10 };
+  const again = { txid: 'c'.repeat(64), height: 20 };
+
+  test('Tests that the payment waits for the tick and the pin takes the new registration when the name was registered again at the paid address', async () => {
+    mockReadPins.mockResolvedValue({ pepe: pinOf(PEPE, first) });
+    mockRecheck.mockResolvedValue({
+      kind: 'current',
+      alias: 'pepe.zec',
+      address: PEPE,
+      registration: again,
+    });
+    const view = await review();
+    expect(view.getByTestId('send.confirm.zns-pin-reregistered')).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(view.getByTestId('send.confirm.button'));
+    });
+    expect(sendTransaction).not.toHaveBeenCalled();
+    fireEvent.press(view.getByTestId('send.confirm.zns-pin-ack'));
+    await act(async () => {
+      fireEvent.press(view.getByTestId('send.confirm.button'));
+    });
+    await waitFor(() => expect(sendTransaction).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(mockPin).toHaveBeenCalledWith('pepe', PEPE, again),
+    );
+  });
+
+  test('Tests that the review shows no warning and the pin takes the registration when an old pin without one meets the same address', async () => {
+    mockReadPins.mockResolvedValue({ pepe: pinOf(PEPE) });
+    mockRecheck.mockResolvedValue({
+      kind: 'current',
+      alias: 'pepe.zec',
+      address: PEPE,
+      registration: again,
+    });
+    const view = await review();
+    expect(view.queryByTestId('send.confirm.zns-pin-reregistered')).toBeNull();
+    expect(view.queryByTestId('send.confirm.zns-pin-changed')).toBeNull();
+    await act(async () => {
+      fireEvent.press(view.getByTestId('send.confirm.button'));
+    });
+    await waitFor(() =>
+      expect(mockPin).toHaveBeenCalledWith('pepe', PEPE, again),
+    );
   });
 });

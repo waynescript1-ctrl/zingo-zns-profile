@@ -26,7 +26,10 @@ import { sendPermit } from '@app/walletBackend/transforms/sendPermit';
 import { isSameZnsAlias } from '@app/uris/znsName';
 import ZcashMeNote from '@screens/Confirm/components/ZcashMeNote';
 import ZnsPinNote from '@screens/Confirm/components/ZnsPinNote';
+import Checkbox from '@ui/primitives/Checkbox';
 import Aq1MemoHint from '@screens/Confirm/components/Aq1MemoHint';
+import PaymentLeaksNote from '@screens/Confirm/components/PaymentLeaksNote';
+import { paymentLeaks } from '@app/uris/paymentLeaks';
 import { aq1HintFor } from '@app/utils/aq1Memo';
 import { Route, ProposalPoolsType, SnackbarDurationEnum } from '@app/AppState';
 import { forgetZnsPin } from '@app/services/ZnsPinImpl';
@@ -52,8 +55,8 @@ const poolCrossingKey = ({
 /**
  * The review of a send, in the full panel: who it goes to with their avatar,
  * the amount at 36 with its value, then privacy, memo, fee and total; a
- * transparent recipient warns that it is public, and the Nym note says the
- * send goes through the mixnet.
+ * note lists what the payment shows outside the wallet, and the Nym note
+ * says the send goes through the mixnet.
  */
 const Confirm: React.FunctionComponent<ConfirmProps> = ({
   navigation,
@@ -86,14 +89,19 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     znsCheck = { kind: 'none' },
     zcashMe = { kind: 'none' },
     znsPin = { kind: 'unpinned' },
+    lookups = {},
+    memoDropped = false,
   } = route.params;
   const to = sendPageState.toaddr;
   /** The user dropped the saved address of the recipient's name on this review. */
   const [pinForgotten, setPinForgotten] = useState(false);
-  const [pinAcknowledged, setPinAcknowledged] = useState(false);
-  /** The payment waits for the user to check the new address of a repointed name. */
-  const pinAckNeeded =
-    znsPin.kind === 'changed' && znsCheck.kind !== 'changed' && !pinForgotten;
+  const [acknowledged, setAcknowledged] = useState(false);
+  /** Shows the pin note for a repointed name the contact check missed, or for a name registered again. */
+  const pinNote =
+    (znsPin.kind === 'changed' && znsCheck.kind !== 'changed') ||
+    znsPin.kind === 'reregistered';
+  /** The payment waits for the tick while the review warns of a new address or a new registration. */
+  const ackNeeded = pinNote || znsCheck.kind === 'changed';
 
   const forgetPin = (name: string) =>
     forgetZnsPin(name)
@@ -125,7 +133,11 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
       ),
     [addressBook, to.to, to.znsAlias],
   );
-  const transparent = /^t/i.test(to.to);
+  const leaks = paymentLeaks({
+    to: to.to,
+    memo: memoDropped || memoTotal !== '',
+    lookups,
+  });
   const who = contact?.label ?? (to.znsAlias || '');
 
   const close = () => {
@@ -220,9 +232,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
                 });
                 deliver('send.confirm', '');
               }}
-              disabled={
-                permit.kind === 'error' || (pinAckNeeded && !pinAcknowledged)
-              }
+              disabled={permit.kind === 'error' || (ackNeeded && !acknowledged)}
             />
           </ButtonStack>
         </View>
@@ -305,15 +315,23 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
               Utils.trimToSmall(znsCheck.previous, 6),
             )}
           </Banner>
+          {!pinNote && (
+            <Checkbox
+              testID="send.confirm.zns-changed-ack"
+              label={t('send.zns-pin-ack')}
+              checked={acknowledged}
+              onChange={setAcknowledged}
+            />
+          )}
         </View>
       )}
-      {znsCheck.kind !== 'changed' && !pinForgotten && (
+      {pinNote && (
         <ZnsPinNote
           check={znsPin}
           alias={to.znsAlias}
-          onForget={forgetPin}
-          acknowledged={pinAcknowledged}
-          onAcknowledge={setPinAcknowledged}
+          onForget={pinForgotten ? undefined : forgetPin}
+          acknowledged={acknowledged}
+          onAcknowledge={setAcknowledged}
         />
       )}
       {znsCheck.kind === 'unchecked' && (
@@ -327,11 +345,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
         </Text>
       )}
       <ZcashMeNote check={zcashMe} />
-      {transparent && (
-        <View style={{ marginTop: space16 }}>
-          <Banner tone="warning" title={t('send.review-transparent')} />
-        </View>
-      )}
+      <PaymentLeaksNote leaks={leaks} />
       <View style={{ marginTop: space16 }}>
         <NymNote text={t('send.nym-warning')} />
       </View>

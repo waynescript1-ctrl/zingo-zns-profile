@@ -2,7 +2,16 @@ import { ZNS } from 'zcashname-sdk';
 import { ChainNameEnum } from '@app/AppState';
 import { znsName } from './znsName';
 import { currentLookupRoute, lookup } from './lookupRoute';
-import { ZnsNetwork, askZnsIndexer } from './znsRpc';
+import {
+  EVENTS_LIMIT,
+  ZnsHold,
+  ZnsNetwork,
+  ZnsRegistration,
+  askZnsIndexer,
+  askZnsRegistration,
+  holdOf,
+  registrationInEvents,
+} from './znsRpc';
 
 // Zcash Name Service (ZNS) resolution for the Send recipient field.
 //
@@ -20,7 +29,13 @@ const RESOLVE_TIMEOUT_MS = 5000;
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
 export type ZnsResolution =
-  | { ok: true; address: string; via?: 'nym' }
+  | {
+      ok: true;
+      address: string;
+      via?: 'nym';
+      /** The registration behind the name, when the indexer named it. */
+      registration?: ZnsRegistration;
+    }
   | {
       ok: false;
       reason: 'not-found' | 'network' | 'mixnet' | 'unsupported-chain';
@@ -72,7 +87,8 @@ export const clearZnsCache = (): void => cache.clear();
  * back as `mixnet` after at most 30s. The SDK's fetch takes no abort signal, so the
  * deadline stops us waiting on the request rather than cancelling it.
  * `fresh` skips the cache: the lookup right before a payment must see a
- * change made a minute ago.
+ * change made a minute ago. A name whose last action kept its holder costs a
+ * second request on the same route, for the registration in its events.
  */
 export const resolveZnsName = async (
   alias: string,
@@ -119,20 +135,41 @@ const askPrivately = async (
 ): Promise<ZnsResolution> => {
   const answer = await askZnsIndexer(network, name, lookup);
   if (answer.kind === 'address') {
-    return answer.via === 'nym'
-      ? { ok: true, address: answer.address, via: 'nym' }
-      : { ok: true, address: answer.address };
+    const registration = await registrationFor(answer.hold, () =>
+      askZnsRegistration(network, name, lookup),
+    );
+    return {
+      ok: true,
+      address: answer.address,
+      ...(answer.via === 'nym' ? { via: 'nym' } : {}),
+      ...(registration ? { registration } : {}),
+    };
   }
   return answer.kind === 'not-found'
     ? { ok: false, reason: 'not-found' }
     : { ok: false, reason: answer.reason };
 };
 
-const ask = async (client: ZNS, name: string): Promise<ZnsResolution> => {
+/**
+ * The registration behind a name: the one its record starts, else the
+ * latest one in its events when the last action kept the holder.
+ */
+const registrationFor = async (
+  hold: ZnsHold | undefined,
+  events: () => Promise<ZnsRegistration | undefined>,
+): Promise<ZnsRegistration | undefined> =>
+  hold?.kind === 'start'
+    ? hold.registration
+    : hold?.kind === 'kept'
+      ? events()
+      : undefined;
+
+/** Settles with `asked`, or rejects after the clearnet deadline. */
+const withinDeadline = async <T>(asked: Promise<T>): Promise<T> => {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const registration = await Promise.race([
-      client.resolveName(name),
+    return await Promise.race([
+      asked,
       new Promise<never>((_resolve, reject) => {
         timer = setTimeout(
           () => reject(new Error('ZNS resolve timed out')),
@@ -140,14 +177,27 @@ const ask = async (client: ZNS, name: string): Promise<ZnsResolution> => {
         );
       }),
     ]);
-    if (!registration?.address) {
-      return { ok: false, reason: 'not-found' };
-    }
-    return { ok: true, address: registration.address };
-  } catch {
-    return { ok: false, reason: 'network' };
   } finally {
     clearTimeout(timer);
+  }
+};
+
+const ask = async (client: ZNS, name: string): Promise<ZnsResolution> => {
+  try {
+    const found = await withinDeadline(client.resolveName(name));
+    if (!found?.address) {
+      return { ok: false, reason: 'not-found' };
+    }
+    const registration = await registrationFor(holdOf(found), () =>
+      withinDeadline(client.events({ name, limit: EVENTS_LIMIT }))
+        .then(page => registrationInEvents(page.events))
+        .catch(() => undefined),
+    );
+    return registration
+      ? { ok: true, address: found.address, registration }
+      : { ok: true, address: found.address };
+  } catch {
+    return { ok: false, reason: 'network' };
   }
 };
 

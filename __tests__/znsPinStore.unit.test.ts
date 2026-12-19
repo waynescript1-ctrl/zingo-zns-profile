@@ -4,7 +4,7 @@ jest.mock('@app/walletBackend/utils/walletStore', () => ({
 }));
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { pinFingerprint } from '@app/uris/znsPin';
+import { pinFingerprint, pinOf } from '@app/uris/znsPin';
 import {
   forgetZnsPin,
   pinZnsAddress,
@@ -31,11 +31,11 @@ describe('ZNS pin store', () => {
   test('Tests that a pin is kept under the open wallet as a fingerprint of the address', async () => {
     await pinZnsAddress('pepe', 'u1pay');
     expect(JSON.parse(disk.get('zns:pins:w1') ?? '')).toEqual({
-      pepe: pinFingerprint('u1pay'),
+      pepe: pinOf('u1pay'),
     });
     expect(disk.get('zns:pins:w1')).not.toContain('u1pay');
     await expect(readZnsPins()).resolves.toEqual({
-      pepe: pinFingerprint('u1pay'),
+      pepe: pinOf('u1pay'),
     });
   });
 
@@ -44,8 +44,8 @@ describe('ZNS pin store', () => {
     await pinZnsAddress('maria', 'u1maria');
     await pinZnsAddress('pepe', 'u1new');
     await expect(readZnsPins()).resolves.toEqual({
-      pepe: pinFingerprint('u1new'),
-      maria: pinFingerprint('u1maria'),
+      pepe: pinOf('u1new'),
+      maria: pinOf('u1maria'),
     });
   });
 
@@ -54,7 +54,7 @@ describe('ZNS pin store', () => {
     await pinZnsAddress('maria', 'u1maria');
     await forgetZnsPin('pepe');
     await expect(readZnsPins()).resolves.toEqual({
-      maria: pinFingerprint('u1maria'),
+      maria: pinOf('u1maria'),
     });
     await forgetZnsPin('maria');
     expect(disk.has('zns:pins:w1')).toBe(false);
@@ -86,8 +86,8 @@ describe('ZNS pin store', () => {
       pinZnsAddress('maria', 'u1maria'),
     ]);
     await expect(readZnsPins()).resolves.toEqual({
-      pepe: pinFingerprint('u1pepe'),
-      maria: pinFingerprint('u1maria'),
+      pepe: pinOf('u1pepe'),
+      maria: pinOf('u1maria'),
     });
   });
 
@@ -98,7 +98,7 @@ describe('ZNS pin store', () => {
       forgetZnsPin('pepe'),
     ]);
     await expect(readZnsPins()).resolves.toEqual({
-      maria: pinFingerprint('u1maria'),
+      maria: pinOf('u1maria'),
     });
   });
 
@@ -107,7 +107,57 @@ describe('ZNS pin store', () => {
     await expect(pinZnsAddress('pepe', 'u1pepe')).rejects.toThrow('disk');
     await pinZnsAddress('maria', 'u1maria');
     await expect(readZnsPins()).resolves.toEqual({
-      maria: pinFingerprint('u1maria'),
+      maria: pinOf('u1maria'),
+    });
+  });
+
+  const first = { txid: 'a'.repeat(64), height: 10 };
+  const again = { txid: 'c'.repeat(64), height: 20 };
+
+  test('Tests that a pin written before registrations were kept reads as a pin without one. The stored value is a bare fingerprint string.', async () => {
+    disk.set('zns:pins:w1', JSON.stringify({ pepe: pinFingerprint('u1pay') }));
+    await expect(readZnsPins()).resolves.toEqual({
+      pepe: { fingerprint: pinFingerprint('u1pay') },
+    });
+  });
+
+  test('Tests that the next payment stores the registration when an old pin lacks one', async () => {
+    disk.set('zns:pins:w1', JSON.stringify({ pepe: pinFingerprint('u1pay') }));
+    await pinZnsAddress('pepe', 'u1pay', first);
+    expect(JSON.parse(disk.get('zns:pins:w1') ?? '')).toEqual({
+      pepe: { fingerprint: pinFingerprint('u1pay'), registration: first },
+    });
+  });
+
+  test('Tests that a payment replaces the registration when the name was registered again', async () => {
+    await pinZnsAddress('pepe', 'u1pay', first);
+    await pinZnsAddress('pepe', 'u1pay', again);
+    await expect(readZnsPins()).resolves.toEqual({
+      pepe: pinOf('u1pay', again),
+    });
+  });
+
+  test('Tests that a payment keeps the pinned registration when its lookup named none', async () => {
+    await pinZnsAddress('pepe', 'u1pay', first);
+    await pinZnsAddress('pepe', 'u1new');
+    await expect(readZnsPins()).resolves.toEqual({
+      pepe: pinOf('u1new', first),
+    });
+  });
+
+  test('Tests that a damaged registration is dropped and its fingerprint kept when the pin is read', async () => {
+    disk.set(
+      'zns:pins:w1',
+      JSON.stringify({
+        pepe: {
+          fingerprint: pinFingerprint('u1pay'),
+          registration: { txid: 'xyz', height: -1 },
+        },
+        maria: { registration: first },
+      }),
+    );
+    await expect(readZnsPins()).resolves.toEqual({
+      pepe: pinOf('u1pay'),
     });
   });
 });

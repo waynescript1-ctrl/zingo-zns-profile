@@ -15,7 +15,15 @@ import {
 import {
   Acknowledged,
   Changed,
+  Reregistered,
+  ReregisteredMoved,
 } from '@screens/Confirm/components/ZnsPinNote.stories';
+import PaymentLeaksNote from '@screens/Confirm/components/PaymentLeaksNote';
+import {
+  All,
+  Clearnet,
+  Transparent,
+} from '@screens/Confirm/components/PaymentLeaksNote.stories';
 
 const withContext = (node: React.ReactNode) => (
   <ContextAppLoadedProvider
@@ -95,5 +103,53 @@ describe('Confirm note stories', () => {
       ),
     );
     expect(queryByTestId('send.confirm.zns-pin-changed')).toBeNull();
+  });
+
+  test('Tests that each registration story renders the registration warning with its body and tick when the name was registered again', () => {
+    for (const [story, body, tick] of [
+      [Reregistered, 'send.zns-pin-reregistered', 'send.zns-pin-ack-owner'],
+      [
+        ReregisteredMoved,
+        'send.zns-pin-reregistered-moved',
+        'send.zns-pin-ack',
+      ],
+    ] as const) {
+      const { getByTestId, getByText, unmount } = render(
+        withContext(
+          <ZnsPinNote
+            check={story.args?.check ?? { kind: 'unpinned' }}
+            alias={story.args?.alias ?? ''}
+            acknowledged={false}
+            onAcknowledge={jest.fn()}
+          />,
+        ),
+      );
+      expect(getByTestId('send.confirm.zns-pin-reregistered')).toBeTruthy();
+      expect(getByText(body)).toBeTruthy();
+      expect(getByText(tick)).toBeTruthy();
+      unmount();
+    }
+  });
+
+  test('Tests that each leak story renders one line per leak when it is shown', () => {
+    for (const story of [Transparent, Clearnet, All]) {
+      const leaks = story.args?.leaks ?? [];
+      const { getByTestId, unmount } = render(
+        withContext(<PaymentLeaksNote leaks={leaks} />),
+      );
+      for (const leak of leaks) {
+        expect(getByTestId(`send.confirm.leak-${leak}`)).toHaveTextContent(
+          `send.leak-${leak}`,
+        );
+      }
+      unmount();
+    }
+  });
+
+  test('Tests that the leak note renders nothing when the list is empty', () => {
+    const { queryByTestId } = render(
+      withContext(<PaymentLeaksNote leaks={[]} />),
+    );
+    expect(queryByTestId('send.confirm.leaks')).toBeNull();
   });
 });

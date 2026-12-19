@@ -14,7 +14,7 @@ Commits signed "Wayne (laptop)" come from the same author's second computer.
 
 **Before you pay a ZNS name, Zingo shows the Zcash.me profile with the same name: who it is, their links, and whether Zcash.me verified the address you are about to pay.**
 
-Zingo already pays Zcash Name Service names such as `alice.zcash` or `alice.zec`: it resolves the name to an address and resolves it again right before the review screen. A name is not a person, though. Zcash.me is a second registry of usernames, each with an address, links and a verification flag, and one name can belong to two different people across the two registries.
+Zingo already pays Zcash Name Service names such as `alice.zcash` or `alice.zec`: it resolves the name to an address. Right before the review screen it resolves the name of a saved contact again. A typed name keeps the answer of the lookup the user picked it from, at most 5 minutes old. A name is not a person, though. Zcash.me is a second registry of usernames, each with an address, links and a verification flag, and one name can belong to two different people across the two registries.
 
 On mainnet, this fork asks Zcash.me for the profile with the same username and puts one note on the review screen:
 
@@ -23,16 +23,18 @@ On mainnet, this fork asks Zcash.me for the profile with the same username and p
 | The profile holds the payment address and Zcash.me verified it | "Zcash.me: Alice (@alice) verified this address", with up to four profile links (platform and handle, as text) |
 | The profile holds the payment address, not verified | The profile lists this address, and Zcash.me has no verification for it yet |
 | The profile holds another address | A warning: ZNS and Zcash.me are two registries and the name may belong to two people. The payment goes to the ZNS address |
-| Zcash.me did not answer in 5 s | A muted caption |
+| Zcash.me did not answer in time (5 s, 30 s over the Nym mixnet) | A muted caption |
 | No Zcash.me profile with that name | Nothing |
 
-The payment always goes to the address the ZNS recheck returned. The Zcash.me notes inform, and the send button keeps its state.
+The payment always goes to the address the ZNS lookup returned. The Zcash.me notes inform, and the send button keeps its state. The pin, registration and contact warnings hold it until the user ticks the box.
 
 Protections around the check:
 
 - **Lookalike letters.** A name typed with a letter from another alphabet, such as a Cyrillic `а` in `аlice.zec`, shows a "Letters from another alphabet" row under the recipient field and reaches no registry.
 - **Latin look-alikes of known names.** A name that reads like a name in the address book or a name the wallet paid before, such as `rnaria` with `maria` saved, `a1ice` after a payment to `alice`, or `paypa1`, shows "Looks like maria" under the field and reaches no registry. The check folds `rn`, `vv`, `0`, `1` and `i` into `m`, `w`, `o`, `l` and `l` and runs on the phone.
-- **Name → address pin.** After each completed payment to a name, Zingo keeps a fingerprint of the address paid (the first 32 hex digits of its SHA-256). If ZNS later gives another address for that name, the review shows "alice.zcash pointed to a different address when you last paid it", with "Forget this name's saved address" under it. The send button is disabled until the user ticks "I checked the new address with the recipient".
+- **Name → address pin.** After each completed payment to a name, Zingo keeps a fingerprint of the address paid (the first 32 hex digits of its SHA-256). If ZNS later gives another address for that name, the review shows "alice.zcash pointed to a different address when you last paid it", with "Forget this name's saved address" under it. The send button is disabled until the user ticks "I checked the new address with the recipient". Forget removes the pin and keeps the tick box on that review. A saved contact whose name now points to a new address gets the same tick box.
+- **Name registered again.** The pin also keeps the registration of the name: the txid and height of the indexer event that gave the name to its holder. When ZNS later names another registration (the name expired and someone registered it, or it changed hands), the review shows "This name was registered again since your last payment", at the same address too, and the send button waits for the tick. A pin written before this change shows no such warning and takes the registration at the next payment.
+- **What this payment shows.** One note on the review lists, only when they apply: a transparent recipient (amount and address public on the chain), a memo Send left out because a transparent address carries none, a name looked up over clearnet (the ZNS indexer saw the name and the IP address), and a Zcash.me profile fetched over clearnet.
 - **Check my name** on Receive: the owner of a name sees where ZNS and Zcash.me send payments for it, and whether that is this wallet.
 - **Address book:** each contact with a ZNS name shows the last known Zcash.me outcome. Opening the book sends no request. Check now asks again.
 - **Switch:** Settings → Privacy & Security → Check names on Zcash.me (on by default, mainnet).
@@ -56,22 +58,22 @@ Bugs found in upstream: nine defects in the `zcash:` request parser and the ZNS 
 | zcashname-sdk (ZNS resolver) | 0.12.0 | [`package.json`](package.json), [`yarn.lock`](yarn.lock) |
 | React Native | 0.81.6 | [`package.json`](package.json) |
 
-The wallet, the transaction and the review screen are upstream Zingo. This fork adds the checks before the review and leaves the transaction unchanged.
+The wallet, the transaction and the review screen are upstream Zingo. This fork adds the checks before the review. It leaves the transaction as upstream builds it, apart from one case. A memo the user asked for is left out when the recipient is transparent, and the review shows it.
 
 **ZNS resolver.** [`app/uris/resolveZnsName.ts`](app/uris/resolveZnsName.ts) calls zcashname-sdk with its default indexer for the wallet's network. In zcashname-sdk 0.12.0 these are `https://light.zcash.me/zns-mainnet` and `https://light.zcash.me/zns-testnet`. Regtest has no ZNS. Answers are cached in memory for 5 minutes, and the recheck before the review skips the cache.
 
-**Zcash.me API.** [`app/uris/zcashMeProfile.ts`](app/uris/zcashMeProfile.ts) calls `GET https://zcash.me/api/lookup/<username>` with a 5 s timeout. It keeps only a `200` answer with an `application/json` body of at most 64 KB, strips control and bidi characters from every shown field, keeps at most four `https://` links (shown as text, not tappable) and ignores the profile image URL. Answers are cached in memory for 10 minutes, up to 200 usernames, and never written to disk.
+**Zcash.me API.** [`app/uris/zcashMeProfile.ts`](app/uris/zcashMeProfile.ts) calls `GET https://zcash.me/api/lookup/<username>` with a 5 s timeout over clearnet and 30 s over the Nym mixnet. It keeps only a `200` answer with an `application/json` body of at most 64 KB, strips control and bidi characters from every shown field, keeps at most four `https://` links (shown as text, not tappable) and ignores the profile image URL. Answers are cached in memory for 10 minutes, up to 200 usernames, and never written to disk.
 
 **What is sent, to which server, and when**
 
 | Server | What it receives | When |
 | --- | --- | --- |
-| ZNS indexer (`light.zcash.me/zns-mainnet` or `/zns-testnet`) | The name, and the IP address of the phone. With Private lookups (Nym) on, the IP address of a Nym exit node | When the recipient field settles on a name, when a contact sheet resolves a name, again right before the review, and in Check my name. Mainnet and testnet. This is upstream Zingo behaviour |
+| ZNS indexer (`light.zcash.me/zns-mainnet` or `/zns-testnet`) | The name, and the IP address of the phone. With Private lookups (Nym) on, the IP address of a Nym exit node | When the recipient field settles on a name, when a contact sheet resolves a name, again right before the review for a saved contact, and in Check my name. Mainnet and testnet. This is upstream Zingo behaviour. For a name whose last action was an `update`, a second request on the same route asks for the name's events (`events`, the bare name, 50 per page) to find its registration |
 | ZNS indexer, reverse lookup | A unified address the wallet paid, as the `resolve` query with a limit of 5, then up to 3 of the names it returned for the forward check. The phone's IP address, or a Nym exit's with Private lookups (Nym) on | Only with Show names in history on, when a History row or a payment detail shows a sent payment to an address that is not a contact. Two addresses at a time. Answers stay in memory for 30 minutes per network, a failure for 1 minute, and are forgotten when either switch changes. Transparent and Sapling addresses are never sent, because ZNS registrations hold unified addresses only |
 | `zcash.me` | The bare username in lower case (`alice` for `alice.zcash`), and the IP address of the phone. With Private lookups (Nym) on, the IP address of a Nym exit node | Mainnet only: 400 ms after the recipient field settles on a ZNS name, at the review (served from the same cached request), when the owner presses Check in Check my name, and when the user presses Check now in the address book. Never with the switch off |
 | lightwalletd and the Nym mixnet, through zingolib | Upstream Zingo traffic: wallet sync, and every payment over the mixnet | Unchanged by this fork |
 
-**What remains on the phone:** the payment address, the amount and the memo are never sent to zcash.me. The amount and the memo are never sent to the ZNS indexer, and a paid address reaches it only with Show names in history on. A name with a non-ASCII letter, or outside `^[A-Za-z0-9_-]{1,62}$`, reaches no server, and neither does a Latin name that reads like a saved or paid name. A bare word that starts like an address (`t1`, `u1`, `zs`…) is never looked up as a name. The address pins (`zns:pins:<wallet id>`, fingerprints only) and the Zcash.me outcome kept per sent payment (`zcashme:sent:<wallet id>`, newest 200, no address) live in the app's key-value store and are deleted with the wallet.
+**What remains on the phone:** the payment address, the amount and the memo are never sent to zcash.me. The amount and the memo are never sent to the ZNS indexer, and a paid address reaches it only with Show names in history on. A name with a non-ASCII letter, or outside `^[A-Za-z0-9_-]{1,62}$`, reaches no server, and neither does a Latin name that reads like a saved or paid name. A bare word that starts like an address (`t1`, `u1`, `zs`…) is never looked up as a name. The address pins (`zns:pins:<wallet id>`, address fingerprints with the txid and height of the name's registration) and the Zcash.me outcome kept per sent payment (`zcashme:sent:<wallet id>`, newest 200, no address) live in the app's key-value store and are deleted with the wallet.
 
 **Who can see what:** by default both lookups go over clearnet HTTPS, outside the mixnet, as upstream Zingo already does for ZNS. The operator of the ZNS indexer and the operator of zcash.me can see the IP address together with the name looked up. With Private lookups (Nym) on, both requests go through the Nym proxy that zingolib already runs in the app for Mixnet Mode, and the servers see the name with a Nym exit address. The entry gateway sees the phone's address and no destination. The full table is in [docs/nym/README.md](docs/nym/README.md#who-sees-what). They do not see the amount, the memo or whether a payment was sent. The payment itself is a Zcash transaction sent by zingolib over the Nym mixnet, as in upstream Zingo.
 
@@ -140,9 +142,9 @@ npx tsc --noEmit              # TypeScript
 npx eslint .                  # ESLint
 ```
 
-| Check | Result on this branch (clean `yarn` install) |
+| Check | Result on this branch |
 | --- | --- |
-| `npx jest` | 386 suites, 3050 tests, all pass |
+| `npx jest` | 392 suites, 3121 tests. The last run, in a checkout with a symlinked `node_modules`, passed 3112 and failed the 9 `testUri` snapshot suites described below |
 | `npx tsc --noEmit` | no errors |
 | `npx eslint .` | 0 errors, 14 warnings in files this fork does not change |
 
@@ -151,7 +153,7 @@ A checkout that symlinks `node_modules` from another folder fails 9 snapshot sui
 Only the tests for this entry:
 
 ```sh
-npx jest zcashMe ZcashMe znsPin znsName confusable nameSelfCheck CheckName contactZcashMe Send.nameInput Send.znsCheck
+npx jest zcashMe ZcashMe znsPin znsName znsRegistration paymentLeaks Confirm.leaks Send.typedName confusable nameSelfCheck CheckName contactZcashMe Send.nameInput Send.znsCheck
 npx jest lookupTransport lookupRoute znsRpc privateLookups Settings.privateLookups   # Private lookups (Nym)
 npx jest reverseZns History.znsName                                                  # Names in History
 ```
@@ -177,6 +179,8 @@ What each test file covers is listed in [ZCASHME_PROFILE_CHECK.md → Tests](ZCA
 | Send / Zcash.me note → VerifiedViaNym, MixnetUnreachable | The "via Nym" tag over a verified note, and the mixnet failure caption |
 | Send / Recipient field → NameViaNym, MixnetUnreachable | A found name with "via Nym" in its row, and the "Couldn't reach the mixnet" row |
 | Send / ZNS pin note → Changed, Acknowledged | The pin warning with "Forget this name's saved address" and the tick box, clear and ticked |
+| Send / ZNS pin note → Reregistered, ReregisteredMoved | "This name was registered again since your last payment", at the same address and at another one |
+| Send / Payment leaks note → Transparent, Clearnet, All | The "What this payment shows" note with its lines |
 | Send / Recipient field → LooksLikeKnownName | The "Looks like maria" row for `rnaria` |
 | Send / Recipient field → Lookalike | The "Letters from another alphabet" row |
 | AddressBook / Zcash.me line → Contacts | Four contacts: verified, another address at send time, unverified at send time, no check yet |
@@ -204,6 +208,9 @@ The Storybook toolbar has a Locale switch. `kk` renders the stories in Kazakh.
 - The Latin look-alike check knows only the names on this phone. A first payment to `a1ice` with no `alice` saved or paid passes, as does `alice2`. A user who means `rnaria` while `maria` is saved pays it by address.
 
 **Known issues**
+
+- Name registered again: the indexer fields were read from one mainnet run of zcashname-sdk 0.12.0 on 2026-12-19 (`listAllRegistrations`, `events` and `resolveName` for `zecsy` and `craftsoldier`, 437 `claim` events and 2 `update` events). The live indexer writes the actions in lower case and names `sale` and `auction`, where the SDK types name `BUY`. Zingo treats every action other than `update`, `list` and `delist` as a new holder. A name with more than 50 events since its registration reads as having no known registration and shows no registration warning. No re-registration happened on mainnet during the work, and the warning ran only as Jest tests with a mocked indexer.
+- What this payment shows: a unified address with only a transparent receiver counts as shielded in the note. The note lists the lookups behind the review. The lookups on the Send screen while the user types (the name lookup, the Zcash.me prefetch) are absent from it.
 
 - The checks of this entry ran as Jest tests with a mocked network, one live call to the Zcash.me API from a shell, and the web Storybook. The screenshots in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md) and the video are Storybook renders with sample data. On 19 December 2026 the fork ran on an Android 14 emulator with an empty mainnet wallet: a ZNS name resolved on Send over clearnet and over Nym, and Settings showed the three switches ([docs/nym/RUN-ANDROID-2026-12-19.md](docs/nym/RUN-ANDROID-2026-12-19.md)). The Review and Confirm screens need a balance and were not reached there. The repository records no run on an Android device or iOS.
 - iOS is not covered by this entry: nothing in it was built or tried on iOS.

@@ -85,7 +85,7 @@ import {
   screen,
 } from '@testing-library/react-native';
 import { deliver } from '@app/navigation/results';
-import { pinFingerprint } from '@app/uris/znsPin';
+import { pinOf } from '@app/uris/znsPin';
 import { useNavigation } from '@react-navigation/native';
 import Send from '@screens/Send';
 import {
@@ -391,6 +391,33 @@ describe('Send ZNS name check', () => {
     expect(view.queryByText('send.zns-checking')).toBeNull();
   });
 
+  test('Tests that the review button stays disabled and a second press starts no second check when the name check is in flight', async () => {
+    let finish: (check: unknown) => void = () => {};
+    mockRecheck.mockReturnValue(
+      new Promise(resolve => {
+        finish = resolve;
+      }),
+    );
+    const view = render(sendUi(online, jest.fn(), jest.fn()));
+    layoutSend();
+    const sendButton = await waitFor(() => view.getByTestId('send.button'), {
+      timeout: 5000,
+    });
+    fireEvent.press(sendButton);
+    await waitFor(() => view.getByText('send.zns-checking'));
+    const busy = view.getByText('send.zns-checking');
+    expect(
+      view.queryByTestId('send.button') ??
+        view.getByTestId('send.button-disabled'),
+    ).toBeDisabled();
+    fireEvent.press(busy);
+    await act(async () => {});
+    expect(mockRecheck).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      finish({ kind: 'none' });
+    });
+  });
+
   describe('pins', () => {
     const to = sendPageState.toaddr.to;
     const profile = {
@@ -412,7 +439,7 @@ describe('Send ZNS name check', () => {
     });
 
     test('Tests that the review gets a changed pin when the name pointed to another address at the last payment', async () => {
-      mockReadPins.mockResolvedValue({ pepe: pinFingerprint('u1old') });
+      mockReadPins.mockResolvedValue({ pepe: pinOf('u1old') });
       const view = render(sendUi(online, jest.fn(), jest.fn()));
       layoutSend();
       await openConfirmScreen(view);
@@ -440,7 +467,9 @@ describe('Send ZNS name check', () => {
       layoutSend();
       const confirm = await openConfirmScreen(view);
       await confirm();
-      await waitFor(() => expect(mockPin).toHaveBeenCalledWith('pepe', to));
+      await waitFor(() =>
+        expect(mockPin).toHaveBeenCalledWith('pepe', to, undefined),
+      );
     });
 
     test('Tests that a sent payment pins and records the name it was confirmed for when another review opens during the send', async () => {
@@ -509,7 +538,9 @@ describe('Send ZNS name check', () => {
         layoutSend();
         const confirm = await openConfirmScreen(view);
         await confirm();
-        await waitFor(() => expect(mockPin).toHaveBeenCalledWith('pepe', to));
+        await waitFor(() =>
+          expect(mockPin).toHaveBeenCalledWith('pepe', to, undefined),
+        );
         view.unmount();
         navigate.mockClear();
       }
@@ -521,7 +552,9 @@ describe('Send ZNS name check', () => {
       layoutSend();
       const confirm = await openConfirmScreen(view);
       await confirm();
-      await waitFor(() => expect(mockPin).toHaveBeenCalledWith('pepe', to));
+      await waitFor(() =>
+        expect(mockPin).toHaveBeenCalledWith('pepe', to, undefined),
+      );
       expect(mockRecordSent).not.toHaveBeenCalled();
     });
 

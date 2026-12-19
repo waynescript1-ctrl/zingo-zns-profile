@@ -1,57 +1,46 @@
-# Video script: pay by name, check the name (about 2 min 40 s)
+# Video script: pay by name, check the name (2:58)
 
-One scenario, real screens. Each scene has the English line for subtitles and the Russian voice-over line. Fill every TODO from a recorded run before the video goes out. Cut a shot that was not recorded. A Storybook render goes on screen only with the caption "Storybook, sample data".
+Every shot is real footage from the laptop: the Android emulator, the cashier of the Unstoppable fork, and the README in a browser. The voice-over is English, at most 2.5 words a second. Captions are at most 8 words.
 
-## Shots to record in advance
+## Clips
 
-| # | Shot | Device | Notes |
+| Clip | What it shows | Build |
+| --- | --- | --- |
+| C1 | Send, `aaron.zec` typed with Private lookups (Nym) on, the row turns to the address with "via Nym" | APK `768063e`, mainnet |
+| C2 | A `zcash:` link opened from another app, label `aaron.zec`, another address: the red row, its Why? text, the tick | APK `768063e`, mainnet |
+| C3 | Receive with the four address words | release `4a9245e`, testnet Wallet 2 |
+| C4 | The Ashyq Qor fund's link opened in Zingo, the review with "Check by voice: truck · cotton · meteor · pillow" and NYM Enhanced, then Cancel | release `4a9245e`, testnet Wallet 2 |
+| C5 | The cashier's invoice #8 pasted, the review with "Check by voice: elbow · robot · garage · yacht", Send through NYM, the first try failing with "no TAZ left your wallet" | release `4a9245e`, testnet Wallet 2 |
+| C6 | The retry: "Sent · Confirmed in 3 blocks" | same |
+| C7 | The Unstoppable cashier: order #8 "Paid ✓ · Paid after expiry" | Unstoppable fork, laptop emulator |
+| C8 | The README in a browser: What is proven, How to verify | GitHub |
+| C9 | `docs/path-of-money.svg`, step 3 highlighted | README |
+
+In C5 the `4a9245e` build names the invoice "Donation to dukeni-almaty". Commit `3718f94` fixed that wording after the run. Keep the caption of that shot on screen while the line shows, and do not voice the word donation over it.
+
+## Shots
+
+| Time | Clip | Caption | Voice-over |
 | --- | --- | --- | --- |
-| S1 | A phone with a chat message "pay me at alice.zec" | any phone | a staged message, no real person |
-| S2 | Send, recipient `abraham.zec` typed, Private lookups (Nym) on, the row turns `u13z3y...errrlc · via Nym` | Android emulator, mainnet wallet | about 40 s in the recorded run. Speed the wait up and show a timer |
-| S3 | Settings → Privacy & Security with its switches | same | recorded on 19 Dec with three of them (`docs/nym/shots/android-settings.png`). Settings now has more: re-record |
-| S4 | Send, recipient `аlice.zec` with a Cyrillic `а`: "Letters from another alphabet" | same | needs no balance |
-| S5 | Send, `rnaria.zec` with a contact `maria` saved: "Looks like maria" | same | needs no balance |
-| S6 | The review with the Zcash.me note for a found name | mainnet wallet with a small balance | TODO: not reached on a device yet |
-| S7 | The review with "pointed to a different address when you last paid it" and the tick box holding Send | wallet with a balance and a name whose address changes | TODO. Without such a name, use the Storybook story Send / ZNS pin note → Changed with its caption |
-| S8 | The tick, then Send, then the sent payment in History | same | TODO |
-| S9 | Terminal: `npx jest` summary line | laptop | must match the README totals |
-| S10 | The path-of-money scheme ([docs/PIPELINE.md](docs/PIPELINE.md)) | slide | |
+| 0:00–0:10 | C1, first frame, `aaron.zec` typed | One wrong name, money gone | Zingo pays names like aaron dot zec. One wrong name, and the money goes to someone else. |
+| 0:10–0:30 | C1, the wait sped up with a timer | Name lookup over Nym, sped up | Zingo looks up aaron dot zec over the Nym mixnet. The name server sees only a Nym exit address. |
+| 0:30–0:55 | C2 | Link label checked against ZNS | A payment link can call itself aaron dot zec. Here that name points to another address. Zingo shows a red row, explains why, and waits for a tick. |
+| 0:55–1:08 | C3 | Check by voice: four words | Four words from the address. Read them over the phone to check it. |
+| 1:08–1:30 | C4 | Fund link on testnet, cancelled | A real link from the Ashyq Qor fund opens on testnet. The review shows the words and the Nym route. We cancel here. |
+| 1:30–1:55 | C5 | Failed closed: no TAZ left | Now a shop invoice. The first send times out on Nym. Zingo stops, and no coins leave the wallet. |
+| 1:55–2:08 | C6 | Confirmed in 3 blocks | We try again. Sent, and confirmed in three blocks. |
+| 2:08–2:18 | C7 | Other project: cashier shows Paid | The shop's cashier marks order eight as paid. |
+| 2:18–2:35 | C8, tx `7001c619…b959cde7` on screen | 3649 tests pass at b3dada9 | Each security statement names its test. Five commands in the README let you check them. |
+| 2:35–2:45 | C9 | Step 3: the right recipient | This is step three of one donation's path: the name leads to the real recipient. |
+| 2:45–2:53 | C8, Not proven | Not proven: phone, iOS | Not proven yet: a physical phone, iOS, and the name warnings on a real review. |
+| 2:53–2:58 | Black, text only | Voice: ElevenLabs via vidIQ. Code: Claude | Voice by ElevenLabs. Code written with Claude. |
 
-## 0:00–0:30 The problem
+## Where each line comes from
 
-| Time | Picture | English line | Russian voice-over |
-| --- | --- | --- | --- |
-| 0:00 | S1 | You pay by name now: alice.zec instead of a long address. | Теперь платят по имени: alice.zec вместо длинного адреса. |
-| 0:10 | S1, the name blinks to a look-alike | What if the address behind the name was swapped, or the name only looks like the one you know? | А если адрес за именем подменили, или имя только похоже на знакомое? |
-| 0:22 | S2 | This Zingo fork checks the name before you pay. | Этот форк Zingo проверяет имя до оплаты. |
-
-## 0:30–1:45 Live demo
-
-| Time | Picture | English line | Russian voice-over |
-| --- | --- | --- | --- |
-| 0:30 | S3 | Private lookups are on. The name servers see a Nym exit, and the phone's address is hidden from them. | Включён приватный поиск. Серверы имён видят выход сети Nym, адрес телефона от них скрыт. |
-| 0:40 | S2 | I type a name. It is found through the Nym mixnet. | Ввожу имя. Оно найдено через сеть Nym. |
-| 0:55 | S4 | One letter from another alphabet, and Zingo stops before any lookup. | Одна буква из другого алфавита, и Zingo останавливается до любого запроса. |
-| 1:05 | S5 | A Latin look-alike of a saved name is stopped too. | Латинский двойник сохранённого имени тоже останавливается. |
-| 1:15 | S6 | At the review Zingo shows the Zcash.me profile with the same name. | На экране проверки Zingo показывает профиль Zcash.me с тем же именем. |
-| 1:25 | S7 | The name now points to another address than last time. Send waits until I confirm it with the recipient. | Имя теперь ведёт на другой адрес, чем в прошлый раз. Отправка ждёт, пока я не сверю его с получателем. |
-| 1:38 | S8 | Checked, ticked, paid. | Сверил, отметил, оплатил. |
-
-## 1:45–2:30 Proof
-
-| Time | Picture | English line | Russian voice-over |
-| --- | --- | --- | --- |
-| 1:45 | S8, History row | The payment's txid: TODO. | txid платежа: TODO. |
-| 1:55 | S9 | 3194 Jest tests in 397 suites pass. | Проходят 3194 теста Jest в 397 наборах. |
-| 2:05 | `docs/nym/RUN-ANDROID-2026-12-19.md` | The Nym lookup ran on an Android 14 emulator. The log is in the repository. | Поиск через Nym прошёл на эмуляторе Android 14. Журнал есть в репозитории. |
-| 2:15 | GitHub, branch `pr/zcashme-check` | The code is split for Zingo into one commit per area. | Код разбит для Zingo на коммиты по частям. |
-| 2:22 | GitHub release page | APK and SHA-256: TODO. | APK и SHA-256: TODO. |
-
-The fork has no published APK at the commit that added this script. Cut the APK shot if none exists on the day of recording.
-
-## 2:30–2:40 The path of money
-
-| Time | Picture | English line | Russian voice-over |
-| --- | --- | --- | --- |
-| 2:30 | S10, step 3 lit | This is step three of one path: a checked link, a cashier in tenge, a checked name, an open fund, sealed reports, and an AI check paid in ZEC. | Это третий шаг одного пути: проверенная ссылка, касса в тенге, проверенное имя, открытый фонд, запечатанные отчёты и ИИ-проверка за ZEC. |
-| 2:36 | S10, the five names | zip321-kit, Unstoppable Kazakhstan, Ashyq Qor, Mor. | zip321-kit, Unstoppable Kazakhstan, Ashyq Qor, Mor. |
+| Shot | Source |
+| --- | --- |
+| C1, C2 | [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md), Installation, and [docs/nym/RUN-ANDROID-2026-12-19.md](docs/nym/RUN-ANDROID-2026-12-19.md) |
+| C3 to C7 | [docs/RUN-TESTNET-2026-12-19.md](docs/RUN-TESTNET-2026-12-19.md) |
+| Test count | README, How to verify our claims |
+| Not proven | README, What is proven, what is not |
+| Nym exit | [docs/nym/README.md](docs/nym/README.md), Who sees what |

@@ -1,4 +1,5 @@
 /* eslint-disable react-native/no-inline-styles */
+import { isTransparentAddress } from '@app/uris/paymentLeaks';
 import React, { useContext, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
@@ -32,6 +33,8 @@ export type NameLookup =
       via?: 'nym';
       /** The name was registered in the last day. */
       fresh?: boolean;
+      /** Minutes since the cached answer arrived, at least one. */
+      checkedMinutes?: number;
     }
   | { kind: 'missing'; name: string }
   | { kind: 'failed'; name: string }
@@ -324,7 +327,18 @@ export default function RecipientField({
               : t('send.name-not-contact')
           } · ${Utils.trimToSmall(lookup.address, 6)}${
             lookup.via === 'nym' ? ` · ${t('send.via-nym')}` : ''
-          }${lookup.fresh ? ` · ${t('send.name-fresh')}` : ''}`}
+          }${lookup.fresh ? ` · ${t('send.name-fresh')}` : ''}${
+            isTransparentAddress(lookup.address)
+              ? ` · ${t('send.name-public')}`
+              : ''
+          }${
+            lookup.checkedMinutes
+              ? ` · ${t('send.checked-ago').replace(
+                  '{n}',
+                  String(lookup.checkedMinutes),
+                )}`
+              : ''
+          }`}
           onPress={() =>
             saved
               ? onPickContact(saved)

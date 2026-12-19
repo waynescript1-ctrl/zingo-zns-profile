@@ -59,17 +59,19 @@ import { hasUnconfirmedFunds } from '@app/wallet/classes';
 // Imported straight from the module rather than through the `uris` barrel, so
 // the ZNS SDK stays out of the module graph of everything else that barrel
 // serves (the wallet backend among them).
-import { resolveZnsName } from '@app/uris/resolveZnsName';
+import { resolveZnsName, znsAnsweredAt } from '@app/uris/resolveZnsName';
 import { recheckZnsContact, ZnsCheck } from '@app/uris/recheckZnsContact';
 import { parseTypedName, znsName } from '@app/uris/znsName';
 import { confusableWith, knownNames } from '@app/uris/confusable';
 import {
   freshCheckFor,
+  minutesSince,
   registrationAge,
   type ZnsFreshCheck,
 } from '@app/uris/znsAge';
 import {
   lookupZcashMe,
+  zcashMeAnsweredAt,
   zcashMeCheckFor,
   type ZcashMeCheck,
 } from '@app/uris/zcashMeProfile';
@@ -147,6 +149,8 @@ type PickedName = {
   via?: 'nym';
   registration?: ZnsRegistration;
   registrationUnread?: true;
+  /** When the answer the name came from arrived. */
+  checkedAt?: number;
 };
 
 /** The registered name inside a ZNS alias. */
@@ -770,8 +774,10 @@ const Send: React.FunctionComponent<SendProps> = () => {
       if (cancelled) {
         return;
       }
+      const checkedAt = znsAnsweredAt(nameQuery, server.chainName);
       foundName.current = resolution.ok
         ? {
+            checkedAt,
             alias: nameQuery,
             address: resolution.address,
             via: resolution.via,
@@ -789,6 +795,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
               fresh:
                 registrationAge(resolution.registration, info.latestBlock)
                   .kind === 'fresh',
+              checkedMinutes: minutesSince(checkedAt, Date.now()),
             }
           : resolution.reason === 'mixnet'
             ? { kind: 'mixnet', name: nameQuery }
@@ -1311,6 +1318,16 @@ const Send: React.FunctionComponent<SendProps> = () => {
       znsPin,
       znsFresh,
       znsUnread: pinName && unread ? pinName : undefined,
+      checkedAt: {
+        name:
+          check.kind === 'none' && zns?.address === shown.toaddr.to
+            ? zns.checkedAt
+            : undefined,
+        profile:
+          profileName && zcashMeCheck
+            ? zcashMeAnsweredAt(profileName)
+            : undefined,
+      },
       zcashMeAsk: profileName && !zcashMeCheck ? profileName : undefined,
       lookups,
       memoDropped,

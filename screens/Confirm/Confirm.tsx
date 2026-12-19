@@ -8,7 +8,7 @@ import ButtonStack from '@ui/primitives/ButtonStack';
 import FullPanel from '@ui/widgets/FullPanel';
 import Banner from '@ui/widgets/Banner';
 import { ArrowUpIcon } from '@ui/primitives/Icons/ArrowUpIcon';
-import { space16, useTheme } from '@app/theme';
+import { space8, space16, useTheme } from '@app/theme';
 import { ContextAppLoaded } from '@app/context';
 import { useAuthorize } from '@app/hooks/useAuthorize';
 import DetailRows, { DetailRow } from '@screens/Swap/components/DetailRows';
@@ -30,7 +30,12 @@ import ZnsFreshNote from '@screens/Confirm/components/ZnsFreshNote';
 import Checkbox from '@ui/primitives/Checkbox';
 import Aq1MemoHint from '@screens/Confirm/components/Aq1MemoHint';
 import PaymentLeaksNote from '@screens/Confirm/components/PaymentLeaksNote';
-import { paymentLeaks, profileRouteOf } from '@app/uris/paymentLeaks';
+import {
+  isTransparentAddress,
+  paymentLeaks,
+  profileRouteOf,
+} from '@app/uris/paymentLeaks';
+import { minutesSince } from '@app/uris/znsAge';
 import {
   lookupZcashMe,
   zcashMeCheckFor,
@@ -100,6 +105,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     znsPin = { kind: 'unpinned' },
     znsFresh = { kind: 'none' },
     znsUnread,
+    checkedAt = {},
     lookups = {},
     memoDropped = false,
   } = route.params;
@@ -171,6 +177,9 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
       route: profileRouteOf(lookup, current),
     });
   };
+  const now = Date.now();
+  const nameAge = to.znsAlias ? minutesSince(checkedAt.name, now) : undefined;
+  const profileAge = minutesSince(checkedAt.profile, now);
   const leaks = paymentLeaks({
     to: to.to,
     memo: memoDropped || memoTotal !== '',
@@ -380,6 +389,28 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
         acknowledged={acknowledged}
         onAcknowledge={setAcknowledged}
       />
+      {!!to.znsAlias && isTransparentAddress(to.to) && (
+        <Text
+          testID="send.confirm.zns-public"
+          variant="caption"
+          tone="muted"
+          style={{ marginTop: space16, textAlign: 'center' }}
+        >
+          {t('send.zns-public').replace('{name}', to.znsAlias)}
+        </Text>
+      )}
+      {nameAge !== undefined && (
+        <Text
+          testID="send.confirm.name-age"
+          variant="caption"
+          tone="muted"
+          style={{ marginTop: space16, textAlign: 'center' }}
+        >
+          {t('send.name-age')
+            .replace('{name}', to.znsAlias)
+            .replace('{n}', String(nameAge))}
+        </Text>
+      )}
       {znsUnread && znsPin.kind !== 'unread' && (
         <Text
           testID="send.confirm.zns-unread"
@@ -401,6 +432,19 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
         </Text>
       )}
       <ZcashMeNote check={asked.kind === 'done' ? asked.check : zcashMe} />
+      {asked.kind !== 'done' &&
+        zcashMe.kind !== 'none' &&
+        zcashMe.kind !== 'unchecked' &&
+        profileAge !== undefined && (
+          <Text
+            testID="send.confirm.profile-age"
+            variant="caption"
+            tone="muted"
+            style={{ marginTop: space8, textAlign: 'center' }}
+          >
+            {t('send.profile-age').replace('{n}', String(profileAge))}
+          </Text>
+        )}
       {zcashMeAsk && asked.kind !== 'done' && (
         <View style={{ marginTop: space16, alignItems: 'center' }}>
           <Button

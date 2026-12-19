@@ -25,9 +25,11 @@ jest.mock('@ui/widgets/priceFetcherStore', () => ({
 }));
 
 const mockResolve = jest.fn();
+const mockAnsweredAt = jest.fn();
 jest.mock('@app/uris/resolveZnsName', () => ({
   ...jest.requireActual('@app/uris/resolveZnsName'),
   resolveZnsName: (...args: unknown[]) => mockResolve(...args),
+  znsAnsweredAt: (...args: unknown[]) => mockAnsweredAt(...args),
 }));
 
 const mockLookup = jest.fn();
@@ -179,6 +181,7 @@ const reviewTypedName = async (setup?: Parameters<typeof sendUi>[0]) => {
 beforeEach(() => {
   jest.useFakeTimers();
   jest.clearAllMocks();
+  mockAnsweredAt.mockReturnValue(undefined);
   mockLookup.mockResolvedValue({ kind: 'not-found' });
   mockReadPins.mockResolvedValue({});
   mockRecheck.mockResolvedValue({ kind: 'none' });
@@ -361,5 +364,53 @@ describe('Send review of a typed name on testnet', () => {
     });
     expect(params.zcashMeAsk).toBeUndefined();
     expect(mockLookup).not.toHaveBeenCalled();
+  });
+});
+
+describe('Send row of a name with a transparent address or a cached answer', () => {
+  const typeName = async () => {
+    render(sendUi());
+    await settle();
+    fireEvent.changeText(
+      screen.getByTestId('send.addressplaceholder'),
+      'maria.zec',
+    );
+    advance(700);
+    await settle();
+  };
+
+  test('Tests that the found name says its payments are public when its address is transparent', async () => {
+    mockResolve.mockResolvedValue({
+      ok: true,
+      address: 't1Xyz000000000000000000000000000000',
+    });
+    await typeName();
+    expect(screen.getByText(/send\.name-public/)).toBeTruthy();
+  });
+
+  test('Tests that the found name has no public note when its address is shielded', async () => {
+    await typeName();
+    expect(screen.queryByText(/send\.name-public/)).toBeNull();
+  });
+
+  test('Tests that the found name shows how long ago it was checked and the review gets that time when the answer came from the cache', async () => {
+    const at = Date.now() - 3 * 60_000;
+    mockAnsweredAt.mockReturnValue(at);
+    await typeName();
+    expect(screen.getByText(/send\.checked-ago/)).toBeTruthy();
+    fireEvent.press(screen.getByTestId('send.result.name'));
+    await settle();
+    fireEvent.press(screen.getByTestId('send.button'));
+    await settle();
+    expect(reviewParams().checkedAt).toEqual({
+      name: at,
+      profile: undefined,
+    });
+  });
+
+  test('Tests that the found name shows no age when the answer just arrived', async () => {
+    mockAnsweredAt.mockReturnValue(Date.now());
+    await typeName();
+    expect(screen.queryByText(/send\.checked-ago/)).toBeNull();
   });
 });

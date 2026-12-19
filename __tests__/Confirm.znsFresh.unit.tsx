@@ -140,10 +140,21 @@ describe('Confirm fresh ZNS name', () => {
     expect(getByTestId('send.confirm.button')).toBeEnabled();
   });
 
+  test('Tests that the review shows the age-unknown line with no tick box and keeps the send button enabled when the chain tip was unknown', () => {
+    const { getByTestId, queryByTestId } = render(
+      confirmUi({ kind: 'age-unknown', name: 'pepe' }),
+    );
+    expect(getByTestId('send.confirm.zns-age-unknown')).toBeTruthy();
+    expect(queryByTestId('send.confirm.zns-fresh')).toBeNull();
+    expect(queryByTestId('send.confirm.zns-fresh-ack')).toBeNull();
+    expect(getByTestId('send.confirm.button')).toBeEnabled();
+  });
+
   test('Tests that the review shows no caution when the name has no fresh registration', () => {
     const { getByTestId, queryByTestId } = render(confirmUi());
     expect(queryByTestId('send.confirm.zns-fresh')).toBeNull();
     expect(queryByTestId('send.confirm.zns-fresh-lookalike')).toBeNull();
+    expect(queryByTestId('send.confirm.zns-age-unknown')).toBeNull();
     expect(getByTestId('send.confirm.button')).toBeEnabled();
   });
 });

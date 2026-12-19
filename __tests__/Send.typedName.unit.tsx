@@ -351,13 +351,22 @@ describe('Send review of a fresh name', () => {
     expect(screen.queryByText(/send\.name-fresh/)).toBeNull();
   });
 
-  test('Tests that the review gets no caution when the chain tip is unknown', async () => {
+  test('Tests that the found name says its age is unknown and the review gets the age-unknown line when the chain tip is unknown. The name carries a registration.', async () => {
     mockResolve.mockResolvedValue({
       ok: true,
       address: MARIA,
       registration: recent,
     });
     const params = await reviewTypedName({ latestBlock: 0 });
+    expect(screen.getByText(/send\.name-age-unknown/)).toBeTruthy();
+    expect(screen.queryByText(/send\.name-fresh/)).toBeNull();
+    expect(params.znsFresh).toEqual({ kind: 'age-unknown', name: 'maria' });
+  });
+
+  test('Tests that the found name says nothing of its age and the review gets no line when the chain tip is unknown and the name carries no registration.', async () => {
+    mockResolve.mockResolvedValue({ ok: true, address: MARIA });
+    const params = await reviewTypedName({ latestBlock: 0 });
+    expect(screen.queryByText(/send\.name-age-unknown/)).toBeNull();
     expect(params.znsFresh).toEqual({ kind: 'none' });
   });
 });

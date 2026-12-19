@@ -1,4 +1,9 @@
-jest.mock('@app/RPCModule', () => ({ __esModule: true, default: {} }));
+jest.mock('@app/RPCModule', () => ({
+  __esModule: true,
+  default: {
+    parseAddressInfo: async () => JSON.stringify({ status: 'error' }),
+  },
+}));
 
 let mockRecord: unknown;
 
@@ -15,7 +20,7 @@ jest.mock('@app/context', () => ({
 
 import 'react-native';
 import React from 'react';
-import { render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 import {
   ContextAppLoadedProvider,
   defaultAppContextLoaded,
@@ -132,4 +137,15 @@ test('Tests that an expired NEAR purchase keeps its own deposit address and no h
 
   expect(screen.getByText('swap.deposit-address')).toBeTruthy();
   expect(screen.getByText('swap.late-deposit')).toBeTruthy();
+});
+
+test('Tests that the detail stays open past the contact form check when the sale is unsent. The hidden contact form checks the prefilled address after 250 ms.', async () => {
+  jest.useFakeTimers();
+  renderDetail(unsentSale(SwapKitProviderEnum.Near));
+  await act(async () => {
+    jest.advanceTimersByTime(300);
+  });
+  await act(async () => {});
+  jest.useRealTimers();
+  expect(screen.getByTestId('swap.deposit.address')).toBeTruthy();
 });

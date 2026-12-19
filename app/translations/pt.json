@@ -1239,7 +1239,15 @@
     "aq1-anchor": "Âncora",
     "aq1-own-donation": "Sua doação",
     "aq1-own-vote": "Seu voto",
-    "filter-fund": "Memos do fundo"
+    "filter-fund": "Memos do fundo",
+    "donor-search": "Código de doador do recibo",
+    "donor-search-mismatch": "O símbolo de verificação não confere",
+    "campaigns": "Campanhas",
+    "campaign-received": "Doações {count} · {amount}",
+    "campaign-yours": "Suas doações {count} · {amount}",
+    "campaign-more": "Mais {count}",
+    "campaign-show": "Mostrar só {slug}",
+    "campaign-clear": "Mostrar todas as campanhas"
   },
   "walleterror": {
     "chain-title": "Esta carteira é da {net}",

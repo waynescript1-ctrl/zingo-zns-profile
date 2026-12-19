@@ -1239,7 +1239,15 @@
     "aq1-anchor": "Anchor",
     "aq1-own-donation": "Your donation",
     "aq1-own-vote": "Your vote",
-    "filter-fund": "Fund memos"
+    "filter-fund": "Fund memos",
+    "donor-search": "Donor code from your receipt",
+    "donor-search-mismatch": "Check symbol does not match",
+    "campaigns": "Campaigns",
+    "campaign-received": "Donations {count} · {amount}",
+    "campaign-yours": "Your donations {count} · {amount}",
+    "campaign-more": "{count} more",
+    "campaign-show": "Show only {slug}",
+    "campaign-clear": "Show every campaign"
   },
   "walleterror": {
     "chain-title": "This wallet is on {net}",

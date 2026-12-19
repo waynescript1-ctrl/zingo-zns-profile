@@ -1239,7 +1239,15 @@
     "aq1-anchor": "Якорь",
     "aq1-own-donation": "Ваше пожертвование",
     "aq1-own-vote": "Ваш голос",
-    "filter-fund": "Мемо фонда"
+    "filter-fund": "Мемо фонда",
+    "donor-search": "Код донора из квитанции",
+    "donor-search-mismatch": "Контрольный символ не совпадает",
+    "campaigns": "Кампании",
+    "campaign-received": "Пожертвования {count} · {amount}",
+    "campaign-yours": "Ваши пожертвования {count} · {amount}",
+    "campaign-more": "Ещё {count}",
+    "campaign-show": "Показать только {slug}",
+    "campaign-clear": "Показать все кампании"
   },
   "walleterror": {
     "chain-title": "Этот кошелёк в сети {net}",

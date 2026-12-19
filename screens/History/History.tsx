@@ -92,6 +92,10 @@ import { scanCaughtUp } from '@app/walletBackend/utils/syncProgress';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Filters, { HISTORY_FILTERS, filterOf } from './components/Filters';
 import { aq1BadgeOf } from './historyRowText';
+import { DonorCodeSearch } from './components/DonorCodeSearch';
+import { CampaignTotals } from './components/CampaignTotals';
+import { campaignTotals, inCampaign } from './campaignTotals';
+import { tagMatchesDonorQuery } from '@app/utils/donorCodeSearch';
 import Text from '@ui/primitives/Text';
 import Button from '@ui/primitives/Button';
 import FreshGlow from './components/FreshGlow';
@@ -179,7 +183,16 @@ const History: React.FunctionComponent<HistoryProps> = () => {
   const [filterKind, setFilterKind] = useState<FilterEnum | null>(null);
   const [filterFailed, setFilterFailed] = useState<boolean>(false);
   const [filterMemos, setFilterMemos] = useState<boolean>(false);
-  const [filterFund, setFilterFund] = useState<boolean>(false);
+  const [filterFund, setFundOnly] = useState<boolean>(false);
+  const [donorQuery, setDonorQuery] = useState<string>('');
+  const [campaign, setCampaign] = useState<string | undefined>(undefined);
+  const setFilterFund = useCallback((on: boolean) => {
+    setFundOnly(on);
+    if (!on) {
+      setDonorQuery('');
+      setCampaign(undefined);
+    }
+  }, []);
   const [showFilters, setShowFilters] = useState<boolean>(false);
   // measured dynamically to compute history sheet snap points
   const [containerH, setContainerH] = useState<number>(0);
@@ -553,8 +566,14 @@ const History: React.FunctionComponent<HistoryProps> = () => {
           selectedMemos = true;
         }
       }
-      if (filterFund && aq1BadgeOf(vt).kind === 'none') {
-        return false;
+      if (filterFund) {
+        const tag = aq1BadgeOf(vt);
+        if (tag.kind === 'none' || !tagMatchesDonorQuery(tag, donorQuery)) {
+          return false;
+        }
+        if (campaign !== undefined && !inCampaign(vt, campaign)) {
+          return false;
+        }
       }
       if (filterWithFunds) {
         selectedWithFunds = false;
@@ -571,10 +590,24 @@ const History: React.FunctionComponent<HistoryProps> = () => {
     filterKind,
     filterMemos,
     filterFund,
+    donorQuery,
+    campaign,
     filterWithFunds,
     mergedValueTransfers,
     valueTransfers,
   ]);
+
+  const fundTotals = useMemo(
+    () =>
+      filterFund
+        ? campaignTotals(
+            mergedValueTransfers.filter(vt =>
+              tagMatchesDonorQuery(aq1BadgeOf(vt), donorQuery),
+            ),
+          )
+        : [],
+    [filterFund, donorQuery, mergedValueTransfers],
+  );
 
   useEffect(() => {
     if (valueTransfers !== null) {
@@ -852,7 +885,7 @@ const History: React.FunctionComponent<HistoryProps> = () => {
       setFilterFund(false);
       setFilterWithFunds(false);
     }
-  }, [noHistory]);
+  }, [noHistory, setFilterFund]);
 
   const historyHeader = (
     <TitleBar
@@ -1040,6 +1073,20 @@ const History: React.FunctionComponent<HistoryProps> = () => {
                       </Text>
                     </Pressable>
                   </View>
+                )}
+                {filterFund && !noHistory && (
+                  <DonorCodeSearch
+                    query={donorQuery}
+                    onChangeQuery={setDonorQuery}
+                  />
+                )}
+                {filterFund && !noHistory && (
+                  <CampaignTotals
+                    totals={fundTotals}
+                    campaign={campaign}
+                    onSelect={setCampaign}
+                    onClear={() => setCampaign(undefined)}
+                  />
                 )}
                 {valueTransfersSliced && valueTransfersSliced.length > 0 ? (
                   <>

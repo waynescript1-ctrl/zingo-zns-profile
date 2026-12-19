@@ -1,0 +1,335 @@
+{
+ "codes": [
+  "7KQ2M9XD",
+  "05VA0QHP",
+  "11001100"
+ ],
+ "cases": [
+  {
+   "query": "7KQ2-M9XD-F",
+   "kind": "match",
+   "normalized": "7KQ2M9XD",
+   "matches": [
+    "7KQ2M9XD"
+   ]
+  },
+  {
+   "query": "7kq2m9xdf",
+   "kind": "match",
+   "normalized": "7KQ2M9XD",
+   "matches": [
+    "7KQ2M9XD"
+   ]
+  },
+  {
+   "query": "7KQ2M9XD",
+   "kind": "match",
+   "normalized": "7KQ2M9XD",
+   "matches": [
+    "7KQ2M9XD"
+   ]
+  },
+  {
+   "query": " 7kq2 m9xd ",
+   "kind": "match",
+   "normalized": "7KQ2M9XD",
+   "matches": [
+    "7KQ2M9XD"
+   ]
+  },
+  {
+   "query": "7KQ2\u2010M9XD",
+   "kind": "match",
+   "normalized": "7KQ2M9XD",
+   "matches": [
+    "7KQ2M9XD"
+   ]
+  },
+  {
+   "query": "7KQ2\u2011M9XD\u2011F",
+   "kind": "match",
+   "normalized": "7KQ2M9XD",
+   "matches": [
+    "7KQ2M9XD"
+   ]
+  },
+  {
+   "query": "7KQ2\u2012M9XD",
+   "kind": "match",
+   "normalized": "7KQ2M9XD",
+   "matches": [
+    "7KQ2M9XD"
+   ]
+  },
+  {
+   "query": "7KQ2\u2013M9XD\u2013F",
+   "kind": "match",
+   "normalized": "7KQ2M9XD",
+   "matches": [
+    "7KQ2M9XD"
+   ]
+  },
+  {
+   "query": "7KQ2\u2014M9XD",
+   "kind": "match",
+   "normalized": "7KQ2M9XD",
+   "matches": [
+    "7KQ2M9XD"
+   ]
+  },
+  {
+   "query": "7KQ2\u2212M9XD",
+   "kind": "match",
+   "normalized": "7KQ2M9XD",
+   "matches": [
+    "7KQ2M9XD"
+   ]
+  },
+  {
+   "query": "7KQ2\u00a0M9XD",
+   "kind": "match",
+   "normalized": "7KQ2M9XD",
+   "matches": [
+    "7KQ2M9XD"
+   ]
+  },
+  {
+   "query": "7KQ2\tM9XD",
+   "kind": "match",
+   "normalized": "7KQ2M9XD",
+   "matches": [
+    "7KQ2M9XD"
+   ]
+  },
+  {
+   "query": "05VA-0QHP-Z",
+   "kind": "match",
+   "normalized": "05VA0QHP",
+   "matches": [
+    "05VA0QHP"
+   ]
+  },
+  {
+   "query": "o5va-oqhp-z",
+   "kind": "match",
+   "normalized": "05VA0QHP",
+   "matches": [
+    "05VA0QHP"
+   ]
+  },
+  {
+   "query": "O5VA0QHP",
+   "kind": "match",
+   "normalized": "05VA0QHP",
+   "matches": [
+    "05VA0QHP"
+   ]
+  },
+  {
+   "query": "ILOO-1100",
+   "kind": "match",
+   "normalized": "11001100",
+   "matches": [
+    "11001100"
+   ]
+  },
+  {
+   "query": "lioo1100",
+   "kind": "match",
+   "normalized": "11001100",
+   "matches": [
+    "11001100"
+   ]
+  },
+  {
+   "query": "iloo",
+   "kind": "match",
+   "normalized": "1100",
+   "matches": [
+    "11001100"
+   ]
+  },
+  {
+   "query": "M9XD",
+   "kind": "match",
+   "normalized": "M9XD",
+   "matches": [
+    "7KQ2M9XD"
+   ]
+  },
+  {
+   "query": "Q2M9",
+   "kind": "match",
+   "normalized": "Q2M9",
+   "matches": [
+    "7KQ2M9XD"
+   ]
+  },
+  {
+   "query": "KQ2",
+   "kind": "match",
+   "normalized": null,
+   "matches": [
+    "7KQ2M9XD"
+   ]
+  },
+  {
+   "query": "0QH",
+   "kind": "match",
+   "normalized": null,
+   "matches": [
+    "05VA0QHP"
+   ]
+  },
+  {
+   "query": "",
+   "kind": "match",
+   "normalized": null,
+   "matches": [
+    "7KQ2M9XD",
+    "05VA0QHP",
+    "11001100"
+   ]
+  },
+  {
+   "query": "OQH",
+   "kind": "none",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "7KQ2\u2015M9XD",
+   "kind": "none",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "7KQ2\uff0dM9XD",
+   "kind": "none",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "7KQ2\u2015M9XD\u2015Z",
+   "kind": "none",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "7KQ2_M9XD",
+   "kind": "none",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "7KQU",
+   "kind": "none",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "donations",
+   "kind": "none",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "pre-school",
+   "kind": "none",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "ABCDEFGHJ",
+   "kind": "none",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "for the shelter",
+   "kind": "none",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "\u041c\u044b\u0441\u044b\u049b\u0442\u0430\u0440\u0493\u0430",
+   "kind": "none",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "7KQ2-M9XD-F-1",
+   "kind": "none",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "E90Q",
+   "kind": "none",
+   "normalized": "E90Q",
+   "matches": []
+  },
+  {
+   "query": "7KQ2M9XD#",
+   "kind": "none",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "7KQ2-M9XD-Z",
+   "kind": "mismatch",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "7kq2m9xdz",
+   "kind": "mismatch",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "ABCD EFGH J",
+   "kind": "mismatch",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "ABCD-EFGH-J",
+   "kind": "mismatch",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "7KQ2\u2013M9XD\u2013Z",
+   "kind": "mismatch",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "7KQ2M9XD*",
+   "kind": "mismatch",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "05VA 0QHP Y",
+   "kind": "mismatch",
+   "normalized": null,
+   "matches": []
+  },
+  {
+   "query": "ILOO-1100-4",
+   "kind": "match",
+   "normalized": "11001100",
+   "matches": [
+    "11001100"
+   ]
+  },
+  {
+   "query": "1100-1100-5",
+   "kind": "mismatch",
+   "normalized": null,
+   "matches": []
+  }
+ ]
+}

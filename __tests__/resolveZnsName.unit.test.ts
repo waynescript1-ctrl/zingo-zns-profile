@@ -62,7 +62,11 @@ describe('resolveZnsName', () => {
 
     await expect(
       resolveZnsName('alice.zcash', ChainNameEnum.mainChainName),
-    ).resolves.toEqual({ ok: true, address: UA });
+    ).resolves.toEqual({
+      ok: true,
+      address: UA,
+      registrationUnread: true,
+    });
   });
 
   it('strips the suffix before asking the indexer', async () => {
@@ -176,10 +180,18 @@ describe('resolveZnsName', () => {
 
     await expect(
       resolveZnsName('alice.zec', ChainNameEnum.mainChainName),
-    ).resolves.toEqual({ ok: true, address: 'u1mainnet' });
+    ).resolves.toEqual({
+      ok: true,
+      address: 'u1mainnet',
+      registrationUnread: true,
+    });
     await expect(
       resolveZnsName('alice.zec', ChainNameEnum.testChainName),
-    ).resolves.toEqual({ ok: true, address: 'utest1testnet' });
+    ).resolves.toEqual({
+      ok: true,
+      address: 'utest1testnet',
+      registrationUnread: true,
+    });
 
     expect(resolveName).toHaveBeenCalledTimes(2);
   });

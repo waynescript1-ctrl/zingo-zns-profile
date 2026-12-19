@@ -179,7 +179,8 @@ const askPrivately = async (
 /**
  * The registration behind a name: the one its record starts, else the
  * latest one in its events when the last action kept the holder, and
- * unread for an unknown action or events that name none.
+ * unread for an unknown action, a record with no readable action, txid and
+ * height, or events that name none.
  */
 const registrationFor = async (
   hold: ZnsHold | undefined,
@@ -195,7 +196,7 @@ const registrationFor = async (
     const registration = await events();
     return registration ? { registration } : { registrationUnread: true };
   }
-  return {};
+  return { registrationUnread: true };
 };
 
 /** Settles with `asked`, or rejects after the clearnet deadline. */

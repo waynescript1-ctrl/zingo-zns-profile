@@ -59,14 +59,23 @@ describe('ZNS cache and the lookup route', () => {
       .mockResolvedValue({ address: 'u1z' } as never);
     await expect(
       resolveZnsName('zooko.zcash', ChainNameEnum.mainChainName),
-    ).resolves.toEqual({ ok: true, address: 'u1z' });
+    ).resolves.toEqual({
+      ok: true,
+      address: 'u1z',
+      registrationUnread: true,
+    });
 
     const nym = answering('nym', resolved);
     setPrivateLookups(true);
     setLookupTransports({ nym, clearnet: answering('clearnet', resolved) });
     await expect(
       resolveZnsName('zooko.zcash', ChainNameEnum.mainChainName),
-    ).resolves.toEqual({ ok: true, address: 'u1z', via: 'nym' });
+    ).resolves.toEqual({
+      ok: true,
+      address: 'u1z',
+      via: 'nym',
+      registrationUnread: true,
+    });
     expect(nym.send).toHaveBeenCalledTimes(1);
     expect(sdk).toHaveBeenCalledTimes(1);
   });
@@ -83,7 +92,12 @@ describe('ZNS cache and the lookup route', () => {
       'zooko.zcash',
       ChainNameEnum.mainChainName,
     );
-    expect(first).toEqual({ ok: true, address: 'u1z', via: 'nym' });
+    expect(first).toEqual({
+      ok: true,
+      address: 'u1z',
+      via: 'nym',
+      registrationUnread: true,
+    });
     expect(second).toEqual(first);
     expect(nym.send).toHaveBeenCalledTimes(1);
   });
@@ -99,7 +113,12 @@ describe('ZNS cache and the lookup route', () => {
     setLookupTransports({ nym, clearnet: answering('clearnet', resolved) });
     await expect(
       resolveZnsName('nobody.zcash', ChainNameEnum.mainChainName),
-    ).resolves.toEqual({ ok: true, address: 'u1z', via: 'nym' });
+    ).resolves.toEqual({
+      ok: true,
+      address: 'u1z',
+      via: 'nym',
+      registrationUnread: true,
+    });
     expect(nym.send).toHaveBeenCalledTimes(1);
   });
 });

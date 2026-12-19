@@ -116,7 +116,12 @@ describe('ZNS resolution over the mixnet', () => {
     setLookupTransports({ nym, clearnet: clearnetSpy });
     await expect(
       resolveZnsName('zooko.zcash', ChainNameEnum.mainChainName),
-    ).resolves.toEqual({ ok: true, address: 'u1z', via: 'nym' });
+    ).resolves.toEqual({
+      ok: true,
+      address: 'u1z',
+      via: 'nym',
+      registrationUnread: true,
+    });
     expect(sdk).not.toHaveBeenCalled();
     expect(clearnetSpy.send).not.toHaveBeenCalled();
   });
@@ -172,7 +177,11 @@ describe('ZNS resolution over the mixnet', () => {
       .mockResolvedValue({ address: 'u1sdk' } as never);
     await expect(
       resolveZnsName('zooko.zcash', ChainNameEnum.mainChainName),
-    ).resolves.toEqual({ ok: true, address: 'u1sdk' });
+    ).resolves.toEqual({
+      ok: true,
+      address: 'u1sdk',
+      registrationUnread: true,
+    });
     expect(sdk).toHaveBeenCalledTimes(1);
   });
 });
@@ -267,7 +276,12 @@ describe('ZNS resolution forced over the mixnet', () => {
         fresh: true,
         route: 'nym',
       }),
-    ).resolves.toEqual({ ok: true, address: 'u1z', via: 'nym' });
+    ).resolves.toEqual({
+      ok: true,
+      address: 'u1z',
+      via: 'nym',
+      registrationUnread: true,
+    });
     expect(currentLookupRoute()).toBe('clearnet');
     expect(sdk).not.toHaveBeenCalled();
     expect(clearnetSpy.send).not.toHaveBeenCalled();

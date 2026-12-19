@@ -130,6 +130,15 @@ describe('registrationInEvents', () => {
     ).toEqual({ txid: RECLAIM_TX, height: 20 });
   });
 
+  test('Tests that a page reads as no registration when a later event names an action without a full txid', () => {
+    expect(
+      registrationInEvents([
+        { id: 2, name: 'zecsy', action: 'claim', height: 20 },
+        event(1, 'claim', CLAIM_TX, 10),
+      ]),
+    ).toBeUndefined();
+  });
+
   test('Tests that a page reads as no registration when it holds updates only', () => {
     expect(
       registrationInEvents([event(3, 'update', UPDATE_TX, 30)]),
@@ -245,6 +254,28 @@ describe('the registration of a resolved name', () => {
       address: 'u1now',
       registrationUnread: true,
     });
+    expect(events).not.toHaveBeenCalled();
+  });
+
+  test('Tests that the address resolves with the registration marked unread when the record has no txid, height or action to read', async () => {
+    const events = jest.spyOn(ZNS.prototype, 'events');
+    for (const found of [
+      { address: 'u1now', height: 7, lastAction: 'claim' },
+      { address: 'u1now', txid: CLAIM_TX, height: -1, lastAction: 'claim' },
+      { address: 'u1now', txid: CLAIM_TX, height: 7 },
+    ]) {
+      clearZnsCache();
+      jest
+        .spyOn(ZNS.prototype, 'resolveName')
+        .mockResolvedValue(found as never);
+      await expect(
+        resolveZnsName('zecsy.zcash', ChainNameEnum.mainChainName),
+      ).resolves.toEqual({
+        ok: true,
+        address: 'u1now',
+        registrationUnread: true,
+      });
+    }
     expect(events).not.toHaveBeenCalled();
   });
 

@@ -229,7 +229,7 @@ npx eslint .                  # ESLint
 
 | Check | Result on this branch |
 | --- | --- |
-| `npx jest` | 404 suites, 3302 tests, all pass (full run on 19 Dec 2026 at `9513a85`, `--maxWorkers=1`). Later commits change the totals; the CI run of a commit (`ci.yaml` calls `jest-test.yaml`) has its own |
+| `npx jest` | 408 suites, 3343 tests, all pass (full run on 19 Dec 2026 at `d337c74`, `--maxWorkers=1`). Later commits change the totals; the CI run of a commit (`ci.yaml` calls `jest-test.yaml`) has its own |
 | `npx tsc --noEmit` | No errors on the commit that last edited this table |
 | `npx eslint .` | 0 errors, 14 warnings, all in upstream files (same run) |
 

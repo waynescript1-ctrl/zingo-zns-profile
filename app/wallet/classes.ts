@@ -13,6 +13,9 @@ export class ToAddrClass {
   // was entered directly. Carried so the confirmation screen can name the
   // recipient the way the user did, and offer it when saving a contact.
   znsAlias: string;
+  // The `label` of the zcash: request this recipient came from, empty
+  // otherwise. Send checks a ZNS name in it against the address.
+  uriLabel: string;
 
   constructor(id: number) {
     this.id = id;
@@ -22,6 +25,7 @@ export class ToAddrClass {
     this.memo = '';
     this.includeUAMemo = false;
     this.znsAlias = '';
+    this.uriLabel = '';
   }
 }
 

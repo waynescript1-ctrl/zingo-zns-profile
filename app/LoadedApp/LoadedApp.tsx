@@ -86,11 +86,8 @@ import {
 } from '@app/AppState';
 import { DEFAULT_FIAT, FiatCode, isFiatCode } from '@app/price/fiatCurrencies';
 import Utils from '@app/utils';
-import {
-  formatAmount,
-  formatInteger,
-  toAmountInput,
-} from '@app/utils/formatAmount';
+import { linkSendState } from './linkSendState';
+import { formatAmount, formatInteger } from '@app/utils/formatAmount';
 import {
   getZingoVersion,
   substituteCurrency,
@@ -1417,22 +1414,7 @@ export class LoadedAppClass extends Component<
           update = true;
         }
         if (update) {
-          // redo the to addresses
-          const newSendPageState = new SendPageStateClass(new ToAddrClass(0));
-          let uriToAddr: ToAddrClass = new ToAddrClass(0);
-          [target].forEach(tgt => {
-            const to = new ToAddrClass(0);
-
-            to.to = tgt.address || '';
-            to.amount = tgt.amount ? toAmountInput(tgt.amount) : '';
-            to.memo = tgt.memoString || '';
-
-            uriToAddr = to;
-          });
-
-          newSendPageState.toaddr = uriToAddr;
-
-          this.setSendPageState(newSendPageState);
+          this.setSendPageState(linkSendState(target));
           return true;
         }
       }
@@ -2038,7 +2020,10 @@ export class LoadedAppClass extends Component<
   };
 
   setPrivateLookupsOption = async (value: boolean): Promise<void> => {
-    await SettingsFileImpl.writeSettings(SettingsNameEnum.privateLookups, value);
+    await SettingsFileImpl.writeSettings(
+      SettingsNameEnum.privateLookups,
+      value,
+    );
     setPrivateLookups(value);
     clearHistoryNames();
     this.setState({ privateLookups: value });

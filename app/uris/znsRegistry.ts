@@ -22,6 +22,8 @@ export const REGISTRY_MAX_PAGES = 40;
 export const REGISTRY_FRESH_MS = 60 * 1000;
 /** A registry older than this is downloaded again on the next lookup. */
 export const REGISTRY_TTL_MS = 5 * 60 * 1000;
+/** A failed download is tried again only after this long, unless the lookup is fresh. */
+export const REGISTRY_RETRY_MS = 30 * 1000;
 
 export type RegistryEntry = { address: string; hold?: ZnsHold };
 
@@ -56,7 +58,8 @@ let on = false;
 let generation = 0;
 let version = 0;
 const loaded: Map<string, ZnsRegistry> = new Map();
-const failures: Map<ZnsNetwork, RegistryFailure> = new Map();
+const failures: Map<string, { reason: RegistryFailure; at: number }> =
+  new Map();
 const pending: Map<string, Promise<RegistryOutcome>> = new Map();
 const listeners: Set<() => void> = new Set();
 
@@ -204,8 +207,9 @@ const download = async (
 
 /**
  * The registry of `network` on `route`: the one in memory while it is younger
- * than five minutes, or than a minute with `fresh`, else a new download. Never
- * throws, and a failure keeps no registry.
+ * than five minutes, or than a minute with `fresh`, else a new download. A
+ * download that failed less than 30 s ago answers again as failed unless the
+ * lookup is fresh. Never throws, and a failure keeps no registry.
  */
 export const loadRegistry = (
   network: ZnsNetwork,
@@ -217,6 +221,10 @@ export const loadRegistry = (
   const age = kept ? Date.now() - kept.at : Infinity;
   if (kept && age < (fresh ? REGISTRY_FRESH_MS : REGISTRY_TTL_MS)) {
     return Promise.resolve({ kind: 'registry', registry: kept });
+  }
+  const failed = failures.get(key);
+  if (!fresh && failed && Date.now() - failed.at < REGISTRY_RETRY_MS) {
+    return Promise.resolve({ kind: 'failed', reason: failed.reason });
   }
   const running = pending.get(key);
   if (running) {
@@ -230,10 +238,10 @@ export const loadRegistry = (
     pending.delete(key);
     if (outcome.kind === 'registry') {
       loaded.set(key, outcome.registry);
-      failures.delete(network);
+      failures.delete(key);
     } else {
       loaded.delete(key);
-      failures.set(network, outcome.reason);
+      failures.set(key, { reason: outcome.reason, at: Date.now() });
     }
     tell();
     return outcome;
@@ -257,8 +265,10 @@ export const registryStatus = (
       route: kept.route,
     };
   }
-  const failure = failures.get(network);
-  return failure ? { kind: 'failed', reason: failure } : { kind: 'none' };
+  const failure = failures.get(keyOf(network, route));
+  return failure
+    ? { kind: 'failed', reason: failure.reason }
+    : { kind: 'none' };
 };
 
 /** When the registry of `network` on `route` arrived, undefined without one. */

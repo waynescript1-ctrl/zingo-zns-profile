@@ -150,6 +150,20 @@ describe('the registry download', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  test('Tests that a failed download is not tried again for 30 s when History asks name after name. A fresh lookup before a payment tries again at once.', async () => {
+    jest.useFakeTimers({ now: 1_000_000, doNotFake: ['nextTick', 'setImmediate'] });
+    fetchServes(() => 'not json');
+    await loadRegistry('mainnet', 'clearnet');
+    await loadRegistry('mainnet', 'clearnet');
+    await loadRegistry('mainnet', 'clearnet');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await loadRegistry('mainnet', 'clearnet', { fresh: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    jest.setSystemTime(1_000_000 + 31_000);
+    await loadRegistry('mainnet', 'clearnet');
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
   test('Tests that a download that ends after the registry was cleared keeps nothing when the user turned local matching off meanwhile.', async () => {
     let release: () => void = () => {};
     fetchMock.mockImplementation(

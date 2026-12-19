@@ -209,8 +209,8 @@ Each row below is one privacy or security statement from [INTEGRATION.md](INTEGR
 
 | # | Statement | Observer | Test |
 | --- | --- | --- | --- |
-| 120 | Receive offers Request with my name only on the card of the address that Check my name found the ZNS name on. Another address of the wallet, another wallet or no check shows no offer. | Recipient, name squatter | `__tests__/Receive.nameRequest.unit.tsx` › Tests that Receive hides the request when ZNS points the name to another address of the wallet (new) |
-| 121 | The request carries the address and the name as its label. The offer reuses the answer of Check my name and sends no request. | ZNS indexer | `__tests__/nameRequest.unit.test.ts` › Tests that the request is a ZIP-321 URI whose label the payer reads as the ZNS name when it is scanned (new) |
+| 120 | Receive offers Request with my name only on the card of the address that Check my name found the ZNS name on. Another address of the wallet, another wallet, no check or a later check with no ZNS answer shows no offer. | Recipient, name squatter | `__tests__/Receive.nameRequest.unit.tsx` › Tests that Receive hides the request when ZNS points the name to another address of the wallet (new), › Tests that Receive hides the request again when a later Check my name gets no answer from ZNS (new) |
+| 121 | The request carries the address and the name as its label, and the label is only ever a plain a-z and 0-9 ZNS name. The offer reuses the answer of Check my name and sends no request. | ZNS indexer | `__tests__/nameRequest.unit.test.ts` › Tests that the request is a ZIP-321 URI whose label the payer reads as the ZNS name when it is scanned (new), › Tests that a check gives no own name when its username holds %s, even when ZNS points the name to the wallet (new) |
 
 ### Match names locally
 

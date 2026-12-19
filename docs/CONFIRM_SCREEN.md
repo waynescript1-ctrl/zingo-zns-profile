@@ -27,6 +27,7 @@ Send resolves the name again right before it opens Review. Two answers stop it w
 | Registered again | ZNS shows a new registration of the name after the last payment | This name was registered again since your last payment. ZNS shows a new registration of {name} after your last payment to it. The address is the one you paid then. Ask the recipient if they still hold the name. Tick: "I checked with the recipient that the name is theirs" | Held until the tick | `__tests__/Confirm.znsPin.unit.tsx` › Tests that the review shows the registration warning and holds the payment when the name was registered again at the same address | Jest |
 | Registration not read | The pin holds a registration and ZNS gave none to compare | Could not check the registration of {name}. Zingo kept the registration of this name at your last payment, and ZNS gave none to compare it with now. Ask the recipient if they still hold the name. | Held until the tick | `__tests__/Confirm.znsPin.unit.tsx` › Tests that the send button waits for the tick when the pin holds a registration the lookup could not read | Jest |
 | Registered in the last day | ZNS places the registration less than 1152 blocks below the chain tip | {name} was registered recently. ZNS shows a registration of this name less than a day ago. Check with the recipient that the name is theirs. | Unchanged | `__tests__/Confirm.znsFresh.unit.tsx` › Tests that the review shows the caution and keeps the send button enabled when the name was registered in the last day | Emulator, testnet |
+| Registration age unknown | ZNS returned a registration and the wallet has no usable chain tip | Could not tell how old this name is yet. | Unchanged | `__tests__/Confirm.znsFresh.unit.tsx` › Tests that the review shows the age-unknown line with no tick box and keeps the send button enabled when the chain tip was unknown | Jest |
 | Registered in the last day, look-alike | The fresh name also reads like a saved or paid name | ZNS shows a registration of {name} less than a day ago, and it reads like {known}, a name you saved or paid before. Compare each letter and check with the recipient. | Held until the tick | `__tests__/Confirm.znsFresh.unit.tsx` › Tests that the send button waits for the tick when the fresh name also reads like a known name | Jest |
 | Check again over Nym | The name came over clearnet and the phone can reach the mixnet | Check again over Nym | Disabled while the check runs | `__tests__/Confirm.nymRecheck.unit.tsx` › Tests that the review offers the Nym check when the name came over clearnet and the phone can reach the mixnet, and › Tests that the send button stays disabled and a press sends nothing while the Nym check runs | Jest |
 | Nym, same address | The Nym answer matches | Over Nym, {name} points to the same address. | Unchanged | `__tests__/Confirm.nymRecheck.unit.tsx` › Tests that a press resolves the name afresh over Nym and says so when the address is the same | Jest |
@@ -44,10 +45,27 @@ Send resolves the name again right before it opens Review. Two answers stop it w
 | Zcash.me, mixnet not reached | Private lookups are on and the mixnet did not carry the profile lookup | Couldn't reach the mixnet for {name}. Retry, or turn off private lookups in Settings. | Unchanged | `__tests__/privateLookups.ui.unit.tsx` › Tests that the note names the mixnet when the private lookup failed there. | Jest |
 | Profile age | The profile came from the cache | The Zcash.me profile was checked {n} min ago. | Unchanged | `__tests__/Confirm.cachedAnswer.unit.tsx` › Tests that the review says how long ago the Zcash.me profile was checked when its answer came from the cache | Jest |
 | Check on Zcash.me | The payment has a mainnet name and the Zcash.me check is off in Settings | Check @{name} on Zcash.me. With no profile: "Zcash.me has no profile @{name}." | Unchanged | `__tests__/Confirm.zcashMeAsk.unit.tsx` › Tests that the review sends nothing to zcash.me until the user presses the check, and › Tests that the review says there is no profile when zcash.me has none | Jest |
-| What was checked | The payment has a name or a request label | What was checked. Rows: Name, Came from, Looked up, Answer, Saved address, Label check | Unchanged | `__tests__/Confirm.checkedSummary.unit.tsx` › Tests that a typed name shows its name, source, route, answer age and pin when the name was looked up over Nym | Emulator, testnet |
+| What was checked | The payment has a name or a request label | What was checked. Rows: Name, Came from, Looked up, Answer, Saved address, Registration age, Label check | Unchanged | `__tests__/Confirm.checkedSummary.unit.tsx` › Tests that a typed name shows its name, source, route, answer age and pin when the name was looked up over Nym | Emulator, testnet |
 | What this payment shows | A transparent recipient, a dropped memo, or a lookup over clearnet | What this payment shows, with one line per case. For example: "The ZNS indexer saw the name and your IP address. The lookup went over clearnet." | Unchanged | `__tests__/Confirm.leaks.unit.tsx` › Tests that a screen reader reads the note title and every line in one label when all four lines apply, and › Tests that the review shows no leak note when the payment goes to a shielded address and every lookup went over Nym | Jest |
 | Nym note | Always | This transaction will be routed through the NYM mixnet for enhanced privacy. This may take slightly longer than standard transactions. | Unchanged | none | Emulator |
 | Refusal | The send permit refuses, for example while the mixnet is down or the phone is offline | Sends travel the NYM mixnet. Waiting for it. Or: This option requires an internet connection to be executed. | Disabled | `__tests__/Confirm.sendPermit.unit.tsx` › Tests that the confirm button is disabled and the mixnet reason is shown when the transport dies while the Confirm screen is open. | Jest |
 | Send button | Always | Send through NYM, Send max through NYM, or Send to the new address | See the rows above | `__tests__/Confirm.sendPermit.unit.tsx` › Tests that the confirm button is enabled when the permit is granted. | Emulator ("Send through NYM") |
 
 The invoice line "Invoice #8 · 300 ₸ · dukeni-almaty · invoice code E7G2V9F5" belongs to Send, and the `rc3` APK showed it there on the testnet emulator. Review shows the same invoice as its raw memo in the Memo row.
+
+## Copy check report
+
+Copy check report under What was checked puts this text on the clipboard. It holds the report title, the app version and one line for each row of What was checked. `checkReport` in `screens/Confirm/components/CheckedSummary.tsx` drops a row whose value holds a run of 26 or more letters and digits, the form of every Zcash address. The address, the memo, the amount, the Zcash.me profile and the registration txid are never in it. An example, for a typed name whose ZNS registration is newer than the last payment:
+
+```
+Zingo check report
+App version 2.0.19 (307)
+Name: pepe.zec
+Came from: Typed in To
+Looked up: Directly, over the open internet
+Answer: Less than a minute old
+Saved address: Name registered again since
+```
+
+The tests are in `__tests__/Confirm.checkReport.unit.tsx`: Tests that the copied report holds no address, no memo and no registration txid when every warning of a moved name shows. The report keeps only the rows of facts.
+

@@ -41,6 +41,8 @@ import { AppDrawerParamList } from '@app/types';
 import type { ZnsPinCheck } from '@app/uris/znsPin';
 import type { ReviewLabel } from '@app/uris/checkedSummary';
 import type { ReviewLookups } from '@app/uris/paymentLeaks';
+import type { ZnsCheck } from '@app/uris/recheckZnsContact';
+import type { ZcashMeCheck } from '@app/uris/zcashMeProfile';
 import en from '@app/translations/en.json';
 import { SendPermitInputs } from '@app/walletBackend/transforms/sendPermit';
 import { mockInfo } from '../__mocks__/dataMocks/mockInfo';
@@ -61,6 +63,8 @@ type Setup = {
   checkedAt?: { name?: number };
   znsPin?: ZnsPinCheck;
   label?: ReviewLabel;
+  znsCheck?: ZnsCheck;
+  zcashMe?: ZcashMeCheck;
 };
 
 const ADDRESS =
@@ -73,6 +77,8 @@ const confirmUi = ({
   checkedAt,
   znsPin,
   label,
+  znsCheck,
+  zcashMe,
 }: Setup) => {
   const page = new SendPageStateClass(new ToAddrClass(0));
   page.toaddr.to = ADDRESS;
@@ -93,6 +99,8 @@ const confirmUi = ({
         checkedAt,
         znsPin,
         label,
+        znsCheck,
+        zcashMe,
       },
     },
   };
@@ -163,6 +171,54 @@ describe('Confirm check report', () => {
       expect(report).not.toMatch(/\b(u1|zs1|t1)[0-9a-z]{10,}/i);
       view.unmount();
     }
+  });
+
+  test('Tests that the copied report holds no address, no memo and no registration txid when every warning of a moved name shows. The report keeps only the rows of facts.', () => {
+    const previous =
+      'u1previousaddresspreviousaddresspreviousaddresspreviousaddress99';
+    const profileAddress =
+      'u1profileaddressprofileaddressprofileaddressprofileaddress7777';
+    const txid = 'c0ffee'.repeat(10) + 'abcd';
+    const report = copied(
+      render(
+        confirmUi({
+          lookups: { name: 'clearnet' },
+          checkedAt: { name: Date.now() },
+          znsPin: { kind: 'reregistered', name: 'pepe', moved: true },
+          znsCheck: {
+            kind: 'changed',
+            alias: 'pepe.zec',
+            previous,
+            address: ADDRESS,
+            registration: { txid, height: 2_000_000 },
+          },
+          zcashMe: {
+            kind: 'other-address',
+            profile: {
+              username: 'pepe',
+              address: profileAddress,
+              addressVerified: true,
+              links: [],
+            },
+          },
+        }),
+      ),
+    );
+    for (const secret of [ADDRESS, previous, profileAddress, txid]) {
+      expect(report).not.toContain(secret.slice(0, 10));
+      expect(report).not.toContain(secret.slice(-10));
+    }
+    expect(report).not.toContain('Rent');
+    expect(report).not.toMatch(/[0-9A-Za-z]{26,}/);
+    expect(report.split('\n')).toEqual([
+      'Zingo check report',
+      'App version 2.0.19 (307)',
+      'Name: pepe.zec',
+      'Came from: Typed in To',
+      'Looked up: Directly, over the open internet',
+      'Answer: Less than a minute old',
+      'Saved address: Name registered again since',
+    ]);
   });
 
   test('Tests that a row whose value reads like an address is left out when the report is built. A long request label could carry one.', () => {

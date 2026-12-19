@@ -39,6 +39,20 @@ describe('checkedSummary', () => {
     });
   });
 
+  test('Tests that a typed name reads its registration age as unknown when the chain tip was unknown. Other names carry no age field.', () => {
+    expect(
+      checkedSummary({
+        ...base,
+        alias: 'aaron.zec',
+        nameRoute: 'nym',
+        ageUnknown: true,
+      })?.age,
+    ).toBe('unknown');
+    expect(
+      checkedSummary({ ...base, alias: 'aaron.zec', nameRoute: 'nym' }),
+    ).not.toHaveProperty('age');
+  });
+
   test('Tests that a cached answer of a saved contact reads its age in minutes', () => {
     const summary = checkedSummary({
       ...base,

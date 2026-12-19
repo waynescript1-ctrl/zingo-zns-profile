@@ -107,6 +107,18 @@ export const NameFresh: Story = {
   },
 };
 
+export const NameAgeUnknown: Story = {
+  args: {
+    text: 'alice.zcash',
+    lookup: {
+      kind: 'found',
+      name: 'alice.zcash',
+      address: 'u1ttvp37uy9xq4h2kq0e6rwlm6t9k',
+      ageUnknown: true,
+    },
+  },
+};
+
 export const NameCheckedMinutesAgo: Story = {
   args: {
     text: 'zooko.zcash',

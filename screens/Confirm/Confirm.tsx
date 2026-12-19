@@ -269,6 +269,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     znsPin,
     pinForgotten,
     label,
+    ageUnknown: znsFresh.kind === 'age-unknown',
     now,
   });
 

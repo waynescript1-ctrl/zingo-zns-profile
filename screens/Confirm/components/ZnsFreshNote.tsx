@@ -1,7 +1,8 @@
 import React, { useContext } from 'react';
 import WhyNote from '@screens/Send/components/WhyNote';
 import { WARNING_KEYS } from '@screens/Send/components/warningKeys';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Text from '@ui/primitives/Text';
 import Banner from '@ui/widgets/Banner';
 import Checkbox from '@ui/primitives/Checkbox';
 import { space16 } from '@app/theme';
@@ -17,7 +18,7 @@ type Props = {
   onAcknowledge: (acknowledged: boolean) => void;
 };
 
-/** The caution for a ZNS name registered in the last day, with a tick box when it also reads like a known name. */
+/** The caution for a ZNS name registered in the last day, with a tick box when it also reads like a known name, or a plain line when its age is unknown. */
 const ZnsFreshNote = ({
   check,
   alias,
@@ -29,6 +30,18 @@ const ZnsFreshNote = ({
   const t = (key: string) => translate(key) as string;
   if (check.kind === 'none') {
     return undefined;
+  }
+  if (check.kind === 'age-unknown') {
+    return (
+      <Text
+        testID="send.confirm.zns-age-unknown"
+        variant="caption"
+        tone="muted"
+        style={styles.unknown}
+      >
+        {t('send.zns-age-unknown')}
+      </Text>
+    );
   }
   const name = alias || check.name;
   const lookalike = check.kind === 'fresh-lookalike';
@@ -68,5 +81,9 @@ const ZnsFreshNote = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  unknown: { marginTop: space16, textAlign: 'center' },
+});
 
 export default ZnsFreshNote;

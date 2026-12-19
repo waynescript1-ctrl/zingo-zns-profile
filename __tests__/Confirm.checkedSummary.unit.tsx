@@ -38,6 +38,7 @@ import { Route, SendPageStateClass, ToAddrClass } from '@app/AppState';
 import type { TranslateType } from '@app/AppState';
 import { AppDrawerParamList } from '@app/types';
 import type { ZnsPinCheck } from '@app/uris/znsPin';
+import type { ZnsFreshCheck } from '@app/uris/znsAge';
 import type { ReviewLabel } from '@app/uris/checkedSummary';
 import type { ReviewLookups } from '@app/uris/paymentLeaks';
 import en from '@app/translations/en.json';
@@ -60,6 +61,7 @@ type Setup = {
   checkedAt?: { name?: number };
   znsPin?: ZnsPinCheck;
   label?: ReviewLabel;
+  znsFresh?: ZnsFreshCheck;
 };
 
 const confirmUi = ({
@@ -68,6 +70,7 @@ const confirmUi = ({
   checkedAt,
   znsPin,
   label,
+  znsFresh,
 }: Setup) => {
   const page = new SendPageStateClass(new ToAddrClass(0));
   page.toaddr.to = 'u1new';
@@ -87,6 +90,7 @@ const confirmUi = ({
         checkedAt,
         znsPin,
         label,
+        znsFresh,
       },
     },
   };
@@ -130,6 +134,21 @@ describe('Confirm summary of what was checked', () => {
     row('route', 'Over Nym');
     row('answer', '3 min old');
     row('pin', 'Same as this address');
+  });
+
+  test('Tests that the registration age row reads Unknown when the chain tip was unknown. The row is absent otherwise.', () => {
+    const shown = render(
+      confirmUi({
+        lookups: { name: 'nym' },
+        znsFresh: { kind: 'age-unknown', name: 'pepe' },
+      }),
+    );
+    const age = shown.getByTestId('send.confirm.checked.age');
+    expect(age).toHaveTextContent('Registration age', { exact: false });
+    expect(age).toHaveTextContent('Unknown', { exact: false });
+    shown.unmount();
+    const plain = render(confirmUi({ lookups: { name: 'nym' } }));
+    expect(plain.queryByTestId('send.confirm.checked.age')).toBeNull();
   });
 
   test('Tests that a name never looked up reads not asked and no answer when no lookup ran', () => {

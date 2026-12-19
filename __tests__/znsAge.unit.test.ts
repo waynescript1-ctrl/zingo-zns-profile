@@ -29,13 +29,38 @@ describe('registrationAge', () => {
   });
 
   test.each([
-    ['no registration', undefined, 2_000_000],
+    [FRESH_BLOCKS - 1, 'fresh', { kind: 'fresh', blocks: FRESH_BLOCKS - 1 }],
+    [FRESH_BLOCKS, 'settled', { kind: 'settled' }],
+    [FRESH_BLOCKS + 1, 'settled', { kind: 'settled' }],
+  ])(
+    'Tests that a registration %i blocks below the tip reads as %s. A name is fresh while fewer than 1,152 blocks separate its registration from the tip.',
+    (blocks, _kind, age) => {
+      expect(registrationAge(at(2_000_000 - blocks), 2_000_000)).toEqual(age);
+    },
+  );
+
+  test('Tests that a registration at the tip itself reads as fresh with no blocks when the wallet and the indexer agree on the height.', () => {
+    expect(registrationAge(at(2_000_000), 2_000_000)).toEqual({
+      kind: 'fresh',
+      blocks: 0,
+    });
+  });
+
+  test('Tests that the age reads as unknown when there is no registration. A tip alone dates nothing.', () => {
+    expect(registrationAge(undefined, 2_000_000)).toEqual({ kind: 'unknown' });
+    expect(registrationAge(undefined, 0)).toEqual({ kind: 'unknown' });
+  });
+
+  test.each([
     ['a zero tip', at(10), 0],
     ['a tip that is not an integer', at(10), Number.NaN],
+    ['a negative tip', at(10), -1],
+    ['a fractional tip', at(10), 2_000_000.5],
+    ['an infinite tip', at(10), Number.POSITIVE_INFINITY],
   ])(
-    'Tests that the age reads as unknown when there is %s.',
+    'Tests that the age reads as no-tip when a registration comes with %s.',
     (_l, reg, tip) => {
-      expect(registrationAge(reg, tip)).toEqual({ kind: 'unknown' });
+      expect(registrationAge(reg, tip)).toEqual({ kind: 'no-tip' });
     },
   );
 });
@@ -54,6 +79,16 @@ describe('freshCheckFor', () => {
     expect(
       freshCheckFor('rnaria', fresh, { kind: 'confusable', known: 'maria' }),
     ).toEqual({ kind: 'fresh-lookalike', name: 'rnaria', known: 'maria' });
+  });
+
+  test('Tests that the name gets the age-unknown line when a registration came with no usable tip. The line holds nothing back.', () => {
+    expect(
+      freshCheckFor(
+        'rnaria',
+        { kind: 'no-tip' },
+        { kind: 'confusable', known: 'maria' },
+      ),
+    ).toEqual({ kind: 'age-unknown', name: 'rnaria' });
   });
 
   test.each([{ kind: 'settled' as const }, { kind: 'unknown' as const }])(

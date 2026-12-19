@@ -16,6 +16,8 @@ import { ZNS_INDEXER, ZnsHold, ZnsNetwork, holdOf } from './znsRpc';
 
 /** Names per page, small enough for the 64 KB answer limit of the mixnet request. */
 export const REGISTRY_PAGE = 100;
+/** The largest page in bytes, the answer limit of the mixnet request. */
+export const REGISTRY_MAX_PAGE_BYTES = 64 * 1024;
 /** The most pages one download asks for. */
 export const REGISTRY_MAX_PAGES = 40;
 /** A registry older than this is downloaded again before a payment or a name check. */
@@ -157,7 +159,7 @@ export const buildRegistry = (
     const name =
       typeof rawName === 'string' ? znsName(`${rawName}.zcash`) : null;
     const address = typeof rawAddress === 'string' ? rawAddress.trim() : '';
-    if (!name || !address || byName.has(name)) {
+    if (!name || name !== rawName || !address || byName.has(name)) {
       continue;
     }
     const hold = holdOf(record);
@@ -180,14 +182,21 @@ const failureOf = (outcome: LookupOutcome): RegistryFailure =>
 const download = async (
   network: ZnsNetwork,
   route: LookupRoute,
+  started: number,
 ): Promise<RegistryOutcome> => {
   const send = lookupOn(route);
   const records: unknown[] = [];
   const bodies: string[] = [];
   for (let page = 0; page < REGISTRY_MAX_PAGES; page += 1) {
+    if (started !== generation) {
+      return { kind: 'failed', reason: route === 'nym' ? 'mixnet' : 'network' };
+    }
     const outcome = await send(registryRequest(network, page * REGISTRY_PAGE));
     if (outcome.kind === 'failed') {
       return { kind: 'failed', reason: failureOf(outcome) };
+    }
+    if (utf8ToBytes(outcome.response.body).length > REGISTRY_MAX_PAGE_BYTES) {
+      return { kind: 'failed', reason: 'too-large' };
     }
     const read = parseRegistryPage(outcome.response);
     if (read.kind === 'malformed') {
@@ -231,7 +240,7 @@ export const loadRegistry = (
     return running;
   }
   const started = generation;
-  const asked = download(network, route).then(outcome => {
+  const asked = download(network, route, started).then(outcome => {
     if (started !== generation) {
       return outcome;
     }

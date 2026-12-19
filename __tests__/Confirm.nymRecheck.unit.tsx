@@ -160,6 +160,19 @@ describe('Confirm check of a name again over Nym', () => {
     expect(view.getByTestId('send.confirm.button')).toBeEnabled();
   });
 
+  test('Tests that a name nobody holds over Nym holds the send button until the tick when the open internet gave an address. Only the Nym answer differs.', async () => {
+    mockResolve.mockResolvedValue({ ok: false, reason: 'not-found' });
+    const { page, ui } = confirmUi();
+    const view = render(ui);
+    await pressCheck(view);
+    expect(view.getByTestId('send.confirm.zns-nym-missing')).toBeTruthy();
+    expect(view.queryByTestId('send.confirm.zns-nym-failed')).toBeNull();
+    expect(view.getByTestId('send.confirm.button')).toBeDisabled();
+    expect(page.toaddr.to).toBe(PAID);
+    fireEvent.press(view.getByTestId('send.confirm.zns-nym-ack'));
+    expect(view.getByTestId('send.confirm.button')).toBeEnabled();
+  });
+
   test('Tests that a mixnet failure says so and leaves the payment as it was', async () => {
     mockResolve.mockResolvedValue({ ok: false, reason: 'mixnet' });
     const view = render(confirmUi().ui);

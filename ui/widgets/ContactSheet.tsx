@@ -12,7 +12,7 @@ import { ContextAppLoaded } from '@app/context';
 import { openScanner } from '@app/navigation/navigate';
 import { useResult } from '@app/navigation/results';
 import { isZnsAlias, resolveZnsName } from '@app/uris/resolveZnsName';
-import { isSameZnsAlias } from '@app/uris/znsName';
+import { cleaned, isSameZnsAlias } from '@app/uris/znsName';
 import Utils from '@app/utils';
 import { isWalletAddress } from '@app/walletBackend';
 import {
@@ -195,7 +195,7 @@ const ContactSheet: React.FunctionComponent<ContactSheetProps> = ({
           return;
         }
         if (found.ok) {
-          const lower = typed.toLowerCase();
+          const lower = cleaned(typed).toLowerCase();
           setZns({ kind: 'resolved', alias: lower, address: found.address });
           setName(previous => (previous.trim() ? previous : lower));
           setAddress(found.address);

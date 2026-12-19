@@ -13,6 +13,8 @@ import 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ChainNameEnum, remoteServer } from '@app/AppState';
 import { LoadedAppClass } from '@app/LoadedApp/LoadedApp';
+import SettingsFileImpl from '@app/services/SettingsFileImpl';
+import { currentLookupRoute, setPrivateLookups } from '@app/uris/lookupRoute';
 import {
   clearHistoryNames,
   historyNameOf,
@@ -61,4 +63,15 @@ test('Tests that the History names are forgotten when the user changes Private l
   rememberHistoryName(main, PAID, { kind: 'named', name: 'alice' });
   await loaded.setPrivateLookupsOption(true);
   expect(historyNameOf(main, PAID)).toBeUndefined();
+});
+
+test('Tests that lookups take the mixnet from the moment the user saves Private lookups on, even when writing the setting fails.', async () => {
+  setPrivateLookups(false);
+  const loaded = app();
+  jest
+    .mocked(SettingsFileImpl.writeSettings)
+    .mockRejectedValueOnce(new Error('disk full'));
+  await loaded.setPrivateLookupsOption(true).catch(() => undefined);
+  expect(currentLookupRoute()).toBe('nym');
+  setPrivateLookups(false);
 });

@@ -24,11 +24,13 @@ Dependencies are the packages in `package.json` (React Native 0.81.6, `zcashname
 Installation steps:
 
 ```sh
-git clone https://github.com/waynescript1-ctrl/zingo-zns-profile.git
-cd zingo-zns-profile          # default branch: zns-profile-verification
+git clone -b zcashme-profile-check https://github.com/waynescript1-ctrl/zingo-zns-profile.git
+cd zingo-zns-profile
 nvm install                   # Node from .nvmrc
 yarn                          # installs dependencies
 ```
+
+The branch of this entry is `zcashme-profile-check`. The branch `zns-profile-verification`, the default on GitHub, mirrors it.
 
 `yarn` runs `postinstall`, which applies `patch-package` and runs `node scripts/generate-swapkit-secrets.js`. That script writes the gitignored `app/swap/swapKitSecrets.ts`. Without a `SWAPKIT_API_KEY` environment variable it writes a placeholder, which is enough for TypeScript, Jest, Storybook and a build. Only swaps (an upstream feature, not part of this entry) need a real key. If the file is missing, run `node scripts/generate-swapkit-secrets.js` again.
 
@@ -67,9 +69,9 @@ npx eslint .                  # ESLint
 
 | Check | Result on this branch |
 | --- | --- |
-| `npx jest` | 431 suites, 3660 tests, all pass (full run at `6d37688`, `--maxWorkers=1`). 95 of the 431 test files and 778 of the 2850 `it`/`test` call sites were added after upstream `93dc58a` (a static count from git by `scripts/count-own-tests.sh`, `.each` tables counted once). Later commits change the totals; the CI run of a commit (`ci.yaml` calls `jest-test.yaml`) has its own |
+| `npx jest` | 439 suites, 3723 tests, all pass (full run at `5882a85`, `--maxWorkers=1`, 19 Dec 2026). 103 of the 439 test files were added after upstream `93dc58a`, with 773 of the 2893 `it`/`test` call sites, and 48 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `5882a85`, `.each` tables counted once). Later commits change the totals; the CI run of a commit (`ci.yaml` calls `jest-test.yaml`) has its own |
 | `npx tsc --noEmit` | No errors on the commit that last edited this table |
-| `npx eslint .` | 0 errors, 14 warnings, all in upstream files (same run) |
+| `npx eslint .` | 0 errors, 14 warnings, all in 4 upstream files this fork did not change (rerun on 19 Dec 2026) |
 
 A checkout that symlinks `node_modules` from another folder fails the snapshot suites that record a `testUri` path, only because of that path. Run the suite on a normal install. The video shows an earlier test count.
 
@@ -85,7 +87,7 @@ npx jest qrLabel checkedSummary Confirm.checkedSummary Confirm.checkReport addre
 The mixnet run from a Mac uses the same lookup code with Nym's `mixFetch` as the transport. Node 22 or later:
 
 ```sh
-mkdir /tmp/nymproof && (cd /tmp/nymproof && npm init -y && npm i @nymproject/mix-fetch@3.1.2 tsx@4)
+mkdir -p /tmp/nymproof && (cd /tmp/nymproof && npm init -y && npm i @nymproject/mix-fetch@3.1.2 tsx@4)
 MIX_FETCH=/tmp/nymproof/node_modules/@nymproject/mix-fetch/dist/index.js \
   /tmp/nymproof/node_modules/.bin/tsx --tsconfig scripts/nym-proof/tsconfig.json \
   scripts/nym-proof/run.ts zooko aarnott

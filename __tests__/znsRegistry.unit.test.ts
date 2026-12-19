@@ -127,6 +127,20 @@ describe('the registry download', () => {
     });
   });
 
+  test('Tests that a page over 64 KB fails the download as too large when the mixnet cuts the answer at its limit', async () => {
+    setPrivateLookups(true);
+    mixnetServes(() => body([record('alice', A1)]).padEnd(64 * 1024 + 1, ' '));
+    expect(await loadRegistry('mainnet', 'nym')).toEqual({
+      kind: 'failed',
+      reason: 'too-large',
+    });
+    expect(registryStatus('mainnet', 'nym')).toEqual({
+      kind: 'failed',
+      reason: 'too-large',
+    });
+    setPrivateLookups(false);
+  });
+
   test('Tests that an answer that is not a JSON-RPC list fails the download when the indexer sends one. Nothing is kept.', async () => {
     fetchServes(() => 'not json');
     expect(await loadRegistry('mainnet', 'clearnet')).toEqual({
@@ -183,6 +197,47 @@ describe('the registry download', () => {
     release();
     await asked;
     expect(registryStatus('mainnet', 'clearnet')).toEqual({ kind: 'none' });
+  });
+
+  test('Tests that a download asks no further page when the registry is cleared midway. A switch to Nym or another wallet sends nothing more over the old route.', async () => {
+    const records = Array.from({ length: REGISTRY_PAGE * 3 }, (_, i) =>
+      record(`name${i}`, A2),
+    );
+    let pageServed: () => void = () => {};
+    const served = new Promise<void>(resolve => {
+      pageServed = resolve;
+    });
+    fetchMock.mockImplementation(async (_url: string, init: { body: string }) => {
+      pageServed();
+      return {
+        status: 200,
+        headers: { get: () => 'application/json' },
+        text: async () => pagesOf(records)(init.body),
+      };
+    });
+    const asked = loadRegistry('mainnet', 'clearnet');
+    await served;
+    clearRegistry();
+    await asked;
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(registryStatus('mainnet', 'clearnet')).toEqual({ kind: 'none' });
+  });
+
+  test('Tests that a record whose name is not in its plain lowercase form is left out when the indexer sends one. A plain record of the same name wins whatever the order.', async () => {
+    fetchServes(
+      pagesOf([
+        record('ALICE', A2),
+        record('\u200balice', A2),
+        record('alice', A1),
+      ]),
+    );
+    const outcome = await loadRegistry('mainnet', 'clearnet');
+    expect(outcome.kind).toBe('registry');
+    if (outcome.kind === 'registry') {
+      expect(outcome.registry.byName.get('alice')?.address).toBe(A1);
+      expect(outcome.registry.count).toBe(1);
+      expect(outcome.registry.byAddress.get(A2)).toBeUndefined();
+    }
   });
 
   test('Tests that the registry is written to no store when it downloads. It lives in memory only.', async () => {

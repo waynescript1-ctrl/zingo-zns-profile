@@ -37,7 +37,9 @@ export type ZnsCheck =
   /** The resolver did not answer: the payment goes to the address shown. */
   | { kind: 'unchecked'; alias: string }
   /** Nobody holds the name any more: the payment does not go ahead. */
-  | { kind: 'gone'; alias: string };
+  | { kind: 'gone'; alias: string }
+  /** A typed name with no contact points to `address` now: the review waits. */
+  | ({ kind: 'moved'; alias: string; address: string } & ZnsFound);
 
 /**
  * The contact saved from a ZNS name that a payment to `to` reaches: by the
@@ -60,7 +62,7 @@ export const znsContactFor = (
 
 /**
  * Resolves again, past the cache and within 8 s (33 s over the mixnet), the name of the contact a
- * payment to `to` reaches, and compares it with the address the contact holds.
+ * payment to `to` reaches, or else the typed name `znsAlias`, and compares the answer with `to`.
  */
 export const recheckZnsContact = async (
   to: string,
@@ -71,10 +73,11 @@ export const recheckZnsContact = async (
     resolveZnsName(alias, chain, { fresh: true }),
 ): Promise<ZnsCheck> => {
   const contact = znsContactFor(to, znsAlias, book, chain);
-  if (!contact?.znsAlias) {
+  const alias = contact?.znsAlias || znsAlias;
+  if (!alias) {
     return { kind: 'none' };
   }
-  const alias = contact.znsAlias;
+  const saved = contact?.znsAlias ? contact.address : to;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<'late'>(done => {
     timer = setTimeout(
@@ -95,15 +98,18 @@ export const recheckZnsContact = async (
       ...(answer.registration ? { registration: answer.registration } : {}),
       ...(answer.registrationUnread ? { registrationUnread: true } : {}),
     };
-    return answer.address === contact.address
-      ? { kind: 'current', alias, address: answer.address, ...found }
-      : {
+    if (answer.address === saved) {
+      return { kind: 'current', alias, address: answer.address, ...found };
+    }
+    return contact?.znsAlias
+      ? {
           kind: 'changed',
           alias,
-          previous: contact.address,
+          previous: saved,
           address: answer.address,
           ...found,
-        };
+        }
+      : { kind: 'moved', alias, address: answer.address, ...found };
   }
   return answer.reason === 'not-found'
     ? { kind: 'gone', alias }

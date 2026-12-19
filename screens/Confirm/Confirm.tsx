@@ -162,7 +162,10 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     if (!mounted.current) {
       return;
     }
-    if (!found.ok) {
+    if (!found.ok && found.reason === 'not-found') {
+      setAcknowledged(false);
+      setNymCheck({ kind: 'missing' });
+    } else if (!found.ok) {
       setNymCheck({ kind: 'failed' });
     } else if (found.address === to.to) {
       setNymCheck({ kind: 'same' });
@@ -181,7 +184,8 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     pinNote ||
     znsCheck.kind === 'changed' ||
     znsFresh.kind === 'fresh-lookalike' ||
-    nymCheck.kind === 'differs';
+    nymCheck.kind === 'differs' ||
+    nymCheck.kind === 'missing';
 
   const forgetPin = (name: string) =>
     forgetZnsPin(name)

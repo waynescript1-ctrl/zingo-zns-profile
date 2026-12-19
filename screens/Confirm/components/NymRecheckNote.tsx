@@ -16,6 +16,7 @@ export type NymRecheck =
   | { kind: 'checking' }
   | { kind: 'same' }
   | { kind: 'differs'; address: string }
+  | { kind: 'missing' }
   | { kind: 'failed' };
 
 type Props = {
@@ -71,15 +72,27 @@ const NymRecheckNote = ({
     );
   }
   return (
-    <View testID="send.confirm.zns-nym-differs" style={styles.note}>
-      <Banner
-        tone="warning"
-        title={t('send.zns-nym-differs-title').replace('{name}', alias)}
-      >
-        {t('send.zns-nym-differs')
-          .replaceAll('{address}', Utils.trimToSmall(address, 6))
-          .replace('{other}', Utils.trimToSmall(check.address, 6))}
-      </Banner>
+    <View testID={`send.confirm.zns-nym-${check.kind}`} style={styles.note}>
+      {check.kind === 'differs' ? (
+        <Banner
+          tone="warning"
+          title={t('send.zns-nym-differs-title').replace('{name}', alias)}
+        >
+          {t('send.zns-nym-differs')
+            .replaceAll('{address}', Utils.trimToSmall(address, 6))
+            .replace('{other}', Utils.trimToSmall(check.address, 6))}
+        </Banner>
+      ) : (
+        <Banner
+          tone="warning"
+          title={t('send.zns-nym-missing-title').replace('{name}', alias)}
+        >
+          {t('send.zns-nym-missing').replaceAll(
+            '{address}',
+            Utils.trimToSmall(address, 6),
+          )}
+        </Banner>
+      )}
       <WhyNote topic={WARNING_KEYS['nym-differs'].why} />
       {withAck && (
         <Checkbox

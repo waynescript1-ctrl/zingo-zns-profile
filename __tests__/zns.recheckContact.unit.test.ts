@@ -36,6 +36,43 @@ describe('recheckZnsContact', () => {
     expect(resolve).not.toHaveBeenCalled();
   });
 
+  test('Tests that a typed name with no contact is asked again when the review opens', async () => {
+    const resolve = jest.fn(async (_alias: string) => ({
+      ok: true as const,
+      address: 'u1maria',
+    }));
+    await expect(
+      recheckZnsContact('u1maria', 'maria.zec', [plain], MAIN, resolve),
+    ).resolves.toEqual({
+      kind: 'current',
+      alias: 'maria.zec',
+      address: 'u1maria',
+    });
+    expect(resolve).toHaveBeenCalledWith('maria.zec');
+  });
+
+  test('Tests that a typed name with no contact reports the new address when the owner moved it since the lookup', async () => {
+    await expect(
+      recheckZnsContact('u1maria', 'maria.zec', [], MAIN, async () => ({
+        ok: true,
+        address: 'u1moved',
+      })),
+    ).resolves.toEqual({
+      kind: 'moved',
+      alias: 'maria.zec',
+      address: 'u1moved',
+    });
+  });
+
+  test('Tests that the payment stops when nobody holds a typed name with no contact any more', async () => {
+    await expect(
+      recheckZnsContact('u1maria', 'maria.zec', [], MAIN, async () => ({
+        ok: false,
+        reason: 'not-found',
+      })),
+    ).resolves.toEqual({ kind: 'gone', alias: 'maria.zec' });
+  });
+
   test('Tests that the payment keeps its address when the name still points to the saved one', async () => {
     await expect(
       recheckZnsContact('u1old', '', [pepe], MAIN, async () => ({

@@ -30,7 +30,14 @@ import ZnsFreshNote from '@screens/Confirm/components/ZnsFreshNote';
 import Checkbox from '@ui/primitives/Checkbox';
 import Aq1MemoHint from '@screens/Confirm/components/Aq1MemoHint';
 import PaymentLeaksNote from '@screens/Confirm/components/PaymentLeaksNote';
-import { paymentLeaks } from '@app/uris/paymentLeaks';
+import { paymentLeaks, profileRouteOf } from '@app/uris/paymentLeaks';
+import {
+  lookupZcashMe,
+  zcashMeCheckFor,
+  type ZcashMeCheck,
+} from '@app/uris/zcashMeProfile';
+import { currentLookupRoute } from '@app/uris/lookupRoute';
+import type { LookupRoute } from '@app/uris/lookupTransport';
 import { aq1HintFor } from '@app/utils/aq1Memo';
 import { Route, ProposalPoolsType, SnackbarDurationEnum } from '@app/AppState';
 import { forgetZnsPin } from '@app/services/ZnsPinImpl';
@@ -89,6 +96,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     sendPageState,
     znsCheck = { kind: 'none' },
     zcashMe = { kind: 'none' },
+    zcashMeAsk,
     znsPin = { kind: 'unpinned' },
     znsFresh = { kind: 'none' },
     lookups = {},
@@ -138,10 +146,34 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
       ),
     [addressBook, to.to, to.znsAlias],
   );
+  /** The one-time Zcash.me check the user asked for on this review. */
+  const [asked, setAsked] = useState<
+    | { kind: 'idle' }
+    | { kind: 'asking' }
+    | { kind: 'done'; check: ZcashMeCheck; route: LookupRoute }
+  >({ kind: 'idle' });
+  const askStop = useRef(new AbortController());
+  useEffect(() => () => askStop.current.abort(), []);
+  const askZcashMe = async (name: string) => {
+    setAsked({ kind: 'asking' });
+    const current = currentLookupRoute();
+    const lookup = await lookupZcashMe(name, {
+      signal: askStop.current.signal,
+    });
+    if (lookup.kind === 'aborted') {
+      return;
+    }
+    setAsked({
+      kind: 'done',
+      check: zcashMeCheckFor(name, lookup, to.to),
+      route: profileRouteOf(lookup, current),
+    });
+  };
   const leaks = paymentLeaks({
     to: to.to,
     memo: memoDropped || memoTotal !== '',
-    lookups,
+    lookups:
+      asked.kind === 'done' ? { ...lookups, profile: asked.route } : lookups,
   });
   const who = contact?.label ?? (to.znsAlias || '');
 
@@ -356,7 +388,31 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
           {t('send.zns-unchecked').replace('{name}', znsCheck.alias)}
         </Text>
       )}
-      <ZcashMeNote check={zcashMe} />
+      <ZcashMeNote check={asked.kind === 'done' ? asked.check : zcashMe} />
+      {zcashMeAsk && asked.kind !== 'done' && (
+        <View style={{ marginTop: space16, alignItems: 'center' }}>
+          <Button
+            testID="send.confirm.zcashme-ask"
+            variant="text"
+            size="small"
+            inline
+            busy={asked.kind === 'asking'}
+            disabled={asked.kind === 'asking'}
+            title={t('send.zcashme-ask').replace('{name}', zcashMeAsk)}
+            onPress={() => askZcashMe(zcashMeAsk)}
+          />
+        </View>
+      )}
+      {zcashMeAsk && asked.kind === 'done' && asked.check.kind === 'none' && (
+        <Text
+          testID="send.confirm.zcashme-none"
+          variant="caption"
+          tone="muted"
+          style={{ marginTop: space16, textAlign: 'center' }}
+        >
+          {t('send.zcashme-none').replace('{name}', zcashMeAsk)}
+        </Text>
+      )}
       <PaymentLeaksNote leaks={leaks} />
       <View style={{ marginTop: space16 }}>
         <NymNote text={t('send.nym-warning')} />

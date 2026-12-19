@@ -28,8 +28,13 @@ describe('SettingsFileImpl zcashMeCheck', () => {
     mockFile = null;
   });
 
-  test('Tests that the Zcash.me check is on when the settings file predates it', async () => {
+  test('Tests that the Zcash.me check is off when the settings file has no saved value', async () => {
     mockFile = JSON.stringify({});
+    expect((await SettingsFileImpl.readSettings()).zcashMeCheck).toBe(false);
+  });
+
+  test('Tests that a Zcash.me check saved on reads back on', async () => {
+    mockFile = JSON.stringify({ zcashMeCheck: true });
     expect((await SettingsFileImpl.readSettings()).zcashMeCheck).toBe(true);
   });
 

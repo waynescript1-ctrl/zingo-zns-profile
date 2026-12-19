@@ -871,7 +871,7 @@ exports[`Component Settings - test Settings - snapshot 1`] = `
                 accessibilityState={
                   {
                     "busy": undefined,
-                    "checked": true,
+                    "checked": false,
                     "disabled": false,
                     "expanded": undefined,
                     "selected": undefined,

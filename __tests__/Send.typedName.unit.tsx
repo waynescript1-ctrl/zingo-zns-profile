@@ -324,3 +324,16 @@ describe('Send review of a fresh name', () => {
     expect(params.znsFresh).toEqual({ kind: 'none' });
   });
 });
+
+describe('Send review and the one-time Zcash.me check', () => {
+  test('Tests that the review gets the name to check once when Zcash.me checks are off', async () => {
+    const params = await reviewTypedName();
+    expect(params.zcashMeAsk).toBe('maria');
+    expect(mockLookup).not.toHaveBeenCalled();
+  });
+
+  test('Tests that the review gets no name to check once when Zcash.me checks are on', async () => {
+    const params = await reviewTypedName({ zcashMeCheck: true });
+    expect(params.zcashMeAsk).toBeUndefined();
+  });
+});

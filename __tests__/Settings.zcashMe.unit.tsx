@@ -41,7 +41,7 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
-const renderSettings = async (server = mockServer) => {
+const renderSettings = async (server = mockServer, zcashMeCheck = true) => {
   mockNavigation.canGoBack.mockReturnValue(true);
   const props: any = {
     navigation: mockNavigation,
@@ -60,6 +60,7 @@ const renderSettings = async (server = mockServer) => {
         setBiometricsOption,
         setPrivacyOption,
         setZcashMeCheckOption,
+        zcashMeCheck,
       }}
     >
       <Settings {...props} />
@@ -85,6 +86,17 @@ test('Tests that turning the Zcash.me check off and saving writes the setting of
   await save();
 
   expect(setZcashMeCheckOption).toHaveBeenCalledWith(false);
+});
+
+test('Tests that turning the Zcash.me check on and saving writes the setting on when it starts off', async () => {
+  await renderSettings(mockServer, false);
+  await act(async () => {
+    fireEvent.press(screen.getByTestId('settings.zcashme'));
+  });
+
+  await save();
+
+  expect(setZcashMeCheckOption).toHaveBeenCalledWith(true);
 });
 
 test('Tests that the Zcash.me switch is hidden off mainnet', async () => {

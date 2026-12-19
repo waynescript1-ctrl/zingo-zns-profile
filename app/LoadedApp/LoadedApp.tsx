@@ -290,7 +290,7 @@ export default function LoadedApp(props: LoadedAppProps) {
     carried(c => c.flipToHide, false),
   );
   const [zcashMeCheck, setZcashMeCheck] = useState<boolean>(() =>
-    carried(c => c.zcashMeCheck, true),
+    carried(c => c.zcashMeCheck, false),
   );
   const [privateLookups, setPrivateLookupsState] = useState<boolean>(() =>
     carried(c => c.privateLookups, false),

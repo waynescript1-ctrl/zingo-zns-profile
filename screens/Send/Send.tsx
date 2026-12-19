@@ -1306,6 +1306,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
       zcashMe,
       znsPin,
       znsFresh,
+      zcashMeAsk: profileName && !zcashMeCheck ? profileName : undefined,
       lookups,
       memoDropped,
     });
@@ -1330,15 +1331,13 @@ const Send: React.FunctionComponent<SendProps> = () => {
             entry.swapChain === GlobalConst.zecSwapChain,
         )
       : undefined;
-  /** The ZNS name whose Zcash.me profile the review will show. */
+  /** The picked ZNS name, or the name of the picked contact, whose Zcash.me profile the review will show. */
   const prefetchName =
     zcashMeCheck && server.chainName === ChainNameEnum.mainChainName
       ? bareName(
-          nameLookup.kind === 'found'
-            ? nameLookup.name
-            : zns?.address === addressText
-              ? zns.alias
-              : (recipientContact?.znsAlias ?? ''),
+          zns?.address === addressText
+            ? zns.alias
+            : (recipientContact?.znsAlias ?? ''),
         )
       : undefined;
   useEffect(() => {

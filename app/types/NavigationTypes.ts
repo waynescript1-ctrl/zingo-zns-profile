@@ -219,6 +219,8 @@ export type ConfirmNavigationState = {
   znsCheck?: ZnsCheck;
   /** The Zcash.me profile of the recipient's name, on mainnet. */
   zcashMe?: ZcashMeCheck;
+  /** The recipient's name the review offers to check on Zcash.me once, with the check switched off. */
+  zcashMeAsk?: string;
   /** The address the recipient's name had at the last payment to it. */
   znsPin?: ZnsPinCheck;
   /** The recipient's name was registered in the last day. */

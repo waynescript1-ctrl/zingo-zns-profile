@@ -49,7 +49,7 @@ export const defaultAppContextLoaded: AppContextLoaded = {
   privacy: false,
   privacySetting: false,
   flipToHide: false,
-  zcashMeCheck: true,
+  zcashMeCheck: false,
   privateLookups: false,
   historyNames: false,
   readOnly: false,

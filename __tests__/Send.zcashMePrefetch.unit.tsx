@@ -176,7 +176,7 @@ afterEach(() => {
 });
 
 describe('Send Zcash.me prefetch', () => {
-  test('Tests that the Zcash.me lookup starts 400 ms after a typed name resolves', async () => {
+  test('Tests that nothing goes to zcash.me before the user picks a typed name that resolved', async () => {
     render(sendUi({}));
     await settle();
     await typeName('pepe.zec');
@@ -184,11 +184,22 @@ describe('Send Zcash.me prefetch', () => {
       'pepe.zec',
       ChainNameEnum.mainChainName,
     );
+    advance(5000);
+    expect(mockLookup).not.toHaveBeenCalled();
+  });
+
+  test('Tests that the Zcash.me lookup starts 400 ms after the user picks a typed name', async () => {
+    mockResolve.mockResolvedValue({ ok: true, address: 'u1other' });
+    render(sendUi({}));
+    await settle();
+    await typeName('mila.zec');
+    fireEvent.press(screen.getByTestId('send.result.name'));
+    await settle();
     advance(399);
     expect(mockLookup).not.toHaveBeenCalled();
     advance(1);
     expect(mockLookup).toHaveBeenCalledTimes(1);
-    expect(mockLookup).toHaveBeenCalledWith('pepe', {
+    expect(mockLookup).toHaveBeenCalledWith('mila', {
       signal: expect.any(AbortSignal),
     });
   });
@@ -212,19 +223,18 @@ describe('Send Zcash.me prefetch', () => {
     expect(mockLookup).not.toHaveBeenCalled();
   });
 
-  test('Tests that the prefetch stops when the recipient changes. The review asks again for the new name', async () => {
-    render(sendUi({}));
+  test('Tests that the prefetch stops when the recipient changes and a new typed name sends nothing until it is picked', async () => {
+    render(sendUi({ to: PEPE }));
     await settle();
-    await typeName('pepe.zec');
     advance(400);
     expect(signalOf(0).aborted).toBe(false);
     mockResolve.mockResolvedValue({ ok: true, address: 'u1other' });
+    fireEvent.press(screen.getByTestId('send.address.clear'));
+    await settle();
     await typeName('mila.zec');
     expect(signalOf(0).aborted).toBe(true);
-    advance(400);
-    expect(mockLookup).toHaveBeenLastCalledWith('mila', {
-      signal: expect.any(AbortSignal),
-    });
+    advance(1000);
+    expect(mockLookup).toHaveBeenCalledTimes(1);
   });
 
   test('Tests that the prefetch stops when Send unmounts', async () => {

@@ -26,7 +26,7 @@ export default class SettingsFileClass {
   viewOnlyNoticeDismissed: boolean = false;
   flipToHide: boolean = false;
   // Mainnet payments to a ZNS name ask Zcash.me for the profile with that name.
-  zcashMeCheck: boolean = true;
+  zcashMeCheck: boolean = false;
   privateLookups: boolean = false;
   // History shows the ZNS name of an address the user paid.
   historyNames: boolean = false;

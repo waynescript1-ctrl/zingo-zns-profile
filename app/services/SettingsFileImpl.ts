@@ -383,7 +383,7 @@ export default class SettingsFileImpl {
         settings.flipToHide = false;
       }
       if (!settings.hasOwnProperty(SettingsNameEnum.zcashMeCheck)) {
-        settings.zcashMeCheck = true;
+        settings.zcashMeCheck = false;
       }
       if (!settings.hasOwnProperty(SettingsNameEnum.privateLookups)) {
         settings.privateLookups = false;

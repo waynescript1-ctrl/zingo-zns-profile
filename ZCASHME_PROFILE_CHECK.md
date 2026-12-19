@@ -82,7 +82,7 @@ The response fields were checked against the live API on 2026-12-18 (`/api/looku
 
 `zcashMeUsername` trims the text, drops a trailing `.zcash` or `.zec` (the suffixes the ZNS resolver accepts), checks the rest against `^[A-Za-z0-9_-]{1,62}$` and only then lower-cases it. `ALICE.zcash` and ` alice ` become `alice`. A Cyrillic `а`, a Kelvin sign `K` or a dotted capital `İ` fails the ASCII rule before lower-casing can turn it into a Latin letter, and the name remains on the device. A name like `a/b`, `../x` or `\u212Aelvin` never leaves the device. A Zcash.me username and a ZNS name match by exact text after normalization.
 
-The recipient field reads a name through `parseTypedName` in `app/uris/znsName.ts`. It drops spaces, NBSP and zero-width characters at both ends, reads `．`, `。` and `｡` as a dot, drops one closing dot and matches the suffix in any case: `\u200BPepe.ZEC.` looks up `pepe.zec`. The a–z rule runs before lower-casing, which keeps a Kelvin sign out of `kelvin.zec`. A name with the suffix, or a Latin name, that holds a Cyrillic, full-width or other non-ASCII letter shows a "Letters from another alphabet" row and reaches no registry. A long `t1`, `tm`, `tex` or `u1` string reads as an address, a short one like `tmax.zec` as a name, and a `zcash:` URI never as a name.
+The recipient field reads a name through `parseTypedName` in `app/uris/znsName.ts`. It drops spaces, NBSP and zero-width characters at both ends, reads `．`, `。` and `｡` as a dot, drops one closing dot and matches the suffix in any case: `\u200BPepe.ZEC.` looks up `pepe.zec`. The a–z rule runs before lower-casing, which keeps a Kelvin sign out of `kelvin.zec`. A name with the suffix, or a Latin name, that holds a Cyrillic, full-width or other non-ASCII letter shows a "Letters from another alphabet" row and reaches no registry. A bare word that starts like an address (`t1`, `t3`, `tm`, `tex`, `u1`, `utest`, `uregtest`, `zs`, `ztestsapling`, `zregtestsapling`) is never looked up as a name, whatever its length, so an address typed one character at a time never reaches the indexer as `<prefix>.zec`. With the suffix such a word is a name: `tmax.zec` looks up `tmax.zec`. A `zcash:` URI is never a name.
 
 ### Response hardening
 
@@ -197,8 +197,8 @@ Address book
 
 Recipient name input
 
-- `__tests__/znsName.typed.unit.test.ts`: a table of typed and pasted names: case, edge spaces and zero-width characters, wide dots, a closing dot, address prefixes, look-alike letters, URIs and very long input.
-- `__tests__/Send.nameInput.unit.tsx`: Send looks up the cleaned name, shows the other-alphabet row without a request, and asks no registry for a `zcash:` URI that carries a name.
+- `__tests__/znsName.typed.unit.test.ts`: a table of typed and pasted names: case, edge spaces and zero-width characters, wide dots, a closing dot, address prefixes of any length, look-alike letters, URIs and very long input.
+- `__tests__/Send.nameInput.unit.tsx`: Send looks up the cleaned name, shows the other-alphabet row without a request, asks no registry for a `zcash:` URI that carries a name, and sends no part of a unified, transparent, Sapling or TEX address typed one character at a time to ZNS or Zcash.me.
 
 Check my name
 

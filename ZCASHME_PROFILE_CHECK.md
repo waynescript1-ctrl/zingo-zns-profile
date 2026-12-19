@@ -149,7 +149,7 @@ Settings → Privacy & Security holds Check names on Zcash.me, shown on mainnet.
 
 The check runs on mainnet only. Zcash.me profiles hold mainnet addresses, and on testnet the comparison would always say "another address".
 
-Settings → Privacy & Security → Private lookups (Nym), off by default and shown on mainnet, sends the Zcash.me GET and the ZNS `resolve` POST through the Nym proxy that zingolib runs in the app. zcash.me and the indexer then see a Nym exit address. A request the mixnet cannot carry fails. The recipient field shows "Could not reach the name service through the mixnet, and nothing went out over the open internet. Paying by name is not possible now: tap to retry, or paste the address instead." The review's caption, Check my name and the address book's Check now name the mixnet. The name check right before the review waits 33 s over the mixnet. The switch appears where the app can send a lookup over the mixnet (Android, not iOS), and remains visible while the setting is on. Zingo never resends it over clearnet. A profile that came over the mixnet carries a "via Nym" tag on the review. The trust model and the runs over the real mixnet are in [docs/nym/README.md](docs/nym/README.md) and [docs/nym/RUN-2026-12-19.md](docs/nym/RUN-2026-12-19.md).
+Settings → Privacy & Security → Private lookups (Nym), off by default and shown on mainnet, sends the Zcash.me GET and the ZNS `resolve` POST through the Nym proxy that zingolib runs in the app. zcash.me and the indexer then see a Nym exit address. A request the mixnet cannot carry fails. The recipient field shows "Could not reach the name service through the mixnet, and nothing went out over the open internet. Paying by name is not possible now: tap to retry, or paste the address instead." The review's caption, Check my name and the address book's Check now name the mixnet. The name check right before the review waits 33 s over the mixnet. The switch appears where the app can send a lookup over the mixnet (Android, not iOS), and remains visible while the setting is on. Zingo never resends it over clearnet. Public Wi-Fi mode, next to it, turns Private lookups (Nym) on and Check names on Zcash.me off in one switch and puts both back when turned off. Settings also counts the requests of this app session to the ZNS indexer and to zcash.me, in memory, as numbers only. A profile that came over the mixnet carries a "via Nym" tag on the review. The trust model and the runs over the real mixnet are in [docs/nym/README.md](docs/nym/README.md) and [docs/nym/RUN-2026-12-19.md](docs/nym/RUN-2026-12-19.md).
 
 With Private lookups (Nym) off, the ZNS indexer request depends on the chain alone. It goes over clearnet on mainnet and testnet, whatever the mixnet state. A bare word that starts like an address goes to neither server (see [Name normalization](#name-normalization)). The Zcash.me lookup follows the same rule on mainnet and adds its own switch.
 
@@ -240,7 +240,7 @@ Recipient name input
 Check my name
 
 - `__tests__/nameSelfCheck.unit.test.ts`: the name rule, each registry here, elsewhere, not found and without an answer, and no request for an unsafe name.
-- `__tests__/CheckName.unit.tsx`: the sheet lines, the field error, the reset on a new name, the mainnet-only entry on the address card.
+- `__tests__/CheckName.unit.tsx`: the sheet lines, the field error, the reset on a new name, the mainnet-only entry on the address card, the block height taken when the check ran, and a card QR code with the Share text and no address or balance.
 
 Settings switch
 
@@ -256,6 +256,15 @@ Private lookups (Nym)
 - `__tests__/privateLookups.unit.test.ts`: the setting, a Zcash.me profile and a ZNS address over the mixnet, mixnet failures that stay out of the cache and never reach clearnet or the SDK, the SDK path with the setting off, and the arguments and failures of the native `mixnetHttpRequest` call.
 - `__tests__/privateLookups.noFallback.unit.test.ts`: the default wiring with a native request that fails, hangs past 30 s or is missing, as on iOS. No ZNS or Zcash.me lookup reaches fetch or the ZNS SDK.
 - `__tests__/privateLookups.ui.unit.tsx`, `__tests__/Settings.privateLookups.unit.tsx`: the "via Nym" tag, the mixnet caption on the review, the retry row in the recipient field, the Settings switch, and the switch hidden where the native module has no mixnet request.
+- `__tests__/Settings.publicWifi.unit.tsx`: Public Wi-Fi mode turns private lookups on and the Zcash.me check off, puts the replaced values back, and hides where the mixnet is missing.
+- `__tests__/requestCounter.unit.test.ts`, `__tests__/Settings.requests.unit.tsx`: the session request counts per service and over Nym, numbers only, in memory.
+- `__tests__/Confirm.nymRecheck.unit.tsx`: Check again over Nym on the review, the same address, another address that holds the send button until the tick, and a mixnet failure.
+
+Names inside a request and warnings
+
+- `__tests__/qrLabel.unit.test.ts`: which labels claim a ZNS name, and the verdict for a match, another address, nobody, an unreachable service and a look-alike.
+- `__tests__/Send.typedName.unit.tsx`: the label rows on Send, the tick they need, no lookup before Check with private lookups off, and the contact hint for a pasted address with no lookup.
+- `__tests__/whyNote.unit.tsx`: each warning carries its Why? link, and every catalog explains each one.
 
 Names in History
 

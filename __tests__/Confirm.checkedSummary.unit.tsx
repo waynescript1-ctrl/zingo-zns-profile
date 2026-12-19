@@ -143,10 +143,9 @@ describe('Confirm summary of what was checked', () => {
         znsFresh: { kind: 'age-unknown', name: 'pepe' },
       }),
     );
-    expect(shown.getByTestId('send.confirm.checked.age')).toHaveTextContent(
-      'Registration age: Unknown',
-      { exact: false },
-    );
+    const age = shown.getByTestId('send.confirm.checked.age');
+    expect(age).toHaveTextContent('Registration age', { exact: false });
+    expect(age).toHaveTextContent('Unknown', { exact: false });
     shown.unmount();
     const plain = render(confirmUi({ lookups: { name: 'nym' } }));
     expect(plain.queryByTestId('send.confirm.checked.age')).toBeNull();

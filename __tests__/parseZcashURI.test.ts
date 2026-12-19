@@ -242,6 +242,12 @@ describe('parseZcashURI memo text', () => {
     ['a zero-width space', 'ali\u200Bce'],
     ['a word joiner', 'a\u2060b'],
     ['a byte order mark', '\uFEFFmemo'],
+    ['tag characters', 'pay\u{E0069}\u{E0067}\u{E006E}ore'],
+    ['an invisible plus', 'a\u2064b'],
+    ['a Mongolian vowel separator', 'a\u180Eb'],
+    ['a Hangul filler', 'a\u3164b'],
+    ['a line separator', 'a\u2028b'],
+    ['a paragraph separator', 'a\u2029b'],
   ])(
     'Tests that the parser rejects the URI when the memo holds %s.',
     async (_label, memo) => {
@@ -255,6 +261,18 @@ describe('parseZcashURI memo text', () => {
       });
     },
   );
+
+  test('Tests that the parser keeps a memo in Persian with a zero-width non-joiner.', async () => {
+    const memo = '\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645';
+    const r = await parseZcashURI(
+      `zcash:${UA_ADDR}?amount=1&memo=${Base64.encodeURI(memo)}`,
+      mainnetServer,
+    );
+    expect(r).toMatchObject({
+      kind: 'paymentTarget',
+      target: { memoString: memo },
+    });
+  });
 
   test('Tests that the parser keeps a memo with an emoji joined by a zero-width joiner.', async () => {
     const memo = 'family \u{1F468}\u200D\u{1F469}\u200D\u{1F467}';

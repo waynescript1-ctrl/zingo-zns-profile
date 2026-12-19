@@ -43,8 +43,14 @@ const zecDecimal = /^\d+(\.\d{1,8})?$/;
 const paramIndex = /^[1-9]\d{0,3}$/;
 /** ZIP 321 memo text: base64url without `=` padding. */
 const base64url = /^[A-Za-z0-9_-]*$/;
-/** A bidi embedding, override or isolate, or a zero-width space, word joiner or BOM. */
-const HIDDEN_TEXT = /[\u202a-\u202e\u2066-\u2069\u200b\u2060\ufeff]/;
+/**
+ * An invisible format character (bidi controls, zero-width space, word joiner,
+ * invisible operators, tag characters, BOM), a line or paragraph separator, or
+ * a Hangul or Mongolian filler. The joiners and the marks at U+200C to U+200F
+ * stay allowed: emoji and Persian text need them.
+ */
+const HIDDEN_TEXT =
+  /(?![\u200c-\u200f])[\p{Cf}\u2028\u2029\u115f\u1160\u3164\uffa0\u180e]/u;
 
 /**
  * The query of a URI as ordered name and value pairs, percent-decoded with

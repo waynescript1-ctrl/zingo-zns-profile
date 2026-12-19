@@ -1,4 +1,11 @@
-import { checkOwnName, selfCheckNames } from '@app/uris/nameSelfCheck';
+import {
+  checkOwnName,
+  nameProofOf,
+  selfCheckNames,
+  type NameSelfCheck,
+  type ZcashMeAnswer,
+  type ZnsAnswer,
+} from '@app/uris/nameSelfCheck';
 
 const profile = (address: string, addressVerified = true) => ({
   kind: 'profile' as const,
@@ -179,5 +186,64 @@ describe('checkOwnName', () => {
     });
     expect(resolve).not.toHaveBeenCalled();
     expect(lookup).not.toHaveBeenCalled();
+  });
+});
+
+describe('nameProofOf', () => {
+  const checked = (
+    zns: ZnsAnswer,
+    zcashMe: ZcashMeAnswer,
+  ): Extract<NameSelfCheck, { kind: 'checked' }> => ({
+    kind: 'checked',
+    username: 'alice',
+    zns,
+    zcashMe,
+  });
+
+  test('Tests that the proof holds the name, the Zcash.me answer and the height when ZNS points to this wallet.', () => {
+    expect(
+      nameProofOf(
+        checked({ kind: 'here' }, { kind: 'here', verified: true }),
+        3_000_000,
+      ),
+    ).toEqual({ name: 'alice', zcashMe: 'verified', height: 3_000_000 });
+  });
+
+  test('Tests that the proof holds no field with an address in it.', () => {
+    const proof = nameProofOf(
+      checked({ kind: 'here' }, { kind: 'here', verified: false }),
+      7,
+    );
+    expect(Object.keys(proof ?? {}).sort()).toEqual([
+      'height',
+      'name',
+      'zcashMe',
+    ]);
+  });
+
+  test('Tests that there is no proof when ZNS points elsewhere or gave no answer.', () => {
+    for (const zns of [
+      { kind: 'elsewhere' },
+      { kind: 'not-found' },
+      { kind: 'no-answer' },
+      { kind: 'mixnet' },
+    ] as ZnsAnswer[]) {
+      expect(nameProofOf(checked(zns, { kind: 'off' }), 7)).toBeUndefined();
+    }
+  });
+
+  test('Tests that the proof leaves out Zcash.me when the check is off and the height when the tip is unknown.', () => {
+    expect(nameProofOf(checked({ kind: 'here' }, { kind: 'off' }), 0)).toEqual({
+      name: 'alice',
+    });
+  });
+
+  test('Tests that a Zcash.me profile with another address or none reads as no, and a failed lookup as unknown.', () => {
+    const at = (zcashMe: ZcashMeAnswer) =>
+      nameProofOf(checked({ kind: 'here' }, zcashMe), 7)?.zcashMe;
+    expect(at({ kind: 'elsewhere' })).toBe('no');
+    expect(at({ kind: 'not-found' })).toBe('no');
+    expect(at({ kind: 'no-answer' })).toBe('unknown');
+    expect(at({ kind: 'mixnet' })).toBe('unknown');
   });
 });

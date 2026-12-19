@@ -113,3 +113,36 @@ export const checkOwnName = async (
   ]);
   return { kind: 'checked', username, zns, zcashMe };
 };
+
+/** A shareable result of Check my name for a ZNS name on this wallet: the name, the Zcash.me answer and the chain height, with no address. */
+export type NameProof = {
+  name: string;
+  zcashMe?: 'yes' | 'verified' | 'no' | 'unknown';
+  height?: number;
+};
+
+/** The shareable result of a check that found the ZNS name on this wallet, at chain height `tip`. */
+export const nameProofOf = (
+  check: Extract<NameSelfCheck, { kind: 'checked' }>,
+  tip: number,
+): NameProof | undefined => {
+  if (check.zns.kind !== 'here') {
+    return undefined;
+  }
+  const zcashMe =
+    check.zcashMe.kind === 'off'
+      ? undefined
+      : check.zcashMe.kind === 'here'
+        ? check.zcashMe.verified
+          ? 'verified'
+          : 'yes'
+        : check.zcashMe.kind === 'elsewhere' ||
+            check.zcashMe.kind === 'not-found'
+          ? 'no'
+          : 'unknown';
+  return {
+    name: check.username,
+    ...(zcashMe ? { zcashMe } : {}),
+    ...(Number.isSafeInteger(tip) && tip > 0 ? { height: tip } : {}),
+  };
+};

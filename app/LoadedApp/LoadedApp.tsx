@@ -201,6 +201,8 @@ import { isZnsAlias } from '@app/uris/znsName';
 import { setPrivateLookups } from '@app/uris/lookupRoute';
 import { clearHistoryNames } from '@app/uris/reverseZns';
 import { clearRegistry, setLocalRegistry } from '@app/uris/znsRegistry';
+import { clearZnsCache } from '@app/uris/resolveZnsName';
+import { clearZcashMeCache } from '@app/uris/zcashMeProfile';
 import {
   leaveHandoff,
   PendingHandoff,
@@ -2166,6 +2168,9 @@ export class LoadedAppClass extends Component<
     }
     this.setState({ switching: { kind: 'opening', wallet: entry } });
     clearRegistry();
+    clearZnsCache();
+    clearZcashMeCache();
+    clearHistoryNames();
     await this.rpc.stopSyncProcess(SWITCH_STOP_WAIT_MS);
     await doSave();
     await this.rpc.clearTimers();

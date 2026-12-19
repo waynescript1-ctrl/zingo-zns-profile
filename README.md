@@ -1,6 +1,6 @@
 # Zingo: Zcash.me profile check before you pay
 
-> **What is hidden:** the amount, the memo and whether you paid never reach the name servers. With Private lookups (Nym) on, they also do not see your IP address.\
+> **What is hidden:** the amount and the memo never reach the name servers, and a paid address reaches the ZNS indexer only with Show names in history on. With Private lookups (Nym) on, the servers see a Nym exit in place of your IP address.\
 > **What anyone can check:** where ZNS says a name points, what the Zcash.me profile with the same name says about that address, and whether the name moved to another address since your last payment.\
 > **Why both:** [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
 
@@ -43,13 +43,18 @@ Proven:
 - The `rc3` History labels the paid invoice "Invoice payment · dukeni-almaty" ([screen](docs/img/rc3-history-invoice-tag.png)).
 - Every statement in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) names the test behind it, or says that none covers it.
 
-Not proven:
+Not proven, the most important first:
 
+- No capture of a device's traffic. The rule that a private lookup never falls back to clearnet is shown by Jest tests with a mocked network (`scripts/verify-no-clearnet.sh`).
 - Nothing ran on a physical phone, and iOS was not built.
+- No local registry. Every forward lookup sends the name to the ZNS indexer, over Nym or over clearnet.
 - The name warnings on the review (the pin, the Zcash.me note, the request label row) were never reached on a device: the testnet payments went to links without a ZNS name.
-- The clipboard swap check, contact look-alikes, the sent name line and the other features not listed above are shown by Jest tests and Storybook only.
 - The Nym lookup time (about 40 s for the first lookup) was measured once, on one emulator run.
-- The Ashyq Qor fund's own donation request is a testnet one. A mainnet Zingo refuses it as "Was not a valid Zcash address" and fills nothing (`__tests__/Send.scanEntry.unit.tsx`); the fund has no ZNS name. A testnet Zingo opened it on the emulator.
+
+Also not proven:
+
+- The clipboard swap check, contact look-alikes, the sent name line and the other features not listed above are shown by Jest tests and Storybook only.
+- The Ashyq Qor fund's own donation request is a testnet one. A mainnet Zingo refuses it as "Was not a valid Zcash address" and fills nothing (`__tests__/Send.scanEntry.unit.tsx`). The fund has no ZNS name. A testnet Zingo opened it on the emulator.
 
 ## Who learns what
 
@@ -79,7 +84,9 @@ FUZZ_SEED=12345 npx jest __tests__/nameParsers.fuzz.unit.test.ts __tests__/Send.
 
 `bash scripts/verify-no-clearnet.sh` runs the 8 suites of the no-clearnet-fallback rule and the pcap reader self-test, and prints a PASS/FAIL table. It uses a mocked network and captures no device traffic.
 
-The latest full run on this branch: 431 suites and 3660 tests pass at `6d37688` (`npx jest --maxWorkers=1`).
+Each factual statement of the entry documents, with the test, run log or screenshot that shows it, or "stated only": [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
+
+The latest full run on this branch: 431 suites and 3660 tests pass at `6d37688` (`npx jest --maxWorkers=1`, a local run whose log is not kept here, `scripts/verify-from-clone.sh` reruns it). 95 of the 431 test files and 778 of the 2850 `it`/`test` call sites were added after upstream `93dc58a` (a static count from git by `scripts/count-own-tests.sh`, `.each` tables counted once).
 
 ## This fork and Zeno
 
@@ -171,7 +178,7 @@ yarn storybook:web            # http://localhost:6006, no wallet needed
 ## 6. Testing
 
 ```sh
-npx jest                      # 431 suites, 3660 tests pass at 6d37688
+npx jest                      # 431 suites, 3660 tests pass at 6d37688 (95 test files ours)
 npx tsc --noEmit
 npx eslint .                  # 0 errors, 14 warnings in upstream files
 ```

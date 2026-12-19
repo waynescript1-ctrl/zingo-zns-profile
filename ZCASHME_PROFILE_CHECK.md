@@ -72,11 +72,11 @@ The web Storybook has a Locale toolbar switch. `&globals=locale:kk` in a story U
 
 ### Request flow
 
-- `app/uris/zcashMeProfile.ts`: `lookupZcashMe(username)` calls `GET https://zcash.me/api/lookup/<username>` (the endpoint Cake Wallet uses), with a 5 s abort over clearnet and 30 s over the Nym mixnet. It never throws. `parseZcashMeProfile` keeps `address`, `address_verified` (only a literal `true` counts), `last_verified_at`, `display_name` and at most four `https://` links. `zcashMeCheckFor` compares the profile address with the payment address.
+- `app/uris/zcashMeProfile.ts`: `lookupZcashMe(username)` calls `GET https://zcash.me/api/lookup/<username>`, with a 5 s abort over clearnet and 30 s over the Nym mixnet. It never throws. `parseZcashMeProfile` keeps `address`, `address_verified` (only a literal `true` counts), `last_verified_at`, `display_name` and at most four `https://` links. `zcashMeCheckFor` compares the profile address with the payment address.
 - `screens/Send/Send.tsx`: on mainnet, the lookup starts 400 ms after the user picks a ZNS name or a contact saved with one. A typed name the resolver found sends nothing to zcash.me until the user picks it. The review runs the lookup again together with the existing ZNS recheck and reads the cached answer. It uses the name the recheck found when the contact was matched by address. The result goes to the Confirm route as `zcashMe`.
 - `screens/Confirm/components/ZcashMeNote.tsx`: renders the note with the existing `Banner` and `Text` components.
 
-The response fields were checked against the live API on 2026-12-18 (`/api/lookup/zcash` → 200 with `address`, `address_verified`, `last_verified_at`, `links`. An unknown name → 404).
+A call to the live API from a shell on 2026-12-18 returned 200 with `address`, `address_verified`, `last_verified_at` and `links` for `/api/lookup/zcash`, and 404 for an unknown name. Its output is not kept in this repository. The tests use answers of the same form.
 
 ### Cache, abort and prefetch
 
@@ -161,7 +161,7 @@ Settings → Privacy & Security → Private lookups (Nym), off by default, shown
 
 With Private lookups (Nym) off, the ZNS indexer request depends on the chain alone. It goes over clearnet on mainnet and testnet, whatever the mixnet state. A bare word that starts like an address goes to neither server (see [Name normalization](#name-normalization)). The Zcash.me lookup follows the same rule on mainnet and adds its own switch.
 
-Branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) is the maximum-privacy variant. It builds on this branch and resolves ZNS names against the whole registry downloaded from the indexer. The indexer receives requests for pages of the full list, and the typed name remains on the device. On that branch the typed name reaches one server, zcash.me, and Check names on Zcash.me turns that request off.
+Branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) is not merged into this branch and is not in the APK. It started from this branch and resolves ZNS names against the whole registry downloaded from the indexer. The indexer receives requests for pages of the full list, and the typed name remains on the device. The download goes over clearnet, outside Nym, and the indexer sees the IP address. On that branch the typed name reaches one server, zcash.me, and Check names on Zcash.me turns that request off.
 
 ## AQ1 fund memos
 
@@ -199,12 +199,12 @@ A donation whose note is `#<order> <amount> KZT`, the memo the Unstoppable fork'
 ## Tests
 
 ```
-npx jest                       # whole suite: 431 suites, 3660 tests at 6d37688
+npx jest                       # whole suite: 431 suites, 3660 tests at 6d37688, 95 test files ours
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors, 14 warnings in upstream files
 ```
 
-The checks run as unit tests with a mocked network, plus a live call to the Zcash.me API from a shell. The new tests, by area:
+The checks run as unit tests with a mocked network. One live call to the Zcash.me API was made from a shell, and its output is not kept in this repository. The new tests, by area:
 
 Zcash.me lookup and the review note
 

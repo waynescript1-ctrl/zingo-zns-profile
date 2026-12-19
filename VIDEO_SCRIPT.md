@@ -30,7 +30,7 @@ In C5 the `4a9245e` build names the invoice "Donation to dukeni-almaty". Commit 
 | 1:30–1:55 | C5 | Failed closed: no TAZ left | Now a shop invoice. The first send times out on Nym. Zingo stops, and no coins leave the wallet. |
 | 1:55–2:08 | C6 | Confirmed in 3 blocks | We try again. Sent, and confirmed in three blocks. |
 | 2:08–2:18 | C7 | Other project: cashier shows Paid | The shop's cashier marks order eight as paid. |
-| 2:18–2:35 | C8, tx `7001c619…b959cde7` on screen | 3660 tests pass at 6d37688 | Each security statement names its test. Five commands in the README let you check them. |
+| 2:18–2:35 | C8, tx `7001c619…b959cde7` on screen | 3660 tests pass at 6d37688, 95 of 431 test files ours | Each security statement names its test. Five commands in the README let you check them. |
 | 2:35–2:45 | C9 | Step 3: the right recipient | This is step three of one donation's path: the name leads to the real recipient. |
 | 2:45–2:53 | C8, Not proven | Not proven: phone, iOS | Not proven yet: a physical phone, iOS, and the name warnings on a real review. |
 | 2:53–2:58 | Black, text only | Voice: ElevenLabs via vidIQ. Code: Claude | Voice by ElevenLabs. Code written with Claude. |

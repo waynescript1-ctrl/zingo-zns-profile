@@ -28,6 +28,8 @@ export default class SettingsFileClass {
   // Mainnet payments to a ZNS name ask Zcash.me for the profile with that name.
   zcashMeCheck: boolean = true;
   privateLookups: boolean = false;
+  // History shows the ZNS name of an address the user paid.
+  historyNames: boolean = false;
 
   constructor(
     server: ServerType,

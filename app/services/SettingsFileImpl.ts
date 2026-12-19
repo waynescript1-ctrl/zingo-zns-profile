@@ -388,6 +388,9 @@ export default class SettingsFileImpl {
       if (!settings.hasOwnProperty(SettingsNameEnum.privateLookups)) {
         settings.privateLookups = false;
       }
+      if (!settings.hasOwnProperty(SettingsNameEnum.historyNames)) {
+        settings.historyNames = false;
+      }
       return settings;
     } catch (err) {
       // The File doesn't exist, so return nothing

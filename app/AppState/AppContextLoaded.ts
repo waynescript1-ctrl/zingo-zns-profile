@@ -230,6 +230,9 @@ export default interface AppContextLoaded {
   setZcashMeCheckOption: (value: boolean) => Promise<void>;
   privateLookups: boolean;
   setPrivateLookupsOption: (value: boolean) => Promise<void>;
+  /** History shows the ZNS name of an address the user paid. */
+  historyNames: boolean;
+  setHistoryNamesOption: (value: boolean) => Promise<void>;
 
   // The user confirmed the seed phrase in the backup flow, or restored it.
   seedBackedUp: boolean;

@@ -26,7 +26,7 @@ Storybook renders of the Send and review screens with private lookups on (the we
 
 The name still reaches the server in both modes. The mixnet hides who asked, not what was asked. The [private lookup branch](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) hides the name from the ZNS indexer by downloading the whole registry. Both can be combined later.
 
-The address, the amount and the memo stay on the phone in both modes.
+The amount and the memo stay on the phone in both modes. A paid address stays there too, unless Show names in history is on. Then each unified address the wallet paid goes to the ZNS indexer as a reverse lookup, followed by a forward lookup of the name it returned. With Private lookups (Nym) on, both travel the mixnet, the indexer sees a Nym exit, and a name looked up this way carries "via Nym" in History.
 
 ## No silent fallback
 
@@ -37,7 +37,7 @@ A mixnet lookup has a 30 s deadline. A clearnet lookup keeps its 5 s deadline. T
 ## How the request travels
 
 ```
-lookupZcashMe / resolveZnsName
+lookupZcashMe / resolveZnsName / reverseZnsName
   → lookup()                      app/uris/lookupRoute.ts (route from the setting)
   → sendLookup('nym', …)          app/uris/lookupTransport.ts
   → mixnetHttp()                  app/walletBackend/utils/mixnetHttp.ts
@@ -49,7 +49,7 @@ zingolib's existing `mixnetFetch` sends GET only. The challenge asked for POST s
 
 OkHttp hands the hostname to the proxy unresolved (a SOCKS5 domain address), and the phone makes no DNS query for it. The first version used `HttpsURLConnection`, and on a desktop JVM that resolved the name locally first. The relay run below caught it. The lookup then depends on the proxy shim resolving names on the far side, which was not tested on a device.
 
-With the switch on, ZNS resolution uses the JSON-RPC call in [app/uris/znsRpc.ts](../../app/uris/znsRpc.ts) instead of zcashname-sdk, because the SDK calls the global `fetch`. The call is the SDK's own `resolve` method with the same parameters.
+With the switch on, ZNS resolution uses the JSON-RPC call in [app/uris/znsRpc.ts](../../app/uris/znsRpc.ts) instead of zcashname-sdk, because the SDK calls the global `fetch`. The call is the SDK's own `resolve` method with the same parameters. The reverse lookup of Show names in history is the same `resolve` method with an address as the query and a limit of 5, as the SDK's `resolveAddress` sends it.
 
 ## What ran where
 

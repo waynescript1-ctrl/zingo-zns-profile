@@ -91,6 +91,7 @@ type SettingName =
   | 'flip'
   | 'zcashme'
   | 'private-lookups'
+  | 'history-names'
   | 'biometrics'
   | 'blockexplorer';
 
@@ -128,6 +129,8 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
     setZcashMeCheckOption,
     privateLookups: privateLookupsContext,
     setPrivateLookupsOption,
+    historyNames: historyNamesContext,
+    setHistoryNamesOption,
     server,
     setBackgroundError,
     zingolibVersion,
@@ -171,6 +174,8 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
   const [privateLookups, setPrivateLookups] = useState<boolean>(
     privateLookupsContext,
   );
+  const [historyNames, setHistoryNames] =
+    useState<boolean>(historyNamesContext);
   const [flipAvailable, setFlipAvailable] = useState<boolean>(false);
   const [biometrics, setBiometrics] = useState<boolean>(biometricsContext);
   const [blockExplorer, setBlockExplorer] =
@@ -278,6 +283,7 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       flipToHideContext === flipToHide &&
       zcashMeCheckContext === zcashMeCheck &&
       privateLookupsContext === privateLookups &&
+      historyNamesContext === historyNames &&
       biometricsContext === biometrics &&
       blockExplorerContext === blockExplorer
     ) {
@@ -298,6 +304,8 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
     zcashMeCheckContext,
     privateLookups,
     privateLookupsContext,
+    historyNames,
+    historyNamesContext,
     blockExplorer,
     blockExplorerContext,
     biometrics,
@@ -323,6 +331,7 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       ['flip', flipToHideContext !== flipToHide],
       ['zcashme', zcashMeCheckContext !== zcashMeCheck],
       ['private-lookups', privateLookupsContext !== privateLookups],
+      ['history-names', historyNamesContext !== historyNames],
       ['biometrics', biometricsContext !== biometrics],
       ['blockexplorer', blockExplorerContext !== blockExplorer],
     ] as const
@@ -408,6 +417,9 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       }
       if (privateLookupsContext !== privateLookups) {
         await setPrivateLookupsOption(privateLookups);
+      }
+      if (historyNamesContext !== historyNames) {
+        await setHistoryNamesOption(historyNames);
       }
       if (biometricsContext !== biometrics) {
         await setBiometricsOption(biometrics);
@@ -781,6 +793,39 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
                     />
                   </View>
                 )}
+
+              {(server.chainName === ChainNameEnum.mainChainName ||
+                server.chainName === ChainNameEnum.testChainName) && (
+                <View style={rowStyle(false)}>
+                  <View style={{ flex: 1 }}>
+                    <InfoTooltip
+                      testID="settings.history-names-info"
+                      label={
+                        translate('settings.history-names-title') as string
+                      }
+                      text={translate('settings.history-names-hint') as string}
+                      open={openInfoSection === 'history-names'}
+                      onToggle={open =>
+                        setOpenInfoSection(open ? 'history-names' : null)
+                      }
+                      alignStart
+                    >
+                      <Text variant="bodyStrong">
+                        {translate('settings.history-names-title') as string}
+                      </Text>
+                    </InfoTooltip>
+                  </View>
+                  <Switch
+                    testID="settings.history-names"
+                    value={historyNames}
+                    disabled={disabled}
+                    onValueChange={next => setHistoryNames(next)}
+                    accessibilityLabel={
+                      translate('settings.history-names-title') as string
+                    }
+                  />
+                </View>
+              )}
 
               <View
                 style={[

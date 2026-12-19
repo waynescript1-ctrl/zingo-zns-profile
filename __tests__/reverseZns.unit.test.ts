@@ -1,0 +1,297 @@
+const mockMixnetHttp = jest.fn();
+jest.mock('@app/walletBackend/utils/mixnetHttp', () => ({
+  mixnetHttp: (...args: unknown[]) => mockMixnetHttp(...args),
+}));
+
+import { ZNS } from 'zcashname-sdk';
+import { ChainNameEnum } from '@app/AppState';
+import { setLookupTransports, setPrivateLookups } from '@app/uris/lookupRoute';
+import { clearZnsCache } from '@app/uris/resolveZnsName';
+import {
+  clearHistoryNames,
+  historyNameOf,
+  requestHistoryName,
+  reverseZnsName,
+  subscribeHistoryNames,
+} from '@app/uris/reverseZns';
+import { parseZnsReverse, znsReverseRequest } from '@app/uris/znsRpc';
+
+const PAID = 'u1qpzry9x8gf2tvdw0s3jn54khce6mua7lqqqqqqqqqqqqqqqqqqqqqqqqq';
+const OTHER = 'u1lllllllllllllllllllllllllllllllllllllllllllllllllllllllll';
+const main = ChainNameEnum.mainChainName;
+
+const registration = (name: string, address: string) => ({
+  name,
+  address,
+  txid: 't',
+  height: 1,
+  nonce: 0,
+  signature: null,
+  lastAction: 'CLAIM' as const,
+  listing: null,
+});
+
+/** The mixnet answer to a JSON-RPC body: the reverse list for an address, the registration for a name. */
+const mixnetIndexer =
+  (byAddress: Record<string, string[]>, byName: Record<string, string>) =>
+  async (request: { body: string }) => {
+    const { query } = JSON.parse(request.body).params;
+    const result = query.startsWith('u1')
+      ? (byAddress[query] ?? []).map(name => ({ name, address: query }))
+      : byName[query]
+        ? { name: query, address: byName[query] }
+        : null;
+    return {
+      kind: 'answered',
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, result }),
+    };
+  };
+
+const fetchMock = jest.fn();
+const realFetch = global.fetch;
+
+beforeAll(() => {
+  global.fetch = fetchMock;
+});
+
+afterAll(() => {
+  global.fetch = realFetch;
+});
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  jest.restoreAllMocks();
+  clearZnsCache();
+  clearHistoryNames();
+  setLookupTransports();
+  setPrivateLookups(false);
+});
+
+const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+
+describe('reverse lookup over clearnet', () => {
+  test('Tests that a name shows when its forward lookup returns the paid address. The SDK asks for at most five names.', async () => {
+    const reverse = jest
+      .spyOn(ZNS.prototype, 'resolveAddress')
+      .mockResolvedValue([registration('alice', PAID)]);
+    jest
+      .spyOn(ZNS.prototype, 'resolveName')
+      .mockResolvedValue(registration('alice', PAID));
+
+    await expect(reverseZnsName(PAID, main)).resolves.toEqual({
+      kind: 'named',
+      name: 'alice',
+    });
+    expect(reverse).toHaveBeenCalledWith(PAID, 5);
+  });
+
+  test('Tests that a name is dropped when its forward lookup returns another address. A malicious indexer maps the paid address to a name it does not hold.', async () => {
+    jest
+      .spyOn(ZNS.prototype, 'resolveAddress')
+      .mockResolvedValue([registration('exchange', PAID)]);
+    jest
+      .spyOn(ZNS.prototype, 'resolveName')
+      .mockResolvedValue(registration('exchange', OTHER));
+
+    await expect(reverseZnsName(PAID, main)).resolves.toEqual({
+      kind: 'unnamed',
+    });
+  });
+
+  test('Tests that the next name shows when the first one fails the forward check. Names outside a-z and 0-9 get no forward lookup.', async () => {
+    jest
+      .spyOn(ZNS.prototype, 'resolveAddress')
+      .mockResolvedValue([
+        registration('Аlice', PAID),
+        registration('bank', PAID),
+        registration('bob', PAID),
+      ]);
+    const forward = jest
+      .spyOn(ZNS.prototype, 'resolveName')
+      .mockImplementation(async name =>
+        registration(name, name === 'bob' ? PAID : OTHER),
+      );
+
+    await expect(reverseZnsName(PAID, main)).resolves.toEqual({
+      kind: 'named',
+      name: 'bob',
+    });
+    expect(forward.mock.calls.map(([name]) => name)).toEqual(['bank', 'bob']);
+  });
+
+  test('Tests that no request leaves when the address is transparent, Sapling or from another network. ZNS registrations hold unified addresses only.', async () => {
+    const reverse = jest.spyOn(ZNS.prototype, 'resolveAddress');
+
+    for (const address of [
+      't1Hsc1LR8yKnbbe3twRp88p6vFfC5t7DLbs',
+      'zs1sapling',
+      'utest1testnetaddress',
+    ]) {
+      await expect(reverseZnsName(address, main)).resolves.toEqual({
+        kind: 'unnamed',
+      });
+    }
+    await expect(
+      reverseZnsName(PAID, ChainNameEnum.regtestChainName),
+    ).resolves.toEqual({ kind: 'unnamed' });
+    expect(reverse).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test('Tests that the lookup fails as network when the indexer throws.', async () => {
+    jest
+      .spyOn(ZNS.prototype, 'resolveAddress')
+      .mockRejectedValue(new Error('down'));
+
+    await expect(reverseZnsName(PAID, main)).resolves.toEqual({
+      kind: 'failed',
+      reason: 'network',
+    });
+  });
+});
+
+describe('reverse lookup with private lookups on', () => {
+  beforeEach(() => setPrivateLookups(true));
+
+  test('Tests that both lookups travel the mixnet and the name carries via Nym when private lookups are on. Neither fetch nor the SDK sees a request.', async () => {
+    const sdkReverse = jest.spyOn(ZNS.prototype, 'resolveAddress');
+    const sdkForward = jest.spyOn(ZNS.prototype, 'resolveName');
+    mockMixnetHttp.mockImplementation(
+      mixnetIndexer({ [PAID]: ['alice'] }, { alice: PAID }),
+    );
+
+    await expect(reverseZnsName(PAID, main)).resolves.toEqual({
+      kind: 'named',
+      name: 'alice',
+      via: 'nym',
+    });
+    expect(mockMixnetHttp).toHaveBeenCalledTimes(2);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(sdkReverse).not.toHaveBeenCalled();
+    expect(sdkForward).not.toHaveBeenCalled();
+  });
+
+  test('Tests that the lookup fails as mixnet with no clearnet retry when the mixnet fails.', async () => {
+    const sdkReverse = jest.spyOn(ZNS.prototype, 'resolveAddress');
+    mockMixnetHttp.mockResolvedValue({ kind: 'failed', message: 'no exit' });
+
+    await expect(reverseZnsName(PAID, main)).resolves.toEqual({
+      kind: 'failed',
+      reason: 'mixnet',
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(sdkReverse).not.toHaveBeenCalled();
+  });
+
+  test('Tests that the forward check also runs over the mixnet and drops a mismatched name.', async () => {
+    mockMixnetHttp.mockImplementation(
+      mixnetIndexer({ [PAID]: ['alice'] }, { alice: OTHER }),
+    );
+
+    await expect(reverseZnsName(PAID, main)).resolves.toEqual({
+      kind: 'unnamed',
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('the History name queue', () => {
+  test('Tests that one address asked by many rows makes one reverse lookup and every row reads the cached name.', async () => {
+    const reverse = jest
+      .spyOn(ZNS.prototype, 'resolveAddress')
+      .mockResolvedValue([registration('alice', PAID)]);
+    jest
+      .spyOn(ZNS.prototype, 'resolveName')
+      .mockResolvedValue(registration('alice', PAID));
+    const heard = jest.fn();
+    const stop = subscribeHistoryNames(heard);
+
+    requestHistoryName(main, PAID);
+    requestHistoryName(main, PAID);
+    await settle();
+    requestHistoryName(main, PAID);
+    await settle();
+
+    expect(reverse).toHaveBeenCalledTimes(1);
+    expect(heard).toHaveBeenCalledTimes(1);
+    expect(historyNameOf(main, PAID)).toEqual({ kind: 'named', name: 'alice' });
+    stop();
+  });
+
+  test('Tests that the cache keeps names apart by network. A mainnet answer is never read on testnet.', async () => {
+    const TEST = 'utest1qpzry9x8gf2tvdw0s3jn54khce6mua7lqqqqqqqqqqqqqqqqqqqqq';
+    const reverse = jest
+      .spyOn(ZNS.prototype, 'resolveAddress')
+      .mockImplementation(async address => [
+        registration(address.startsWith('utest') ? 'tess' : 'alice', address),
+      ]);
+    jest
+      .spyOn(ZNS.prototype, 'resolveName')
+      .mockImplementation(async name =>
+        registration(name, name === 'tess' ? TEST : PAID),
+      );
+
+    requestHistoryName(main, PAID);
+    await settle();
+    expect(historyNameOf(ChainNameEnum.testChainName, PAID)).toBeUndefined();
+
+    requestHistoryName(ChainNameEnum.testChainName, TEST);
+    await settle();
+    expect(reverse).toHaveBeenCalledTimes(2);
+    expect(historyNameOf(main, PAID)).toEqual({ kind: 'named', name: 'alice' });
+    expect(historyNameOf(ChainNameEnum.testChainName, TEST)).toEqual({
+      kind: 'named',
+      name: 'tess',
+    });
+    expect(historyNameOf(ChainNameEnum.testChainName, PAID)).toBeUndefined();
+  });
+
+  test('Tests that at most two lookups run at once when many addresses wait.', async () => {
+    let open = 0;
+    let most = 0;
+    jest.spyOn(ZNS.prototype, 'resolveAddress').mockImplementation(async () => {
+      open += 1;
+      most = Math.max(most, open);
+      await settle();
+      open -= 1;
+      return [];
+    });
+
+    for (let i = 0; i < 6; i += 1) {
+      requestHistoryName(main, `${PAID}${'q'.repeat(i)}`);
+    }
+    for (let i = 0; i < 8; i += 1) {
+      await settle();
+    }
+
+    expect(most).toBe(2);
+    expect(historyNameOf(main, PAID)).toEqual({ kind: 'unnamed' });
+  });
+});
+
+describe('the reverse resolve request', () => {
+  test('Tests that the request carries the address as the resolve query with a limit of five.', () => {
+    expect(JSON.parse(znsReverseRequest('mainnet', PAID).body ?? '')).toEqual({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'resolve',
+      params: { query: PAID, limit: 5 },
+    });
+  });
+
+  test('Tests that the parser reads a null result as no names and anything else as malformed when the answer has no list.', () => {
+    const answer = (body: string, status = 200) =>
+      parseZnsReverse({ status, contentType: '', contentLength: 0, body });
+
+    expect(answer('{"result":null}')).toEqual({ kind: 'names', names: [] });
+    expect(answer('{"result":[{"name":"a"},{"x":1}]}')).toEqual({
+      kind: 'names',
+      names: ['a'],
+    });
+    expect(answer('{"result":{"name":"a"}}')).toEqual({ kind: 'malformed' });
+    expect(answer('{"result":[]}', 500)).toEqual({ kind: 'malformed' });
+    expect(answer('<html>')).toEqual({ kind: 'malformed' });
+  });
+});

@@ -2059,5 +2059,9 @@
     "NOK": "Corona noruega",
     "DKK": "Corona danesa",
     "ISK": "Corona islandesa"
+  },
+  "addresswords": {
+    "label": "Comprobar por voz: {words}",
+    "note": "Lee estas palabras a la otra persona por teléfono. Si ve las mismas palabras, la dirección es la misma. Las dos apps necesitan el mismo idioma. Las palabras no son un secreto ni una contraseña."
   }
 }

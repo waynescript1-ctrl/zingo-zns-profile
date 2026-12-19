@@ -2059,5 +2059,9 @@
     "NOK": "Norwegian Krone",
     "DKK": "Danish Krone",
     "ISK": "Icelandic Krona"
+  },
+  "addresswords": {
+    "label": "Check by voice: {words}",
+    "note": "Read these words to the other person over the phone. If they see the same words, the address is the same. Both apps need the same language. The words are not a secret and are not a password."
   }
 }

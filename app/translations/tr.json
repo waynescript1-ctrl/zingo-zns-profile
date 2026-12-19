@@ -2059,5 +2059,9 @@
     "NOK": "Norveç Kronu",
     "DKK": "Danimarka Kronu",
     "ISK": "İzlanda Kronu"
+  },
+  "addresswords": {
+    "label": "Sesle kontrol: {words}",
+    "note": "Bu kelimeleri telefonda karşı tarafa okuyun. Aynı kelimeleri görüyorsa adres aynıdır. İki uygulamanın dili aynı olmalı. Kelimeler gizli değildir ve şifre değildir."
   }
 }

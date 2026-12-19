@@ -2059,5 +2059,9 @@
     "NOK": "Coroa norueguesa",
     "DKK": "Coroa dinamarquesa",
     "ISK": "Coroa islandesa"
+  },
+  "addresswords": {
+    "label": "Verificar por voz: {words}",
+    "note": "Leia estas palavras para a outra pessoa por telefone. Se ela vir as mesmas palavras, o endereço é o mesmo. Os dois apps precisam do mesmo idioma. As palavras não são um segredo nem uma senha."
   }
 }

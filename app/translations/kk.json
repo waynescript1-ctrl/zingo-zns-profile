@@ -1239,7 +1239,9 @@
     "aq1-anchor": "Зәкір",
     "aq1-own-donation": "Сіздің қайырымдылығыңыз",
     "aq1-own-vote": "Сіздің дауысыңыз",
-    "filter-fund": "Қор мемолары"
+    "filter-fund": "Қор мемолары",
+    "donor-search": "Түбіртектегі донор коды",
+    "donor-search-mismatch": "Бақылау таңбасы сәйкес емес"
   },
   "walleterror": {
     "chain-title": "Бұл әмиян {net} желісінде",

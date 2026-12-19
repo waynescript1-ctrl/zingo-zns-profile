@@ -24,6 +24,14 @@ By the master code, a CLAIM needs a signature by the registry operator's admin k
 
 The mint README describes another protocol. A registration is a shielded payment to the mint's treasury with the memo `ZNS:claim:<term>:<name>:<address>`, where the term is `forever` or a number of years, and it needs no signature. Prices are in dollars by name length (README lines 109 to 124, `mint/src/treasury/pricing.rs` lines 216 to 219). The treasury address comes from a seed sealed inside the mint's trusted execution environment, and neither the README nor `mint/src/treasury.rs` publishes it. `mint/src/treasury.rs` (lines 80 to 82) holds the vault addresses that the mint sweeps to. The README names no mainnet or testnet deployment. On 19 Dec 2026 the `status` method of the live indexers at `light.zcash.me/zns-testnet` and `/zns-mainnet` returned a `treasury_address` field (testnet `utest1tquw9k9q…`, mainnet `u1f68wxdxsrswj…`). That address was not cross-checked with the mint's code.
 
+## What the wallet would need to register names safely
+
+| Needed | What exists on 19 Dec 2026 | What is missing |
+| --- | --- | --- |
+| The address a registration pays, published in code or in a signed release | `NETWORKS` in zcashname-sdk 0.12.0 (`dist/zns.js` lines 10 to 19) holds a registry address per network for the CLAIM action. The mint derives its treasury address from a seed sealed in its trusted execution environment, and neither its README nor `mint/src/treasury.rs` publishes it. The live `status` returns a `treasury_address` | A published source that ties the live `treasury_address` to the mint's code or to a signed release |
+| A registration format that the live indexer accepts without an operator key | Indexer master `40808b9` verifies every CLAIM against the admin key (`src/main.rs` lines 87 and 121 to 127). The ZNS README describes a user key with no admin (lines 260 to 275). The mint README describes `ZNS:claim:<term>:<name>:<address>` with no signature | A statement of which format the deployed indexers accept |
+| A testnet deployment to test against | `light.zcash.me/zns-testnet` answers `status` and `resolve` | A statement that this deployment runs the same registration rules as mainnet, and a documented way to register a test name on it |
+
 ## Why the wallet does not register names
 
 A CLAIM the wallet could build from the SDK is accepted only with the operator's signature, and the wallet cannot get one. A mint payment would go to an address that the published code does not state. A payment built on either would send money on terms the wallet cannot check.

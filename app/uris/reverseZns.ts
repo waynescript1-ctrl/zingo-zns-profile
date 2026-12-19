@@ -11,11 +11,14 @@ import {
 
 // The ZNS names of the addresses in History. A name from the reverse index
 // counts only once its forward lookup, on the route Send would take, returns
-// the same address.
+// the same address. The holder of a name picks its address, and a match
+// proves only that the holder pointed the name there.
 
 /** The ZNS name of a History address, or why there is none. */
 export type HistoryName =
   | { kind: 'named'; name: string; via?: 'nym' }
+  /** More than one name points at the address, and none of them is shown. */
+  | { kind: 'several' }
   | { kind: 'unnamed' }
   | { kind: 'failed'; reason: 'mixnet' | 'network' };
 
@@ -66,8 +69,9 @@ const askClearnet = async (
 };
 
 /**
- * The first name the indexer maps `address` to whose forward lookup returns
- * `address` again. With private lookups on, both lookups travel the mixnet.
+ * The one name the indexer maps `address` to whose forward lookup returns
+ * `address` again, `several` when more than one does or the indexer lists
+ * more than three. With private lookups on, both lookups travel the mixnet.
  */
 export const reverseZnsName = async (
   address: string,
@@ -86,20 +90,31 @@ export const reverseZnsName = async (
   }
   const names = [
     ...new Set(answer.names.flatMap(name => znsName(`${name}.zcash`) ?? [])),
-  ].slice(0, MAX_CHECKED);
+  ];
+  if (names.length > MAX_CHECKED) {
+    return { kind: 'several' };
+  }
+  const held: string[] = [];
+  let allNym = answer.via === 'nym';
   for (const name of names) {
     const forward = await resolveZnsName(`${name}.zcash`, chainName);
     if (forward.ok) {
       if (forward.address === address) {
-        return answer.via === 'nym' && forward.via === 'nym'
-          ? { kind: 'named', name, via: 'nym' }
-          : { kind: 'named', name };
+        held.push(name);
+        allNym = allNym && forward.via === 'nym';
       }
     } else if (forward.reason === 'mixnet' || forward.reason === 'network') {
       return { kind: 'failed', reason: forward.reason };
     }
   }
-  return { kind: 'unnamed' };
+  if (held.length > 1) {
+    return { kind: 'several' };
+  }
+  return held.length === 1
+    ? allNym
+      ? { kind: 'named', name: held[0], via: 'nym' }
+      : { kind: 'named', name: held[0] }
+    : { kind: 'unnamed' };
 };
 
 type Entry = { found: HistoryName; until: number };

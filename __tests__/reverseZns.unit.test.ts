@@ -121,6 +121,36 @@ describe('reverse lookup over clearnet', () => {
     expect(forward.mock.calls.map(([name]) => name)).toEqual(['bank', 'bob']);
   });
 
+  test('Tests that no name shows when two names pass the forward check. Anyone can point a name at any address.', async () => {
+    jest
+      .spyOn(ZNS.prototype, 'resolveAddress')
+      .mockResolvedValue([
+        registration('shop', PAID),
+        registration('kaspishop', PAID),
+      ]);
+    jest
+      .spyOn(ZNS.prototype, 'resolveName')
+      .mockImplementation(async name => registration(name, PAID));
+
+    await expect(reverseZnsName(PAID, main)).resolves.toEqual({
+      kind: 'several',
+    });
+  });
+
+  test('Tests that no name shows and no forward lookup leaves when the indexer lists more than three names.', async () => {
+    jest
+      .spyOn(ZNS.prototype, 'resolveAddress')
+      .mockResolvedValue(
+        ['a', 'b', 'c', 'd'].map(name => registration(name, PAID)),
+      );
+    const forward = jest.spyOn(ZNS.prototype, 'resolveName');
+
+    await expect(reverseZnsName(PAID, main)).resolves.toEqual({
+      kind: 'several',
+    });
+    expect(forward).not.toHaveBeenCalled();
+  });
+
   test('Tests that no request leaves when the address is transparent, Sapling or from another network. ZNS registrations hold unified addresses only.', async () => {
     const reverse = jest.spyOn(ZNS.prototype, 'resolveAddress');
 

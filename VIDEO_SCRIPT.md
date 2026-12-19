@@ -47,7 +47,7 @@ The two clips and `A1`, `B6` are kept outside the repository with the video proj
 - 1:32: History → Filters → ZNS names with a query.
 - Look-alike names (0:54) and Match names locally (1:41) have stills only, no clip.
 
-If a shot stays unrecorded, its voice line and its text card stay, and the 2:40 card adds the review warnings to "Not proven".
+If a shot is not recorded, its voice line and a text card take its place, and the 2:40 card adds the review warnings to "Not proven".
 - `B7-cashier-paid8.png` shows the Unstoppable cashier, a separate project. It is left out.
 
 ## Numbers on screen

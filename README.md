@@ -1,6 +1,6 @@
 # Zingo: Zcash.me profile check before you pay
 
-> **What is hidden:** the amount, the memo and whether you paid never reach the name servers. With Private lookups (Nym) on, they also do not see your IP address.\
+> **What is hidden:** the amount and the memo never reach the name servers, and a paid address reaches the ZNS indexer only with Show names in history on. With Private lookups (Nym) on, the servers see a Nym exit in place of your IP address.\
 > **What anyone can check:** where ZNS says a name points, what the Zcash.me profile with the same name says about that address, and whether the name moved to another address since your last payment.\
 > **Why both:** [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
 

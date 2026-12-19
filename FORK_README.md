@@ -39,7 +39,7 @@ One author (Begzat Amangeldi). Code is written with an AI coding assistant (Clau
 
 Upstream: https://github.com/zingolabs/zingo-mobile (MIT). This repository is an independent fork for a hackathon entry and is not endorsed by Zingo Labs.
 
-Branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) builds on this work and resolves ZNS names against the registry downloaded to the device. The typed name reaches the indexer in no request.
+Branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) started from this work and resolves ZNS names against the registry downloaded to the device. The typed name reaches the indexer in no request. It is not merged into this branch, is not in the APK, and downloads the registry over clearnet.
 
 ---
 

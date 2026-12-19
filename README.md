@@ -268,7 +268,7 @@ Times are git commit times.
 
 ## Challenge
 
-- Submitted to the **Zingo × Zcash Name Service Challenge** only (no category). The author's main project, Ashyq Qor, is a separate submission.
+- Submitted to the **Zingo × Zcash Name Service Challenge**, category **II Identity**. It is one of five separate entries from the same team (see Part of a pipeline); each is judged on its own.
 
 ## Existing work and AI assistance
 

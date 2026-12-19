@@ -18,6 +18,7 @@ export type HistoryFilter =
   | 'failed'
   | 'memo'
   | 'fund'
+  | 'name'
   | 'swaps';
 
 /** The kinds in the order the sheet lists them, with their label keys. */
@@ -29,6 +30,7 @@ export const HISTORY_FILTERS: ReadonlyArray<[HistoryFilter, string]> = [
   ['failed', 'history.failed'],
   ['memo', 'history.filter-memo'],
   ['fund', 'history.filter-fund'],
+  ['name', 'history.filter-name'],
   ['swaps', 'history.filter-swaps'],
 ];
 
@@ -38,6 +40,7 @@ export function filterOf(
   failed: boolean,
   memos: boolean,
   fund: boolean,
+  name: boolean = false,
 ): HistoryFilter {
   if (failed) {
     return 'failed';
@@ -47,6 +50,9 @@ export function filterOf(
   }
   if (fund) {
     return 'fund';
+  }
+  if (name) {
+    return 'name';
   }
   switch (kind) {
     case FilterEnum.received:
@@ -72,6 +78,8 @@ type FiltersProps = {
   setFilterMemos: (f: boolean) => void;
   filterFund: boolean;
   setFilterFund: (f: boolean) => void;
+  filterName?: boolean;
+  setFilterName?: (f: boolean) => void;
   filterWithFunds: boolean;
   setFilterWithFunds: (f: boolean) => void;
 };
@@ -90,12 +98,14 @@ const Filters: React.FunctionComponent<FiltersProps> = ({
   setFilterMemos,
   filterFund,
   setFilterFund,
+  filterName = false,
+  setFilterName,
   setFilterWithFunds,
 }) => {
   const { translate } = useContext(ContextAppLoaded);
   const t = (key: string) => (translate(key) as string).trim();
   const [picked, setPicked] = useState<HistoryFilter>(
-    filterOf(filterKind, filterFailed, filterMemos, filterFund),
+    filterOf(filterKind, filterFailed, filterMemos, filterFund, filterName),
   );
 
   const apply = () => {
@@ -103,6 +113,7 @@ const Filters: React.FunctionComponent<FiltersProps> = ({
     setFilterFailed(picked === 'failed');
     setFilterMemos(picked === 'memo');
     setFilterFund(picked === 'fund');
+    setFilterName?.(picked === 'name');
     setFilterKind(
       picked === 'received'
         ? FilterEnum.received

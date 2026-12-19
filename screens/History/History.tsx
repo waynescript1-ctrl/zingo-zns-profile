@@ -6,6 +6,7 @@ import React, {
   useCallback,
   useMemo,
   useRef,
+  useSyncExternalStore,
 } from 'react';
 import TitleBar from '@ui/widgets/TitleBar';
 import {
@@ -38,6 +39,7 @@ import {
   isIronwoodActive,
   Route,
   ValueTransferKindEnum,
+  GlobalConst,
   //SelectServerEnum,
   //SendPageStateClass,
   //ServerType,
@@ -93,6 +95,15 @@ import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Filters, { HISTORY_FILTERS, filterOf } from './components/Filters';
 import { aq1BadgeOf } from './historyRowText';
 import { DonorCodeSearch } from './components/DonorCodeSearch';
+import { HistoryNameSearch } from './components/HistoryNameSearch';
+import {
+  historyNameMatches,
+  historyNameQuery,
+} from '@app/uris/historyNameSearch';
+import {
+  historyNamesVersion,
+  subscribeHistoryNames,
+} from '@app/uris/reverseZns';
 import { CampaignTotals } from './components/CampaignTotals';
 import { campaignTotals, inCampaign } from './campaignTotals';
 import { tagMatchesDonorQuery } from '@app/utils/donorCodeSearch';
@@ -149,6 +160,7 @@ const History: React.FunctionComponent<HistoryProps> = () => {
     setScrollToNewest,
     addressBook,
     syncingStatus,
+    historyNames,
   } = context;
   const shieldSheetRef = useRef<BottomSheetModal>(null);
   const { showShieldButton, shieldingFee, shieldNow } = useShieldFunds({
@@ -193,6 +205,18 @@ const History: React.FunctionComponent<HistoryProps> = () => {
       setCampaign(undefined);
     }
   }, []);
+  const [filterName, setNameOnly] = useState<boolean>(false);
+  const [nameQuery, setNameQuery] = useState<string>('');
+  const setFilterName = useCallback((on: boolean) => {
+    setNameOnly(on);
+    if (!on) {
+      setNameQuery('');
+    }
+  }, []);
+  const namesVersion = useSyncExternalStore(
+    subscribeHistoryNames,
+    historyNamesVersion,
+  );
   const [showFilters, setShowFilters] = useState<boolean>(false);
   // measured dynamically to compute history sheet snap points
   const [containerH, setContainerH] = useState<number>(0);
@@ -513,10 +537,12 @@ const History: React.FunctionComponent<HistoryProps> = () => {
       !filterFailed &&
       !filterMemos &&
       !filterFund &&
-      !filterWithFunds
+      !filterWithFunds &&
+      !(filterName && historyNames)
     ) {
       return mergedValueTransfers;
     }
+    const query = historyNameQuery(nameQuery);
     return mergedValueTransfers.filter((vt: ValueTransferType) => {
       let selectedKind: boolean = true;
       let selectedFailed: boolean = true;
@@ -575,6 +601,22 @@ const History: React.FunctionComponent<HistoryProps> = () => {
           return false;
         }
       }
+      if (filterName && historyNames) {
+        const shown =
+          vt.kind === ValueTransferKindEnum.Sent &&
+          !!vt.address &&
+          !addressBook.some(
+            entry =>
+              entry.address === vt.address &&
+              entry.swapChain === GlobalConst.zecSwapChain,
+          );
+        if (
+          !shown ||
+          !historyNameMatches(server.chainName, vt.address ?? '', query)
+        ) {
+          return false;
+        }
+      }
       if (filterWithFunds) {
         selectedWithFunds = false;
         if (vt.amount > 0) {
@@ -585,6 +627,8 @@ const History: React.FunctionComponent<HistoryProps> = () => {
         selectedKind && selectedFailed && selectedMemos && selectedWithFunds
       );
     });
+    // namesVersion changes when a History name arrives, which the name filter reads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     filterFailed,
     filterKind,
@@ -593,6 +637,12 @@ const History: React.FunctionComponent<HistoryProps> = () => {
     donorQuery,
     campaign,
     filterWithFunds,
+    filterName,
+    nameQuery,
+    historyNames,
+    addressBook,
+    server.chainName,
+    namesVersion,
     mergedValueTransfers,
     valueTransfers,
   ]);
@@ -883,9 +933,10 @@ const History: React.FunctionComponent<HistoryProps> = () => {
       setFilterFailed(false);
       setFilterMemos(false);
       setFilterFund(false);
+      setFilterName(false);
       setFilterWithFunds(false);
     }
-  }, [noHistory, setFilterFund]);
+  }, [noHistory, setFilterFund, setFilterName]);
 
   const historyHeader = (
     <TitleBar
@@ -907,6 +958,7 @@ const History: React.FunctionComponent<HistoryProps> = () => {
                 filterFailed ||
                 filterMemos ||
                 filterFund ||
+                filterName ||
                 filterWithFunds ? (
                   <View
                     testID="history.filter.dot"
@@ -933,6 +985,7 @@ const History: React.FunctionComponent<HistoryProps> = () => {
     filterFailed,
     filterMemos,
     filterFund,
+    filterName,
   );
 
   const filtersXHeader = (
@@ -1058,6 +1111,7 @@ const History: React.FunctionComponent<HistoryProps> = () => {
                         setFilterFailed(false);
                         setFilterMemos(false);
                         setFilterFund(false);
+                        setFilterName(false);
                         setFilterWithFunds(false);
                       }}
                       style={{
@@ -1078,6 +1132,12 @@ const History: React.FunctionComponent<HistoryProps> = () => {
                   <DonorCodeSearch
                     query={donorQuery}
                     onChangeQuery={setDonorQuery}
+                  />
+                )}
+                {filterName && !noHistory && (
+                  <HistoryNameSearch
+                    query={nameQuery}
+                    onChangeQuery={setNameQuery}
                   />
                 )}
                 {filterFund && !noHistory && (
@@ -1274,6 +1334,8 @@ const History: React.FunctionComponent<HistoryProps> = () => {
             setFilterMemos={setFilterMemos}
             filterFund={filterFund}
             setFilterFund={setFilterFund}
+            filterName={filterName}
+            setFilterName={setFilterName}
             filterWithFunds={filterWithFunds}
             setFilterWithFunds={setFilterWithFunds}
           />

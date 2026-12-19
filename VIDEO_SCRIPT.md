@@ -16,7 +16,7 @@ Every shot is real footage from the laptop: the Android emulator, the cashier of
 | C8 | The README in a browser: What is proven, How to verify | GitHub |
 | C9 | `docs/path-of-money.svg`, step 3 highlighted | README |
 
-In C5 the `4a9245e` build names the invoice "Donation to dukeni-almaty". Commit `3718f94` fixed that wording after the run. Keep the caption of that shot on screen while the line shows, and do not voice the word donation over it.
+In C5 the `4a9245e` build names the invoice "Donation to dukeni-almaty". Commit `3718f94` fixed that wording after the run. Keep the caption of that shot on screen while the line shows, and do not voice the word donation over it. The `rc3` APK (`da5fc83`) shows "Invoice #8 · 300 ₸ · dukeni-almaty · invoice code E7G2V9F5" for the same link: re-shoot the Send part of C5 with it if time allows.
 
 ## Shots
 
@@ -30,7 +30,7 @@ In C5 the `4a9245e` build names the invoice "Donation to dukeni-almaty". Commit 
 | 1:30–1:55 | C5 | Failed closed: no TAZ left | Now a shop invoice. The first send times out on Nym. Zingo stops, and no coins leave the wallet. |
 | 1:55–2:08 | C6 | Confirmed in 3 blocks | We try again. Sent, and confirmed in three blocks. |
 | 2:08–2:18 | C7 | Other project: cashier shows Paid | The shop's cashier marks order eight as paid. |
-| 2:18–2:35 | C8, tx `7001c619…b959cde7` on screen | 3649 tests pass at b3dada9 | Each security statement names its test. Five commands in the README let you check them. |
+| 2:18–2:35 | C8, tx `7001c619…b959cde7` on screen | 3660 tests pass at 6d37688 | Each security statement names its test. Five commands in the README let you check them. |
 | 2:35–2:45 | C9 | Step 3: the right recipient | This is step three of one donation's path: the name leads to the real recipient. |
 | 2:45–2:53 | C8, Not proven | Not proven: phone, iOS | Not proven yet: a physical phone, iOS, and the name warnings on a real review. |
 | 2:53–2:58 | Black, text only | Voice: ElevenLabs via vidIQ. Code: Claude | Voice by ElevenLabs. Code written with Claude. |

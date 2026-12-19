@@ -51,3 +51,20 @@ Send resolves the name again right before it opens Review. Two answers stop it w
 | Send button | Always | Send through NYM, Send max through NYM, or Send to the new address | See the rows above | `__tests__/Confirm.sendPermit.unit.tsx` › Tests that the confirm button is enabled when the permit is granted. | Emulator ("Send through NYM") |
 
 The invoice line "Invoice #8 · 300 ₸ · dukeni-almaty · invoice code E7G2V9F5" belongs to Send, and the `rc3` APK showed it there on the testnet emulator. Review shows the same invoice as its raw memo in the Memo row.
+
+## Copy check report
+
+Copy check report under What was checked puts this text on the clipboard. It holds the report title, the app version and one line for each row of What was checked. `checkReport` in `screens/Confirm/components/CheckedSummary.tsx` drops a row whose value holds a run of 26 or more letters and digits, the form of every Zcash address. The address, the memo, the amount, the Zcash.me profile and the registration txid are never in it. An example, for a typed name whose ZNS registration is newer than the last payment:
+
+```
+Zingo check report
+App version 2.0.19 (307)
+Name: pepe.zec
+Came from: Typed in To
+Looked up: Directly, over the open internet
+Answer: Less than a minute old
+Saved address: Name registered again since
+```
+
+The tests are in `__tests__/Confirm.checkReport.unit.tsx`: Tests that the copied report holds no address, no memo and no registration txid when every warning of a moved name shows. The report keeps only the rows of facts.
+

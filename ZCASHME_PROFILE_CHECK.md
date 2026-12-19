@@ -73,7 +73,7 @@ The web Storybook has a Locale toolbar switch. `&globals=locale:kk` in a story U
 ### Request flow
 
 - `app/uris/zcashMeProfile.ts`: `lookupZcashMe(username)` calls `GET https://zcash.me/api/lookup/<username>` (the endpoint Cake Wallet uses), with a 5 s abort over clearnet and 30 s over the Nym mixnet. It never throws. `parseZcashMeProfile` keeps `address`, `address_verified` (only a literal `true` counts), `last_verified_at`, `display_name` and at most four `https://` links. `zcashMeCheckFor` compares the profile address with the payment address.
-- `screens/Send/Send.tsx`: on mainnet, the lookup starts 400 ms after the recipient field settles on a ZNS name: a typed name the resolver found, a picked name or a contact saved with one. The review runs the lookup again together with the existing ZNS recheck and reads the cached answer. It uses the name the recheck found when the contact was matched by address. The result goes to the Confirm route as `zcashMe`.
+- `screens/Send/Send.tsx`: on mainnet, the lookup starts 400 ms after the user picks a ZNS name or a contact saved with one. A typed name the resolver found sends nothing to zcash.me until the user picks it. The review runs the lookup again together with the existing ZNS recheck and reads the cached answer. It uses the name the recheck found when the contact was matched by address. The result goes to the Confirm route as `zcashMe`.
 - `screens/Confirm/components/ZcashMeNote.tsx`: renders the note with the existing `Banner` and `Text` components.
 
 The response fields were checked against the live API on 2026-12-18 (`/api/lookup/zcash` → 200 with `address`, `address_verified`, `last_verified_at`, `links`. An unknown name → 404).
@@ -143,9 +143,9 @@ The switch is off by default and separate from Private lookups. A reverse lookup
 
 ## Privacy and security
 
-The Zcash.me request carries the bare username, in lower case. It leaves the phone 400 ms after the recipient field settles on a ZNS name, at the review (served from the same cached request), when the owner presses Check in Check my name, and when the user presses Check now in the address book. The address, the amount and the memo never reach zcash.me. By default the request goes over clearnet, the same path Zingo already takes for the ZNS indexer, and zcash.me sees the IP address with the name. The pins and the send records live in the app's key-value store on the device.
+The Zcash.me request carries the bare username, in lower case. With the switch on it leaves the phone 400 ms after the user picks a ZNS name or a contact saved with one on Send, at the review (served from the same cached request), when the user presses the one-time check on the review, when the owner presses Check in Check my name, and when the user presses Check now in the address book. A name typed and found, but not picked, sends nothing to zcash.me. The address, the amount and the memo never reach zcash.me. By default the request goes over clearnet, the same path Zingo already takes for the ZNS indexer, and zcash.me sees the IP address with the name. The pins and the send records live in the app's key-value store on the device.
 
-Settings → Privacy & Security holds Check names on Zcash.me, on by default and shown on mainnet. With the switch off, the review of a ZNS payment, Check my name and the address book send no request to zcash.me. The review shows no Zcash.me note, Check my name shows the ZNS line alone, and the address book offers no Check now. The setting lives in the app's settings file with the other switches.
+Settings → Privacy & Security holds Check names on Zcash.me, shown on mainnet. It is off for a new wallet, and a wallet that saved it on keeps it on. With the switch off, Send, Check my name and the address book send no request to zcash.me. The review shows a "Check @alice on Zcash.me" button and sends the request only when the user presses it, Check my name shows the ZNS line alone, and the address book offers no Check now. The setting lives in the app's settings file with the other switches.
 
 The check runs on mainnet only. Zcash.me profiles hold mainnet addresses, and on testnet the comparison would always say "another address".
 
@@ -205,7 +205,7 @@ Zcash.me lookup and the review note
 Send flow
 
 - `__tests__/Send.znsCheck.unit.tsx`: the lookup runs for a ZNS payment on mainnet and is skipped without a name. Unmounting Send during the lookup aborts it, and a recipient change during the ZNS recheck opens no review. The existing tests now stub the lookup. It also covers the pins, the switch and the send records listed below.
-- `__tests__/Send.zcashMePrefetch.unit.tsx`: the lookup starts 400 ms after a typed name resolves and for a contact with a name, a name changed within 400 ms sends nothing, a new recipient and an unmount abort the prefetch, the switch off and testnet send nothing.
+- `__tests__/Send.zcashMePrefetch.unit.tsx`: nothing goes to zcash.me before the user picks a typed name, the lookup starts 400 ms after the pick and for a contact with a name, a name changed within 400 ms sends nothing, a new recipient and an unmount abort the prefetch, the switch off and testnet send nothing.
 - `__tests__/SendConfirm.zcashMe.flow.unit.tsx`: Send runs the real lookup against a fetch stub, and the review it opens shows the verified, unverified, other-address and unchecked notes, no note for a missing profile and none with the switch off. One request serves the prefetch and the review.
 
 Address pins

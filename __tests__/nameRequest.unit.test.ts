@@ -50,4 +50,26 @@ describe('nameRequest', () => {
       alias: 'alice.zcash',
     });
   });
+
+  test.each([
+    ['a capital letter', 'Alice'],
+    ['a zero-width space', 'al\u200bice'],
+    ['a bidi override', 'al\u202eice'],
+    ['a Cyrillic letter', '\u0430lice'],
+    ['a hyphen', 'al-ice'],
+    ['its suffix', 'alice.zcash'],
+    ['a space', 'al ice'],
+  ])(
+    'Tests that a check gives no own name when its username holds %s, even when ZNS points the name to the wallet. The request label carries only a plain ZNS name.',
+    (_what, username) => {
+      expect(
+        ownNameOf({
+          kind: 'checked',
+          username,
+          zns: { kind: 'here', address: OWN },
+          zcashMe: { kind: 'off' },
+        }),
+      ).toEqual({ kind: 'none' });
+    },
+  );
 });

@@ -70,6 +70,12 @@ import {
 } from '@app/uris/zcashMeProfile';
 import { pinCheckFor, type ZnsPins } from '@app/uris/znsPin';
 import type { ZnsRegistration } from '@app/uris/znsRpc';
+import { currentLookupRoute } from '@app/uris/lookupRoute';
+import {
+  isTransparentAddress,
+  profileRouteOf,
+  type ReviewLookups,
+} from '@app/uris/paymentLeaks';
 import { pinZnsAddress, readZnsPins } from '@app/services/ZnsPinImpl';
 import { recordSentZcashMe, sentRecordOf } from '@app/services/ZcashMeSentImpl';
 import AddressBookFileImpl from '@app/services/AddressBookFileImpl';
@@ -1208,16 +1214,31 @@ const Send: React.FunctionComponent<SendProps> = () => {
     const pins = profileName
       ? readZnsPins().catch((): ZnsPins => ({}))
       : undefined;
-    const zcashMe =
+    const route = currentLookupRoute();
+    const profile =
       profileName && zcashMeCheck
-        ? zcashMeCheckFor(
-            profileName,
-            await (profileName === typedName && early
-              ? early
-              : lookupZcashMe(profileName, { signal })),
-            shown.toaddr.to,
-          )
+        ? await (profileName === typedName && early
+            ? early
+            : lookupZcashMe(profileName, { signal }))
         : undefined;
+    const zcashMe =
+      profileName && profile
+        ? zcashMeCheckFor(profileName, profile, shown.toaddr.to)
+        : undefined;
+    const lookups: ReviewLookups = {
+      name:
+        check.kind === 'current' || check.kind === 'changed'
+          ? (check.via ?? 'clearnet')
+          : check.kind === 'unchecked'
+            ? route
+            : zns?.address === shown.toaddr.to
+              ? (zns.via ?? 'clearnet')
+              : undefined,
+      profile: profile && profileRouteOf(profile, route),
+    };
+    const memoDropped =
+      isTransparentAddress(shown.toaddr.to) &&
+      (shown.toaddr.memo !== '' || shown.toaddr.includeUAMemo);
     const registration =
       check.kind === 'current' || check.kind === 'changed'
         ? check.registration
@@ -1233,6 +1254,12 @@ const Send: React.FunctionComponent<SendProps> = () => {
       return;
     }
     end();
+    if (memoDropped) {
+      shown.toaddr.memo = '';
+      shown.toaddr.includeUAMemo = false;
+      setMemoText('');
+      setIncludeUAMemoBoolean(false);
+    }
     confirmedState.current = shown;
     confirmedCheck.current = check;
     confirmedName.current = profileName
@@ -1246,6 +1273,8 @@ const Send: React.FunctionComponent<SendProps> = () => {
       znsCheck: check,
       zcashMe,
       znsPin,
+      lookups,
+      memoDropped,
     });
   };
 

@@ -102,9 +102,13 @@ const props: HomeTabScreenProps<'Send'> = {
   route: { key: 'Key-1', name: Route.Send, params: undefined },
 };
 
-const sendUi = () => {
+const sendUi = ({
+  zcashMeCheck = false,
+  includeUAMemo = false,
+}: { zcashMeCheck?: boolean; includeUAMemo?: boolean } = {}) => {
   const sendPageState = new SendPageStateClass(new ToAddrClass(0));
   sendPageState.toaddr.amount = '0.1';
+  sendPageState.toaddr.includeUAMemo = includeUAMemo;
   const state = { ...defaultAppContextLoaded };
   state.valueTransfers = mockValueTransfers;
   state.addresses = mockAddresses;
@@ -117,7 +121,7 @@ const sendUi = () => {
   state.mixnetView = mockOnline.mixnetView;
   state.sendPermitNow = () => sendPermit(mockOnline);
   state.addressBook = [];
-  state.zcashMeCheck = false;
+  state.zcashMeCheck = zcashMeCheck;
   return (
     <ContextAppLoadedProvider value={state}>
       <Send {...props} />
@@ -138,9 +142,16 @@ const settle = async () => {
   }
 };
 
+/** The params of the review Send opened. */
+const reviewParams = () => {
+  const call = navigate.mock.calls.find(([route]) => route === Route.Confirm);
+  expect(call).toBeDefined();
+  return call[1];
+};
+
 /** Types `maria.zec`, picks the name the lookup found and opens the review. */
-const reviewTypedName = async () => {
-  render(sendUi());
+const reviewTypedName = async (setup?: Parameters<typeof sendUi>[0]) => {
+  render(sendUi(setup));
   await settle();
   fireEvent.changeText(
     screen.getByTestId('send.addressplaceholder'),
@@ -152,9 +163,7 @@ const reviewTypedName = async () => {
   await settle();
   fireEvent.press(screen.getByTestId('send.button'));
   await settle();
-  const call = navigate.mock.calls.find(([route]) => route === Route.Confirm);
-  expect(call).toBeDefined();
-  return call[1];
+  return reviewParams();
 };
 
 beforeEach(() => {
@@ -201,5 +210,45 @@ describe('Send review of a typed name', () => {
     mockReadPins.mockResolvedValue({ maria: pinOf(MARIA, again) });
     const params = await reviewTypedName();
     expect(params.znsPin).toEqual({ kind: 'same' });
+  });
+});
+
+describe('Send review leaks', () => {
+  test('Tests that the review gets a clearnet name lookup and no profile lookup when the name resolved over clearnet and Zcash.me checks are off', async () => {
+    const params = await reviewTypedName();
+    expect(params.lookups).toEqual({ name: 'clearnet', profile: undefined });
+    expect(params.memoDropped).toBe(false);
+  });
+
+  test('Tests that the review gets a Nym name lookup when the name resolved over the mixnet', async () => {
+    mockResolve.mockResolvedValue({ ok: true, address: MARIA, via: 'nym' });
+    const params = await reviewTypedName();
+    expect(params.lookups.name).toBe('nym');
+  });
+
+  test('Tests that the review gets a clearnet profile lookup when Zcash.me answered over clearnet', async () => {
+    const params = await reviewTypedName({ zcashMeCheck: true });
+    expect(mockLookup).toHaveBeenCalled();
+    expect(params.lookups.profile).toBe('clearnet');
+  });
+
+  test('Tests that Send leaves the memo out and tells the review when the user asked for their address in the memo of a transparent payment', async () => {
+    jest
+      .spyOn(Utils, 'isValidOrchardOrSaplingAddress')
+      .mockResolvedValue(false);
+    render(sendUi({ includeUAMemo: true }));
+    await settle();
+    fireEvent.changeText(
+      screen.getByTestId('send.addressplaceholder'),
+      'tmXyz00000000000000000000000000000000',
+    );
+    await settle();
+    fireEvent.press(screen.getByTestId('send.button'));
+    await settle();
+    const params = reviewParams();
+    expect(params.memoDropped).toBe(true);
+    expect(params.sendPageState.toaddr.includeUAMemo).toBe(false);
+    expect(params.sendPageState.toaddr.memo).toBe('');
+    expect(params.lookups).toEqual({ name: undefined, profile: undefined });
   });
 });

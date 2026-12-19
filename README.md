@@ -89,6 +89,10 @@ Prerequisites, from [docs/android_developer_quickstart.md](docs/android_develope
 
 Tests and Storybook need only Node and Yarn.
 
+Dependencies are the packages in `package.json` (React Native 0.81.6, `zcashname-sdk` 0.12.0) and the zingolib Binding Layer pinned in `binding-layer.json`.
+
+Installation steps:
+
 ```sh
 git clone https://github.com/waynescript1-ctrl/zingo-zns-profile.git
 cd zingo-zns-profile          # default branch: zns-profile-verification
@@ -99,6 +103,8 @@ yarn                          # installs dependencies
 `yarn` runs `postinstall`, which applies `patch-package` and runs `node scripts/generate-swapkit-secrets.js`. That script writes the gitignored `app/swap/swapKitSecrets.ts`. Without a `SWAPKIT_API_KEY` environment variable it writes a placeholder, which is enough for TypeScript, Jest, Storybook and a build. Only swaps (an upstream feature, not part of this entry) need a real key. If the file is missing, run `node scripts/generate-swapkit-secrets.js` again.
 
 ## 5. Running the Project
+
+Configuration requirements: none for tests and Storybook. The app needs `android/local.properties` with `sdk.dir`, as in the quickstart. Private lookups (Nym) are off by default and turn on in Settings.
 
 **Android app**
 
@@ -151,7 +157,7 @@ MIX_FETCH=/tmp/nymproof/node_modules/@nymproject/mix-fetch/dist/index.js \
   scripts/nym-proof/run.ts zooko aarnott
 ```
 
-It prints one table row per request. The recorded runs are in [docs/nym/RUN-2026-12-19.md](docs/nym/RUN-2026-12-19.md).
+Expected results: Jest, TypeScript and ESLint give the numbers in the table above. The mixnet run prints one table row per request. The recorded runs are in [docs/nym/RUN-2026-12-19.md](docs/nym/RUN-2026-12-19.md).
 
 What each test file covers is listed in [ZCASHME_PROFILE_CHECK.md → Tests](ZCASHME_PROFILE_CHECK.md#tests).
 

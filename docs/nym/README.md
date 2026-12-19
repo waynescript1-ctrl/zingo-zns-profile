@@ -4,6 +4,15 @@ Before a payment to a ZNS name, Zingo makes two lookups: a JSON-RPC `resolve` PO
 
 The switch is off by default. The Android native path compiles and ran on a desktop JVM through a local SOCKS5 relay, but has not run on an emulator or a device (see [What ran where](#what-ran-where)).
 
+## Screens
+
+Storybook renders of the Send and review screens with private lookups on (the web Storybook, `npx storybook build -c .storybook-web`). They were captured from the stories, not from a phone.
+
+| Name found through Nym | Mixnet unreachable |
+| --- | --- |
+| ![](shots/send-recipient-field--name-via-nym.png) | ![](shots/send-recipient-field--mixnet-unreachable.png) |
+| ![](shots/send-zcash-me-note--verified-via-nym.png) | ![](shots/send-zcash-me-note--mixnet-unreachable.png) |
+
 ## Who sees what
 
 | Party | Private lookups off | Private lookups on |

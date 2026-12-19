@@ -32,6 +32,7 @@ Status values:
 | The first five Not proven items (no traffic capture, no phone or iOS, Match names locally untested on a device, review warnings not on a device, Nym time measured once) | Statements of absence | listed under Not proven |
 | The Ashyq Qor request is testnet, mainnet refuses it | `__tests__/Send.scanEntry.unit.tsx` | test |
 | Who learns what table | `docs/WHO_LEARNS_WHAT.md`, rows below | code |
+| Check it in 5 minutes: the expected output of the three commands | `verify-no-clearnet.sh` printed RESULT: PASS on 19 Dec 2026 before the last registry test joined. `count-own-tests.sh` printed the counts at `6843cf7`. The Jest line was not run at `6843cf7` | code, test (the Jest line awaits the next full run) |
 | `rc3` resolved `aaron.zec` over Nym on mainnet, Review stayed disabled at 0.0 ZEC | `docs/img/rc3-mainnet-aaron-lookup.png` | emulator |
 | Match names locally: no request carries the name or the address, Nym only with private lookups on, fails closed, memory only, count and SHA-256 in Settings | `__tests__/localRegistry.lookups.unit.test.ts`, `__tests__/znsRegistry.unit.test.ts`, `__tests__/localRegistry.memoryOnly.unit.tsx`, `__tests__/Settings.localRegistry.unit.tsx`, `__tests__/privateLookups.everyCaller.unit.test.ts`, THREAT_MODEL rows 135 to 142 | test (mocked indexer, not on a device) |
 | Match names locally is off by default and changes nothing when off | `__tests__/SettingsFileImpl.localRegistry.ts`, `__tests__/localRegistry.lookups.unit.test.ts` (local matching off) | test |

@@ -1241,7 +1241,13 @@
     "aq1-own-vote": "Сіздің дауысыңыз",
     "filter-fund": "Қор мемолары",
     "donor-search": "Түбіртектегі донор коды",
-    "donor-search-mismatch": "Бақылау таңбасы сәйкес емес"
+    "donor-search-mismatch": "Бақылау таңбасы сәйкес емес",
+    "campaigns": "Науқандар",
+    "campaign-received": "Қайырымдылықтар {count} · {amount}",
+    "campaign-yours": "Сіздің қайырымдылықтарыңыз {count} · {amount}",
+    "campaign-more": "Тағы {count}",
+    "campaign-show": "Тек {slug} көрсету",
+    "campaign-clear": "Барлық науқанды көрсету"
   },
   "walleterror": {
     "chain-title": "Бұл әмиян {net} желісінде",

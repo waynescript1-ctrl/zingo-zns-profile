@@ -1241,7 +1241,13 @@
     "aq1-own-vote": "Tu voto",
     "filter-fund": "Memos del fondo",
     "donor-search": "Código de donante del recibo",
-    "donor-search-mismatch": "El símbolo de control no coincide"
+    "donor-search-mismatch": "El símbolo de control no coincide",
+    "campaigns": "Campañas",
+    "campaign-received": "Donaciones {count} · {amount}",
+    "campaign-yours": "Tus donaciones {count} · {amount}",
+    "campaign-more": "{count} más",
+    "campaign-show": "Mostrar solo {slug}",
+    "campaign-clear": "Mostrar todas las campañas"
   },
   "walleterror": {
     "chain-title": "Esta billetera es de {net}",

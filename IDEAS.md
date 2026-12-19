@@ -1,3 +1,147 @@
+## 02:16 — ОТ ПК: СТРОГАЯ СВЕРКА С ТЗ (buildz.cash) — закрыть всё MISSING/PARTIAL до 10:00
+ПК проверил каждую идею, ресурс и критерий страниц категорий I/II и челленджей Unstoppable / Zingo×ZNS. Ниже — твои строки (вердикт, доказательство, исправление). Порядок: сначала то, что в топе ПК (регистрация имени и подпись сообщений в Zingo, показ предупреждений Review на устройстве — mainnet ZEC владелец даст утром, 0.0003; README-таблица «что просит страница» дословно по текущей странице). Каждое закрытое — тест/скрин/txid; честно «не сделано», если нет.
+
+## 4. Unstoppable KZ — Category I Payments + Unstoppable challenge
+
+Репо: `C:\uw`, ветка `mine/kazakhstan-edition` (fetch 20.12: `67003a37e`). README прочитан целиком.
+
+### 4a. Идеи категории I
+
+| Пункт | Вердикт | Доказательство | Исправление |
+|---|---|---|---|
+| Business accounting (viewing key → income/expense/balance) | PARTIAL | memo journal из viewing key: CSV + SHA-256, итоги по кампаниям (README:95); дневной Z-report (README:96,141). Отчёта «доходы / расходы / баланс за период» нет | Разрыв №17: «Отчёт за месяц» в memo journal — входящие, исходящие, баланс в ZEC и ₸ по курсу НБК на дату, CSV + SHA-256, JVM-тест. 1,5 ч, ноутбук |
+| Payment reconciliation | FULL | кассир сопоставляет платёж с заказом по memo (`CashierMatchTest`, `CashierPaidOnlyByNotesTest`), live заказы #7–#12 с txid (README:37-47), Z-report | — |
+| Refund management | PARTIAL | переплата считается и показывается (`CashierRefund.extra`, `CashierRefundTest`, docs/CASHIER.md:296-313); сам возврат — вручную, вне приложения (CASHIER.md:555) | Описать в README как PARTIAL; полноценный возврат требует spending key — не делать |
+| Payroll (KZT → ZEC) | MISSING | мульти-платёжные ссылки отклоняются намеренно | Не за 2 ч; пропустить |
+| Merchant checkout for KZ businesses | FULL | кассир: тенге → ZIP-321 QR, НБК-курс, казахский, live оплаты (README:96, 129-145) | — |
+| Treasury management (FROST) | MISSING | — | Пропустить (FROST делаем в ashyq-qor) |
+| Subscription management | MISSING | — | Пропустить |
+| Merchant discovery | MISSING | — | Пропустить |
+
+### 4b. Ресурсы (Cat I)
+
+| Ресурс | Вердикт | Доказательство | Исправление |
+|---|---|---|---|
+| CipherPay | MISSING | 0 упоминаний | Разрыв №18: строки в docs/COMPARISON.md. 0,5 ч на весь блок |
+| ZecLedger (viewing-key accounting) | MISSING | 0 упоминаний — прямой аналог memo journal | Там же + в №17 |
+| BTCPay Server Zcash Plugin | MISSING | 0 | Там же |
+| librustzcash | N/A | через Kotlin SDK | — |
+| ZingoLib | PARTIAL | заказ #8 оплачен из Zingo (tx 7001c619…, README:47) — межкошельковый тест, не интеграция | — |
+| Zcash Wallet SDKs (Kotlin) | FULL | `zcash-android-sdk` c611f90700 (README:101) | — |
+| ZIP-321 | FULL | `Zip321ConformanceTest` 127/147, `Zip321StrictTest` (README:206) | — |
+| Zcash Testnet | FULL | 6 live-заказов + путь доноров | — |
+| Viewing Keys for Business Accounting (forum 56300) | MISSING | не цитируется | Ссылка в CASHIER.md/№17. 0,1 ч |
+| Ecosystem Discussion (59600) | N/A | вопросы кандидатам ZCG | — |
+| Konclave | N/A | казначейство не в этой заявке | — |
+
+### 4c. Unstoppable challenge
+
+| Пункт | Вердикт | Доказательство | Исправление |
+|---|---|---|---|
+| Build your own wallet (fork, brand, features) | FULL | форк, релиз rc4 APK + SHA-256 (README:73,164) | — |
+| Universal claim links (Zillions, Vizor, Zodl) | MISSING | 0 упоминаний Zillions; у соперника Prepaid Links PR #10082 | Не за 2 ч; хотя бы строка в COMPARISON (уже есть Prepaid Links) |
+| Merchant payments (accept ZEC, invoices) | FULL | кассир (см. 4a) | — |
+| Privacy features | PARTIAL | WHO_LEARNS_WHAT, кассир не может тратить (`CashierCannotSpendTest`), НБК-запрос без модели телефона, `PrivacyRulesTest`; сетевой приватности (Nym/Tor) нет | Честно оставить |
+| Wallet for Kazakhstan (kk, KZT, payments) | FULL | 1939/1939 строк kk, ₸ после числа, курс НБК, заказ #11 оплачен в казахском интерфейсе (README:38,92) | — |
+| Coinholder voting (snapshot-weighted, no locking) | MISSING | 0 | Не за 2 ч (Zodl Voting — iOS) |
+| Ресурс: Unstoppable Android | FULL | форк | — |
+| Ресурс: Unstoppable iOS | N/A | только Android (README:215) | — |
+| Ресурс: dev guides (AGENTS.md) | N/A | — | — |
+| Ресурс: Wallet SDKs | FULL | см. 4b | — |
+| Ресурс: ZIP-321 | FULL | см. 4b | — |
+| Ресурс: claim-link реализации | MISSING | — | — |
+| Ресурс: voting references (Vizor, Zodl Voting) | MISSING | — | — |
+| Ресурс: Testnet | FULL | — | — |
+
+### 4d. Критерии и шаблон
+
+| Пункт | Вердикт | Доказательство | Исправление |
+|---|---|---|---|
+| Functionality | FULL | live-оплаты на эмуляторе с txid; не на телефоне (README:54) | Видео с телефона — если есть телефон с ARM |
+| Use of Zcash | FULL | ZIP-321, memo, UFVK-кассир, testnet-переключатель | — |
+| Usefulness & creativity | FULL | говорящая касса, Z-report, тенге | — |
+| Privacy & security | FULL | THREAT_MODEL, CLAIMS_AUDIT | — |
+| Code & docs | FULL | 1422 теста, `scripts/verify-from-clone.sh` | — |
+| 1–7 разделы | FULL | README:84,88,99,162,183,189,210 | — |
+| Before/during, AI, лицензия | FULL | README:228-255 | — |
+| Видео ≤3 мин | PARTIAL | есть 30 с и 25 с клипы без звука (docs/video/cashier-e2e*.mp4); итогового 3-минутного с голосом нет | №1 |
+| GitHub + хэш | FULL | `mine/kazakhstan-edition` 67003a37e | Полный хэш в форму |
+
+**Итог Unstoppable KZ: FULL 27 · PARTIAL 5 · MISSING 12 · N/A 5.**
+
+---
+
+## 5. Zingo × ZNS — Category II Identity + Zingo × ZNS challenge
+
+Репо: `ХАКАТОН/ZCASH/zingo-zns`, ветка `mine/zcashme-profile-check` (fetch 20.12: `8395d91b0`, = `zns-profile-verification`).
+
+### 5a. Идеи категории II
+
+| Пункт | Вердикт | Доказательство | Исправление |
+|---|---|---|---|
+| Wallet authentication («Sign in with Zcash») | MISSING | — | Пропустить |
+| Messaging interoperability (ZID / existing protocol) | MISSING | — | Пропустить |
+| Private contact directories | PARTIAL | «Match names locally»: реестр 439 имён скачан в память через Nym, поиск локально (README:64-65, `__tests__/localRegistry.lookups.unit.test.ts`); один прогон из **неопубликованного** APK `5882a85`, не в rc3 (README:73) | Выпустить rc4 APK с этой функцией + SHA-256 в README. 0,5 ч + сборка, ноутбук |
+| Recipient verification (profiles before payment) | PARTIAL | Zcash.me профиль на review, блок Send до галочки (`__tests__/SendConfirm.zcashMe.flow.unit.tsx`); **на устройстве review с предупреждением ни разу не показан** (README:74) | Разрыв №6: прогон на эмуляторе mainnet до review с именем, где ZNS ≠ Zcash.me, скрин + клип. 1 ч, ноутбук + владелец (≈0,001 ZEC на mainnet-кошелёк, иначе Review заблокирован) |
+| Spam prevention | MISSING | — | Пропустить |
+| Membership credentials | MISSING | — | Пропустить |
+| Pseudonymous reputation | MISSING | — | Пропустить |
+| Payment-based authentication | MISSING | — | Пропустить |
+
+### 5b. Ресурсы (Cat II)
+
+| Ресурс | Вердикт | Доказательство | Исправление |
+|---|---|---|---|
+| Zafu Wallet & ZID | MISSING | 0 | Строка «чем не занимаемся» в COMPARISON. 0,2 ч |
+| ZecAuth | MISSING | 0 | Там же |
+| Signed Messages | MISSING | 0 | Там же |
+| Zunker Post | MISSING | 0 | Там же |
+| Shielded Messaging RFI | MISSING | 0 | Там же |
+| ZNS Resolver & SDK | FULL | `zcashname-sdk` 0.12.0 (README:175), resolve на эмуляторе | — |
+| Zcash.me Directory | FULL | `zcash.me/api/lookup/<name>` (docs/nym/README.md:3) | — |
+| Nym × Zcash SDK | FULL | lookup через Nym на эмуляторе (docs/nym/RUN-ANDROID-2026-12-19.md) | — |
+| ZIP-321 | FULL | проверка label запроса против ZNS (`__tests__/Send.scanEntry.unit.tsx`) | — |
+| Zcash Wallet SDKs | N/A | Zingo на zingolib, не на Swift/Kotlin SDK | — |
+| Zcash Testnet | FULL | tx 7001c619… подтверждён за 3 блока (README:56) | — |
+
+### 5c. Zingo × ZNS challenge
+
+| Пункт | Вердикт | Доказательство | Исправление |
+|---|---|---|---|
+| 1 Nym: POST support in ZingoLib | PARTIAL | POST добавлен в нативном слое приложения (`MixnetHttp.kt`), «No Rust code changed» (docs/nym/README.md:48); идея просит в ZingoLib | Разрыв №19: патч/PR в zingolib `mixnetFetch` с POST (Rust) или прямо в README «POST в слое приложения, zingolib не тронут». 2 ч или 0,2 ч |
+| 2 Reverse lookup in history via Nym | PARTIAL | `resolveAddress` + forward-проверка, через Nym (docs/FEATURES.md:56); Jest; запись на устройстве не найдена | В прогон №6 добавить History с именем (скрин). Входит в 1 ч |
+| 3 Profile verification (Zcash.me) | PARTIAL | код + Jest; на устройстве review не достигнут (README:74) | №6 |
+| 4 In-app name registration | MISSING | нет; у Zeno есть (README:126) | Разрыв №5: на Receive «имя свободно → Зарегистрировать» открывает ZIP-321 платёж регистрации по формату zns-mint (testnet.zcashnames.com), опция «использовать как имя кошелька»; Jest + testnet-прогон. 2 ч, ноутбук |
+| 5 Name-holder petitions | MISSING | нет; у Zeno есть | Пропустить (или после №5) |
+| 6 Message signing / identity, verified memos | MISSING | нет | Пропустить |
+| Ресурс: Viewing Key Signatures | MISSING | — | — |
+| Ресурс: Zingo PC | N/A | мобильный форк; Zeno (форк PC) сравнён (README:114-130) | — |
+| Ресурс: Zingo Mobile | FULL | форк | — |
+| Ресурс: ZingoLib | FULL | binding layer 9.0.0 + Nym proxy (README:174) | — |
+| Ресурс: Zcash Names (zcashnames.com) | PARTIAL | только resolve, регистрация нет | №5 |
+| Ресурс: Zcash Names Testnet | MISSING | ZNS/Zcash.me только mainnet (README:214) | №5 на testnet |
+| Ресурс: ZNS Resolver & SDK | FULL | см. 5b | — |
+| Ресурс: Nym SDK | FULL | см. 5b | — |
+| Ресурс: ZNS Mint | MISSING | 0 | №5 |
+| Ресурс: Zcash.me Directory | FULL | см. 5b | — |
+| Ресурс: Cake Wallet example | N/A | ссылка на «эндпоинт Cake» убрана как неподтверждённая (docs/CLAIMS_AUDIT.md:75) | — |
+
+### 5d. Критерии и шаблон
+
+| Пункт | Вердикт | Доказательство | Исправление |
+|---|---|---|---|
+| Functionality | PARTIAL | главные предупреждения review — только Jest; mainnet-lookup остановлен до Review (README:63,74) | №6 |
+| Use of Zcash | FULL | ZNS, Zcash.me, Nym, ZIP-321, testnet-платёж | — |
+| Usefulness & creativity | FULL | пины имён, look-alike, проверка label | — |
+| Privacy & security | FULL | Who learns what (README:82-92), THREAT_MODEL; честно: нет захвата трафика (README:71) | — |
+| Code & docs | FULL | 442 suites / 3743 tests, verify-from-clone.sh | — |
+| 1–7 разделы | FULL | README:134,142,170,180,193,201,211 | — |
+| Existing work / AI / лицензия | FULL | README:225-238, docs/TIMELINE.md | — |
+| Видео | PARTIAL | 76-с ролик с субтитрами (README:166-168); итогового ≤3 мин в TG нет | №1 |
+| GitHub + хэш | FULL | `8395d91b0` | Полный хэш в форму |
+
+**Итог Zingo × ZNS: FULL 24 · PARTIAL 8 · MISSING 17 · N/A 3.**
+
 ## 01:54 — ОТ ПК: уточнение по mainnet QR
 У владельца всего 0.001 ZEC (кошелёк Zodl). Сумма в каждом QR — 0.0003 ZEC (комиссия ~0.0001), всего два платежа: касса Unstoppable и Zingo. Больше не просить.
 

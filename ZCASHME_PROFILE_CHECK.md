@@ -168,7 +168,7 @@ After a send whose memo is a donation or a vote, the sending screen shows the do
 ## Tests
 
 ```
-npx jest                       # 379 suites, 2971 tests, all pass
+npx jest                       # 380 suites, 2981 tests, all pass
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -221,6 +221,7 @@ Private lookups (Nym)
 - `__tests__/nameSelfCheck.unit.test.ts`, `__tests__/CheckName.unit.tsx`, `__tests__/contactZcashMe.unit.test.ts`, `__tests__/AddressBook.zcashMe.unit.tsx`: the mixnet message in Check my name and after Check now.
 - `__tests__/znsRpc.unit.test.ts`: the `resolve` request, an address, a missing name, a non-200 status, an RPC error, a result without an address and a body that is not JSON.
 - `__tests__/privateLookups.unit.test.ts`: the setting, a Zcash.me profile and a ZNS address over the mixnet, mixnet failures that stay out of the cache and never reach clearnet or the SDK, the SDK path with the setting off, and the arguments and failures of the native `mixnetHttpRequest` call.
+- `__tests__/privateLookups.noFallback.unit.test.ts`: the default wiring with a native request that fails, hangs past 30 s or is missing, as on iOS. No ZNS or Zcash.me lookup reaches fetch or the ZNS SDK.
 - `__tests__/privateLookups.ui.unit.tsx`, `__tests__/Settings.privateLookups.unit.tsx`: the "via Nym" tag, the mixnet caption on the review, the retry row in the recipient field, the Settings switch, and the switch hidden where the native module has no mixnet request.
 
 Stored records
@@ -255,6 +256,8 @@ Kazakh
 Accessibility
 
 - `__tests__/Confirm.notesA11y.unit.tsx`, `__tests__/ValueTransferDetail.aq1.unit.tsx`, `__tests__/Computing.donor.unit.tsx`, `__tests__/CampaignTotals.unit.tsx`: the notes, the badge, the copy button and the campaign chip found by role and label.
+
+Each privacy and security statement of this file, with its observer and its test, is in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
 ## Design notes
 

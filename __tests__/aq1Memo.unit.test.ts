@@ -157,6 +157,17 @@ describe('aq1BadgeFor', () => {
     expect(aq1BadgeFor([], 'in')).toEqual({ kind: 'none' });
   });
 
+  test('Tests that a received memo gets no badge when its slug or donor code holds a look-alike letter, a bidi override or a zero-width space. A sender cannot put a spoofed campaign into History.', () => {
+    for (const memo of [
+      'AQ1|b\u0430spana-almaty|7KQ2M9XD|hi',
+      'AQ1|\u202Ebaspana-almaty|7KQ2M9XD|hi',
+      'AQ1|baspana\u200B-almaty|7KQ2M9XD|hi',
+      'AQ1|baspana-almaty|7KQ2M9X\u0414|hi',
+    ]) {
+      expect(aq1BadgeFor([memo], 'in')).toEqual({ kind: 'none' });
+    }
+  });
+
   test('Tests that each memo of a transfer is read on its own. A transfer with one plain note and one donation note gets the donation badge.', () => {
     expect(aq1BadgeFor(['hello', donation], 'in').kind).toBe('donation');
   });

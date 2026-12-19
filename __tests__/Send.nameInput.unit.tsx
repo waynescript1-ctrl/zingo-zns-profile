@@ -213,6 +213,43 @@ describe('Send recipient name input', () => {
     },
   );
 
+  test('Tests that the indexer gets one request, for the last name, when the user types faster than one letter per 700 ms. No request leaves before the field rests for 700 ms.', async () => {
+    render(sendUi({}));
+    await settle();
+    for (const typed of ['m', 'mi', 'mil', 'mila']) {
+      fireEvent.changeText(
+        screen.getByTestId('send.addressplaceholder'),
+        typed,
+      );
+      advance(300);
+    }
+    advance(399);
+    await settle();
+    expect(mockResolve).not.toHaveBeenCalled();
+    advance(1);
+    await settle();
+    expect(mockResolve).toHaveBeenCalledTimes(1);
+    expect(mockResolve).toHaveBeenCalledWith(
+      'mila.zec',
+      ChainNameEnum.mainChainName,
+    );
+  });
+
+  test('Tests that a bare name copying a saved name with a Cyrillic letter shows the other-alphabet row when it is typed in To. The saved entry is not offered and no registry is asked.', async () => {
+    render(sendUi({}));
+    await settle();
+    fireEvent.changeText(screen.getByTestId('send.addressplaceholder'), 'Pe');
+    await settle();
+    expect(screen.getByTestId('send.result.contact.Pepe')).toBeTruthy();
+    await typeName('P\u0435pe');
+    advance(1000);
+    await settle();
+    expect(screen.getByTestId('send.result.name-lookalike')).toBeTruthy();
+    expect(screen.queryByTestId('send.result.contact.Pepe')).toBeNull();
+    expect(mockResolve).not.toHaveBeenCalled();
+    expect(mockLookup).not.toHaveBeenCalled();
+  });
+
   test('Tests that a zcash: URI whose address is a name asks no registry when it is pasted in To', async () => {
     jest.spyOn(Utils, 'isValidAddress').mockImplementation(async address => ({
       isValid: address.startsWith('u1'),

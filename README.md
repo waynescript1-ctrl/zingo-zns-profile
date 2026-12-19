@@ -70,6 +70,8 @@ The wallet, the transaction and the review screen are upstream Zingo. This fork 
 
 **Who can see what:** by default both lookups go over clearnet HTTPS, outside the mixnet, as upstream Zingo already does for ZNS. The operator of the ZNS indexer and the operator of zcash.me can see the IP address together with the name looked up. With Private lookups (Nym) on, both requests go through the Nym proxy that zingolib already runs in the app for Mixnet Mode, and the servers see the name with a Nym exit address. The entry gateway sees the phone's address and no destination. The full table is in [docs/nym/README.md](docs/nym/README.md#who-sees-what). They do not see the amount, the memo or whether a payment was sent. The payment itself is a Zcash transaction sent by zingolib over the Nym mixnet, as in upstream Zingo.
 
+**Threat model.** [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) lists each privacy and security statement of this section, the observer it concerns and the Jest test that checks it. It also lists what the fork leaves unprotected.
+
 **Lookups over the Nym mixnet.** [`app/uris/lookupTransport.ts`](app/uris/lookupTransport.ts) picks the route from the setting and sends each request on that route's transport only. The Nym transport calls a new native method, `NymTransportModule.mixnetHttpRequest` ([Kotlin](android/app/src/main/java/org/ZingoLabs/Zingo/MixnetHttp.kt)), which sends an `https` GET or POST through the SOCKS5 endpoint of the zingolib Nym proxy shim. zingolib's own `mixnetFetch` is GET-only and cannot carry the ZNS JSON-RPC call. Over the mixnet the ZNS call is built in [`app/uris/znsRpc.ts`](app/uris/znsRpc.ts), the same `resolve` method the SDK sends. The deadline is 30 s. The name check right before the review waits 33 s over the mixnet and 8 s over clearnet.
 
 **Private lookup branch.** On [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) the resolver no longer sends the typed name. It downloads the whole registry with `listAllRegistrations` (pages of 500 names, at most 40 pages), builds a name → address map in memory and looks the name up on the phone. The indexer learns that this IP downloaded the list, and when, but not which name. The download happens on the first lookup, after the 5-minute cache runs out, and before a payment to a saved name or a Check my name when the registry is 60 s old or older. A registry above the 40-page cap resolves as a network error: there is no fallback that sends the name. On that branch the only name that leaves the phone goes to zcash.me, and the Settings switch turns that request off.
@@ -135,7 +137,7 @@ npx eslint .                  # ESLint
 
 | Check | Result on this branch (clean `yarn` install) |
 | --- | --- |
-| `npx jest` | 379 suites, 2971 tests, all pass |
+| `npx jest` | 380 suites, 2981 tests, all pass |
 | `npx tsc --noEmit` | no errors |
 | `npx eslint .` | 0 errors, 14 warnings in files this fork does not change |
 

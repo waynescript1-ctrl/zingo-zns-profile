@@ -164,6 +164,23 @@ describe('resolveZnsName', () => {
 
     expect(resolveName).toHaveBeenCalledTimes(2);
   });
+
+  it('Tests that a name found on mainnet is asked again on testnet when the wallet changes network. Each network answers with its own address.', async () => {
+    const resolveName = jest
+      .spyOn(ZNS.prototype, 'resolveName')
+      .mockImplementation(async function (this: { network: string }) {
+        return { address: `u1${this.network}` } as never;
+      });
+
+    await expect(
+      resolveZnsName('alice.zec', ChainNameEnum.mainChainName),
+    ).resolves.toEqual({ ok: true, address: 'u1mainnet' });
+    await expect(
+      resolveZnsName('alice.zec', ChainNameEnum.testChainName),
+    ).resolves.toEqual({ ok: true, address: 'u1testnet' });
+
+    expect(resolveName).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('isSameZnsAlias', () => {

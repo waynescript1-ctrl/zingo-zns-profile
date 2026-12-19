@@ -100,6 +100,19 @@ describe('Confirm Zcash.me profile', () => {
     expect(getByText(/X: pepe/)).toBeTruthy();
   });
 
+  test('Tests that a profile link shows as platform and label text with no URL and no link role when the review shows the note', () => {
+    const { getByTestId, queryByText, UNSAFE_root } = render(
+      confirmUi(online, { kind: 'verified', profile }),
+    );
+    expect(getByTestId('send.confirm.zcashme-verified')).toHaveTextContent(
+      /X: pepe/,
+    );
+    expect(queryByText(/x\.com/)).toBeNull();
+    expect(
+      UNSAFE_root.findAll(node => node.props.accessibilityRole === 'link'),
+    ).toEqual([]);
+  });
+
   test('Tests that the review warns when the profile holds another address', () => {
     const { getByTestId, queryByTestId } = render(
       confirmUi(online, { kind: 'other-address', profile }),

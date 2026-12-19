@@ -128,13 +128,26 @@ const pepe = new AddressBookFileClass(
   'pepe.zec',
 );
 
+const MILA = 'u1mila000000000000000000000000000000000000';
+
+const mila = new AddressBookFileClass(
+  'Mila',
+  MILA,
+  '#3b82f6',
+  false,
+  ChainNameEnum.mainChainName,
+  'ZEC',
+  'mila.zec',
+);
+
 const navigate = mockNavigation.navigate as jest.Mock;
 const fetchMock = jest.fn();
 
-const appState = (zcashMeCheck: boolean) => {
+const appState = (zcashMeCheck: boolean, memo = '') => {
   const sendPageState = new SendPageStateClass(new ToAddrClass(0));
   sendPageState.toaddr.to = PEPE;
   sendPageState.toaddr.amount = '0.1';
+  sendPageState.toaddr.memo = memo;
   return {
     ...defaultAppContextLoaded,
     valueTransfers: mockValueTransfers,
@@ -154,8 +167,8 @@ const appState = (zcashMeCheck: boolean) => {
 };
 
 /** Presses Send on the form and renders the review it opens. */
-const review = async (zcashMeCheck = true, prefetched = false) => {
-  const state = appState(zcashMeCheck);
+const review = async (zcashMeCheck = true, prefetched = false, memo = '') => {
+  const state = appState(zcashMeCheck, memo);
   const send = render(
     <ContextAppLoadedProvider value={state}>
       <Send
@@ -283,6 +296,102 @@ describe('Send to review with Zcash.me', () => {
     const view = await review(false);
     expect(notes(view)).toEqual([]);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test('Tests that no Zcash.me request carries the payment address, the amount or the memo when Send opens the review', async () => {
+    fetchMock.mockResolvedValue(profile(PEPE, true));
+    await review(true, true, 'rent for may');
+    expect(fetchMock).toHaveBeenCalled();
+    for (const [url, init] of fetchMock.mock.calls) {
+      const sent = JSON.stringify([
+        url,
+        init?.method,
+        init?.headers,
+        init?.body,
+      ]);
+      expect(sent).not.toContain(PEPE);
+      expect(sent).not.toContain('0.1');
+      expect(sent).not.toContain('rent for may');
+    }
+  });
+
+  test('Tests that the review shows the profile of the new recipient when the user changes it after the prefetch. The answer for the first name never reaches the review.', async () => {
+    let answerPepe: (value: unknown) => void = () => {};
+    fetchMock.mockImplementation((url: string) =>
+      url.endsWith('/pepe')
+        ? new Promise(done => {
+            answerPepe = done;
+          })
+        : Promise.resolve(
+            answer(200, {
+              address: MILA,
+              address_verified: false,
+              links: [
+                { platform: 'X', label: 'mila', url: 'https://x.com/mila' },
+              ],
+            }),
+          ),
+    );
+    mockRecheck.mockImplementation(async (to: string) =>
+      to === MILA
+        ? { kind: 'current', alias: 'mila.zec', address: MILA }
+        : { kind: 'current', alias: 'pepe.zec', address: PEPE },
+    );
+    const state = { ...appState(true), addressBook: [pepe, mila] };
+    const send = render(
+      <ContextAppLoadedProvider value={state}>
+        <Send
+          navigation={mockNavigation}
+          route={{ key: 'Key-1', name: Route.Send, params: undefined }}
+        />
+      </ContextAppLoadedProvider>,
+    );
+    fireEvent(screen.getByTestId('send.container'), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 800 } },
+    });
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        'https://zcash.me/api/lookup/pepe',
+        expect.anything(),
+      ),
+    );
+    fireEvent.press(send.getByTestId('send.address.clear'));
+    fireEvent.changeText(
+      await waitFor(() => send.getByTestId('send.addressplaceholder')),
+      MILA,
+    );
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        'https://zcash.me/api/lookup/mila',
+        expect.anything(),
+      ),
+    );
+    fireEvent.press(send.getByTestId('send.button'));
+    const params = await waitFor(() => {
+      const call = navigate.mock.calls.find(
+        ([route]) => route === Route.Confirm,
+      );
+      expect(call).toBeDefined();
+      return call[1];
+    });
+    answerPepe(profile(PEPE, true));
+    send.unmount();
+    expect(params.sendPageState.toaddr.to).toBe(MILA);
+    expect(params.zcashMe).toEqual({
+      kind: 'unverified',
+      profile: expect.objectContaining({ username: 'mila', address: MILA }),
+    });
+    const view = render(
+      <ContextAppLoadedProvider value={state}>
+        <Confirm
+          navigation={mockNavigation}
+          route={{ key: 'Key-2', name: Route.Confirm, params }}
+        />
+      </ContextAppLoadedProvider>,
+    );
+    expect(notes(view)).toEqual(['unverified']);
+    expect(view.getByText(/X: mila/)).toBeTruthy();
+    expect(view.queryByText(/X: pepe/)).toBeNull();
   });
 
   test('Tests that the review reuses the answer of the prefetch when the lookup started before the press', async () => {

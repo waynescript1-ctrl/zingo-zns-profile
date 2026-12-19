@@ -29,7 +29,7 @@ Screens of this run, captured on the emulator: [Review](img/testnet-b3-zingo-rev
 
 ## A wording bug the run found
 
-The fund ledger reads the invoice memo as an AQ1 donation, and the `4a9245e` build showed it as one. Send said "Donation to dukeni-almaty · donor code …", the sent screen said that the fund's audit page lists this donation, and History said "Your donation". Commit `3718f94` shows a memo whose note is `#<order> <amount> KZT` as an invoice: "Invoice #8 · 300 ₸ · dukeni-almaty" and an invoice code, with no audit line. The `rc3` release APK, built from `da5fc83`, was later installed on the same emulator wallet and showed the #8 link as "Invoice #8 · 300 ₸ · dukeni-almaty · invoice code E7G2V9F5" ([screen](img/testnet-z-invoice-fixed.png)).
+The fund ledger reads the invoice memo as an AQ1 donation, and the `4a9245e` build showed it as one. Send said "Donation to dukeni-almaty · donor code …", the sent screen said that the fund's audit page lists this donation, and History said "Your donation". Commit `3718f94` shows a memo whose note is `#<order> <amount> KZT` as an invoice: "Invoice #8 · 300 ₸ · dukeni-almaty" and an invoice code, with no audit line. The `rc3` release APK, built from `da5fc83`, was later installed on the same emulator wallet and showed the #8 link as "Invoice #8 · 300 ₸ · dukeni-almaty · invoice code E7G2V9F5" ([screen](img/testnet-z-invoice-fixed.png)). Its History lists the paid #8 as "Invoice payment · dukeni-almaty" and the first try as "Failed" ([screen](img/rc3-history-invoice-tag.png)).
 
 ## What did not run
 

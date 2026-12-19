@@ -40,6 +40,7 @@ Proven:
 
   Review over Nym, the first try failed with no TAZ spent, the second confirmed as tx `7001c619…b959cde7` (emulator, testnet, build `4a9245e`).
 - The `rc3` APK on the testnet emulator shows the cashier's invoice #8 link as "Invoice #8 · 300 ₸ · dukeni-almaty · invoice code E7G2V9F5".
+- The `rc3` History labels the paid invoice "Invoice payment · dukeni-almaty" ([screen](docs/img/rc3-history-invoice-tag.png)).
 - Every statement in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) names the test behind it, or says that none covers it.
 
 Not proven:

@@ -19,6 +19,13 @@ import {
   Offer,
   Same,
 } from '@screens/Confirm/components/NymRecheckNote.stories';
+import QrLabelNote from '@screens/Send/components/QrLabelNote';
+import {
+  Match,
+  Mismatch,
+  Unchecked,
+  Unreachable,
+} from '@screens/Send/components/QrLabelNote.stories';
 import RecipientField from '@screens/Send/components/RecipientField';
 import {
   NameCheckedMinutesAgo,
@@ -167,4 +174,25 @@ test('Tests that the pasted address story names the contact and its name under t
     ),
   );
   expect(getByTestId('send.address.contact-name')).toBeTruthy();
+});
+
+describe('QR label check stories', () => {
+  test.each([
+    ['match', Match],
+    ['mismatch', Mismatch],
+    ['unreachable', Unreachable],
+    ['unchecked', Unchecked],
+  ])('Tests that the %s story renders its row.', (kind, story) => {
+    const { getByTestId } = render(
+      withContext(
+        <QrLabelNote
+          check={story.args?.check ?? { kind: 'none' }}
+          onCheck={jest.fn()}
+          acknowledged={false}
+          onAcknowledge={jest.fn()}
+        />,
+      ),
+    );
+    expect(getByTestId(`send.qr-label-${kind}`)).toBeTruthy();
+  });
 });

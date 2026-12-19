@@ -439,3 +439,78 @@ describe('Send hint for a pasted address of a named contact', () => {
     expect(mockLookup).not.toHaveBeenCalled();
   });
 });
+
+describe('Send check of the ZNS name in a request label', () => {
+  const pasteRequest = async (
+    label: string | undefined,
+    setup?: Parameters<typeof sendUi>[0],
+  ) => {
+    render(sendUi(setup));
+    await settle();
+    const query = label ? `&label=${encodeURIComponent(label)}` : '';
+    await act(async () => {
+      fireEvent.changeText(
+        screen.getByTestId('send.addressplaceholder'),
+        `zcash:${MARIA}?amount=0.1${query}`,
+      );
+    });
+    advance(700);
+    await settle();
+  };
+
+  test('Tests that a label name ZNS points at the paid address shows a quiet match and leaves the button as it was, with private lookups on', async () => {
+    mockResolve.mockResolvedValue({ ok: true, address: MARIA });
+    await pasteRequest('maria.zec', { privateLookups: true });
+    expect(mockResolve).toHaveBeenCalledWith('maria.zec', expect.anything());
+    expect(screen.getByTestId('send.qr-label-match')).toBeTruthy();
+    expect(screen.queryByTestId('send.qr-label-ack')).toBeNull();
+    expect(screen.getByTestId('send.button')).toBeEnabled();
+  });
+
+  test('Tests that a label name that points elsewhere shows the red row and holds the review until the tick', async () => {
+    mockResolve.mockResolvedValue({ ok: true, address: 'u1someoneelse' });
+    await pasteRequest('maria.zec', { privateLookups: true });
+    expect(screen.getByTestId('send.qr-label-mismatch')).toBeTruthy();
+    expect(screen.getByTestId('send.button')).toBeDisabled();
+    fireEvent.press(screen.getByTestId('send.qr-label-ack'));
+    await settle();
+    expect(screen.getByTestId('send.button')).toBeEnabled();
+  });
+
+  test('Tests that a name service that cannot be reached shows the yellow row and holds the review until the tick', async () => {
+    mockResolve.mockResolvedValue({ ok: false, reason: 'mixnet' });
+    await pasteRequest('maria.zec', { privateLookups: true });
+    expect(screen.getByTestId('send.qr-label-unreachable')).toBeTruthy();
+    expect(screen.getByTestId('send.button')).toBeDisabled();
+  });
+
+  test('Tests that with private lookups off the label name is not sent until the user presses Check', async () => {
+    mockResolve.mockResolvedValue({ ok: true, address: MARIA });
+    await pasteRequest('maria.zec');
+    expect(mockResolve).not.toHaveBeenCalled();
+    expect(screen.getByTestId('send.qr-label-unchecked')).toBeTruthy();
+    expect(screen.getByTestId('send.button')).toBeDisabled();
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('send.qr-label-check'));
+    });
+    await settle();
+    expect(mockResolve).toHaveBeenCalledWith('maria.zec', expect.anything());
+    expect(screen.getByTestId('send.qr-label-match')).toBeTruthy();
+    expect(screen.getByTestId('send.button')).toBeEnabled();
+  });
+
+  test('Tests that a request with no label or a plain label shows no row and sends no lookup', async () => {
+    await pasteRequest(undefined, { privateLookups: true });
+    expect(screen.queryByTestId(/send\.qr-label/)).toBeNull();
+    await pasteRequest('Maria', { privateLookups: true });
+    expect(screen.queryByTestId(/send\.qr-label/)).toBeNull();
+    expect(mockResolve).not.toHaveBeenCalled();
+  });
+
+  test('Tests that a label written with a letter from another alphabet shows the red row with no lookup', async () => {
+    await pasteRequest('\u043caria.zec', { privateLookups: true });
+    expect(screen.getByTestId('send.qr-label-lookalike')).toBeTruthy();
+    expect(mockResolve).not.toHaveBeenCalled();
+    expect(screen.getByTestId('send.button')).toBeDisabled();
+  });
+});

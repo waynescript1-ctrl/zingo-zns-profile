@@ -59,7 +59,19 @@ import { hasUnconfirmedFunds } from '@app/wallet/classes';
 // Imported straight from the module rather than through the `uris` barrel, so
 // the ZNS SDK stays out of the module graph of everything else that barrel
 // serves (the wallet backend among them).
-import { resolveZnsName, znsAnsweredAt } from '@app/uris/resolveZnsName';
+import {
+  networkOf,
+  resolveZnsName,
+  znsAnsweredAt,
+} from '@app/uris/resolveZnsName';
+import {
+  qrLabelClaim,
+  qrLabelNeedsTick,
+  qrLabelVerdict,
+  type QrLabelCheck,
+  type QrLabelClaim,
+} from '@app/uris/qrLabel';
+import QrLabelNote from './components/QrLabelNote';
 import { recheckZnsContact, ZnsCheck } from '@app/uris/recheckZnsContact';
 import { parseTypedName, znsName } from '@app/uris/znsName';
 import { confusableWith, knownNames } from '@app/uris/confusable';
@@ -253,6 +265,13 @@ const Send: React.FunctionComponent<SendProps> = () => {
   const [memoText, setMemoText] = useState<string>(sendPageState.toaddr.memo);
   /** The memo the last payment URI carried. */
   const [uriMemo, setUriMemo] = useState<string>('');
+  /** The ZNS name the label of the last scanned or pasted request claims, with the address it pays. */
+  const [qrLabel, setQrLabel] = useState<
+    { claim: QrLabelClaim; address: string } | undefined
+  >(undefined);
+  const [labelCheck, setLabelCheck] = useState<QrLabelCheck>({ kind: 'none' });
+  const [labelAck, setLabelAck] = useState(false);
+  const labelRun = useRef(0);
   const [amountText, setAmountText] = useState<string>(
     sendPageState.toaddr.amount,
   );
@@ -631,6 +650,11 @@ const Send: React.FunctionComponent<SendProps> = () => {
             if (tgt.address) {
               setAddressText(tgt.address);
             }
+            setQrLabel(
+              tgt.address
+                ? { claim: qrLabelClaim(tgt.label), address: tgt.address }
+                : undefined,
+            );
             if (tgt.amount) {
               setAmountText(toAmountInput(tgt.amount));
             }
@@ -641,6 +665,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
           });
         }
       } else {
+        setQrLabel(undefined);
         setAddressText(addressPar.replace(/[ \t\n\r]+/g, '')); // Remove spaces
       }
     }
@@ -1174,7 +1199,46 @@ const Send: React.FunctionComponent<SendProps> = () => {
    * name is asked again here: the payment follows the owner to a new address
    * and the review says it did, and a name nobody holds stops it.
    */
+  /** Asks ZNS on the lookup route of the setting for the name a request label claims. */
+  const checkLabel = async (alias: string, address: string) => {
+    const run = ++labelRun.current;
+    setLabelAck(false);
+    setLabelCheck({ kind: 'checking', alias });
+    const found = await resolveZnsName(alias, server.chainName);
+    if (run === labelRun.current) {
+      setLabelCheck(qrLabelVerdict(alias, found, address));
+    }
+  };
+
+  // The label check follows the request while its address stays in To. With
+  // private lookups on it runs at once over Nym; otherwise it waits for a
+  // press, so the name in a scanned label leaves the phone only when asked.
+  useEffect(() => {
+    labelRun.current += 1;
+    setLabelAck(false);
+    if (!qrLabel || qrLabel.address !== addressText) {
+      setLabelCheck({ kind: 'none' });
+      return;
+    }
+    const { claim } = qrLabel;
+    if (claim.kind === 'lookalike') {
+      setLabelCheck(claim);
+    } else if (claim.kind === 'none' || !networkOf(server.chainName)) {
+      setLabelCheck({ kind: 'none' });
+    } else if (privateLookups) {
+      checkLabel(claim.alias, qrLabel.address);
+    } else {
+      setLabelCheck({ kind: 'unchecked', alias: claim.alias });
+    }
+    // checkLabel reads only what these name.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qrLabel, addressText, privateLookups, server.chainName]);
+  const labelHold = qrLabelNeedsTick(labelCheck) && !labelAck;
+
   const setConfirmModalShow = async () => {
+    if (labelHold) {
+      return;
+    }
     const shown = buildSendState();
     review.current?.stop.abort();
     const current = {
@@ -1516,6 +1580,16 @@ const Send: React.FunctionComponent<SendProps> = () => {
                   }
                   busy={updatingToField}
                 />
+                <QrLabelNote
+                  check={labelCheck}
+                  onCheck={() => {
+                    if (labelCheck.kind === 'unchecked' && qrLabel) {
+                      checkLabel(labelCheck.alias, qrLabel.address);
+                    }
+                  }}
+                  acknowledged={labelAck}
+                  onAcknowledge={setLabelAck}
+                />
 
                 <AmountCard
                   value={inputZec ? amountText : amountCurrencyText}
@@ -1805,7 +1879,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
                           checkingName ? 'send.zns-checking' : 'send.review',
                         ) as string
                       }
-                      disabled={!sendButtonEnabled || checkingName}
+                      disabled={!sendButtonEnabled || checkingName || labelHold}
                       onPress={async () => {
                         if (
                           review.current &&

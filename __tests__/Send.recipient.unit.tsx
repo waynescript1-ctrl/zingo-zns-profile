@@ -190,3 +190,42 @@ describe('RecipientField', () => {
     expect(view.getByText('send.to-public')).toBeTruthy();
   });
 });
+
+describe('RecipientField hint for the address of a named contact', () => {
+  const maria = new AddressBookFileClass(
+    'Maria',
+    'u1maria0000000000000000000000000000000000',
+    '#e35f36',
+    false,
+    ChainNameEnum.mainChainName,
+    'ZEC',
+    'maria.zec',
+  );
+
+  test('Tests that a pasted address held by a contact saved from a name says whose address it is and which name', () => {
+    const { view } = field({ text: maria.address, valid: 1, contact: maria });
+    expect(view.getByTestId('send.address.contact-name')).toHaveTextContent(
+      'send.address-of-contact',
+    );
+  });
+
+  test('Tests that the hint stays away when the contact has no name', () => {
+    const { view } = field({ text: irene.address, valid: 1, contact: irene });
+    expect(view.queryByTestId('send.address.contact-name')).toBeNull();
+  });
+
+  test('Tests that the hint shows above the public warning when the named contact holds a transparent address', () => {
+    const shop = new AddressBookFileClass(
+      'Shop',
+      't1Rv4exT7bqhZqi2j7xz8bUHDMxwosrjADU',
+      '#e35f36',
+      false,
+      ChainNameEnum.mainChainName,
+      'ZEC',
+      'shop.zcash',
+    );
+    const { view } = field({ text: shop.address, valid: 1, contact: shop });
+    expect(view.getByTestId('send.address.contact-name')).toBeTruthy();
+    expect(view.getByTestId('send.address.transparent')).toBeTruthy();
+  });
+});

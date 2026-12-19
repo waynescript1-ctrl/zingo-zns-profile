@@ -1,3 +1,4 @@
+import { countRequest } from './requestCounter';
 import { ChainNameEnum } from '@app/AppState';
 import { currentLookupRoute, lookup } from './lookupRoute';
 import { clientFor, networkOf, resolveZnsName } from './resolveZnsName';
@@ -46,6 +47,7 @@ const askClearnet = async (
   address: string,
 ): Promise<ZnsReverseAnswer> => {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  countRequest('zns', 'clearnet');
   try {
     const found = await Promise.race([
       clientFor(network).resolveAddress(address, REVERSE_LIMIT),
@@ -129,6 +131,8 @@ const waiting: {
 const asked: Set<string> = new Set();
 const listeners: Set<() => void> = new Set();
 let running = 0;
+/** Grows on each clear, so a lookup started before it keeps no answer. */
+let generation = 0;
 
 const keyOf = (network: ZnsNetwork, address: string) => `${network}:${address}`;
 
@@ -179,10 +183,17 @@ const drain = (): void => {
       return;
     }
     running += 1;
+    const started = generation;
     reverseZnsName(next.address, next.chainName)
-      .then(found => rememberHistoryName(next.chainName, next.address, found))
+      .then(found => {
+        if (started === generation) {
+          rememberHistoryName(next.chainName, next.address, found);
+        }
+      })
       .finally(() => {
-        asked.delete(keyOf(next.network, next.address));
+        if (started === generation) {
+          asked.delete(keyOf(next.network, next.address));
+        }
         running -= 1;
         drain();
       });
@@ -210,6 +221,7 @@ export const requestHistoryName = (
 
 /** Forgets every History name and drops the queue. */
 export const clearHistoryNames = (): void => {
+  generation += 1;
   cache.clear();
   waiting.length = 0;
   asked.clear();

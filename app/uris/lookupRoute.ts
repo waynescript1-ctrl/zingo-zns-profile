@@ -62,6 +62,12 @@ export const setLookupTransports = (
   transports = next;
 };
 
+/** A sender that takes `route` whatever the setting says, with no other route to fall back on. */
+export const lookupOn =
+  (route: LookupRoute) =>
+  (request: LookupRequest, signal?: AbortSignal): Promise<LookupOutcome> =>
+    sendLookup(route, transports, request, signal);
+
 /** Sends a lookup request on the route the setting picks. */
 export const lookup = (
   request: LookupRequest,

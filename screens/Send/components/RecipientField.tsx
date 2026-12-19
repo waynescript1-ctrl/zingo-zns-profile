@@ -1,5 +1,6 @@
 /* eslint-disable react-native/no-inline-styles */
 import { isTransparentAddress } from '@app/uris/paymentLeaks';
+import WhyNote from './WhyNote';
 import React, { useContext, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
@@ -176,7 +177,22 @@ export default function RecipientField({
     </View>
   );
 
-  const footer =
+  /** A pasted address that a contact saved from a ZNS name holds, read from the book only. */
+  const contactHint =
+    token && contact?.znsAlias ? (
+      <Text
+        testID="send.address.contact-name"
+        variant="bodySmall"
+        tone="muted"
+        style={{ flexShrink: 1 }}
+      >
+        {t('send.address-of-contact')
+          .replace('{contact}', contact.label)
+          .replace('{name}', contact.znsAlias)}
+      </Text>
+    ) : undefined;
+
+  const addressFooter =
     valid !== 1
       ? undefined
       : transparent
@@ -212,6 +228,16 @@ export default function RecipientField({
                 {!token && saveContact}
               </>,
             );
+
+  const footer =
+    contactHint && addressFooter ? (
+      <View style={{ gap: space4 }}>
+        {contactHint}
+        {addressFooter}
+      </View>
+    ) : (
+      (contactHint ?? addressFooter)
+    );
 
   const tokenView = token ? (
     <View
@@ -295,6 +321,7 @@ export default function RecipientField({
           title={t('send.name-lookalike-title')}
           subtitle={t('send.name-lookalike')}
         />,
+        <WhyNote key="why" topic="lookalike" />,
       );
     } else if (lookup.kind === 'confusable') {
       rows.push(
@@ -311,6 +338,7 @@ export default function RecipientField({
             .replace('{name}', lookup.name)
             .replaceAll('{known}', lookup.known)}
         />,
+        <WhyNote key="why" topic="lookalike" />,
       );
     } else if (lookup.kind === 'found') {
       const saved = addressBook.find(entry => entry.address === lookup.address);

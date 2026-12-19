@@ -1,4 +1,5 @@
 import React, { useContext } from 'react';
+import WhyNote from '@screens/Send/components/WhyNote';
 import { StyleSheet, View } from 'react-native';
 import Banner from '@ui/widgets/Banner';
 import Button from '@ui/primitives/Button';
@@ -77,6 +78,9 @@ const ZnsPinNote = ({
           {body}
         </Banner>
       </View>
+      <WhyNote
+        topic={unread ? 'unchecked' : again ? 'reregistered' : 'changed'}
+      />
       <Checkbox
         testID="send.confirm.zns-pin-ack"
         label={t(

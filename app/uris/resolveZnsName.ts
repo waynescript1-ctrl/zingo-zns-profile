@@ -1,7 +1,9 @@
+import { countRequest } from './requestCounter';
 import { ZNS } from 'zcashname-sdk';
 import { ChainNameEnum } from '@app/AppState';
 import { znsName } from './znsName';
-import { currentLookupRoute, lookup } from './lookupRoute';
+import { currentLookupRoute, lookupOn } from './lookupRoute';
+import type { LookupRoute } from './lookupTransport';
 import {
   EVENTS_LIMIT,
   ZnsHold,
@@ -108,11 +110,15 @@ export const znsAnsweredAt = (
  * `fresh` skips the cache: the lookup right before a payment must see a
  * change made a minute ago. A name whose last action kept its holder costs a
  * second request on the same route, for the registration in its events.
+ * `route` overrides the setting for this one lookup, with no fallback.
  */
 export const resolveZnsName = async (
   alias: string,
   chainName: ChainNameEnum,
-  { fresh = false }: { fresh?: boolean } = {},
+  {
+    fresh = false,
+    route = currentLookupRoute(),
+  }: { fresh?: boolean; route?: LookupRoute } = {},
 ): Promise<ZnsResolution> => {
   // A name the protocol would refuse cannot be registered, so it resolves to
   // nothing rather than being worth a round trip.
@@ -124,7 +130,6 @@ export const resolveZnsName = async (
   if (!network) {
     return { ok: false, reason: 'unsupported-chain' };
   }
-  const route = currentLookupRoute();
   const key = `${route}:${chainName}:${name}`;
   const cached = cache.get(key);
   if (!fresh && cached && cached.until > Date.now()) {
@@ -153,6 +158,7 @@ const askPrivately = async (
   network: ZnsNetwork,
   name: string,
 ): Promise<ZnsResolution> => {
+  const lookup = lookupOn('nym');
   const answer = await askZnsIndexer(network, name, lookup);
   if (answer.kind === 'address') {
     const read = await registrationFor(answer.hold, () =>
@@ -173,7 +179,8 @@ const askPrivately = async (
 /**
  * The registration behind a name: the one its record starts, else the
  * latest one in its events when the last action kept the holder, and
- * unread for an unknown action or events that name none.
+ * unread for an unknown action, a record with no readable action, txid and
+ * height, or events that name none.
  */
 const registrationFor = async (
   hold: ZnsHold | undefined,
@@ -189,7 +196,7 @@ const registrationFor = async (
     const registration = await events();
     return registration ? { registration } : { registrationUnread: true };
   }
-  return {};
+  return { registrationUnread: true };
 };
 
 /** Settles with `asked`, or rejects after the clearnet deadline. */
@@ -212,15 +219,17 @@ const withinDeadline = async <T>(asked: Promise<T>): Promise<T> => {
 
 const ask = async (client: ZNS, name: string): Promise<ZnsResolution> => {
   try {
+    countRequest('zns', 'clearnet');
     const found = await withinDeadline(client.resolveName(name));
     if (!found?.address) {
       return { ok: false, reason: 'not-found' };
     }
-    const read = await registrationFor(holdOf(found), () =>
-      withinDeadline(client.events({ name, limit: EVENTS_LIMIT }))
+    const read = await registrationFor(holdOf(found), () => {
+      countRequest('zns', 'clearnet');
+      return withinDeadline(client.events({ name, limit: EVENTS_LIMIT }))
         .then(page => registrationInEvents(page.events))
-        .catch(() => undefined),
-    );
+        .catch(() => undefined);
+    });
     return { ok: true, address: found.address, ...read };
   } catch {
     return { ok: false, reason: 'network' };

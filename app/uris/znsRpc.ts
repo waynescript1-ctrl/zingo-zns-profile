@@ -94,7 +94,12 @@ export const registrationInEvents = (
   for (const event of Array.isArray(events) ? events : []) {
     const hold = holdOf(event);
     const rawHeight = fieldOf(event, 'height');
-    if (hold?.kind === 'unknown' && typeof rawHeight === 'number') {
+    const unreadable =
+      hold === undefined && typeof fieldOf(event, 'action') === 'string';
+    if (
+      (hold?.kind === 'unknown' || unreadable) &&
+      typeof rawHeight === 'number'
+    ) {
       unknownHeight = Math.max(unknownHeight, rawHeight);
     }
     const rawId = fieldOf(event, 'id');

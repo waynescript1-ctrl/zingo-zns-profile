@@ -1,4 +1,5 @@
 import React, { useContext } from 'react';
+import WhyNote from '@screens/Send/components/WhyNote';
 import { View } from 'react-native';
 import Banner from '@ui/widgets/Banner';
 import Checkbox from '@ui/primitives/Checkbox';
@@ -54,6 +55,7 @@ const ZnsFreshNote = ({
           {body}
         </Banner>
       </View>
+      <WhyNote topic="fresh" />
       {lookalike && withAck && (
         <Checkbox
           testID="send.confirm.zns-fresh-ack"

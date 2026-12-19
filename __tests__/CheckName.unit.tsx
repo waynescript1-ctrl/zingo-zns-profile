@@ -19,6 +19,7 @@ import type { TranslateType } from '@app/AppState';
 import CheckName from '@screens/Receive/components/CheckName';
 import AddressCard from '@screens/Receive/components/AddressCard';
 import { mockAddresses } from '../__mocks__/dataMocks/mockAddresses';
+import QRCode from 'react-native-qrcode-svg';
 
 const ui = (zcashMeCheck = true, latestBlock = 3_000_000) =>
   render(
@@ -266,5 +267,79 @@ describe('CheckName shareable result', () => {
     const view = ui();
     await typeAndRun(view, 'alice');
     expect(view.queryByTestId('receive.checkname-proof')).toBeNull();
+  });
+});
+
+describe('CheckName height of the shareable result', () => {
+  test('Tests that the card keeps the block height of the check when the chain tip moves on afterwards', async () => {
+    mockCheck.mockResolvedValue({
+      kind: 'checked',
+      username: 'alice',
+      zns: { kind: 'here' },
+      zcashMe: { kind: 'off' },
+    });
+    const at = (latestBlock: number) => (
+      <ContextAppLoadedProvider
+        value={{
+          ...defaultAppContextLoaded,
+          translate: (key: string): TranslateType => `${key}|{height}`,
+          zcashMeCheck: false,
+          info: { ...defaultAppContextLoaded.info, latestBlock },
+        }}
+      >
+        <CheckName />
+      </ContextAppLoadedProvider>
+    );
+    const view = render(at(3_000_000));
+    await typeAndRun(view, 'alice');
+    view.rerender(at(3_000_024));
+    expect(view.getByTestId('receive.checkname-proof')).toHaveTextContent(
+      /3000000/,
+    );
+    expect(view.getByTestId('receive.checkname-proof')).not.toHaveTextContent(
+      /3000024/,
+    );
+  });
+});
+
+describe('CheckName QR of the result', () => {
+  test('Tests that the card QR holds the same text as Share and no address or balance', async () => {
+    const RN: typeof import('react-native') = require('react-native');
+    const share = jest
+      .spyOn(RN.Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction' });
+    mockCheck.mockResolvedValue({
+      kind: 'checked',
+      username: 'alice',
+      zns: { kind: 'here' },
+      zcashMe: { kind: 'here', verified: false },
+    });
+    const view = ui();
+    await typeAndRun(view, 'alice');
+    expect(view.getByTestId('receive.checkname-proof-qr')).toBeTruthy();
+    const calls = jest.mocked(QRCode).mock.calls;
+    const payload: string = calls[calls.length - 1][0].value ?? '';
+    await act(async () => {
+      fireEvent.press(view.getByTestId('receive.checkname-proof-share'));
+    });
+    expect(payload).toBe(share.mock.calls[0][0].message);
+    expect(payload).toContain('alice.zcash');
+    expect(payload).toContain('receive.checkname-proof-height');
+    for (const { address } of mockAddresses) {
+      expect(payload).not.toContain(address);
+    }
+    expect(payload).not.toMatch(/u1|utest1|zs1|t1[a-z0-9]{10}|balance/i);
+  });
+
+  test('Tests that no QR shows when ZNS points elsewhere', async () => {
+    mockCheck.mockResolvedValue({
+      kind: 'checked',
+      username: 'alice',
+      zns: { kind: 'elsewhere' },
+      zcashMe: { kind: 'off' },
+    });
+    const view = ui();
+    await typeAndRun(view, 'alice');
+    expect(view.queryByTestId('receive.checkname-proof-qr')).toBeNull();
   });
 });

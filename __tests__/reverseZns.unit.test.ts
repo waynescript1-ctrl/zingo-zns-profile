@@ -278,6 +278,36 @@ describe('the History name queue', () => {
     expect(historyNameOf(ChainNameEnum.testChainName, PAID)).toBeUndefined();
   });
 
+  test('Tests that a lookup in flight when the names are cleared keeps no answer, and the next request asks again.', async () => {
+    let answer: (
+      names: Awaited<ReturnType<ZNS['resolveAddress']>>,
+    ) => void = () => {};
+    const reverse = jest
+      .spyOn(ZNS.prototype, 'resolveAddress')
+      .mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            answer = resolve;
+          }),
+      )
+      .mockResolvedValue([]);
+    jest
+      .spyOn(ZNS.prototype, 'resolveName')
+      .mockResolvedValue(registration('alice', PAID));
+
+    requestHistoryName(main, PAID);
+    await settle();
+    clearHistoryNames();
+    answer([registration('alice', PAID)]);
+    await settle();
+    expect(historyNameOf(main, PAID)).toBeUndefined();
+
+    requestHistoryName(main, PAID);
+    await settle();
+    expect(reverse).toHaveBeenCalledTimes(2);
+    expect(historyNameOf(main, PAID)).toEqual({ kind: 'unnamed' });
+  });
+
   test('Tests that at most two lookups run at once when many addresses wait.', async () => {
     let open = 0;
     let most = 0;

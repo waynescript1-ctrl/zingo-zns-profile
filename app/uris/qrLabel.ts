@@ -23,6 +23,8 @@ export type QrLabelCheck =
   | { kind: 'lookalike'; label: string };
 
 const SUFFIX = /\.(?:zcash|zec)$/i;
+/** Characters that draw nothing on their own: format and control characters and combining marks. */
+const INVISIBLE = /[\p{Cf}\p{Cc}\p{Mn}\p{Me}]/gu;
 
 /** The ZNS name a label claims: only a label that ends in .zcash or .zec, so a plain "Alice" claims none. */
 export const qrLabelClaim = (label: string | undefined): QrLabelClaim => {
@@ -38,6 +40,12 @@ export const qrLabelClaim = (label: string | undefined): QrLabelClaim => {
     return { kind: 'name', alias: typed.alias };
   }
   if (typed.kind === 'lookalike') {
+    return { kind: 'lookalike', label: text };
+  }
+  // A name hidden behind invisible, direction or combining characters reads
+  // as that name on screen, so it is flagged rather than ignored.
+  const shown = text.replace(INVISIBLE, '');
+  if (shown !== text && parseTypedName(shown).kind !== 'none') {
     return { kind: 'lookalike', label: text };
   }
   return { kind: 'none' };

@@ -21,6 +21,8 @@ export type CheckedSummary = {
   answer: { kind: 'none' } | { kind: 'fresh' } | { kind: 'minutes'; n: number };
   /** The address saved at the last payment to the name, for a name only. */
   pin?: 'first' | 'same' | 'changed' | 'reregistered' | 'unread' | 'forgotten';
+  /** Set when the name has a registration the wallet could not date. */
+  age?: 'unknown';
   /** The label check, for a request label only. */
   label?:
     'match' | 'mismatch' | 'nobody' | 'unreachable' | 'unchecked' | 'lookalike';
@@ -39,6 +41,8 @@ type Input = {
   znsPin: ZnsPinCheck;
   pinForgotten: boolean;
   label?: ReviewLabel;
+  /** The registration of the name came with no usable chain tip. */
+  ageUnknown?: boolean;
   now: number;
 };
 
@@ -72,6 +76,7 @@ export const checkedSummary = (input: Input): CheckedSummary | undefined => {
         : znsPin.kind === 'unpinned'
           ? 'first'
           : znsPin.kind,
+      ...(input.ageUnknown ? { age: 'unknown' } : {}),
     };
   }
   if (!label || label.check.kind === 'none') {

@@ -185,4 +185,26 @@ describe('Confirm check of a name again over Nym', () => {
     expect(view.queryByTestId('send.confirm.zns-nym-ack')).toBeNull();
     expect(view.getByTestId('send.confirm.button')).toBeDisabled();
   });
+
+  test('Tests that the send button stays disabled and a press sends nothing while the Nym check runs', async () => {
+    let answer: (value: unknown) => void = () => undefined;
+    mockResolve.mockReturnValue(
+      new Promise(resolve => {
+        answer = resolve;
+      }),
+    );
+    const view = render(confirmUi().ui);
+    await pressCheck(view);
+    expect(view.getByTestId('send.confirm.button')).toBeDisabled();
+    await act(async () => {
+      fireEvent.press(view.getByTestId('send.confirm.button'));
+    });
+    expect(mockAuthorize).not.toHaveBeenCalled();
+    expect(mockNavigation.replace).not.toHaveBeenCalled();
+    await act(async () => {
+      answer({ ok: true, address: 'u1other', via: 'nym' });
+    });
+    expect(view.getByTestId('send.confirm.zns-nym-differs')).toBeTruthy();
+    expect(view.getByTestId('send.confirm.button')).toBeDisabled();
+  });
 });

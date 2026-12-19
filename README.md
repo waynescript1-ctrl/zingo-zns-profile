@@ -34,7 +34,7 @@ bash scripts/verify-no-clearnet.sh
 # a PASS/FAIL table of 10 suites and the pcap reader self-test, ending in: RESULT: PASS
 
 bash scripts/count-own-tests.sh
-# at c95273d: Test files now 442, added after upstream 106, it/test call sites now 2912
+# at f950ecd: Test files now 442, added after upstream 106, it/test call sites now 2932
 
 npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.unit.tsx __tests__/Confirm.znsPin.unit.tsx __tests__/znsRegistry.unit.test.ts __tests__/localRegistry.lookups.unit.test.ts
 # Test Suites: 5 passed, 5 total
@@ -109,7 +109,7 @@ FUZZ_SEED=12345 npx jest __tests__/nameParsers.fuzz.unit.test.ts __tests__/Send.
 
 Each factual statement of the entry documents, with the test, run log or screenshot that shows it, or "stated only": [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
 
-The latest full run on this branch: 442 suites and 3743 tests pass at `c95273d` (`npx jest` on 19 Dec 2026, a local run whose log is not kept here, `scripts/verify-from-clone.sh` reruns it). 106 of the 442 test files were added after upstream `93dc58a`, with 788 of the 2912 `it`/`test` call sites, and 52 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `c95273d`, `.each` tables counted once).
+The latest full run on this branch: 442 suites and 3763 tests pass at `f950ecd` (`npx jest` on 19 Dec 2026, a local run whose log is not kept here, `scripts/verify-from-clone.sh` reruns it). 106 of the 442 test files were added after upstream `93dc58a`, with 808 of the 2932 `it`/`test` call sites, and 52 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `f950ecd`, `.each` tables counted once).
 
 ## This fork and Zeno
 
@@ -201,7 +201,7 @@ yarn storybook:web            # http://localhost:6006, no wallet needed
 ## 6. Testing
 
 ```sh
-npx jest                      # 442 suites, 3743 tests pass at c95273d (106 test files ours)
+npx jest                      # 442 suites, 3763 tests pass at f950ecd (106 test files ours)
 npx tsc --noEmit
 npx eslint .                  # 0 errors, 14 warnings in upstream files
 ```

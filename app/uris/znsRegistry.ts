@@ -157,7 +157,7 @@ export const buildRegistry = (
     const name =
       typeof rawName === 'string' ? znsName(`${rawName}.zcash`) : null;
     const address = typeof rawAddress === 'string' ? rawAddress.trim() : '';
-    if (!name || !address || byName.has(name)) {
+    if (!name || name !== rawName || !address || byName.has(name)) {
       continue;
     }
     const hold = holdOf(record);

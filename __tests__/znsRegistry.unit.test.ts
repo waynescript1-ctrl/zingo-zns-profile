@@ -209,6 +209,23 @@ describe('the registry download', () => {
     expect(registryStatus('mainnet', 'clearnet')).toEqual({ kind: 'none' });
   });
 
+  test('Tests that a record whose name is not in its plain lowercase form is left out when the indexer sends one. A plain record of the same name wins whatever the order.', async () => {
+    fetchServes(
+      pagesOf([
+        record('ALICE', A2),
+        record('\u200balice', A2),
+        record('alice', A1),
+      ]),
+    );
+    const outcome = await loadRegistry('mainnet', 'clearnet');
+    expect(outcome.kind).toBe('registry');
+    if (outcome.kind === 'registry') {
+      expect(outcome.registry.byName.get('alice')?.address).toBe(A1);
+      expect(outcome.registry.count).toBe(1);
+      expect(outcome.registry.byAddress.get(A2)).toBeUndefined();
+    }
+  });
+
   test('Tests that the registry is written to no store when it downloads. It lives in memory only.', async () => {
     fetchServes(pagesOf([record('alice', A1)]));
     await loadRegistry('mainnet', 'clearnet');

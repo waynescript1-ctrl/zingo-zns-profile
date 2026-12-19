@@ -16,7 +16,7 @@ This page is for a wallet team or a name service deciding whether to take the na
 - A name check before paying. The review shows the Zcash.me profile with the same name: verified, unverified, or holding another address.
 - A warning when the address changed. After each payment Zingo keeps a fingerprint of the address paid. If the name later points elsewhere, or was registered again, the send button waits until the user ticks a box.
 - Look-alike names stopped on the phone. A letter from another alphabet, or a Latin look-alike of a saved or paid name (`rnaria` for `maria`), reaches no server.
-- Private lookups over Nym. With the switch on, the ZNS and Zcash.me requests travel the Nym mixnet and are never retried over clearnet. Each route keeps its own cache. An answer fetched over clearnet never carries the via Nym tag.
+- Private lookups over Nym. With the switch on, the ZNS and Zcash.me requests travel the Nym mixnet and are never retried over clearnet. Each route keeps its own cache. A lookup on the Nym route never takes an answer cached by a clearnet lookup.
 
 ## What to do
 

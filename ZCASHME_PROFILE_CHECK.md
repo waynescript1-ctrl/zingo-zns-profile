@@ -165,7 +165,7 @@ After a send whose memo is a donation or a vote, the sending screen shows the do
 ## Tests
 
 ```
-npx jest                       # 371 suites, 2853 tests, all pass
+npx jest                       # 374 suites, 2875 tests
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -199,6 +199,7 @@ Private lookup
 
 - `__tests__/resolveZnsName.unit.test.ts`: the registry download, paging, the page cap, shared downloads, the 60 s reuse for `fresh`, retries and separate networks.
 - `__tests__/Send.privateLookup.unit.tsx`, `__tests__/AddressBook.privateLookup.unit.tsx`: Send, Check my name and the address book against the real resolver and lookup, with the requests that carry a name listed for each path.
+- `__tests__/History.privateLookup.unit.tsx`: the donor code search and the campaign totals with no fetch and no registry call.
 
 Recipient name input
 

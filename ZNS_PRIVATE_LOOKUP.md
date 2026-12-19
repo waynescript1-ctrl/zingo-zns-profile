@@ -92,7 +92,7 @@ None of them mocked `resolveName`, and all of them pass unchanged.
 The checks on this branch, run on 2026-12-19:
 
 ```
-npx jest                       # 367 suites, 2778 tests, all pass
+npx jest                       # 374 suites, 2875 tests
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors
 ```
@@ -108,7 +108,8 @@ one reads the downloaded registry. Send cleans a typed name with
 `parseTypedName` before the lookup, and a name with letters from another
 alphabet reaches no server and starts no download. The address book reads
 its Zcash.me lines from the lookup cache and the send records, and Check
-now asks zcash.me alone.
+now asks zcash.me alone. The donor code search and the campaign totals in
+History read the wallet's own memos and send no request.
 
 The pin of a name holds a fingerprint of the address that the downloaded
 registry gave when the user last paid it. The review compares that
@@ -129,6 +130,8 @@ starts no request at all.
 a ZNS contact and checks that opening it sends nothing, that Check now
 sends the name to zcash.me alone, and that the switch off removes Check
 now.
+`__tests__/History.privateLookup.unit.tsx` types a donor code, picks a
+campaign and clears it, with no fetch and no registry call.
 
 ## How it was tested
 

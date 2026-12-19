@@ -102,7 +102,21 @@ export default function HistoryRowBody({
           ellipsizeMode={text.titleMono ? 'middle' : 'tail'}
           style={compact && !text.titleMono ? { fontWeight: '600' } : undefined}
         >
-          {title}
+          {text.titleMatch && title === text.title ? (
+            <>
+              {title.slice(0, text.titleMatch.start)}
+              <Text
+                testID="history.name-match"
+                variant="bodyStrong"
+                style={{ color: colors.fgAccent, fontWeight: '700' }}
+              >
+                {title.slice(text.titleMatch.start, text.titleMatch.end)}
+              </Text>
+              {title.slice(text.titleMatch.end)}
+            </>
+          ) : (
+            title
+          )}
         </Text>
         <View
           style={{

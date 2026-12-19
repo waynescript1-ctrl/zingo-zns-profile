@@ -38,6 +38,8 @@ type ValueTransferLineProps = {
   registerSwipeable: (r: Swipeable | null) => void;
   closeAllSwipeables: () => void;
   closeOtherSwipeables: () => void;
+  /** The query of the active History name search, cleaned. */
+  nameQuery?: string;
 };
 
 /** USD for a ZEC amount, at the transfer's own price when it carries one. */
@@ -66,6 +68,7 @@ const ValueTransferLine: React.FunctionComponent<ValueTransferLineProps> = ({
   registerSwipeable,
   closeAllSwipeables,
   closeOtherSwipeables,
+  nameQuery,
 }) => {
   const navigation = useNavigation<WalletNavigation>();
   const context = useContext(ContextAppLoaded);
@@ -121,6 +124,7 @@ const ValueTransferLine: React.FunctionComponent<ValueTransferLineProps> = ({
     t,
     contactName: contact?.label,
     zns,
+    nameQuery,
   });
   const { icon: KindIcon, danger } = transferIcon(vt);
   const haveMemo = !!vt.memos && vt.memos.length > 0 && !!vt.memos.join('');

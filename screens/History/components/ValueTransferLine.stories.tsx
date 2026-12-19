@@ -74,3 +74,7 @@ export const SentToAddress: Story = { args: { vt: sent(PLAIN) } };
 export const SentToZnsName: Story = { args: { vt: sent(NAMED) } };
 
 export const SentToZnsNameViaNym: Story = { args: { vt: sent(NAMED_NYM) } };
+
+export const SentToZnsNameMatched: Story = {
+  args: { vt: sent(NAMED), nameQuery: 'lic' },
+};

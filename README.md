@@ -52,6 +52,14 @@ npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.un
 
 The first command runs the lookup code with a mocked network. The second counts from git and runs no test. The third covers look-alike names, what Zcash.me receives, the moved-name warning and Match names locally. What these show and what they leave open: [What is proven, what is not](#what-is-proven-what-is-not), [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md), [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
 
+### If it does not run
+
+- Node must match `.nvmrc` (24.22.0). `package.json` requires `>=22.13.0`. Run `nvm install` in the clone.
+- Use Yarn 1 (`yarn@1.22.22` in `packageManager`). `yarn` also writes the placeholder `app/swap/swapKitSecrets.ts`. If that file is missing, run `node scripts/generate-swapkit-secrets.js`.
+- The three commands need only Node and Yarn. An Android build also needs OpenJDK 18, Platform API 36, Build-Tools 35.0.0, NDK 28.2.13676358, CMake, `ccache` on `PATH`, `ANDROID_HOME` and `JAVA_HOME`.
+- Gradle starts with `-Xmx4g` (`android/gradle.properties`). The emulator needs an AVD with API 30 or higher for the CPU: `arm64-v8a` on Apple Silicon, `x86_64` elsewhere.
+- The full list is in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
+
 ## What is proven, what is not
 
 Proven:

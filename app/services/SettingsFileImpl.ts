@@ -391,6 +391,9 @@ export default class SettingsFileImpl {
       if (!settings.hasOwnProperty(SettingsNameEnum.historyNames)) {
         settings.historyNames = false;
       }
+      if (!settings.hasOwnProperty(SettingsNameEnum.localRegistry)) {
+        settings.localRegistry = false;
+      }
       return settings;
     } catch (err) {
       // The File doesn't exist, so return nothing

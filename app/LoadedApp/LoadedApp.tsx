@@ -200,6 +200,7 @@ import { writeSavedBalance } from '@app/services/savedBalance';
 import { isZnsAlias } from '@app/uris/znsName';
 import { setPrivateLookups } from '@app/uris/lookupRoute';
 import { clearHistoryNames } from '@app/uris/reverseZns';
+import { clearRegistry, setLocalRegistry } from '@app/uris/znsRegistry';
 import {
   leaveHandoff,
   PendingHandoff,
@@ -294,6 +295,9 @@ export default function LoadedApp(props: LoadedAppProps) {
   );
   const [historyNames, setHistoryNames] = useState<boolean>(() =>
     carried(c => c.historyNames, false),
+  );
+  const [localRegistry, setLocalRegistryState] = useState<boolean>(() =>
+    carried(c => c.localRegistry, false),
   );
   const [backgroundSyncInfo, setBackgroundSyncInfo] = useState<BackgroundType>(
     () =>
@@ -509,6 +513,18 @@ export default function LoadedApp(props: LoadedAppProps) {
           historyNames,
         );
       }
+      if (
+        settings.localRegistry === true ||
+        settings.localRegistry === false
+      ) {
+        setLocalRegistryState(settings.localRegistry);
+        setLocalRegistry(settings.localRegistry);
+      } else {
+        await SettingsFileImpl.writeSettings(
+          SettingsNameEnum.localRegistry,
+          localRegistry,
+        );
+      }
       setSeedBackedUp(settings.seedBackedUp === true);
       setViewOnlyNoticeDismissed(settings.viewOnlyNoticeDismissed === true);
       setSeedBackedUpAt(
@@ -720,6 +736,7 @@ export default function LoadedApp(props: LoadedAppProps) {
         zcashMeCheck={zcashMeCheck}
         privateLookups={privateLookups}
         historyNames={historyNames}
+        localRegistry={localRegistry}
         backgroundSyncInfo={backgroundSyncInfo}
         readOnly={readOnly}
         orchardPool={orchardPool}
@@ -768,6 +785,7 @@ type LoadedAppClassProps = {
   zcashMeCheck: boolean;
   privateLookups: boolean;
   historyNames: boolean;
+  localRegistry: boolean;
   backgroundSyncInfo: BackgroundType;
   readOnly: boolean;
   orchardPool: boolean;
@@ -904,6 +922,8 @@ export class LoadedAppClass extends Component<
       setPrivateLookupsOption: this.setPrivateLookupsOption,
       historyNames: props.historyNames,
       setHistoryNamesOption: this.setHistoryNamesOption,
+      localRegistry: props.localRegistry,
+      setLocalRegistryOption: this.setLocalRegistryOption,
       flipHidden: false,
       seedBackedUp: props.seedBackedUp,
       seedBackedUpAt: props.seedBackedUpAt,
@@ -1342,6 +1362,7 @@ export class LoadedAppClass extends Component<
   };
 
   componentWillUnmount = async () => {
+    clearRegistry();
     clearTimeout(this.openingTimer);
     this.health.stop();
     publishReport({ session: { kind: 'closed' } });
@@ -2025,6 +2046,7 @@ export class LoadedAppClass extends Component<
       value,
     );
     setPrivateLookups(value);
+    clearRegistry();
     clearHistoryNames();
     this.setState({ privateLookups: value });
   };
@@ -2033,6 +2055,14 @@ export class LoadedAppClass extends Component<
     await SettingsFileImpl.writeSettings(SettingsNameEnum.historyNames, value);
     clearHistoryNames();
     this.setState({ historyNames: value });
+  };
+
+  setLocalRegistryOption = async (value: boolean): Promise<void> => {
+    await SettingsFileImpl.writeSettings(SettingsNameEnum.localRegistry, value);
+    setLocalRegistry(value);
+    clearRegistry();
+    clearHistoryNames();
+    this.setState({ localRegistry: value });
   };
 
   toggleFlipHidden = (): void => {
@@ -2135,6 +2165,7 @@ export class LoadedAppClass extends Component<
       return { kind: 'failed' };
     }
     this.setState({ switching: { kind: 'opening', wallet: entry } });
+    clearRegistry();
     await this.rpc.stopSyncProcess(SWITCH_STOP_WAIT_MS);
     await doSave();
     await this.rpc.clearTimers();
@@ -2515,6 +2546,7 @@ export class LoadedAppClass extends Component<
         zcashMeCheck: this.state.zcashMeCheck,
         privateLookups: this.state.privateLookups,
         historyNames: this.state.historyNames,
+        localRegistry: this.state.localRegistry,
         biometrics: this.state.biometrics,
         blockExplorer: this.state.blockExplorer,
         fiatCurrency: this.state.fiatCurrency,
@@ -2762,6 +2794,7 @@ export class LoadedAppClass extends Component<
       setZcashMeCheckOption: this.setZcashMeCheckOption,
       setPrivateLookupsOption: this.setPrivateLookupsOption,
       setHistoryNamesOption: this.setHistoryNamesOption,
+      setLocalRegistryOption: this.setLocalRegistryOption,
       seedBackedUp: this.state.seedBackedUp,
       seedBackedUpAt: this.state.seedBackedUpAt,
       setSeedBackedUp: this.setSeedBackedUp,
@@ -2776,6 +2809,7 @@ export class LoadedAppClass extends Component<
       zcashMeCheck: this.state.zcashMeCheck,
       privateLookups: this.state.privateLookups,
       historyNames: this.state.historyNames,
+      localRegistry: this.state.localRegistry,
       biometrics: this.state.biometrics,
       selectServer: this.state.selectServer,
       walletChainName: this.state.walletChainName,

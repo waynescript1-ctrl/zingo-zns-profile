@@ -54,6 +54,7 @@ export type RegistryStatus =
 
 let on = false;
 let generation = 0;
+let version = 0;
 const loaded: Map<string, ZnsRegistry> = new Map();
 const failures: Map<ZnsNetwork, RegistryFailure> = new Map();
 const pending: Map<string, Promise<RegistryOutcome>> = new Map();
@@ -62,7 +63,13 @@ const listeners: Set<() => void> = new Set();
 const keyOf = (network: ZnsNetwork, route: LookupRoute) =>
   `${route}:${network}`;
 
-const tell = () => listeners.forEach(listener => listener());
+const tell = () => {
+  version += 1;
+  listeners.forEach(listener => listener());
+};
+
+/** A number that grows whenever the registry or its status changes. */
+export const registryVersion = (): number => version;
 
 /** Whether names are matched against the downloaded registry. */
 export const localRegistryOn = (): boolean => on;

@@ -27,6 +27,7 @@ export type WalletHandoff = {
     zcashMeCheck: boolean;
     privateLookups: boolean;
     historyNames: boolean;
+    localRegistry: boolean;
     biometrics: boolean;
     blockExplorer: BlockExplorerEnum;
     fiatCurrency: FiatCode;

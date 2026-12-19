@@ -233,6 +233,9 @@ export default interface AppContextLoaded {
   /** History shows the ZNS name of an address the user paid. */
   historyNames: boolean;
   setHistoryNamesOption: (value: boolean) => Promise<void>;
+  /** ZNS names are matched against the registry downloaded to memory. */
+  localRegistry: boolean;
+  setLocalRegistryOption: (value: boolean) => Promise<void>;
 
   // The user confirmed the seed phrase in the backup flow, or restored it.
   seedBackedUp: boolean;

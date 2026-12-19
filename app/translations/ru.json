@@ -1247,6 +1247,7 @@
     "campaign-yours": "Ваши пожертвования {count} · {amount}",
     "campaign-more": "Ещё {count}",
     "campaign-show": "Показать только {slug}",
+    "campaign-chip": "Кампания {slug}, нажмите, чтобы сбросить",
     "campaign-clear": "Показать все кампании"
   },
   "walleterror": {

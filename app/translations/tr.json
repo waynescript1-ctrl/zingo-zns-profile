@@ -1247,6 +1247,7 @@
     "campaign-yours": "Bağışlarınız {count} · {amount}",
     "campaign-more": "{count} tane daha",
     "campaign-show": "Yalnızca {slug} göster",
+    "campaign-chip": "{slug} kampanyası, temizlemek için dokunun",
     "campaign-clear": "Tüm kampanyaları göster"
   },
   "walleterror": {

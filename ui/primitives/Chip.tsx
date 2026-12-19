@@ -18,6 +18,8 @@ type ChipProps = {
   /** Shares a row's leftover width with the chips beside it, from its own width up. */
   grow?: boolean;
   testID?: string;
+  /** What a screen reader says in place of the chip's text. */
+  accessibilityLabel?: string;
 };
 
 /** A pill that toggles a filter of what is already on screen. It never navigates. */
@@ -27,6 +29,7 @@ const Chip: React.FunctionComponent<ChipProps> = ({
   onPress,
   grow = false,
   testID,
+  accessibilityLabel,
 }) => {
   const { colors } = useTheme();
   const slop = (touchTarget - chipMinHeight) / 2;
@@ -35,6 +38,7 @@ const Chip: React.FunctionComponent<ChipProps> = ({
       kind="button"
       testID={testID}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected }}
       hitSlop={{ top: slop, bottom: slop }}
       onPress={onPress}

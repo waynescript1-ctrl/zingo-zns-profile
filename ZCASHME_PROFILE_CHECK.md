@@ -226,7 +226,7 @@ AQ1 fund memos
 Campaign totals
 
 - `__tests__/campaignTotals.unit.test.ts`: a table of transfers with one and several memos per transfer (two campaigns, a vote, a spend or a plain memo first), each direction, failed transfers and transfers within the wallet, zatoshi sums, the order, five lines and the rest.
-- `__tests__/CampaignTotals.unit.tsx`: the lines, "N more", privacy masking, the tap, and the chip with Clear.
+- `__tests__/CampaignTotals.unit.tsx`: the lines, "N more", privacy masking, the tap, the chip with Clear, and the chip label a screen reader reads in each of the six languages.
 - `__tests__/History.campaignTotals.unit.tsx`: the block under the Fund memos chip, the list a tap leaves, the donor code query, and the reset after Clear.
 - `__tests__/sendSubject.donor.unit.test.ts`, `__tests__/Computing.donor.unit.tsx`: the donor code from the memo on chain, the vote that the reply-to address breaks, the code with its copy action after the send, and no code before it or after a failure.
 

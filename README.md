@@ -72,6 +72,8 @@ FUZZ_SEED=12345 npx jest __tests__/nameParsers.fuzz.unit.test.ts __tests__/Send.
 
 `verify-from-clone.sh` takes an optional repository URL and branch, and needs git, Node (see `.nvmrc`) and Yarn 1. It builds no app and starts no emulator. `FUZZ_SEED` adds a run with that seed to the fixed ones; any whole number works.
 
+`bash scripts/verify-no-clearnet.sh` runs the 8 suites of the no-clearnet-fallback rule and the pcap reader self-test, and prints a PASS/FAIL table. It uses a mocked network and captures no device traffic.
+
 The latest full run on this branch: 431 suites and 3660 tests pass at `6d37688` (`npx jest --maxWorkers=1`).
 
 ## This fork and Zeno

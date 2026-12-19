@@ -7,6 +7,7 @@ import {
   campaignLines,
   campaignTotals,
   inCampaign,
+  zecOf,
 } from '@screens/History/campaignTotals';
 import type { CampaignTotal } from '@screens/History/campaignTotals';
 
@@ -172,4 +173,13 @@ test('Tests that a transfer is in the campaign of its AQ1 tag when the list is n
   expect(inCampaign(vt(Sent, [spend('a1')], 1), 'a1')).toBe(true);
   expect(inCampaign(vt(Received, [donation('b2')], 1), 'a1')).toBe(false);
   expect(inCampaign(vt(Received, ['a1'], 1), 'a1')).toBe(false);
+});
+
+test('Tests that a transfer without memos counts nowhere when the wallet backend leaves the memos out', () => {
+  const bare = { ...vt(Received, [], 1), memos: undefined };
+  expect(campaignTotals([bare])).toEqual([]);
+});
+
+test('Tests that a tally reads as ZEC when the block shows its amount', () => {
+  expect(zecOf({ count: 2, zats: 175_000_000 })).toBe(1.75);
 });

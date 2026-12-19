@@ -11,10 +11,17 @@ type Props = {
   address: string;
   /** Aligns the two lines to the start of the row; centred by default. */
   alignStart?: boolean;
+  /** Shows the words line alone, without the note. */
+  compact?: boolean;
 };
 
 /** The four words of an address in the app language, with what they prove. */
-export default function AddressWords({ testID, address, alignStart }: Props) {
+export default function AddressWords({
+  testID,
+  address,
+  alignStart,
+  compact,
+}: Props) {
   const { translate, language } = useContext(ContextAppLoaded);
   const t = (key: string) => translate(key) as string;
   const words = addressWords(address, language).join(' · ');
@@ -30,14 +37,16 @@ export default function AddressWords({ testID, address, alignStart }: Props) {
       >
         {t('addresswords.label').replace('{words}', words)}
       </Text>
-      <Text
-        testID={`${testID}.note`}
-        variant="caption"
-        tone="muted"
-        style={align}
-      >
-        {t('addresswords.note')}
-      </Text>
+      {!compact && (
+        <Text
+          testID={`${testID}.note`}
+          variant="caption"
+          tone="muted"
+          style={align}
+        >
+          {t('addresswords.note')}
+        </Text>
+      )}
     </View>
   );
 }

@@ -6,6 +6,7 @@ import Text from '@ui/primitives/Text';
 import Button from '@ui/primitives/Button';
 import ButtonStack from '@ui/primitives/ButtonStack';
 import FullPanel from '@ui/widgets/FullPanel';
+import AddressWords from '@ui/widgets/AddressWords';
 import Banner from '@ui/widgets/Banner';
 import { ArrowUpIcon } from '@ui/primitives/Icons/ArrowUpIcon';
 import { space8, space16, useTheme } from '@app/theme';
@@ -402,6 +403,9 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
             t(kindKey(to.to))
           )}
         </Text>
+        <View style={{ marginTop: space8 }}>
+          <AddressWords testID="send.confirm.words" address={to.to} compact />
+        </View>
         <Text
           testID="send.confirm.amount"
           variant="balance"

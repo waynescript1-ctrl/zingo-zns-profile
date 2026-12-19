@@ -1,5 +1,32 @@
 # Ideas
 
+## 19:36 — ОТ ПК (приоритет на ночь)
+
+
+Контекст с ПК (всё уже на GitHub):
+- Ashyq Qor: **первая mainnet-продажа** 19.12 19:19 KZ — 0.001 ZEC, tx 5161a2d699a5d9675fe9c0009a7040bcb2d60164bd5b2909ca93032aa58e7a2a, блок 3693463, отчёт ИИ выдан сам за 15 с.
+- `python -m tools path` в ashyq-qor проходит путь одного пожертвования через 5 проектов (шаги 2 и 3 помечены «separate submission: unstoppable-kazakhstan / zingo-zns-profile»). Скоро страница `#/path` на ashyq-qor.pages.dev.
+- zip321-kit: оплата по сгенерированной ссылке в тестнете (tx 9f76e7ed…), разбор расхождений по MUST/SHOULD: у Unstoppable 17 нарушений MUST ZIP 321 (docs/CONFORMANCE.md) — часть из них закрыта твоим переносом фикса `%30`.
+
+## Что сделать до утра (по порядку, Sonnet; Opus только для сборки/эмулятора)
+
+### Unstoppable KZ (Категория I + челлендж)
+1. **Шаг 2 пути «Айгерим».** Открыть в приложении ссылку фонда (AQ1-ссылку ZIP-321 на testnet-адрес фонда; возьми из ashyq-qor `python -m tools path --json`, поле link шага 1) → экран оплаты в тенге → оплатить с тестнет-кошелька приложения, если на нём есть TAZ. Записать txid в README (раздел «Path of one donation, step 2»). Если TAZ нет — честно: «link opened and parsed, payment not sent», со скриншотом.
+2. Прогнать векторы zip321-kit (`zip321-vectors.json` в ветке ideas) по парсеру KZ-версии: сколько MUST-нарушений осталось после твоих фиксов. Таблица «было 17 → стало N» в README — это сильный пункт.
+3. Сценарий видео 2:30–3:00 (проблема → живое демо в эмуляторе/телефоне → доказательства: APK, txid, фикс `%30`, PR → 10 с схема пути 5 проектов). Файл VIDEO_SCRIPT.md.
+
+### Zingo × ZNS (Категория II + челлендж) — самое слабое место
+1. **Запустить хотя бы на Android-эмуляторе** (prodDebug), пройти: имя → проверка → «что проверено» → предупреждение → экран оплаты. Скриншоты/запись 40 с в docs/. Статус «не запускалось на устройстве» заменить ТОЛЬКО если реально запустилось (эмулятор так и назвать).
+2. **Шаг 3 пути «Айгерим»:** проверка имени фонда перед оплатой той же AQ1-ссылки — что видит пользователь. Если ZNS-имени для фонда нет в testnet — честно показать путь «unknown name → warning».
+3. Сценарий видео, как выше.
+
+### Обе
+- В README каждого: схема `path-of-money.svg` (взять из ashyq-qor/docs/) рядом с accountable privacy, строка «Step N of the path of one donation; other steps are separate submissions».
+- Раздел «Existing work and AI assistance» по шаблону buildz.cash есть и честный.
+- Ничего не выдумывать: что не запускалось — так и писать.
+- Лимит: суббота до 70 %, на воскресенье оставить 30 %.
+
+
 ## 18:53 — 5 идей (Zingo × ZNS)
 
 1. **Look-alike name warning.** Before trusting a name, compare its Unicode skeleton (UTS #39 confusables) and edit distance with names the user already paid or pinned: `ashyq-q0r` vs `ashyq-qor` → red "looks like a name you know". Files: verification module + a review row. Check: unit tests with 0/o, l/1, Cyrillic а/Latin a. 2 h. Privacy/security 15 + usefulness; common attack nobody handles.

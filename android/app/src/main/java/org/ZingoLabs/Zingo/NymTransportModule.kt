@@ -5,6 +5,8 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
+import org.json.JSONObject
+import java.net.InetSocketAddress
 import uniffi.zingo_nym_proxy_ffi.MixnetProxyHandle
 import uniffi.zingo_nym_proxy_ffi.ProxyDeathObserver
 import uniffi.zingo_nym_proxy_ffi.ProxyDeathReason
@@ -77,6 +79,15 @@ class NymTransportModule internal constructor(reactContext: ReactApplicationCont
          */
         private var lastDeathReason: String = ""
 
+        /** The proxy started for name lookups while the wallet runs none of its own. */
+        private var lookupHandle: MixnetProxyHandle? = null
+
+        private fun releaseLookupHandle() {
+            val stored = lookupHandle
+            lookupHandle = null
+            stored?.destroy()
+        }
+
         /**
          * Frees the stored handle and clears the slot before anything that
          * can throw, so a failed restart never strands a destroyed wrapper.
@@ -140,6 +151,7 @@ class NymTransportModule internal constructor(reactContext: ReactApplicationCont
             guardingLinkage {
                 synchronized(handleLock) {
                     releaseHandle()
+                    releaseLookupHandle()
                     val observer = HandleClearingObserver()
                     val started = MixnetProxyHandle.start(drawExitNode(), observer)
                     observer.watched = started
@@ -152,6 +164,52 @@ class NymTransportModule internal constructor(reactContext: ReactApplicationCont
                         putString("exitNode", exitNode)
                     }
                 }
+            }
+        }
+    }
+
+    /** Clears the lookup proxy when the proxy it watched dies. */
+    private class LookupHandleObserver : ProxyDeathObserver {
+        var watched: MixnetProxyHandle? = null
+
+        override fun onDeath(reason: ProxyDeathReason) {
+            android.util.Log.w("NymTransportModule", "lookup proxy died: $reason")
+            synchronized(handleLock) {
+                when (verdictOnDeath(lookupHandle, watched)) {
+                    HandleDeathVerdict.ClearStored -> releaseLookupHandle()
+                    HandleDeathVerdict.RetainStored -> Unit
+                }
+            }
+        }
+    }
+
+    /** The SOCKS5 endpoint of the wallet's proxy, or of a lookup proxy this call starts. */
+    private fun lookupEndpoint(): InetSocketAddress = synchronized(handleLock) {
+        val running = handle ?: lookupHandle ?: run {
+            val observer = LookupHandleObserver()
+            val started = MixnetProxyHandle.start(drawExitNode(), observer)
+            observer.watched = started
+            lookupHandle = started
+            started
+        }
+        val endpoint = running.socks5Endpoint()
+        InetSocketAddress(endpoint.host, endpoint.port.toInt())
+    }
+
+    /** Sends one https GET or POST through the mixnet and resolves its status, content type and body. */
+    @ReactMethod
+    fun mixnetHttpRequest(
+        method: String,
+        url: String,
+        headersJson: String,
+        body: String,
+        timeoutMs: Double,
+        promise: Promise,
+    ) {
+        FfiOutcome.settling(promise, "mixnet_http_request") {
+            guardingLinkage {
+                checkMixnetRequest(method, url)
+                mixnetHttp(lookupEndpoint(), method, url, JSONObject(headersJson), body, timeoutMs.toInt())
             }
         }
     }
@@ -182,6 +240,7 @@ class NymTransportModule internal constructor(reactContext: ReactApplicationCont
             guardingLinkage<Any?> {
                 synchronized(handleLock) {
                     releaseHandle()
+                    releaseLookupHandle()
                     null
                 }
             }

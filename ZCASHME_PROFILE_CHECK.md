@@ -122,13 +122,15 @@ Each contact with a ZNS name shows one line under its name and address. The line
 
 ## Privacy and security
 
-The Zcash.me request carries the bare username, in lower case. It leaves the phone 400 ms after the recipient field settles on a ZNS name, at the review (served from the same cached request), when the owner presses Check in Check my name, and when the user presses Check now in the address book. The address, the amount and the memo remain on the device. The request goes over clearnet, the same path Zingo already takes for the ZNS indexer, and zcash.me sees the IP address with the name. The pins and the send records live in the app's key-value store on the device.
+The Zcash.me request carries the bare username, in lower case. It leaves the phone 400 ms after the recipient field settles on a ZNS name, at the review (served from the same cached request), when the owner presses Check in Check my name, and when the user presses Check now in the address book. The address, the amount and the memo remain on the device. By default the request goes over clearnet, the same path Zingo already takes for the ZNS indexer, and zcash.me sees the IP address with the name. The pins and the send records live in the app's key-value store on the device.
 
 Settings → Privacy & Security holds Check names on Zcash.me, on by default and shown on mainnet. With the switch off, the review of a ZNS payment, Check my name and the address book send no request to zcash.me. The review shows no Zcash.me note, Check my name shows the ZNS line alone, and the address book offers no Check now. The setting lives in the app's settings file with the other switches.
 
 The check runs on mainnet only. Zcash.me profiles hold mainnet addresses, and on testnet the comparison would always say "another address".
 
-The ZNS indexer request depends on the chain alone. It goes over clearnet on mainnet and testnet, whatever the mixnet state. A bare word that starts like an address goes to neither server (see [Name normalization](#name-normalization)). The Zcash.me lookup follows the same rule on mainnet and adds its own switch.
+Settings → Privacy & Security → Private lookups (Nym), off by default and shown on mainnet, sends the Zcash.me GET and the ZNS `resolve` POST through the Nym proxy that zingolib runs in the app. zcash.me and the indexer then see a Nym exit address. A request the mixnet cannot carry fails. The recipient field shows "Couldn't reach the mixnet. Tap to retry, or turn off private lookups in Settings." and the review's caption names the mixnet. Zingo never resends it over clearnet. A profile that came over the mixnet carries a "via Nym" tag on the review. The trust model and the runs over the real mixnet are in [docs/nym/README.md](docs/nym/README.md) and [docs/nym/RUN-2026-12-19.md](docs/nym/RUN-2026-12-19.md).
+
+With Private lookups (Nym) off, the ZNS indexer request depends on the chain alone. It goes over clearnet on mainnet and testnet, whatever the mixnet state. A bare word that starts like an address goes to neither server (see [Name normalization](#name-normalization)). The Zcash.me lookup follows the same rule on mainnet and adds its own switch.
 
 Branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) is the maximum-privacy variant. It builds on this branch and resolves ZNS names against the whole registry downloaded from the indexer. The indexer receives requests for pages of the full list, and the typed name remains on the device. On that branch the typed name reaches one server, zcash.me, and Check names on Zcash.me turns that request off.
 
@@ -166,7 +168,7 @@ After a send whose memo is a donation or a vote, the sending screen shows the do
 ## Tests
 
 ```
-npx jest                       # 373 suites, 2912 tests, all pass
+npx jest                       # 378 suites, 2953 tests, all pass
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -210,6 +212,13 @@ Check my name
 Settings switch
 
 - `__tests__/Settings.zcashMe.unit.tsx`, `__tests__/SettingsFileImpl.zcashMeCheck.ts`, `__tests__/Send.znsCheck.unit.tsx` (switch off), `__tests__/nameSelfCheck.unit.test.ts`, `__tests__/CheckName.unit.tsx`: the switch and its default, no request to zcash.me with the switch off.
+
+Private lookups (Nym)
+
+- `__tests__/lookupTransport.unit.test.ts`: the route for the setting, the deadline of each route, a mixnet failure, a thrown transport, a missing mixnet transport and a clearnet transport in the mixnet slot that never reach clearnet, an answer that reports another route, the deadline that aborts the fetch, the method, headers and body of a POST.
+- `__tests__/znsRpc.unit.test.ts`: the `resolve` request, an address, a missing name, a non-200 status, an RPC error, a result without an address and a body that is not JSON.
+- `__tests__/privateLookups.unit.test.ts`: the setting, a Zcash.me profile and a ZNS address over the mixnet, mixnet failures that stay out of the cache and never reach clearnet or the SDK, the SDK path with the setting off, and the arguments and failures of the native `mixnetHttpRequest` call.
+- `__tests__/privateLookups.ui.unit.tsx`, `__tests__/Settings.privateLookups.unit.tsx`: the "via Nym" tag, the mixnet caption on the review, the retry row in the recipient field, and the Settings switch.
 
 Stored records
 

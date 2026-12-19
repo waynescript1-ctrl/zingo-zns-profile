@@ -385,6 +385,9 @@ export default class SettingsFileImpl {
       if (!settings.hasOwnProperty(SettingsNameEnum.zcashMeCheck)) {
         settings.zcashMeCheck = true;
       }
+      if (!settings.hasOwnProperty(SettingsNameEnum.privateLookups)) {
+        settings.privateLookups = false;
+      }
       return settings;
     } catch (err) {
       // The File doesn't exist, so return nothing

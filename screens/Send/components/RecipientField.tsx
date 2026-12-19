@@ -25,9 +25,10 @@ import { SearchIcon } from '@ui/primitives/Icons/SearchIcon';
 export type NameLookup =
   | { kind: 'none' }
   | { kind: 'loading'; name: string }
-  | { kind: 'found'; name: string; address: string }
+  | { kind: 'found'; name: string; address: string; via?: 'nym' }
   | { kind: 'missing'; name: string }
   | { kind: 'failed'; name: string }
+  | { kind: 'mixnet'; name: string }
   | { kind: 'lookalike' };
 
 /** The catalog key naming a Zcash address kind, from its prefix. */
@@ -62,6 +63,7 @@ type RecipientFieldProps = {
   lookup: NameLookup;
   onPickContact: (contact: AddressBookFileClass) => void;
   onPickName: (name: string, address: string) => void;
+  onRetryName?: () => void;
   onOpenBook: () => void;
   onScan: () => void;
   scanRef: React.RefObject<View | null>;
@@ -95,6 +97,7 @@ export default function RecipientField({
   lookup,
   onPickContact,
   onPickName,
+  onRetryName,
   onOpenBook,
   onScan,
   scanRef,
@@ -259,6 +262,18 @@ export default function RecipientField({
           )}
         />,
       );
+    } else if (lookup.kind === 'mixnet') {
+      rows.push(
+        <ListRow
+          key="name"
+          testID="send.result.name-mixnet"
+          divider={rows.length > 0}
+          leading={searchAvatar}
+          title={lookup.name}
+          subtitle={t('send.name-mixnet')}
+          onPress={onRetryName}
+        />,
+      );
     } else if (lookup.kind === 'lookalike') {
       rows.push(
         <ListRow
@@ -283,7 +298,9 @@ export default function RecipientField({
             saved
               ? t('send.name-your-contact').replace('{name}', saved.label)
               : t('send.name-not-contact')
-          } · ${Utils.trimToSmall(lookup.address, 6)}`}
+          } · ${Utils.trimToSmall(lookup.address, 6)}${
+            lookup.via === 'nym' ? ` · ${t('send.via-nym')}` : ''
+          }`}
           onPress={() =>
             saved
               ? onPickContact(saved)

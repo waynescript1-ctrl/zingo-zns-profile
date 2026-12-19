@@ -201,6 +201,7 @@ import { forgetWallet } from '@app/services/WalletLocalData';
 import type { FfiResult } from '@app/walletBackend';
 import { writeSavedBalance } from '@app/services/savedBalance';
 import { isZnsAlias } from '@app/uris/znsName';
+import { setPrivateLookups } from '@app/uris/lookupRoute';
 import {
   leaveHandoff,
   PendingHandoff,
@@ -289,6 +290,9 @@ export default function LoadedApp(props: LoadedAppProps) {
   );
   const [zcashMeCheck, setZcashMeCheck] = useState<boolean>(() =>
     carried(c => c.zcashMeCheck, true),
+  );
+  const [privateLookups, setPrivateLookupsState] = useState<boolean>(() =>
+    carried(c => c.privateLookups, false),
   );
   const [backgroundSyncInfo, setBackgroundSyncInfo] = useState<BackgroundType>(
     () =>
@@ -482,6 +486,18 @@ export default function LoadedApp(props: LoadedAppProps) {
         await SettingsFileImpl.writeSettings(
           SettingsNameEnum.zcashMeCheck,
           zcashMeCheck,
+        );
+      }
+      if (
+        settings.privateLookups === true ||
+        settings.privateLookups === false
+      ) {
+        setPrivateLookupsState(settings.privateLookups);
+        setPrivateLookups(settings.privateLookups);
+      } else {
+        await SettingsFileImpl.writeSettings(
+          SettingsNameEnum.privateLookups,
+          privateLookups,
         );
       }
       setSeedBackedUp(settings.seedBackedUp === true);
@@ -693,6 +709,7 @@ export default function LoadedApp(props: LoadedAppProps) {
         privacy={privacy}
         flipToHide={flipToHide}
         zcashMeCheck={zcashMeCheck}
+        privateLookups={privateLookups}
         backgroundSyncInfo={backgroundSyncInfo}
         readOnly={readOnly}
         orchardPool={orchardPool}
@@ -739,6 +756,7 @@ type LoadedAppClassProps = {
   privacy: boolean;
   flipToHide: boolean;
   zcashMeCheck: boolean;
+  privateLookups: boolean;
   backgroundSyncInfo: BackgroundType;
   readOnly: boolean;
   orchardPool: boolean;
@@ -871,6 +889,8 @@ export class LoadedAppClass extends Component<
       setFlipToHideOption: this.setFlipToHideOption,
       zcashMeCheck: props.zcashMeCheck,
       setZcashMeCheckOption: this.setZcashMeCheckOption,
+      privateLookups: props.privateLookups,
+      setPrivateLookupsOption: this.setPrivateLookupsOption,
       flipHidden: false,
       seedBackedUp: props.seedBackedUp,
       seedBackedUpAt: props.seedBackedUpAt,
@@ -2001,6 +2021,12 @@ export class LoadedAppClass extends Component<
     this.setState({ zcashMeCheck: value });
   };
 
+  setPrivateLookupsOption = async (value: boolean): Promise<void> => {
+    await SettingsFileImpl.writeSettings(SettingsNameEnum.privateLookups, value);
+    setPrivateLookups(value);
+    this.setState({ privateLookups: value });
+  };
+
   toggleFlipHidden = (): void => {
     this.setState(({ flipHidden }) => ({ flipHidden: !flipHidden }));
   };
@@ -2479,6 +2505,7 @@ export class LoadedAppClass extends Component<
         privacy: this.state.privacy,
         flipToHide: this.state.flipToHide,
         zcashMeCheck: this.state.zcashMeCheck,
+        privateLookups: this.state.privateLookups,
         biometrics: this.state.biometrics,
         blockExplorer: this.state.blockExplorer,
         fiatCurrency: this.state.fiatCurrency,
@@ -2724,6 +2751,7 @@ export class LoadedAppClass extends Component<
       setPrivacyOption: this.setPrivacyOption,
       setFlipToHideOption: this.setFlipToHideOption,
       setZcashMeCheckOption: this.setZcashMeCheckOption,
+      setPrivateLookupsOption: this.setPrivateLookupsOption,
       seedBackedUp: this.state.seedBackedUp,
       seedBackedUpAt: this.state.seedBackedUpAt,
       setSeedBackedUp: this.setSeedBackedUp,
@@ -2736,6 +2764,7 @@ export class LoadedAppClass extends Component<
       privacySetting: this.state.privacy,
       flipToHide: this.state.flipToHide,
       zcashMeCheck: this.state.zcashMeCheck,
+      privateLookups: this.state.privateLookups,
       biometrics: this.state.biometrics,
       selectServer: this.state.selectServer,
       walletChainName: this.state.walletChainName,

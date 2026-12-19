@@ -50,6 +50,25 @@ export const Lookalike: Story = {
   args: { text: '\u0430lice.zec', lookup: { kind: 'lookalike' } },
 };
 
+export const NameViaNym: Story = {
+  args: {
+    text: 'zooko.zcash',
+    lookup: {
+      kind: 'found',
+      name: 'zooko.zcash',
+      address: 'u1ttvp37uy9xq4h2kq0e6rwlm6t9k',
+      via: 'nym',
+    },
+  },
+};
+
+export const MixnetUnreachable: Story = {
+  args: {
+    text: 'zooko.zcash',
+    lookup: { kind: 'mixnet', name: 'zooko.zcash' },
+  },
+};
+
 const styles = StyleSheet.create({
   frame: { margin: 20 },
 });

@@ -120,7 +120,7 @@ Status values:
 | The indexer field words from one mainnet run | One shell run | stated only: now says the output is not kept |
 | Reverse lookup ran from a shell | One shell run | stated only: now says the output is not kept |
 | The Nym run from a Mac, 5.4 to 13 s for a first request | `docs/nym/RUN-2026-12-19.md` | code (run log) |
-| Match names locally: 439 names and about 140 KB on 2026-12-18, pages of 100, at most 4000 names | The 439 and 140 KB are from `ZNS_PRIVATE_LOOKUP.md` on that branch. The page size and cap are `REGISTRY_PAGE` and `REGISTRY_MAX_PAGES` in `app/uris/znsRegistry.ts` | stated (the counts), code (the limits) |
+| Match names locally: 439 names and about 140 KB on 2026-12-18, pages of 100, at most 40 pages, which keeps up to 3,999 names | The 439 and 140 KB are from `ZNS_PRIVATE_LOOKUP.md` on that branch. The page size and cap are `REGISTRY_PAGE` and `REGISTRY_MAX_PAGES` in `app/uris/znsRegistry.ts` | stated (the counts), code (the limits) |
 | Building needs `ghcr.io` | As in README | code |
 | Upstream defects shown with Jest, screen steps not recorded | `docs/UPSTREAM_BUGS.md` | test |
 

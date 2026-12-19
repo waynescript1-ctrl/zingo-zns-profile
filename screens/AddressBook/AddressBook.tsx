@@ -27,7 +27,16 @@ import type { TokenEntryType } from '@app/swap';
 import { tokenToSwapAsset } from '@screens/Swap/swapAssets';
 import AddressBookFileImpl from '@app/services/AddressBookFileImpl';
 import { forgetZnsPin, readZnsPins } from '@app/services/ZnsPinImpl';
-import type { ZnsPins } from '@app/uris/znsPin';
+import { pinCheckFor, type ZnsPins } from '@app/uris/znsPin';
+import {
+  forgetZnsChecked,
+  markZnsChecked,
+  readZnsCheckedDays,
+  type ZnsCheckedDays,
+} from '@app/services/ZnsCheckedImpl';
+import { dayOf, recheckDue } from '@app/uris/znsRecheckDue';
+import { recheckZnsContact } from '@app/uris/recheckZnsContact';
+import ZnsRecheckLine, { type ZnsRecheck } from './components/ZnsRecheckLine';
 import { readZcashMeByName } from '@app/services/ZcashMeSentImpl';
 import type { SentZcashMe } from '@app/services/ZcashMeSentImpl';
 import { lookupZcashMe, peekZcashMe } from '@app/uris/zcashMeProfile';
@@ -197,6 +206,9 @@ const AddressBook: React.FunctionComponent<AddressBookProps> = ({
   const [swapWith, setSwapWith] = useState<SwapWith>({ kind: 'none' });
   const [tab, setTab] = useState<Tab>('contacts');
   const [pins, setPins] = useState<ZnsPins>({});
+  const [checkedDays, setCheckedDays] = useState<ZnsCheckedDays>({});
+  /** What a press of Check again found, by bare name, for this visit. */
+  const [rechecks, setRechecks] = useState<Record<string, ZnsRecheck>>({});
   const [sentByName, setSentByName] = useState<Record<string, SentZcashMe>>({});
   const [asked, setAsked] = useState<Record<string, ZcashMeLookup>>({});
   /** The Zcash.me usernames whose Check now is waiting for an answer. */
@@ -249,6 +261,20 @@ const AddressBook: React.FunctionComponent<AddressBookProps> = ({
       .then(read => {
         if (live && Object.keys(read).length) {
           setPins(read);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let live = true;
+    readZnsCheckedDays()
+      .then(read => {
+        if (live) {
+          setCheckedDays(read);
         }
       })
       .catch(() => undefined);
@@ -320,8 +346,76 @@ const AddressBook: React.FunctionComponent<AddressBookProps> = ({
       : undefined;
   };
 
+  /**
+   * The reminder for a contact whose pinned name went unchecked for 30 days,
+   * or what Check again found. It sends nothing until the user presses it.
+   */
+  const znsRecheckLine = (contact: AddressBookFileClass, name: string) => {
+    if (pick || server.kind !== 'remote' || !contact.znsAlias) {
+      return undefined;
+    }
+    const alias = contact.znsAlias;
+    const state: ZnsRecheck | undefined =
+      rechecks[name] ??
+      (recheckDue(checkedDays[name], dayOf(Date.now()))
+        ? { kind: 'due' }
+        : undefined);
+    if (!state) {
+      return undefined;
+    }
+    const found = (next: ZnsRecheck) =>
+      setRechecks(prev => ({ ...prev, [name]: next }));
+    const check = async () => {
+      found({ kind: 'checking' });
+      const result = await recheckZnsContact(
+        contact.address,
+        alias,
+        addressBook,
+        server.chainName,
+      );
+      if (result.kind === 'gone' || result.kind === 'unchecked') {
+        found({ kind: result.kind });
+        return;
+      }
+      if (result.kind !== 'current') {
+        found({ kind: 'changed' });
+        return;
+      }
+      const pinned = pinCheckFor(
+        pins,
+        name,
+        result.address,
+        result.registration,
+        !!result.registrationUnread,
+      );
+      if (pinned.kind === 'same') {
+        found({ kind: 'current' });
+        setCheckedDays(await markZnsChecked(name, dayOf(Date.now())));
+      } else if (pinned.kind === 'unread') {
+        found({ kind: 'unchecked' });
+      } else if (pinned.kind === 'reregistered') {
+        found({ kind: 'reregistered' });
+      } else {
+        found({ kind: 'changed' });
+      }
+    };
+    return (
+      <ZnsRecheckLine
+        testID={`addressbook.row.${contact.address}.zns-recheck`}
+        alias={alias}
+        state={state}
+        onCheck={() => {
+          check().catch(() => found({ kind: 'unchecked' }));
+        }}
+      />
+    );
+  };
+
   const forgetPin = async (contact: AddressBookFileClass, name: string) => {
     setPins(await forgetZnsPin(name));
+    forgetZnsChecked(name)
+      .then(setCheckedDays)
+      .catch(() => undefined);
     toast(
       (translate('addressbook.forget-pin-done') as string).replace(
         '{name}',
@@ -699,6 +793,7 @@ const AddressBook: React.FunctionComponent<AddressBookProps> = ({
                         : undefined
                     }
                     zcashMe={zcashMeLine(contact)}
+                    znsRecheck={pinned && znsRecheckLine(contact, pinned)}
                     onDelete={() => askDelete(contact)}
                     onLeft={removeLeaving}
                   />

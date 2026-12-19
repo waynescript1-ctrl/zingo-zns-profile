@@ -59,6 +59,8 @@ import { hasUnconfirmedFunds } from '@app/wallet/classes';
 // Imported straight from the module rather than through the `uris` barrel, so
 // the ZNS SDK stays out of the module graph of everything else that barrel
 // serves (the wallet backend among them).
+import { markZnsChecked } from '@app/services/ZnsCheckedImpl';
+import { dayOf } from '@app/uris/znsRecheckDue';
 import {
   networkOf,
   resolveZnsName,
@@ -1094,6 +1096,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
         pinZnsAddress(paid.name, sendPageStatePar.toaddr.to, paid.registration)
           .then(pins => setPaidNames(Object.keys(pins)))
           .catch(() => undefined);
+        markZnsChecked(paid.name, dayOf(Date.now())).catch(() => undefined);
       }
       const record = paid?.zcashMe && sentRecordOf(paid.zcashMe);
       if (record) {

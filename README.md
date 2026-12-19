@@ -1,4 +1,4 @@
-# Zingo — Zcash.me profile check before you pay
+# Zingo: Zcash.me profile check before you pay
 
 > **What is hidden:** the amount, the memo and whether you paid never reach the name servers. With Private lookups (Nym) on, they also do not see your IP address.\
 > **What anyone can check:** where ZNS says a name points, what the Zcash.me profile with the same name says about that address, and whether the name moved to another address since your last payment.\
@@ -324,7 +324,7 @@ The event started on Saturday 19.12.2026 at 11:00 UTC+5 (06:00 UTC).
 - On this branch, 153 commits sit on top of `93dc58a`, from 2026-12-18 17:14 UTC to 2026-12-19 04:30 UTC. **All 153 were made before the event started.** They hold the entry as it was at the start: the Zcash.me check, the review notes, the pins, the lookalike rule, Check my name, the address book lines, the Settings switch, the tests, the Storybook stories, the screenshots and the video. Together they change 160 files (+12 972 / −106 lines, images included).
 - The last commit before the start is `f6a41ee63136761ddbf97b40e00ec55fc3296885` (2026-12-19 04:30 UTC).
 - The [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/tree/zns-private-lookup) branch has 14 more commits, the last on 2026-12-19 02:18 UTC, also before the start.
-- **During the event (19.12):** private lookups over Nym — the `Private lookups (Nym)` switch, the native `mixnetHttpRequest` (GET and POST through the wallet's Nym SOCKS5 proxy), the no-fallback rule, the *via Nym* tags and the mixnet run log in [`docs/nym/RUN-2026-12-19.md`](docs/nym/RUN-2026-12-19.md). Then fixes found in review: the 33 s mixnet deadline for the pre-payment name check, the switch hidden where the app has no mixnet request, the mixnet message in Check my name and Check now, and Check my name cleaning a pasted name as Send does.
+- **During the event (19.12):** private lookups over Nym. The work covered the `Private lookups (Nym)` switch, the native `mixnetHttpRequest` (GET and POST through the wallet's Nym SOCKS5 proxy), the no-fallback rule, the *via Nym* tags and the mixnet run log in [`docs/nym/RUN-2026-12-19.md`](docs/nym/RUN-2026-12-19.md). Then fixes found in review: the 33 s mixnet deadline for the pre-payment name check, the switch hidden where the app has no mixnet request, the mixnet message in Check my name and Check now, and Check my name cleaning a pasted name as Send does.
 - After the start, this README was rewritten to follow the hackathon template and the upstream README moved to `docs/UPSTREAM_README.md`. Any later commit is listed by:
 
 ```sh
@@ -339,7 +339,7 @@ Times are git commit times.
 
 ## Existing work and AI assistance
 
-- **Upstream (not ours):** Zingo Mobile (Zingo Labs) — the whole wallet, ZNS resolution in Send included; see License and credits.
+- **Upstream (not ours):** Zingo Mobile (Zingo Labs): the whole wallet, ZNS resolution in Send included; see License and credits.
 - **Ours:** every commit on this branch after the upstream base named in *Before and during the event*.
 - **AI:** The code, the tests and the documentation, this README included, were written with Claude Code (Anthropic) under the direction of the project's single author.
 

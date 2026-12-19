@@ -42,4 +42,4 @@ Branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-pro
 
 ---
 
-<sub><i>«Адамшылықтың алды — махаббат, ғадаләт, сезім.»<br>The foremost of humanity is love, justice, feeling. (Abai, Qara sözder, Word 45; translation ours)</i></sub>
+<sub><i>«Адамшылықтың алды – махаббат, ғадаләт, сезім.»<br>The foremost of humanity is love, justice, feeling. (Abai, Qara sözder, Word 45; translation ours)</i></sub>

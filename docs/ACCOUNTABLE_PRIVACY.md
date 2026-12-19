@@ -1,7 +1,7 @@
 # Accountable privacy
 
 *«Оң қолың бергенді сол қолың білмесін.»* Let not your left hand know what your right hand gives.
-*«Адамшылықтың алды — махаббат, ғадаләт, сезім.»* The beginning of being human is love, justice, feeling.
+*«Адамшылықтың алды – махаббат, ғадаләт, сезім.»* The beginning of being human is love, justice, feeling.
 (Kazakh proverb; Abai, Qara sözder, Word 45; translations ours.)
 
 ## The problem we start from

@@ -243,6 +243,7 @@ describe('Send under hostile request labels', () => {
     ['a zero-width space inside the name', 'maria\u200b.zec'],
     ['a right-to-left override in front', '\u202emaria.zec'],
     ['a combining mark on a letter', 'mari\u0301a.zec'],
+    ['a direction isolate after the suffix', 'maria.zec\u2067'],
     ['a Cyrillic letter', 'm\u0430ria.zec'],
     ['a Cyrillic letter at position 0', '\u043caria.zec'],
   ])(

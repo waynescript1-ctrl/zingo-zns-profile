@@ -39,6 +39,8 @@ describe('qrLabelClaim with hidden characters', () => {
     ['a right-to-left override', '\u202ealice.zec'],
     ['a combining mark', 'ali\u0301ce.zec'],
     ['a soft hyphen', 'al\u00adice.zcash'],
+    ['a direction isolate after the suffix', 'alice.zec\u2067'],
+    ['a combining mark on the suffix', 'alice.zec\u0335'],
   ])(
     'Tests that a label hiding %s in a name claims a look-alike and no name to look up.',
     (_case, label) => {

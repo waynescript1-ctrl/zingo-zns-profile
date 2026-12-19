@@ -29,7 +29,11 @@ import {
   ValueTransferType,
 } from '@app/AppState';
 import Utils from '@app/utils';
-import { memoNameMentions } from '@app/uris/memoNames';
+import {
+  hasHiddenCharacters,
+  memoNameMentions,
+  visibleForm,
+} from '@app/uris/memoNames';
 import { AppDrawerParamList, WalletNavigation } from '@app/types';
 import { ContextAppLoaded } from '@app/context';
 import { RPCValueTransfersStatusEnum } from '@app/walletBackend/enums/RPCValueTransfersStatusEnum';
@@ -550,7 +554,31 @@ const ValueTransferDetail: React.FunctionComponent<
                 </Text>
               ),
             )}
-          {!!memoUA && (
+          {!!memoUA && hasHiddenCharacters(memoUA) && (
+            <View style={{ rowGap: 4 }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  columnGap: 4,
+                }}
+              >
+                <Text variant="caption" tone="muted">
+                  {GlobalConst.replyTo}
+                </Text>
+                <TriangleAlert size={iconSizeSm} color={colors.fgWarning} />
+              </View>
+              <Text
+                variant="caption"
+                tone="warning"
+                testID="valuetransferdetail.replyto-hidden"
+              >
+                {t('history.replyto-hidden')}
+              </Text>
+              <Text variant="address">{visibleForm(memoUA)}</Text>
+            </View>
+          )}
+          {!!memoUA && !hasHiddenCharacters(memoUA) && (
             <Pressable
               kind="link"
               onPress={() => {

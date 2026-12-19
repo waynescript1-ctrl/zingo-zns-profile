@@ -30,6 +30,7 @@ import {
 import { ContextAppLoaded } from '@app/context';
 import AddressItem from '@ui/widgets/AddressItem';
 import Utils from '@app/utils';
+import { hasHiddenCharacters, visibleForm } from '@app/uris/memoNames';
 import { formatAmount } from '@app/utils/formatAmount';
 import { RPCValueTransfersStatusEnum } from '@app/walletBackend/enums/RPCValueTransfersStatusEnum';
 import { TriangleAlert } from '@ui/primitives/Icons/TriangleAlert';
@@ -168,22 +169,8 @@ const MessageLine: React.FunctionComponent<MessageLineProps> = ({
               </Text>
             </Pressable>
           )}
-          {!!memoUA && !thisWalletAddress(memoUA) && (
-            <Pressable
-              kind="link"
-              onPress={() => {
-                Clipboard.setString(memoUA);
-                addLastSnackbar(
-                  t('history.address-http'),
-                  SnackbarDurationEnum.long,
-                );
-                addLastSnackbar(
-                  t('history.addresscopied'),
-                  SnackbarDurationEnum.short,
-                );
-              }}
-              style={{ rowGap: space4 }}
-            >
+          {!!memoUA && hasHiddenCharacters(memoUA) && (
+            <View style={{ rowGap: space4 }}>
               <View
                 style={{
                   flexDirection: 'row',
@@ -194,19 +181,59 @@ const MessageLine: React.FunctionComponent<MessageLineProps> = ({
                 <Text variant="bodySmall">{GlobalConst.replyTo}</Text>
                 <TriangleAlert color={colors.fgWarning} size={iconSizeSm} />
               </View>
-              <Text variant="address" tone="muted">
-                {memoUA}
+              <Text
+                variant="bodySmall"
+                tone="warning"
+                testID="messageline.replyto-hidden"
+              >
+                {t('history.replyto-hidden')}
               </Text>
-              {addressBook.some(ab => ab.address === memoUA) && (
-                <View style={{ flexDirection: 'row' }}>
-                  <Text variant="bodySmall" tone="muted">
-                    {t('addressbook.likely')}
-                  </Text>
-                  <AddressItem address={memoUA} onlyContact={true} />
-                </View>
-              )}
-            </Pressable>
+              <Text variant="address" tone="muted">
+                {visibleForm(memoUA)}
+              </Text>
+            </View>
           )}
+          {!!memoUA &&
+            !hasHiddenCharacters(memoUA) &&
+            !thisWalletAddress(memoUA) && (
+              <Pressable
+                kind="link"
+                onPress={() => {
+                  Clipboard.setString(memoUA);
+                  addLastSnackbar(
+                    t('history.address-http'),
+                    SnackbarDurationEnum.long,
+                  );
+                  addLastSnackbar(
+                    t('history.addresscopied'),
+                    SnackbarDurationEnum.short,
+                  );
+                }}
+                style={{ rowGap: space4 }}
+              >
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    columnGap: space4,
+                  }}
+                >
+                  <Text variant="bodySmall">{GlobalConst.replyTo}</Text>
+                  <TriangleAlert color={colors.fgWarning} size={iconSizeSm} />
+                </View>
+                <Text variant="address" tone="muted">
+                  {memoUA}
+                </Text>
+                {addressBook.some(ab => ab.address === memoUA) && (
+                  <View style={{ flexDirection: 'row' }}>
+                    <Text variant="bodySmall" tone="muted">
+                      {t('addressbook.likely')}
+                    </Text>
+                    <AddressItem address={memoUA} onlyContact={true} />
+                  </View>
+                )}
+              </Pressable>
+            )}
         </PressTile>
       </Pressable>
     </View>

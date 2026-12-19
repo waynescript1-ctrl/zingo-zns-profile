@@ -43,7 +43,7 @@ The mixnet hides who asks, not what is asked. The name and the paid addresses st
 
 Settings → Match names locally (download the registry) is off by default (`localRegistry = false` in `app/AppState/classes/SettingsFileClass.ts`). With it on, the wallet downloads every registered name with JSON-RPC `resolve` and an empty `query`, 100 names a page and at most 40 pages (`app/uris/znsRegistry.ts`). It keeps the names in memory and answers the forward lookup, the reverse lookup of History, the address book re-check and Check my name from them. No request carries a name or an address you look up (`__tests__/localRegistry.lookups.unit.test.ts`). The download goes through `lookupOn` with the route of Private lookups: over Nym only when that is on, direct when it is off (`__tests__/znsRegistry.unit.test.ts`, `__tests__/privateLookups.everyCaller.unit.test.ts`).
 
-One emulator run on 19 Dec 2026 matched this over Nym: 439 names in 5 pages, the app's counters at "ZNS indexer: 5, over Nym: 5" after a name lookup ([screenshot](img/live-local-registry-settings.png)). The counters are the app's own. No capture of the run's traffic exists.
+One emulator run on 19 Dec 2026 matched this over Nym: 439 names in 5 pages per download, two downloads with the same SHA-256, and the app's counters at "ZNS indexer: 10, over Nym: 10" and "zcash.me: 0" after the second ([screenshot](img/live-local-registry-settings.png)). Between the two, the lock screen cleared the registry from memory. The counters are the app's own. No capture of the run's traffic exists.
 
 | Party | Private lookups off | Private lookups on (Nym) |
 | --- | --- | --- |

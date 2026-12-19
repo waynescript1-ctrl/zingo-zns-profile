@@ -3,6 +3,7 @@ import type { QrLabelCheck } from './qrLabel';
 import type { ZnsCheck } from './recheckZnsContact';
 import type { ZnsPinCheck } from './znsPin';
 import { minutesSince } from './znsAge';
+import { visibleForm } from './memoNames';
 
 /** The label check of the request behind a payment, as Send last saw it. */
 export type ReviewLabel = {
@@ -87,7 +88,7 @@ export const checkedSummary = (input: Input): CheckedSummary | undefined => {
   const answered =
     result === 'match' || result === 'mismatch' || result === 'nobody';
   return {
-    name: check.kind === 'lookalike' ? check.label : check.alias,
+    name: check.kind === 'lookalike' ? visibleForm(check.label) : check.alias,
     source: 'request',
     route: result === 'lookalike' ? 'not-asked' : (label.route ?? 'not-asked'),
     answer: answerOf(answered, label.at, now),

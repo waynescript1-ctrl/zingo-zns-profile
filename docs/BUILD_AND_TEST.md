@@ -4,7 +4,7 @@ Moved from the README.
 
 ## Installation
 
-**Without building (about a minute):** the pre-release [build-weekend-2026-rc2](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc2) has `zingo-zns-profile-arm64.apk` (arm64, Android 9+, JavaScript bundled, debug-signed, Zcash mainnet), built from `768063e`, SHA-256 `f9a0e803a4732ed3553d3197cd5c4d6cc6e190bebb1f5d8d47284339c05c9e00`. Check it with `shasum -a 256`, install with `adb install`, create a new wallet without funds, open Send and type a name such as `aaron.zec`. It ran on an Android 14 emulator on 19 Dec 2026, not on a phone: the name resolved via Nym, and a `zcash:` link opened from another app with `label=aaron.zec` and a different address showed the red QR label row with its own Why? text and tick. Commits after `768063e` need a build from source.
+**Without building (about a minute):** the pre-release [build-weekend-2026-rc3](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc3) has `zingo-zns-profile-arm64.apk` (arm64, Android 9+, JavaScript bundled, 90,327,115 bytes), built from `da5fc83` with `assembleProdRelease -PreactNativeArchitectures=arm64-v8a`, SHA-256 `596470e5babaef93c24d844715f3c4452e05e777188d4781819c14d7dd6c9fe0`. Check it with `shasum -a 256`, install with `adb install`, create a new wallet without funds, open Send and type a name such as `aaron.zec`. On the emulator with a testnet wallet it showed the cashier's invoice #8 link as "Invoice #8 · 300 ₸ · dukeni-almaty · invoice code E7G2V9F5". The earlier `rc2` APK from `768063e` ran on an Android 14 emulator on 19 Dec 2026: the name resolved via Nym, and a `zcash:` link opened from another app with `label=aaron.zec` and a different address showed the red QR label row with its own Why? text and tick.
 
 Prerequisites, from [docs/android_developer_quickstart.md](android_developer_quickstart.md):
 
@@ -67,7 +67,7 @@ npx eslint .                  # ESLint
 
 | Check | Result on this branch |
 | --- | --- |
-| `npx jest` | 431 suites, 3649 tests, all pass (full run at `b3dada9`, `--maxWorkers=1`). Later commits change the totals; the CI run of a commit (`ci.yaml` calls `jest-test.yaml`) has its own |
+| `npx jest` | 431 suites, 3660 tests, all pass (full run at `6d37688`, `--maxWorkers=1`). Later commits change the totals; the CI run of a commit (`ci.yaml` calls `jest-test.yaml`) has its own |
 | `npx tsc --noEmit` | No errors on the commit that last edited this table |
 | `npx eslint .` | 0 errors, 14 warnings, all in upstream files (same run) |
 

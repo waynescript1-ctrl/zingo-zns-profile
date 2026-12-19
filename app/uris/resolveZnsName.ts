@@ -31,11 +31,11 @@ export type ZnsResolution =
 const clients: Map<string, ZNS> = new Map();
 
 const networkOf = (chainName: ChainNameEnum): ZnsNetwork | null =>
-    chainName === ChainNameEnum.mainChainName
-      ? 'mainnet'
-      : chainName === ChainNameEnum.testChainName
-        ? 'testnet'
-        : null;
+  chainName === ChainNameEnum.mainChainName
+    ? 'mainnet'
+    : chainName === ChainNameEnum.testChainName
+      ? 'testnet'
+      : null;
 
 const clientFor = (network: ZnsNetwork): ZNS => {
   const cached = clients.get(network);
@@ -49,6 +49,12 @@ const clientFor = (network: ZnsNetwork): ZNS => {
 
 export { isSameZnsAlias, isZnsAlias } from './znsName';
 
+/** The prefixes of the addresses each network pays. */
+const ADDRESS_ON: Record<ZnsNetwork, RegExp> = {
+  mainnet: /^(u1|zs1|t1|t3|tex1)[0-9a-z]+$/i,
+  testnet: /^(utest1|ztestsapling1|tm|t2|textest1)[0-9a-z]+$/i,
+};
+
 /** Found names and names nobody holds, by chain and name, for five minutes. */
 const cache: Map<string, { found: ZnsResolution; until: number }> = new Map();
 
@@ -59,7 +65,8 @@ export const clearZnsCache = (): void => cache.clear();
  * Resolve "alice.zcash" (or "alice.zec") to the unified address it points at.
  *
  * Never throws. On clearnet an unreachable indexer, a malformed answer or the
- * 5s deadline come back as `network`. Over the mixnet a failed request comes
+ * 5s deadline come back as `network`. An answer that holds no address of the
+ * wallet's network comes back as `network` on either route. Over the mixnet a failed request comes
  * back as `mixnet` after at most 30s. The SDK's fetch takes no abort signal, so the
  * deadline stops us waiting on the request rather than cancelling it.
  * `fresh` skips the cache: the lookup right before a payment must see a
@@ -85,10 +92,18 @@ export const resolveZnsName = async (
   if (!fresh && cached && cached.until > Date.now()) {
     return cached.found;
   }
-  const found =
+  const asked =
     currentLookupRoute() === 'nym'
       ? await askPrivately(network, name)
       : await ask(clientFor(network), name);
+  const found: ZnsResolution =
+    asked.ok &&
+    !(
+      typeof asked.address === 'string' &&
+      ADDRESS_ON[network].test(asked.address)
+    )
+      ? { ok: false, reason: 'network' }
+      : asked;
   if (found.ok || found.reason === 'not-found') {
     cache.set(key, { found, until: Date.now() + CACHE_TTL_MS });
   }

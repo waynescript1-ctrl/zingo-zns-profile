@@ -1,9 +1,10 @@
 /**
- * Defects in ZIP 321 parsing and ZNS name reading that the app had before this
+ * Defects in ZIP 321 parsing and ZNS resolution that the app had before this
  * fork. Each test fails on the code at 93dc58a. docs/UPSTREAM_BUGS.md maps
  * them to the screens.
  */
 import { Base64 } from 'js-base64';
+import { ZNS } from 'zcashname-sdk';
 import { ChainNameEnum, ServerType, remoteServer } from '@app/AppState';
 
 jest.mock('@app/utils', () => ({
@@ -15,6 +16,7 @@ jest.mock('@app/utils', () => ({
 }));
 
 import parseZcashURI from '@app/uris/parseZcashURI';
+import { clearZnsCache, resolveZnsName } from '@app/uris/resolveZnsName';
 import { znsName } from '@app/uris/znsName';
 import Utils from '@app/utils';
 
@@ -119,6 +121,29 @@ describe('ZIP 321 payment requests', () => {
       target: { address: UA, amount: 0.25 },
     });
   });
+});
+
+describe('ZNS answers', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+    clearZnsCache();
+  });
+
+  test.each([
+    ['a testnet address', 'utest1testnetaddress'],
+    ['a number', 12345],
+    ['text that is no address', 'see my profile'],
+  ])(
+    'Tests that a mainnet lookup fails when the indexer answers with %s. The app offered it as the address of the name.',
+    async (_kind, address) => {
+      jest
+        .spyOn(ZNS.prototype, 'resolveName')
+        .mockResolvedValue({ address } as never);
+      await expect(
+        resolveZnsName('maria.zec', ChainNameEnum.mainChainName),
+      ).resolves.toEqual({ ok: false, reason: 'network' });
+    },
+  );
 });
 
 describe('Pasted names', () => {

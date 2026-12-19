@@ -169,7 +169,9 @@ describe('resolveZnsName', () => {
     const resolveName = jest
       .spyOn(ZNS.prototype, 'resolveName')
       .mockImplementation(async function (this: { network: string }) {
-        return { address: `u1${this.network}` } as never;
+        return {
+          address: this.network === 'mainnet' ? 'u1mainnet' : 'utest1testnet',
+        } as never;
       });
 
     await expect(
@@ -177,7 +179,7 @@ describe('resolveZnsName', () => {
     ).resolves.toEqual({ ok: true, address: 'u1mainnet' });
     await expect(
       resolveZnsName('alice.zec', ChainNameEnum.testChainName),
-    ).resolves.toEqual({ ok: true, address: 'u1testnet' });
+    ).resolves.toEqual({ ok: true, address: 'utest1testnet' });
 
     expect(resolveName).toHaveBeenCalledTimes(2);
   });

@@ -1542,6 +1542,7 @@
     "noparameter": "Parâmetro desconhecido",
     "noaddress": "Nenhum endereço válido informado",
     "multiple-payments": "Esta solicitação paga vários endereços. A Zingo paga um endereço por envio.",
+    "memo-not-allowed": "Esta solicitação coloca um memo em um endereço transparente. Um endereço transparente não aceita memo.",
     "oneentry": "RI deve ter pelo menos 1 entrada",
     "memo-too-long": "Memo muito longo no parâmetro",
     "error-http-not-allowed": "Error: HTTP em texto plano só é permitido para localhost. Use HTTPS para servidores remotos."

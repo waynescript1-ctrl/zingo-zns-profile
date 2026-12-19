@@ -21,7 +21,8 @@ export type ZcashUriErrorKey =
   | 'uris.amount'
   | 'uris.noparameter'
   | 'uris.noaddress'
-  | 'uris.multiple-payments';
+  | 'uris.multiple-payments'
+  | 'uris.memo-not-allowed';
 
 // Audit Issue H — a failure result carries no target at all, so a
 // malformed URI cannot prefill Send state. Audit Issue R — the parser
@@ -37,6 +38,32 @@ const err = (
 ): ErrorKeyed<ZcashUriErrorKey> => errorKeyed(errorKey, param);
 
 const zecDecimal = /^\d+(\.\d{1,8})?$/;
+/** A ZIP 321 parameter index: `.1` to `.9999`, no leading zero. */
+const paramIndex = /^[1-9]\d{0,3}$/;
+/** ZIP 321 memo text: base64url without `=` padding. */
+const base64url = /^[A-Za-z0-9_-]*$/;
+
+/**
+ * The query of a URI as ordered name and value pairs, percent-decoded with
+ * `+` kept as a plus sign, or null when an escape is malformed.
+ */
+const queryPairs = (query: string): [string, string][] | null => {
+  const pairs: [string, string][] = [];
+  for (const part of query.replace(/^\?/, '').split('&')) {
+    if (!part) {
+      continue;
+    }
+    const eq = part.indexOf('=');
+    const name = eq < 0 ? part : part.slice(0, eq);
+    const raw = eq < 0 ? '' : part.slice(eq + 1);
+    try {
+      pairs.push([decodeURIComponent(name), decodeURIComponent(raw)]);
+    } catch {
+      return null;
+    }
+  }
+  return pairs;
+};
 
 const parseZcashURI = async (
   uri: string,
@@ -46,7 +73,7 @@ const parseZcashURI = async (
     return err('uris.baduri');
   }
 
-  const parsedUri = new Url(uri, true);
+  const parsedUri = new Url(uri, false);
   if (!parsedUri || parsedUri.protocol.toLowerCase() !== GlobalConst.zcash) {
     return err('uris.baduri');
   }
@@ -56,7 +83,6 @@ const parseZcashURI = async (
   // The first address is special, it can be the "host" part of the URI
   const address = parsedUri.pathname;
 
-  const t = new ZcashURITargetClass();
   if (address) {
     const validAddress: { isValid: boolean; shieldedOnlyUA: string } =
       await Utils.isValidAddress(address, server.chainName);
@@ -64,24 +90,29 @@ const parseZcashURI = async (
     if (!validAddress.isValid) {
       return err('uris.notvalid');
     }
-    t.address = address;
+    targets.set(0, new ZcashURITargetClass(address));
   }
-  targets.set(0, t);
 
-  // Go over all the query params
-  const params = parsedUri.query;
+  const params = queryPairs(String(parsedUri.query));
+  if (params === null) {
+    return err('uris.notvalidvalue');
+  }
+  const seen = new Set<string>();
 
-  for (const [q, value] of Object.entries(params)) {
+  for (const [q, value] of params) {
     const [qName, qIdxS, extra] = q.split('.');
     if (typeof extra !== 'undefined') {
       return err('uris.notvalidparameter', q);
     }
-
-    if (typeof value !== 'string') {
-      return err('uris.notvalidvalue', q);
+    if (typeof qIdxS !== 'undefined' && !paramIndex.test(qIdxS)) {
+      return err('uris.notvalidparameter', q);
     }
+    if (seen.has(q)) {
+      return err('uris.duplicateparameter', qName);
+    }
+    seen.add(q);
 
-    const qIdx = parseInt(qIdxS, 10) || 0;
+    const qIdx = typeof qIdxS === 'undefined' ? 0 : parseInt(qIdxS, 10);
 
     let target = targets.get(qIdx);
     if (!target) {
@@ -130,21 +161,14 @@ const parseZcashURI = async (
         if (value.length > maxBase64Length) {
           return err('uris.memo-too-long', qName);
         }
-        try {
-          const decoded = Base64.decode(value);
-          if (decoded.length > GlobalConst.memoMaxLength) {
-            // Defensive: the encoded-length bound is the strict max for
-            // padded base64; unusual inputs (no padding, non-canonical
-            // chars accepted by the decoder) could still decode to more
-            // than `memoMaxLength`. Reject any decoded result that
-            // exceeds the actual limit.
-            return err('uris.memo-too-long', qName);
-          }
-          target.memoString = decoded;
-          target.memoBase64 = Base64.encode(target.memoString);
-        } catch {
+        if (!base64url.test(value) || value.length % 4 === 1) {
           return err('uris.base64', value);
         }
+        if (Base64.toUint8Array(value).length > GlobalConst.memoMaxLength) {
+          return err('uris.memo-too-long', qName);
+        }
+        target.memoString = Base64.decode(value);
+        target.memoBase64 = Base64.encode(target.memoString);
         break;
       case ZcashUriFieldEnum.amount:
         if (typeof target.amount !== 'undefined') {
@@ -167,11 +191,21 @@ const parseZcashURI = async (
     return err('uris.multiple-payments');
   }
 
-  const firstTarget = targets.get(0);
+  const [firstTarget] = targets.values();
 
   // If there is only 1 entry, make sure it has at least an address
   if (typeof firstTarget?.address === 'undefined') {
     return err('uris.noaddress');
+  }
+
+  if (
+    typeof firstTarget.memoBase64 !== 'undefined' &&
+    !(await Utils.isValidOrchardOrSaplingAddress(
+      firstTarget.address,
+      server.chainName,
+    ))
+  ) {
+    return err('uris.memo-not-allowed');
   }
 
   return { kind: 'paymentTarget', target: firstTarget };

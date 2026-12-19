@@ -7,6 +7,7 @@ jest.mock('@app/utils', () => ({
   __esModule: true,
   default: {
     isValidAddress: jest.fn(),
+    isValidOrchardOrSaplingAddress: jest.fn(async () => true),
   },
 }));
 
@@ -46,7 +47,7 @@ describe('parseZcashURI — Issue H: failures carry no target', () => {
   });
 
   test('valid address + amount + memo → all populated', async () => {
-    const memoB64 = Base64.encode('hello');
+    const memoB64 = Base64.encodeURI('hello');
     const r = await parseZcashURI(
       `zcash:${VALID_ADDR}?amount=0.1&memo=${memoB64}`,
       mainnetServer,
@@ -211,7 +212,7 @@ describe('parseZcashURI — requests with several payments', () => {
   });
 
   test('Tests that the parser rejects the URI when every address is a query parameter. The ZIP 321 multi-payment form puts the first address in `address`, not the path.', async () => {
-    const memoB64 = Base64.encode('hello');
+    const memoB64 = Base64.encodeURI('hello');
     const r = await parseZcashURI(
       `zcash:?address=${VALID_ADDR}&amount=1&memo=${memoB64}&address.1=${VALID_ADDR}&amount.1=2&address.2=${VALID_ADDR}&amount.2=3`,
       mainnetServer,

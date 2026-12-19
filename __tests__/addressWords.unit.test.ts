@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import { sha256 } from '@noble/hashes/sha2.js';
 import { utf8ToBytes } from '@noble/hashes/utils.js';
 
@@ -118,6 +121,23 @@ describe('addressWords', () => {
   test('Tests that addresses one character apart give other words when they are hashed.', () => {
     const near = `${UA.slice(0, -1)}${UA.endsWith('q') ? 'p' : 'q'}`;
     expect(addressWords(near, 'en')).not.toEqual(addressWords(UA, 'en'));
+  });
+
+  test('Tests that the words module imports only the hash library and its word lists when its source is read. The words never leave the phone and are never stored.', () => {
+    const imports = ['addressWords.ts', 'addressWordLists.ts'].flatMap(file =>
+      Array.from(
+        readFileSync(
+          path.join(__dirname, '..', 'app', 'uris', file),
+          'utf8',
+        ).matchAll(/from '([^']+)'/g),
+        ([, source]) => source,
+      ),
+    );
+    expect(imports.sort()).toEqual([
+      './addressWordLists',
+      '@noble/hashes/sha2.js',
+      '@noble/hashes/utils.js',
+    ]);
   });
 });
 

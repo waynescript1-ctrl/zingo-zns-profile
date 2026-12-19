@@ -742,6 +742,8 @@
     "zns-nym-differs-title": "{name} Nym üzerinden başka bir adres veriyor",
     "zns-nym-differs": "Açık internette ad {address} adresini, Nym üzerinden {other} adresini gösterdi. Ödeme yine {address} adresine gidiyor. Sizinle ad hizmeti arasındaki biri yanıtlardan birini değiştirmiş olabilir. Ödemeden önce adresi alıcıyla doğrulayın.",
     "zns-nym-failed": "Ad hizmetine mixnet üzerinden ulaşılamadı. Bu ödemede hiçbir şey değişmedi.",
+    "zns-nym-missing-title": "Nym üzerinden {name} kimseye ait değil",
+    "zns-nym-missing": "Açık internette ad {address} adresini gösteriyordu. Nym üzerinden ad hizmeti bu adın kimseye ait olmadığını söylüyor. Ödeme yine {address} adresine gider. Sizinle ad hizmeti arasındaki biri yanıtlardan birini değiştirmiş olabilir. Ödemeden önce adresi alıcıyla doğrulayın.",
     "address-of-contact": "Bu, {contact} ({name}) kişisinin adresi.",
     "why": "Neden?",
     "why-close": "Gizle",

@@ -742,6 +742,8 @@
     "zns-nym-differs-title": "{name} gives another address over Nym",
     "zns-nym-differs": "Over the open internet the name pointed to {address}, over Nym to {other}. The payment still goes to {address}. Someone between you and the name service may have changed one answer. Check the address with the recipient before you pay.",
     "zns-nym-failed": "Could not reach the name service through the mixnet. Nothing in this payment changed.",
+    "zns-nym-missing-title": "Over Nym, nobody holds {name}",
+    "zns-nym-missing": "Over the open internet the name pointed to {address}. Over Nym, the name service says nobody holds it. The payment still goes to {address}. Someone between you and the name service may have changed one answer. Check the address with the recipient before you pay.",
     "address-of-contact": "This is the address of {contact} ({name}).",
     "why": "Why?",
     "why-close": "Hide",

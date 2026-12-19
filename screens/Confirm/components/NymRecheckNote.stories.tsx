@@ -39,3 +39,7 @@ export const Differs: Story = {
 export const Failed: Story = {
   args: { ...Offer.args, check: { kind: 'failed' } },
 };
+
+export const Missing: Story = {
+  args: { ...Offer.args, check: { kind: 'missing' } },
+};

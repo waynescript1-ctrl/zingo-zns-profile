@@ -742,6 +742,8 @@
     "zns-nym-differs-title": "{name} da otra dirección por Nym",
     "zns-nym-differs": "Por internet abierto el nombre apuntaba a {address}, por Nym a {other}. El pago sigue yendo a {address}. Alguien entre usted y el servicio de nombres puede haber cambiado una respuesta. Compruebe la dirección con el destinatario antes de pagar.",
     "zns-nym-failed": "No se pudo contactar con el servicio de nombres a través de la mixnet. Nada de este pago ha cambiado.",
+    "zns-nym-missing-title": "Por Nym, nadie tiene {name}",
+    "zns-nym-missing": "Por internet abierto el nombre apuntaba a {address}. Por Nym, el servicio de nombres dice que nadie lo tiene. El pago sigue yendo a {address}. Alguien entre tú y el servicio de nombres pudo cambiar una de las respuestas. Comprueba la dirección con el destinatario antes de pagar.",
     "address-of-contact": "Es la dirección de {contact} ({name}).",
     "why": "¿Por qué?",
     "why-close": "Ocultar",

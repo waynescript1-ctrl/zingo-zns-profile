@@ -79,6 +79,8 @@ type ContactRowProps = {
   onForgetPin?: () => void;
   /** The Zcash.me line under the row's head. */
   zcashMe?: React.ReactNode;
+  /** The reminder to check the contact's pinned ZNS name again. */
+  znsRecheck?: React.ReactNode;
   onDelete: () => void;
   onLeft: () => void;
 };
@@ -141,6 +143,7 @@ const ContactRow: React.FunctionComponent<ContactRowProps> = ({
   onEdit,
   onForgetPin,
   zcashMe,
+  znsRecheck,
   onDelete,
   onLeft,
 }) => {
@@ -419,6 +422,7 @@ const ContactRow: React.FunctionComponent<ContactRowProps> = ({
             onPress={onToggle}
           />
           {zcashMe}
+          {znsRecheck}
           <Animated.View style={[{ overflow: 'hidden' }, unfoldStyle]}>
             <Animated.View
               style={[

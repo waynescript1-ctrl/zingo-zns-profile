@@ -19,7 +19,8 @@ import {
 } from './lookupTransport';
 import { currentLookupRoute, lookup as routedLookup } from './lookupRoute';
 
-const LOOKUP_URL = 'https://zcash.me/api/lookup/';
+/** The Zcash.me lookup endpoint; the username follows the slash. */
+export const LOOKUP_URL = 'https://zcash.me/api/lookup/';
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const MAX_LINKS = 4;
 const MAX_CACHED = 200;

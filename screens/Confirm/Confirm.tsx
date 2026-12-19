@@ -31,7 +31,7 @@ import NameFacts from '@screens/Confirm/components/NameFacts';
 import WhyNote from '@screens/Send/components/WhyNote';
 import NymRecheckNote from '@screens/Confirm/components/NymRecheckNote';
 import type { NymRecheck } from '@screens/Confirm/components/NymRecheckNote';
-import { resolveZnsName } from '@app/uris/resolveZnsName';
+import { resolveZnsName, type ZnsResolution } from '@app/uris/resolveZnsName';
 import { mixnetLookupsAvailable } from '@app/walletBackend/utils/mixnetHttp';
 import Checkbox from '@ui/primitives/Checkbox';
 import Aq1MemoHint from '@screens/Confirm/components/Aq1MemoHint';
@@ -141,12 +141,19 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
       server.chainName === ChainNameEnum.mainChainName &&
       mixnetLookupsAvailable(),
   );
+  /** True while Check again over Nym waits, so no send starts before its answer. */
+  const nymBusy = useRef(false);
   const checkOverNym = async () => {
+    if (sending.current) {
+      return;
+    }
+    nymBusy.current = true;
     setNymCheck({ kind: 'checking' });
     const found = await resolveZnsName(to.znsAlias, server.chainName, {
       fresh: true,
       route: 'nym',
-    });
+    }).catch((): ZnsResolution => ({ ok: false, reason: 'mixnet' }));
+    nymBusy.current = false;
     if (!mounted.current) {
       return;
     }
@@ -312,11 +319,11 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
                     : t('send.confirm-nym')
               }
               onPress={async () => {
-                if (sending.current) {
+                if (sending.current || nymBusy.current) {
                   return;
                 }
                 sending.current = true;
-                if (!(await authorize())) {
+                if (!(await authorize()) || nymBusy.current) {
                   sending.current = false;
                   return;
                 }
@@ -327,7 +334,11 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
                 });
                 deliver('send.confirm', '');
               }}
-              disabled={permit.kind === 'error' || (ackNeeded && !acknowledged)}
+              disabled={
+                permit.kind === 'error' ||
+                (ackNeeded && !acknowledged) ||
+                nymCheck.kind === 'checking'
+              }
             />
           </ButtonStack>
         </View>

@@ -133,6 +133,8 @@ A sent payment to a ZNS name keeps what Zcash.me said at the review: the outcome
 
 Each contact with a ZNS name shows one line under its name and address. The line comes from what the app already holds: the settled answer in the lookup cache, else the newest send record for that username. A name with neither shows "Zcash.me: no check of @alice yet." Opening the book reads the cache and the store and sends no request. Check now runs the same lookup as the review and replaces the line with its answer. With the switch off, Check now leaves the row and a name without a record shows no line. A testnet wallet and the book opened to pick an address show no line. The choice of outcome lives in `app/uris/contactZcashMe.ts` and knows nothing about display.
 
+A contact whose ZNS name has a pin also shows a reminder when the name was not paid or checked for more than 30 days: "{name} has not been checked in the last 30 days", with Check again. The day of each payment to a name and of each check that found the address paid is kept under `zns:checked:<wallet id>` as a UTC day number per bare name, and leaves with the wallet. A pin written before this store existed has no day and shows the reminder. Opening the book sends nothing. Check again runs the check that runs right before the review, on the route of the Private lookups setting, and compares the answer with the pin: the address paid records today, another address or a new registration warns, a name nobody holds says so, and no answer offers the button again. The rule lives in `app/uris/znsRecheckDue.ts`.
+
 ### ZNS names in History
 
 With Settings → Privacy & Security → Show names in history on, a sent payment to a unified address that is not a contact shows the ZNS name of that address in its History row and in its payment detail, as `alice.zcash` in place of the shortened address. The detail adds a "ZNS name" row under "To". A name that came over the mixnet carries "via Nym", in the row's line and in Nym green after the detail value.
@@ -259,11 +261,13 @@ Private lookups (Nym)
 - `__tests__/Settings.publicWifi.unit.tsx`: Public Wi-Fi mode turns private lookups on and the Zcash.me check off, puts the replaced values back, and hides where the mixnet is missing.
 - `__tests__/requestCounter.unit.test.ts`, `__tests__/Settings.requests.unit.tsx`: the session request counts per service and over Nym, numbers only, in memory.
 - `__tests__/Confirm.nymRecheck.unit.tsx`: Check again over Nym on the review, the same address, another address that holds the send button until the tick, and a mixnet failure.
+- `__tests__/networkMap.unit.test.ts`, `__tests__/Settings.networkMap.unit.tsx`: the rows of Where each request goes against the endpoint constants, their Nym column against the code that sends each request, and no request when the list opens.
 
 Names inside a request and warnings
 
 - `__tests__/qrLabel.unit.test.ts`: which labels claim a ZNS name, and the verdict for a match, another address, nobody, an unreachable service and a look-alike.
 - `__tests__/Send.typedName.unit.tsx`: the label rows on Send, the tick they need, no lookup before Check with private lookups off, and the contact hint for a pasted address with no lookup.
+- `__tests__/znsRecheckDue.unit.test.ts`, `__tests__/AddressBook.recheck.unit.tsx`: the 30-day rule (29, 30 and 31 days), the day store, the reminder with and without a pin, and each outcome of Check again.
 - `__tests__/whyNote.unit.tsx`: each warning carries its Why? link, and every catalog explains each one.
 
 Names in History
@@ -315,6 +319,20 @@ Each privacy and security statement of this file, with its observer and its test
 - The review notes, the AQ1 hint and badge, the donor code copy button, Check now and the campaign chip carry accessibility roles and labels. A screen reader reads each Zcash.me and pin note as one summary or alert with its title and body.
 - The comparison logic lives in `app/uris/` and knows nothing about display. Copy exists in `en`, `ru`, `es`, `pt`, `tr` and `kk`.
 - Zingo also ships in Kazakh. `app/translations/kk.json` holds all 1,718 keys of the English catalog (1,759 texts), and Settings → Language offers Қазақша. Dates and durations use the date-fns `kk` locale.
+
+## Proving "I own this name" (design only, not built)
+
+Check my name tells the owner where the two registries send payments. It does not let the owner prove to someone else that they control the address a name points to. This section records why the obvious approach fails and what would work. None of it is in the app.
+
+**Why a shielded self-payment with a nonce does not prove it.** The idea: a verifier gives the owner a random nonce, the owner sends a shielded payment with the nonce in the memo to the name's address, and the verifier is shown the note. The note proves nothing about the sender. A shielded note carries no sender: the receiver's wallet decrypts the amount and the memo, and nothing in the note says which wallet built it. Anyone can send a note with that nonce to that address, so its arrival shows only that someone knew the nonce and the address. Showing the note to the verifier also needs the receiver's viewing key or a payment disclosure, and a screenshot of a wallet proves nothing at all.
+
+**What would prove control, with its limits:**
+
+- **The verifier sends, the holder reads it back.** The verifier sends a small shielded payment with a fresh random nonce in the memo to the name's address and asks the holder, through a channel they already trust, to read the nonce back. Only a holder of the address's incoming viewing key can read the memo, so a correct answer shows the person can read that address. Limits: it costs the verifier a payment and a fee, it waits for a block, it proves read access rather than spend authority (a leaked viewing key passes), and it says nothing about who controls the ZNS name itself.
+- **A viewing-key disclosure.** The holder gives the verifier an incoming viewing key, and the verifier checks that it derives the name's address. Limits: it hands over every incoming payment of that address, past and future, which is far more than the question asked; it shows read access, not spend authority.
+- **A signature from ZNS.** If the ZNS protocol let a name's holder sign a challenge with the key that registered or last updated the name, a verifier could check the signature against the chain. That ties the proof to the name, not only to the address. Limits: zcashname-sdk 0.12.0 checks signatures of the ZNS admin key over registrations and listings (`verifyRegistration`, `verifyListing`) but has no way for a name's holder to sign a verifier's challenge, so this needs a protocol change. A signature shows control of a key, not who the person is.
+
+In every case the proof is about keys, not people: it cannot show that the person in front of the verifier is who they say they are, and it holds only at the moment it was made, since a name can be updated or re-registered later.
 
 ## Use of AI
 

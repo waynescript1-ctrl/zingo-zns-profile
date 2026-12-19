@@ -1,6 +1,6 @@
 // Public Wi-Fi mode sets two existing settings at once: private lookups on
 // and the Zcash.me check off. It keeps the values it replaced, so turning it
-// off puts them back.
+// off puts them back. It reads as on only while it holds them.
 
 /** The two settings Public Wi-Fi mode changes. */
 export type LookupSettings = { privateLookups: boolean; zcashMeCheck: boolean };
@@ -8,12 +8,6 @@ export type LookupSettings = { privateLookups: boolean; zcashMeCheck: boolean };
 /** What Public Wi-Fi mode sets. */
 export const PUBLIC_WIFI: LookupSettings = {
   privateLookups: true,
-  zcashMeCheck: false,
-};
-
-/** The values a mode turned off with nothing kept goes back to: both off, as for a new wallet. */
-export const PLAIN: LookupSettings = {
-  privateLookups: false,
   zcashMeCheck: false,
 };
 

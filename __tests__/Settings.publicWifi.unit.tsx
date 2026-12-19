@@ -149,11 +149,42 @@ test('Tests that turning Public Wi-Fi mode off puts back the values it replaced 
   expect(await AsyncStorage.getItem(PUBLIC_WIFI_KEY)).toBeNull();
 });
 
-test('Tests that turning Public Wi-Fi mode off with nothing kept turns private lookups off and leaves the Zcash.me check off', async () => {
+test('Tests that private lookups on and the Zcash.me check off set by hand do not read as Public Wi-Fi mode, and on then off leaves them', async () => {
   await renderSettings(true, false);
-  await flip(false);
-  expect(isOn('settings.private-lookups')).toBe(false);
   expect(isOn('settings.public-wifi')).toBe(false);
+  expect(screen.queryByTestId('settings.public-wifi-changed')).toBeNull();
+  await flip(true);
+  await flip(false);
+  expect(isOn('settings.private-lookups')).toBe(true);
+  expect(isOn('settings.public-wifi')).toBe(false);
+});
+
+test('Tests that a save before the kept values were read leaves them on the disk', async () => {
+  disk.set(
+    PUBLIC_WIFI_KEY,
+    JSON.stringify({ privateLookups: false, zcashMeCheck: true }),
+  );
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>(resolve => {
+    release = resolve;
+  });
+  jest.mocked(AsyncStorage.getItem).mockImplementation(async (key: string) => {
+    if (key === PUBLIC_WIFI_KEY) {
+      await gate;
+    }
+    return disk.get(key) ?? null;
+  });
+  await renderSettings(true, false);
+  await act(async () => {
+    fireEvent.press(screen.getByTestId('settings.privacy'));
+  });
+  await save();
+  expect(setPrivacyOption).toHaveBeenCalled();
+  expect(disk.get(PUBLIC_WIFI_KEY)).toBeDefined();
+  await act(async () => {
+    release();
+  });
+  expect(isOn('settings.public-wifi')).toBe(true);
 });
 
 test('Tests that the mode is hidden where the phone cannot send a lookup over the mixnet', async () => {

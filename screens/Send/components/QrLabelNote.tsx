@@ -78,7 +78,7 @@ const QrLabelNote = ({
       <Banner tone="warning" title={t(`send.qr-label-${check.kind}-title`)}>
         {t(`send.qr-label-${check.kind}`).replace('{name}', name)}
       </Banner>
-      {check.kind === 'unchecked' && (
+      {(check.kind === 'unchecked' || check.kind === 'unreachable') && (
         <View style={styles.button}>
           <Button
             testID="send.qr-label-check"

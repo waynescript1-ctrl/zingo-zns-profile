@@ -29,6 +29,10 @@ const SOURCES: ReadonlyArray<Source> = [
   },
 ];
 
+/** The URL each price source is asked at for `currency`, in the order they are asked. */
+export const priceSourceUrls = (currency: FiatCode): string[] =>
+  SOURCES.map(source => source.url(currency));
+
 type SourceAnswer = { kind: 'price'; price: number } | { kind: 'none' };
 
 const NONE: SourceAnswer = { kind: 'none' };

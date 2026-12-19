@@ -59,6 +59,8 @@ import { hasUnconfirmedFunds } from '@app/wallet/classes';
 // Imported straight from the module rather than through the `uris` barrel, so
 // the ZNS SDK stays out of the module graph of everything else that barrel
 // serves (the wallet backend among them).
+import { markZnsChecked } from '@app/services/ZnsCheckedImpl';
+import { dayOf } from '@app/uris/znsRecheckDue';
 import {
   networkOf,
   resolveZnsName,
@@ -665,7 +667,9 @@ const Send: React.FunctionComponent<SendProps> = () => {
           });
         }
       } else {
-        setQrLabel(undefined);
+        // The label check stays with the request: the effect below drops it
+        // once To holds another address, so an edit that keeps the address
+        // cannot clear a warning.
         setAddressText(addressPar.replace(/[ \t\n\r]+/g, '')); // Remove spaces
       }
     }
@@ -1094,6 +1098,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
         pinZnsAddress(paid.name, sendPageStatePar.toaddr.to, paid.registration)
           .then(pins => setPaidNames(Object.keys(pins)))
           .catch(() => undefined);
+        markZnsChecked(paid.name, dayOf(Date.now())).catch(() => undefined);
       }
       const record = paid?.zcashMe && sentRecordOf(paid.zcashMe);
       if (record) {
@@ -1204,7 +1209,9 @@ const Send: React.FunctionComponent<SendProps> = () => {
     const run = ++labelRun.current;
     setLabelAck(false);
     setLabelCheck({ kind: 'checking', alias });
-    const found = await resolveZnsName(alias, server.chainName);
+    const found = await resolveZnsName(alias, server.chainName, {
+      route: privateLookups ? 'nym' : 'clearnet',
+    });
     if (run === labelRun.current) {
       setLabelCheck(qrLabelVerdict(alias, found, address));
     }
@@ -1583,7 +1590,11 @@ const Send: React.FunctionComponent<SendProps> = () => {
                 <QrLabelNote
                   check={labelCheck}
                   onCheck={() => {
-                    if (labelCheck.kind === 'unchecked' && qrLabel) {
+                    if (
+                      (labelCheck.kind === 'unchecked' ||
+                        labelCheck.kind === 'unreachable') &&
+                      qrLabel
+                    ) {
                       checkLabel(labelCheck.alias, qrLabel.address);
                     }
                   }}

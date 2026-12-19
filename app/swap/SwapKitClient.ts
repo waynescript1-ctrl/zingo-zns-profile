@@ -42,7 +42,8 @@ import { TrackResponseType } from './types/TrackResponseType';
  * include `=` or `?` would not be — `URLSearchParams` handles all of these.
  */
 
-const SWAPKIT_BASE_URL = 'https://api.swapkit.dev';
+/** The SwapKit API every quote, order and track request goes to. */
+export const SWAPKIT_BASE_URL = 'https://api.swapkit.dev';
 const QUOTE_TIMEOUT_MS = 15_000;
 const SWAP_TIMEOUT_MS = 15_000;
 const TRACK_TIMEOUT_MS = 10_000;

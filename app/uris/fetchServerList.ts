@@ -6,7 +6,7 @@ import { mixnetFetch } from '@app/walletBackend/utils/mixnetFetch';
 // metrics (online, height, uptime, ping, version). We use it as the source of
 // truth for the "auto" and "list" server-selection modes, falling back to the
 // static `serverUris` list whenever the registry gives nothing.
-const HOSH_URL = 'https://hosh.zec.rocks/api/v0/zec.json';
+export const HOSH_URL = 'https://hosh.zec.rocks/api/v0/zec.json';
 /** Each mixnet fetch spends about ten seconds building its client. */
 const FETCH_TIMEOUT_MS = 30_000;
 const DIRECT_TIMEOUT_MS = 10_000;

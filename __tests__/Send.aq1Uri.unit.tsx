@@ -134,7 +134,11 @@ function makeDrawerProps(): HomeTabScreenProps<'Send'> {
 }
 
 const translate = (key: string): TranslateType =>
-  key.startsWith('send.aq1-uri') ? `${key} {slug} {code}` : key;
+  key === 'send.aq1-uri-invoice'
+    ? `${key} #{order} {amount} {slug} {code}`
+    : key.startsWith('send.aq1-uri')
+      ? `${key} {slug} {code}`
+      : key;
 
 const online = mockOnline;
 
@@ -220,6 +224,15 @@ describe('Send AQ1 payment URI', () => {
     await waitFor(() =>
       expect(screen.getByTestId('send.aq1-uri')).toHaveTextContent(
         'send.aq1-uri-vote baspana-almaty 05VA0QHP',
+      ),
+    );
+  });
+
+  test('Tests that a scanned cashier invoice shows the order, the tenge amount, the shop and the invoice code, never a donation', async () => {
+    await scan('AQ1|dukeni-almaty|E7G2V9F5|#8 300 KZT');
+    await waitFor(() =>
+      expect(screen.getByTestId('send.aq1-uri')).toHaveTextContent(
+        'send.aq1-uri-invoice #8 300 dukeni-almaty E7G2V9F5',
       ),
     );
   });

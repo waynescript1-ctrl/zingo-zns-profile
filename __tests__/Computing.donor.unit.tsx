@@ -92,6 +92,23 @@ describe('Computing donor code', () => {
     expect(screen.queryByTestId('computing.donor')).toBeNull();
   });
 
+  test('Tests that a paid shop invoice shows the invoice code and no fund audit line', () => {
+    computing({
+      phase: 'created',
+      txids: ['abc'],
+      subject: {
+        ...subject,
+        donor: { kind: 'invoice', slug: 'dukeni-almaty', code: 'E7G2V9F5' },
+      },
+    });
+    expect(screen.getByTestId('computing.donor-code')).toHaveTextContent(
+      'send.invoice-codeE7G2V9F5',
+    );
+    expect(screen.getByLabelText('send.invoice-code-copy')).toBeTruthy();
+    expect(screen.queryByText(/send\.donor-note/)).toBeNull();
+    expect(screen.queryByText(/send\.donor-code/)).toBeNull();
+  });
+
   test('Tests that a send without an AQ1 donation or vote shows no donor code', () => {
     computing({
       phase: 'created',

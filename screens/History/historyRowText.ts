@@ -77,8 +77,11 @@ function readTag(vt: ValueTransferType): Aq1Tag {
   }
 }
 
-/** The campaign slug of an AQ1 entry, then its donor code or proposal. */
+/** The order and tenge amount of a shop invoice, then the slug of an AQ1 entry and its code or proposal. */
 export function aq1Words(badge: Exclude<Aq1Tag, { kind: 'none' }>): string {
+  if ('order' in badge) {
+    return `#${badge.order} · ${badge.amount} ₸ · ${badge.slug} · ${badge.code}`;
+  }
   if ('code' in badge) {
     return `${badge.slug} · ${badge.code}`;
   }

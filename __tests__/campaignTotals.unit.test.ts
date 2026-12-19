@@ -51,6 +51,14 @@ const total = (
 
 const cases: Array<[string, ValueTransferType[], CampaignTotal[]]> = [
   [
+    'a shop invoice, received or paid, counts in no campaign',
+    [
+      vt(Received, ['AQ1|dukeni-almaty|E7G2V9F5|#8 300 KZT'], 0.001),
+      vt(Sent, ['AQ1|dukeni-almaty|E7G2V9F5|#9 500 KZT'], 0.002),
+    ],
+    [],
+  ],
+  [
     'a received donation counts under its campaign',
     [vt(Received, [donation('baspana-almaty')], 0.5)],
     [total('baspana-almaty', [1, 50_000_000])],

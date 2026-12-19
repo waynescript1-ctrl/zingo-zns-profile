@@ -295,7 +295,7 @@ const ComputingTxContent: React.FunctionComponent<ComputingTxContentProps> = ({
     </ButtonStack>
   );
 
-  /** The donor code of an AQ1 donation or vote, once the send has gone. */
+  /** The code of an AQ1 donation, vote or shop invoice, once the send has gone. */
   const donor =
     params?.phase === 'created' && view.kind !== 'failed'
       ? subject?.donor
@@ -369,21 +369,31 @@ const ComputingTxContent: React.FunctionComponent<ComputingTxContentProps> = ({
               <DetailRows
                 rows={[
                   {
-                    label: t('send.donor-code'),
+                    label: t(
+                      donor.kind === 'invoice'
+                        ? 'send.invoice-code'
+                        : 'send.donor-code',
+                    ),
                     value: donor.code,
                     copy: donor.code,
-                    copyLabel: t('send.donor-code-copy'),
+                    copyLabel: t(
+                      donor.kind === 'invoice'
+                        ? 'send.invoice-code-copy'
+                        : 'send.donor-code-copy',
+                    ),
                     testID: 'computing.donor-code',
                   },
                 ]}
               />
-              <Text
-                variant="caption"
-                tone="muted"
-                style={{ marginTop: 8, textAlign: 'center' }}
-              >
-                {t(`send.donor-note-${donor.kind}`)}
-              </Text>
+              {donor.kind !== 'invoice' && (
+                <Text
+                  variant="caption"
+                  tone="muted"
+                  style={{ marginTop: 8, textAlign: 'center' }}
+                >
+                  {t(`send.donor-note-${donor.kind}`)}
+                </Text>
+              )}
             </View>
           </RiseIn>
         )}

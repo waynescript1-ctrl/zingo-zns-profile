@@ -346,7 +346,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
   // a tappable "calculation error" button that opens SendErrorSheet, which
   // lists BOTH errors (they are often the same failure, shown under each label
   // so that is explicit).
-  /** The AQ1 donation or vote of a payment URI's memo, while the memo stays as the URI gave it. */
+  /** The AQ1 donation, vote or shop invoice of a payment URI's memo, while the memo stays as the URI gave it. */
   const uriDonor =
     !!uriMemo && uriMemo === memoText
       ? aq1DonorOf(
@@ -1962,7 +1962,15 @@ const Send: React.FunctionComponent<SendProps> = () => {
                             translate(`send.aq1-uri-${uriDonor.kind}`) as string
                           )
                             .replace('{slug}', uriDonor.slug)
-                            .replace('{code}', uriDonor.code)}
+                            .replace('{code}', uriDonor.code)
+                            .replace(
+                              '{order}',
+                              'order' in uriDonor ? String(uriDonor.order) : '',
+                            )
+                            .replace(
+                              '{amount}',
+                              'amount' in uriDonor ? uriDonor.amount : '',
+                            )}
                         </Text>
                       )}
                     </View>

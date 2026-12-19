@@ -232,3 +232,45 @@ test.each([
 ])('Tests that %j reads as foreign when the anchor has %s', memo => {
   expect(parseAq1Memo(memo).kind).toBe('foreign');
 });
+
+describe('shop invoices', () => {
+  const INVOICE = 'AQ1|dukeni-almaty|E7G2V9F5|#8 300 KZT';
+
+  test('Tests that a donation memo whose note is an order and a tenge amount reads as a shop invoice when it is sent or received. The ledger parse stays a donation.', () => {
+    const invoice = {
+      kind: 'invoice',
+      slug: 'dukeni-almaty',
+      code: 'E7G2V9F5',
+      order: 8,
+      amount: '300',
+    };
+    expect(parseAq1Memo(INVOICE).kind).toBe('donation');
+    expect(aq1DonorOf(INVOICE)).toEqual(invoice);
+    expect(aq1BadgeFor([INVOICE], 'in')).toEqual(invoice);
+    expect(aq1TagFor([INVOICE], 'out')).toEqual({
+      ...invoice,
+      kind: 'own-invoice',
+    });
+    expect(aq1DonorOf('AQ1|dukeni-almaty|7KQ2M9XD|#42 1250.5 KZT')).toEqual({
+      kind: 'invoice',
+      slug: 'dukeni-almaty',
+      code: '7KQ2M9XD',
+      order: 42,
+      amount: '1250.5',
+    });
+  });
+
+  test.each([
+    'AQ1|baspana-almaty|7KQ2M9XD|hi',
+    'AQ1|dukeni-almaty|E7G2V9F5|#8 300 KZT thanks',
+    'AQ1|dukeni-almaty|E7G2V9F5|#0 300 KZT',
+    'AQ1|dukeni-almaty|E7G2V9F5|#8 300.123 KZT',
+    'AQ1|dukeni-almaty|E7G2V9F5|#8 300 USD',
+    'AQ1|dukeni-almaty|E7G2V9F5|order #8 300 KZT',
+  ])(
+    'Tests that %j stays a donation when its note is not exactly an order and a tenge amount',
+    memo => {
+      expect(aq1DonorOf(memo).kind).toBe('donation');
+    },
+  );
+});

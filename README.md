@@ -34,7 +34,7 @@ bash scripts/verify-no-clearnet.sh
 # a PASS/FAIL table of 10 suites and the pcap reader self-test, ending in: RESULT: PASS
 
 bash scripts/count-own-tests.sh
-# at 6843cf7: Test files now 439, added after upstream 103, it/test call sites now 2893
+# at c95273d: Test files now 442, added after upstream 106, it/test call sites now 2912
 
 npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.unit.tsx __tests__/Confirm.znsPin.unit.tsx __tests__/znsRegistry.unit.test.ts __tests__/localRegistry.lookups.unit.test.ts
 # Test Suites: 5 passed, 5 total
@@ -63,6 +63,7 @@ Proven:
 - The `rc3` APK on the emulator, mainnet Wallet 1, private lookups on: `aaron.zec` typed in Send resolved over Nym and showed "aaron.zec · Not in your contacts · u12zsp...a7s5td · via Nym" ([screen](docs/img/rc3-mainnet-aaron-lookup.png)). Review stayed disabled because the wallet holds 0.0 ZEC.
 - Match names locally (Settings, off by default) matches typed names and History addresses against the registry downloaded to memory, and no request carries the name or the address. The download goes over Nym only when private lookups are on, fails closed and is never written to storage: `__tests__/localRegistry.lookups.unit.test.ts`, `__tests__/znsRegistry.unit.test.ts`, `__tests__/localRegistry.memoryOnly.unit.tsx`. These are Jest tests with a mocked indexer.
 - On 19 Dec 2026 an APK built from `5882a85` (prod release, arm64, SHA-256 `16f79c30…97885352`, not published) ran on the Android emulator, mainnet Wallet 1, Private lookups (Nym) on, with Match names locally turned on. The first lookup of `aaron.zec` on Send downloaded the registry: "Looking it up…" for about 20 s, then "Not in your contacts · u12zsp...a7s5td · via Nym". Settings then showed "439 names in memory, downloaded over Nym. SHA-256 1b9efb1b6f9ba737" and the counters "ZNS indexer: 5, over Nym: 5" and "zcash.me: 0, over Nym: 0", five pages of 100 for 439 names. From the tap on Send to the return to Settings took 39 s, navigation included. After the app went through its lock screen and was unlocked, with the process kept, Settings said "The registry downloads at the first name lookup." The lock screen leaves the wallet screen, and its unmount clears the registry (`componentWillUnmount` in `app/LoadedApp/LoadedApp.tsx`). A second lookup of `aaron.zec` downloaded it again: the same SHA-256 `1b9efb1b6f9ba737`, 439 names, and the counters at "ZNS indexer: 10, over Nym: 10", "zcash.me: 0". Two downloads of 5 requests each, all over Nym by the app's own counter ([Send](docs/img/live-local-registry-send.png), [cleared](docs/img/live-local-registry-cleared.png), [second download](docs/img/live-local-registry-settings.png)). No capture backs the counters.
+- History → Filters → ZNS names finds sent payments by the name their row shows and sends no request while the user types. With Show names in history off it says names are off: `__tests__/History.nameSearch.unit.tsx`. A Jest test, not run on a device.
 - Every statement in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) names the test behind it. The three rows that happen outside the JavaScript runtime say how they were checked instead.
 
 Not proven, the most important first:
@@ -108,7 +109,7 @@ FUZZ_SEED=12345 npx jest __tests__/nameParsers.fuzz.unit.test.ts __tests__/Send.
 
 Each factual statement of the entry documents, with the test, run log or screenshot that shows it, or "stated only": [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
 
-The latest full run on this branch: 439 suites and 3723 tests pass at `5882a85` (`npx jest --maxWorkers=1` on 19 Dec 2026, a local run whose log is not kept here, `scripts/verify-from-clone.sh` reruns it). 103 of the 439 test files were added after upstream `93dc58a`, with 773 of the 2893 `it`/`test` call sites, and 48 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `5882a85`, `.each` tables counted once).
+The latest full run on this branch: 442 suites and 3743 tests pass at `c95273d` (`npx jest` on 19 Dec 2026, a local run whose log is not kept here, `scripts/verify-from-clone.sh` reruns it). 106 of the 442 test files were added after upstream `93dc58a`, with 788 of the 2912 `it`/`test` call sites, and 52 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `c95273d`, `.each` tables counted once).
 
 ## This fork and Zeno
 
@@ -200,7 +201,7 @@ yarn storybook:web            # http://localhost:6006, no wallet needed
 ## 6. Testing
 
 ```sh
-npx jest                      # 439 suites, 3723 tests pass at 5882a85 (103 test files ours)
+npx jest                      # 442 suites, 3743 tests pass at c95273d (106 test files ours)
 npx tsc --noEmit
 npx eslint .                  # 0 errors, 14 warnings in upstream files
 ```

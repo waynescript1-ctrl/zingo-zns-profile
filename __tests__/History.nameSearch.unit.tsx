@@ -78,6 +78,9 @@ import { mockTotalBalance } from '../__mocks__/dataMocks/mockTotalBalance';
 import { mockAddresses } from '../__mocks__/dataMocks/mockAddresses';
 import { mockServer } from '../__mocks__/dataMocks/mockServer';
 import mockNavigation from '../__mocks__/dataMocks/mockNavigation';
+import { watchConsole } from '../__mocks__/consoleQuiet';
+
+watchConsole(['alice', 'bob.zcash', 'bob.zec']);
 
 const props: HomeTabScreenProps<'History'> = {
   navigation: mockNavigation,

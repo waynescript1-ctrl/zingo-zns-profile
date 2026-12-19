@@ -85,6 +85,24 @@ describe('RecipientField', () => {
     expect(view.queryByTestId('send.addressplaceholder.error')).toBeNull();
   });
 
+  test('Tests that a name nobody holds names zcashnames.com as the place names are registered. The line is plain text with no press action.', () => {
+    const { view } = field({
+      text: 'nobody',
+      lookup: { kind: 'missing', name: 'nobody.zec' },
+    });
+    const line = view.getByTestId('send.result.name-register');
+    expect(line).toHaveTextContent('send.name-register');
+    expect(line.props.onPress).toBeUndefined();
+  });
+
+  test('Tests that a failed lookup shows no registration line when the resolver did not answer', () => {
+    const { view } = field({
+      text: 'down',
+      lookup: { kind: 'failed', name: 'down.zec' },
+    });
+    expect(view.queryByTestId('send.result.name-register')).toBeNull();
+  });
+
   test('Tests that a lookup the resolver did not answer says it failed instead of nobody', () => {
     const { view } = field({
       text: 'down',

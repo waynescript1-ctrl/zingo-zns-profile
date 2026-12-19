@@ -16,6 +16,9 @@ import {
   registryStatus,
   setLocalRegistry,
 } from '@app/uris/znsRegistry';
+import { watchConsole } from '../__mocks__/consoleQuiet';
+
+watchConsole(['alice', 'bob.zcash', 'bob.zec']);
 
 const A1 = 'u1qpzry9x8gf2tvdw0s3jn54khce6mua7lqqqqqqqqqqqqqqqqqqqqqqqqq';
 const A2 = 'u1lllllllllllllllllllllllllllllllllllllllllllllllllllllllll';

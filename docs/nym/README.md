@@ -2,6 +2,8 @@
 
 Before a payment to a ZNS name, Zingo makes two lookups: a JSON-RPC `resolve` POST to the ZNS indexer (`light.zcash.me/zns-mainnet`) and a GET to `zcash.me/api/lookup/<name>`. Each one tells its server which name this phone is about to pay. With Settings → Private lookups (Nym) on, both requests travel the Nym mixnet, and the servers see a Nym exit address in place of the phone's.
 
+The POST over Nym lives in the app's native layer, `MixnetHttp.kt`, which sends the request through the SOCKS5 endpoint of the zingolib Nym proxy. zingolib, its `mixnetFetch` included, is the upstream pin in `binding-layer.json` with no change.
+
 The switch is off by default. The Android native path compiles and ran on a desktop JVM through a local SOCKS5 relay, and ran once on an Android 14 emulator through the zingolib Nym proxy (see [What ran where](#what-ran-where)).
 
 ## Screens

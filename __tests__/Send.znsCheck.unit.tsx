@@ -113,6 +113,9 @@ import mockNavigation from '../__mocks__/dataMocks/mockNavigation';
 import { mockOnline } from '../__mocks__/dataMocks/mockOnline';
 import { mockTotalBalance } from '../__mocks__/dataMocks/mockTotalBalance';
 import { mockValueTransfers } from '../__mocks__/dataMocks/mockValueTransfers';
+import { watchConsole } from '../__mocks__/consoleQuiet';
+
+watchConsole(['pepe', 'maria', 'bob.zec', 'bob.zcash']);
 
 /** Send mounts its sheet once its container is measured; jest never lays out. */
 const layoutSend = () => {

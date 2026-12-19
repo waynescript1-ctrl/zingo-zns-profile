@@ -57,6 +57,9 @@ import mockNavigation from '../__mocks__/dataMocks/mockNavigation';
 import { mockOnline } from '../__mocks__/dataMocks/mockOnline';
 import { mockTotalBalance } from '../__mocks__/dataMocks/mockTotalBalance';
 import { mockZecPrice } from '../__mocks__/dataMocks/mockZecPrice';
+import { watchConsole } from '../__mocks__/consoleQuiet';
+
+watchConsole(['pepe', 'pepa']);
 
 const translate = (key: string): TranslateType => key;
 const PAID = 'u1paid0000000000000000000000000000000000';

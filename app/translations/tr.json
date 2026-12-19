@@ -674,6 +674,7 @@
     "results-name": "Zcash adı",
     "name-looking": "Aranıyor…",
     "name-nobody": "Henüz kimse bu ada sahip değil. Yazımı kontrol edin.",
+    "name-register": "Adlar zcashnames.com adresinde kaydedilir.",
     "name-failed": "Ad hizmetine ulaşılamadı. Şu anda adla ödeme yapılamıyor; bunun yerine adresi yapıştırın.",
     "name-mixnet": "Ad hizmetine mixnet üzerinden ulaşılamadı ve açık internete hiçbir şey gitmedi. Şu anda adla ödeme yapılamıyor: yeniden denemek için dokunun veya adresi yapıştırın.",
     "name-offline": "Bağlantı yok: yalnızca kişileriniz aranıyor. Yeniden çevrimiçi olduğunuzda adı aramak için dokunun.",

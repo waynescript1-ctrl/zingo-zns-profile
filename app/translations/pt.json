@@ -674,6 +674,7 @@
     "results-name": "Nome Zcash",
     "name-looking": "Procurando…",
     "name-nobody": "Ninguém tem este nome ainda. Confira a grafia.",
+    "name-register": "Os nomes são registrados em zcashnames.com.",
     "name-failed": "Não foi possível contatar o serviço de nomes. Agora não dá para pagar pelo nome; cole o endereço.",
     "name-mixnet": "Não foi possível contatar o serviço de nomes pela mixnet, e nada saiu pela internet aberta. Agora não dá para pagar pelo nome: toque para tentar de novo ou cole o endereço.",
     "name-offline": "Sem conexão: só seus contatos são pesquisados. Toque para buscar o nome quando estiver online de novo.",

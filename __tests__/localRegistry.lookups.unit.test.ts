@@ -15,6 +15,9 @@ import { clearHistoryNames, reverseZnsName } from '@app/uris/reverseZns';
 import { checkOwnName } from '@app/uris/nameSelfCheck';
 import { clearZcashMeCache } from '@app/uris/zcashMeProfile';
 import { clearRegistry, setLocalRegistry } from '@app/uris/znsRegistry';
+import { watchConsole } from '../__mocks__/consoleQuiet';
+
+watchConsole(['zooko', 'kept.zcash', 'nobody.zcash']);
 
 const PAID = 'u1qpzry9x8gf2tvdw0s3jn54khce6mua7lqqqqqqqqqqqqqqqqqqqqqqqqq';
 const OTHER = 'u1lllllllllllllllllllllllllllllllllllllllllllllllllllllllll';
@@ -251,7 +254,9 @@ describe('local matching on, private lookups on', () => {
     );
     expect(named).toEqual({ kind: 'named', name: 'zooko', via: 'nym' });
     expect(own.kind).toBe('checked');
-    expect(fetchMock.mock.calls.every(([url]) => !url.includes('light.zcash.me'))).toBe(true);
+    expect(
+      fetchMock.mock.calls.every(([url]) => !url.includes('light.zcash.me')),
+    ).toBe(true);
     expect(sdkName).not.toHaveBeenCalled();
     expect(sdkAddress).not.toHaveBeenCalled();
     expect(mockMixnetHttp).toHaveBeenCalled();
@@ -274,9 +279,9 @@ describe('local matching on, private lookups on', () => {
     'Tests that a name and a History name fail closed with no clearnet request when the native request %s.',
     async (_label, answer) => {
       mockMixnetHttp.mockImplementation(answer);
-      expect(await resolveZnsName('zooko.zcash', main, { fresh: true })).toEqual(
-        { ok: false, reason: 'mixnet' },
-      );
+      expect(
+        await resolveZnsName('zooko.zcash', main, { fresh: true }),
+      ).toEqual({ ok: false, reason: 'mixnet' });
       expect(await reverseZnsName(PAID, main)).toEqual({
         kind: 'failed',
         reason: 'mixnet',

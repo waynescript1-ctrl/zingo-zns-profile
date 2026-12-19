@@ -307,9 +307,24 @@ export default function RecipientField({
           divider={rows.length > 0}
           leading={searchAvatar}
           title={lookup.name}
-          subtitle={t(
-            lookup.kind === 'missing' ? 'send.name-nobody' : 'send.name-failed',
-          )}
+          subtitle={
+            lookup.kind === 'missing' ? (
+              <>
+                <Text variant="bodySmall" tone="muted">
+                  {t('send.name-nobody')}
+                </Text>
+                <Text
+                  testID="send.result.name-register"
+                  variant="bodySmall"
+                  tone="muted"
+                >
+                  {t('send.name-register')}
+                </Text>
+              </>
+            ) : (
+              t('send.name-failed')
+            )
+          }
         />,
       );
     } else if (lookup.kind === 'offline') {

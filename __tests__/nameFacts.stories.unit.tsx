@@ -37,6 +37,7 @@ import RecipientField from '@screens/Send/components/RecipientField';
 import {
   NameCheckedMinutesAgo,
   NameFresh,
+  NameNobodyHolds,
   NamePublic,
   PastedAddressOfNamedContact,
 } from '@screens/Send/components/RecipientField.stories';
@@ -92,6 +93,7 @@ describe('Recipient field name stories', () => {
     ['public', NamePublic, /send\.name-public/],
     ['fresh', NameFresh, /send\.name-fresh/],
     ['checked', NameCheckedMinutesAgo, /send\.checked-ago/],
+    ['nobody', NameNobodyHolds, /send\.name-register/],
   ])(
     'Tests that the %s story shows its note in the name row.',
     (_kind, story, note) => {

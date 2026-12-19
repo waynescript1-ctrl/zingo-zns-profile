@@ -120,10 +120,10 @@ The latest full run on this branch: 442 suites and 3763 tests pass at `f950ecd` 
 | Platform | Zingo mobile (React Native); ran on an Android 14 emulator | Zingo PC, a desktop Electron app (its README) |
 | Name lookup on Send | Yes | Yes (`src/utils/zns.ts`) |
 | Zcash.me profile with a mismatch warning | Yes, a warning on the review that holds Send until the tick | Yes, Confirm locked behind an alert and a check box (its README) |
-| Lookups over Nym | Yes, off by default | Yes, HTTPS POST over Nym in its own zingolib fork (its README) |
+| Lookups over Nym | Yes, off by default. The POST goes through `MixnetHttp.kt` in the app's native layer, and zingolib with its `mixnetFetch` is the upstream pin with no change | Yes, HTTPS POST over Nym in its own zingolib fork (its README) |
 | Names in History | Yes, off by default | Yes (its README) |
 | Re-check of saved contacts' names | Yes | Yes (`recheckZnsContacts.ts`) |
-| Name registration, petitions | No | Yes (its README) |
+| Name registration, petitions | No. The sources behind that choice: [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md) | Yes (its README) |
 | Names outside a to z and 0 to 9 | A row "Letters from another alphabet", no lookup | The name pattern refuses them (`zns.ts`); what the screen says: not verified |
 | The label of a payment request checked against ZNS | Yes | Not found in the files read; not verified for the whole repository |
 

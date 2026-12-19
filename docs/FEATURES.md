@@ -18,7 +18,7 @@ On mainnet, this fork asks Zcash.me for the profile with the same username and p
 | Zcash.me did not answer in time (5 s, 30 s over the Nym mixnet) | A muted caption |
 | No Zcash.me profile with that name | Nothing |
 
-The payment always goes to the address the ZNS lookup returned. The Zcash.me notes inform, and the send button keeps its state. The pin, registration and contact warnings hold it until the user ticks the box.
+The payment always goes to the address the ZNS lookup returned. A Zcash.me profile with another address holds the send button until the user ticks the box, and the note names both short addresses. The other Zcash.me notes inform. The pin, registration and contact warnings hold it until the user ticks the box too.
 
 Protections around the check:
 

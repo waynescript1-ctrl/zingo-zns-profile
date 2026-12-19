@@ -244,6 +244,7 @@ Address words
 - `__tests__/addressWords.unit.test.ts`: fixed words for a unified and a transparent address in each language, the English fallback, case and spaces, 1000 random addresses without a shared set of words, the word lists, the imports of the module and the copy in six catalogs.
 - `__tests__/AddressWords.screens.unit.tsx`: the words on the Receive card and screen, on an open contact row, none on a closed row, and the Russian words.
 - `__tests__/Confirm.addressWords.unit.tsx`: the words of a unified and a transparent recipient on the review, without the note, and the send button state.
+- `__tests__/Confirm.checkReport.unit.tsx`: the copied check report with its rows and the app version, no address or memo in it, and a row that reads like an address left out.
 
 Recipient name input
 

@@ -120,6 +120,7 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 76 | The route Send passes to the review is the route of each lookup: the name's and the Zcash.me profile's. | Network observer | `__tests__/Send.typedName.unit.tsx` › Tests that the review gets a clearnet name lookup and no profile lookup when the name resolved over clearnet and Zcash.me checks are off (new), › Tests that the review gets a Nym name lookup when the name resolved over the mixnet (new), and › Tests that the review gets a clearnet profile lookup when Zcash.me answered over clearnet (new) |
 | 93 | A name whose ZNS address is transparent says on its Send row and on the review that payments to it are public on the chain. The note does not hold the payment, and a pasted transparent address with no name gets no such line. | Chain reader | `__tests__/Send.typedName.unit.tsx` › Tests that the found name says its payments are public when its address is transparent, `__tests__/Confirm.cachedAnswer.unit.tsx` › Tests that the review says payments to the name are public and keeps the send button enabled when the name points at a transparent address, › Tests that the review has no public name note when a pasted transparent address has no name |
 | 110 | The What was checked table on the review reads No answer when the resolver gave none, and Not asked when no lookup ran. It is built from what Send already had and sends no request. | ZNS indexer, network observer | `__tests__/checkedSummary.unit.test.ts` › Tests that a name lookup without an answer never reads as answered when the resolver did not answer |
+| 122 | Copy check report puts the table rows and the app version on the clipboard with no address and no memo. A value that reads like an address is left out. | Recipient, device storage | `__tests__/Confirm.checkReport.unit.tsx` › Tests that the copied report holds no address and no memo when the payment has both (new) |
 
 ### Private lookups over Nym
 
@@ -185,7 +186,7 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 120 | Receive offers Request with my name only on the card of the address that Check my name found the ZNS name on. Another address of the wallet, another wallet or no check shows no offer. | Recipient, name squatter | `__tests__/Receive.nameRequest.unit.tsx` › Tests that Receive hides the request when ZNS points the name to another address of the wallet (new) |
 | 121 | The request carries the address and the name as its label. The offer reuses the answer of Check my name and sends no request. | ZNS indexer | `__tests__/nameRequest.unit.test.ts` › Tests that the request is a ZIP-321 URI whose label the payer reads as the ZNS name when it is scanned (new) |
 
-121 statements, 115 of them checked by a Jest test. Rows 13, 44, 45, 46, 50 and 59 are not covered by tests. A row keeps its number when later rows join its section, so numbers within a section are not always in order.
+122 statements, 116 of them checked by a Jest test. Rows 13, 44, 45, 46, 50 and 59 are not covered by tests. A row keeps its number when later rows join its section, so numbers within a section are not always in order.
 
 ## What is not protected
 

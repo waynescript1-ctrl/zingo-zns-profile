@@ -54,6 +54,7 @@ import {
   readSentZcashMe,
   type SentZcashMe,
 } from '@app/services/ZcashMeSentImpl';
+import { readZnsSent, type ZnsSent } from '@app/services/ZnsSentImpl';
 
 type ValueTransferDetailProps = NativeStackScreenProps<
   AppDrawerParamList,
@@ -108,7 +109,7 @@ const ValueTransferDetail: React.FunctionComponent<
 
   /** What Zcash.me said about the recipient of a sent payment, by its txid. */
   const [record, setRecord] = useState<
-    { txid: string; zcashMe?: SentZcashMe } | undefined
+    { txid: string; zcashMe?: SentZcashMe; zns?: ZnsSent } | undefined
   >(undefined);
   const { txid } = vt;
   useEffect(() => {
@@ -116,18 +117,20 @@ const ValueTransferDetail: React.FunctionComponent<
       return;
     }
     let live = true;
-    readSentZcashMe(txid)
-      .then(found => {
-        if (live) {
-          setRecord({ txid, zcashMe: found });
-        }
-      })
-      .catch(() => undefined);
+    Promise.all([
+      readSentZcashMe(txid).catch(() => undefined),
+      readZnsSent(txid).catch(() => undefined),
+    ]).then(([found, name]) => {
+      if (live) {
+        setRecord({ txid, zcashMe: found, zns: name });
+      }
+    });
     return () => {
       live = false;
     };
   }, [sent, txid]);
   const zcashMe = sent && record?.txid === txid ? record.zcashMe : undefined;
+  const sentName = sent && record?.txid === txid ? record.zns : undefined;
 
   const close = () => {
     if (navigation.canGoBack()) {
@@ -439,6 +442,20 @@ const ValueTransferDetail: React.FunctionComponent<
             {aq1Words(aq1)}
           </Text>
         </View>
+      )}
+
+      {!!sentName && (
+        <Text
+          testID={`valuetransferdetail.zns-sent-${sentName.route}`}
+          variant="caption"
+          tone="muted"
+          style={{ marginTop: 12, textAlign: 'center' }}
+        >
+          {t(`history.zns-sent-${sentName.route}`).replace(
+            '{name}',
+            `${sentName.name}.zcash`,
+          )}
+        </Text>
       )}
 
       {!!zcashMe && (

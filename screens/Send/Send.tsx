@@ -109,6 +109,7 @@ import {
 } from '@app/uris/paymentLeaks';
 import { pinZnsAddress, readZnsPins } from '@app/services/ZnsPinImpl';
 import { recordSentZcashMe, sentRecordOf } from '@app/services/ZcashMeSentImpl';
+import { recordZnsSent, type ZnsSent } from '@app/services/ZnsSentImpl';
 import AddressBookFileImpl from '@app/services/AddressBookFileImpl';
 import {
   getSpendableBalanceWithAddress,
@@ -1155,6 +1156,11 @@ const Send: React.FunctionComponent<SendProps> = () => {
           .then(pins => setPaidNames(Object.keys(pins)))
           .catch(() => undefined);
         markZnsChecked(paid.name, dayOf(Date.now())).catch(() => undefined);
+        recordZnsSent(settlement.txids, {
+          name: paid.name,
+          route: paid.route,
+          at: Date.now(),
+        }).catch(() => undefined);
       }
       const record = paid?.zcashMe && sentRecordOf(paid.zcashMe);
       if (record) {
@@ -1223,7 +1229,12 @@ const Send: React.FunctionComponent<SendProps> = () => {
   const confirmedCheck = useRef<ZnsCheck>({ kind: 'none' });
   /** The ZNS name of the confirmed payment, what Zcash.me said about it and its registration. */
   const confirmedName = useRef<
-    | { name: string; zcashMe?: ZcashMeCheck; registration?: ZnsRegistration }
+    | {
+        name: string;
+        zcashMe?: ZcashMeCheck;
+        registration?: ZnsRegistration;
+        route: ZnsSent['route'];
+      }
     | undefined
   >(undefined);
   useResult('send.confirm', () => {
@@ -1441,7 +1452,15 @@ const Send: React.FunctionComponent<SendProps> = () => {
     confirmedState.current = shown;
     confirmedCheck.current = check;
     confirmedName.current = pinName
-      ? { name: pinName, zcashMe, registration }
+      ? {
+          name: pinName,
+          zcashMe,
+          registration,
+          route:
+            check.kind === 'unchecked'
+              ? 'unchecked'
+              : (lookups.name ?? 'unchecked'),
+        }
       : undefined;
     navigation.navigate(Route.Confirm, {
       calculatedFee: fee,

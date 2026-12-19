@@ -10,11 +10,12 @@ import { queued } from './keyQueue';
 export const ZNS_SENT_KEY_PREFIX = 'zns:sent:';
 
 const MAX_RECORDS = 200;
-const NAME = /^[a-z0-9]{1,62}\.(?:zcash|zec)$/;
+const NAME = /^[a-z0-9]{1,62}$/;
 const ROUTES = ['nym', 'clearnet', 'unchecked'] as const;
 const TXID = /^[0-9a-f]{64}$/i;
 
 export type ZnsSent = {
+  /** The bare name, without .zcash or .zec. */
   name: string;
   /** How the name was checked right before the payment. */
   route: (typeof ROUTES)[number];

@@ -11,7 +11,7 @@ const disk = new Map<string, string>();
 const TX1 = 'a'.repeat(64);
 const TX2 = 'b'.repeat(64);
 const RECORD = {
-  name: 'aaron.zec',
+  name: 'aaron',
   route: 'nym' as const,
   at: 1_800_000_000_000,
 };
@@ -32,7 +32,7 @@ describe('sent name store', () => {
     expect(await readZnsSent(TX1)).toEqual(RECORD);
     expect(await readZnsSent(TX2)).toEqual(RECORD);
     expect(JSON.parse(disk.get('zns:sent:w1') ?? '{}')[TX1]).toEqual({
-      name: 'aaron.zec',
+      name: 'aaron',
       route: 'nym',
       at: RECORD.at,
     });
@@ -46,14 +46,14 @@ describe('sent name store', () => {
   });
 
   test('Tests that a malformed record, name or txid is never stored or read', async () => {
-    await recordZnsSent([TX1], { ...RECORD, name: 'u1someaddress' });
+    await recordZnsSent([TX1], { ...RECORD, name: 'Aaron.zec' });
     await recordZnsSent(['not-a-txid'], RECORD);
     expect(disk.size).toBe(0);
     disk.set(
       'zns:sent:w1',
       JSON.stringify({
-        [TX1]: { name: 'aaron.zec', route: 'tor', at: 1 },
-        [TX2]: { name: '\u0430aron.zec', route: 'nym', at: 1 },
+        [TX1]: { name: 'aaron', route: 'tor', at: 1 },
+        [TX2]: { name: '\u0430aron', route: 'nym', at: 1 },
       }),
     );
     expect(await readZnsSent(TX1)).toBeUndefined();

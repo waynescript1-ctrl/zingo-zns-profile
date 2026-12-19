@@ -168,7 +168,7 @@ After a send whose memo is a donation or a vote, the sending screen shows the do
 ## Tests
 
 ```
-npx jest                       # 380 suites, 2981 tests, all pass
+npx jest                       # 381 suites, 2998 tests, all pass
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```

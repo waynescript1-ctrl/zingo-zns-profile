@@ -40,6 +40,8 @@ Protections around the check:
 
 [![Zingo · Zcash.me profile check](docs/zcashme-check/video/poster.jpg)](docs/zcashme-check/video/zingo-zcashme-check.mp4)
 
+Bugs found in upstream: nine defects in the `zcash:` request parser and the ZNS name path of upstream Zingo, each with a test that fails on the upstream code, are listed in [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md). This fork fixes all nine.
+
 [76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) with subtitles in [English](docs/zcashme-check/video/zingo-zcashme-check.en.srt), [Kazakh](docs/zcashme-check/video/zingo-zcashme-check.kk.srt) and [Russian](docs/zcashme-check/video/zingo-zcashme-check.ru.srt). Screens of every state, request flow and design notes: [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md).
 
 ## 3. Zcash Integration
@@ -137,7 +139,7 @@ npx eslint .                  # ESLint
 
 | Check | Result on this branch (clean `yarn` install) |
 | --- | --- |
-| `npx jest` | 380 suites, 2981 tests, all pass |
+| `npx jest` | 381 suites, 2998 tests, all pass |
 | `npx tsc --noEmit` | no errors |
 | `npx eslint .` | 0 errors, 14 warnings in files this fork does not change |
 
@@ -203,6 +205,7 @@ The Storybook toolbar has a Locale switch. `kk` renders the stories in Kazakh.
 - Private lookups (Nym): the lookup code ran over the real mixnet from a Mac with Nym's `mixFetch` ([docs/nym/RUN-2026-12-19.md](docs/nym/RUN-2026-12-19.md)). The Android native path (`mixnetHttpRequest` through the zingolib proxy shim) compiles against react-android 0.81.6 and the pinned Binding Layer classes, ran on a desktop JVM through a local SOCKS5 relay (not Nym), and was not run on an emulator or a device. iOS has no native method yet. Settings there hides the switch, and a setting that is already on keeps failing closed with the mixnet message until the user turns it off. The transport selection with the default wiring is tested against a stand-in native module (`__tests__/lookupRoute.unit.test.ts`). A first request over the mixnet took 5 to 13 s in the Mac runs. The private lookup branch removes the name from the indexer request. zcash.me receives it while the switch is on.
 - The private lookup branch downloads the whole registry (439 names, about 140 KB on mainnet on 2026-12-18, per [ZNS_PRIVATE_LOOKUP.md](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md)). Above 20 000 names it stops resolving rather than sending the name.
 - Building the app needs network access to `ghcr.io` for the prebuilt zingolib bundle.
+- The upstream defects in [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md) were shown with Jest tests against the upstream files. The on-screen steps in that file were not recorded on a device. Upstream still refuses a `zcash:` request with an unknown parameter that ZIP 321 says to ignore, and this fork keeps that.
 
 ## Before and during the event
 

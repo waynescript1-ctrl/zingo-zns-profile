@@ -189,7 +189,7 @@ After a send whose memo is a donation or a vote, the sending screen shows the do
 ## Tests
 
 ```
-npx jest                       # whole suite: 397 suites, 3194 tests on 19 Dec 2026 at e51eeb4
+npx jest                       # whole suite: 404 suites, 3302 tests on 19 Dec 2026 at 9513a85
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors, 14 warnings in upstream files
 ```

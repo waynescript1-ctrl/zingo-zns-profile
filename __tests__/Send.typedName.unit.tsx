@@ -112,8 +112,11 @@ const sendUi = ({
   latestBlock = mockInfo.latestBlock,
   chain = ChainNameEnum.mainChainName,
   addressBook = [],
+  link,
 }: {
   addressBook?: AddressBookFileClass[];
+  /** The Send state a zcash: link fills before Send opens. */
+  link?: { to: string; label: string };
   zcashMeCheck?: boolean;
   includeUAMemo?: boolean;
   privateLookups?: boolean;
@@ -123,6 +126,10 @@ const sendUi = ({
   const sendPageState = new SendPageStateClass(new ToAddrClass(0));
   sendPageState.toaddr.amount = '0.1';
   sendPageState.toaddr.includeUAMemo = includeUAMemo;
+  if (link) {
+    sendPageState.toaddr.to = link.to;
+    sendPageState.toaddr.uriLabel = link.label;
+  }
   const state = { ...defaultAppContextLoaded };
   state.valueTransfers = mockValueTransfers;
   state.addresses = mockAddresses;
@@ -568,6 +575,39 @@ describe('Send check of the ZNS name in a request label', () => {
     await pasteRequest('\u043caria.zec', { privateLookups: true });
     expect(screen.getByTestId('send.qr-label-lookalike')).toBeTruthy();
     expect(mockResolve).not.toHaveBeenCalled();
+    expect(screen.getByTestId('send.button')).toBeDisabled();
+  });
+});
+
+describe('Send check of the ZNS name in the label of a zcash: link', () => {
+  const OWN = mockAddresses[0].address;
+
+  test.each([
+    ['another address', MARIA],
+    ["the wallet's own address", OWN],
+  ])(
+    'Tests that a link that opens Send on %s with a label name pointing elsewhere shows the red row and holds Review',
+    async (_case, to) => {
+      mockResolve.mockResolvedValue({ ok: true, address: 'u1someoneelse' });
+      render(
+        sendUi({ privateLookups: true, link: { to, label: 'aaron.zec' } }),
+      );
+      await settle();
+      advance(700);
+      await settle();
+      expect(mockResolve).toHaveBeenCalledWith('aaron.zec', expect.anything(), {
+        route: 'nym',
+      });
+      expect(screen.getByTestId('send.qr-label-mismatch')).toBeTruthy();
+      expect(screen.getByTestId('send.button')).toBeDisabled();
+    },
+  );
+
+  test('Tests that a link with a label name opens Send unchecked and held when private lookups are off', async () => {
+    render(sendUi({ link: { to: MARIA, label: 'maria.zec' } }));
+    await settle();
+    expect(mockResolve).not.toHaveBeenCalled();
+    expect(screen.getByTestId('send.qr-label-unchecked')).toBeTruthy();
     expect(screen.getByTestId('send.button')).toBeDisabled();
   });
 });

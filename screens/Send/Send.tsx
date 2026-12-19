@@ -992,6 +992,15 @@ const Send: React.FunctionComponent<SendProps> = () => {
     mixnetView,
   ]);
 
+  // A request opened from outside Send (a zcash: link) carries its label in
+  // the send state; it gets the same check as a scanned or pasted request.
+  useEffect(() => {
+    const { to, uriLabel } = sendPageState.toaddr;
+    if (to && uriLabel) {
+      setQrLabel({ claim: qrLabelClaim(uriLabel), address: to });
+    }
+  }, [sendPageState.toaddr]);
+
   useEffect(() => {
     setAddressText(sendPageState.toaddr.to);
     setAmountText(sendPageState.toaddr.amount);

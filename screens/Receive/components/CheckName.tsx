@@ -47,6 +47,8 @@ const CheckName = () => {
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [check, setCheck] = useState<NameSelfCheck | undefined>(undefined);
+  /** The chain tip when the shown check ran, so the card keeps the height it was checked at. */
+  const [checkedTip, setCheckedTip] = useState(0);
   /** The number of the latest check, raised again when the name changes or the sheet closes. */
   const asked = useRef(0);
   useEffect(
@@ -60,12 +62,14 @@ const CheckName = () => {
     Keyboard.dismiss();
     setBusy(true);
     const id = ++asked.current;
+    const tip = info.latestBlock;
     const found = await checkOwnName(name, {
       isMine: isWalletAddress,
       zcashMe: zcashMeCheck,
     });
     if (id === asked.current) {
       setCheck(found);
+      setCheckedTip(tip);
       setBusy(false);
     }
   };
@@ -101,9 +105,7 @@ const CheckName = () => {
       : [];
 
   const proof =
-    check?.kind === 'checked'
-      ? nameProofOf(check, info.latestBlock)
-      : undefined;
+    check?.kind === 'checked' ? nameProofOf(check, checkedTip) : undefined;
   const proofLines = proof
     ? [
         t('receive.checkname-proof-title').replace(

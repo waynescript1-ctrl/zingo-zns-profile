@@ -268,3 +268,35 @@ describe('CheckName shareable result', () => {
     expect(view.queryByTestId('receive.checkname-proof')).toBeNull();
   });
 });
+
+describe('CheckName height of the shareable result', () => {
+  test('Tests that the card keeps the block height of the check when the chain tip moves on afterwards', async () => {
+    mockCheck.mockResolvedValue({
+      kind: 'checked',
+      username: 'alice',
+      zns: { kind: 'here' },
+      zcashMe: { kind: 'off' },
+    });
+    const at = (latestBlock: number) => (
+      <ContextAppLoadedProvider
+        value={{
+          ...defaultAppContextLoaded,
+          translate: (key: string): TranslateType => `${key}|{height}`,
+          zcashMeCheck: false,
+          info: { ...defaultAppContextLoaded.info, latestBlock },
+        }}
+      >
+        <CheckName />
+      </ContextAppLoadedProvider>
+    );
+    const view = render(at(3_000_000));
+    await typeAndRun(view, 'alice');
+    view.rerender(at(3_000_024));
+    expect(view.getByTestId('receive.checkname-proof')).toHaveTextContent(
+      /3000000/,
+    );
+    expect(view.getByTestId('receive.checkname-proof')).not.toHaveTextContent(
+      /3000024/,
+    );
+  });
+});

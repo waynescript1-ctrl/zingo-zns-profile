@@ -70,6 +70,13 @@ export const NameViaNym: Story = {
   },
 };
 
+export const NameNobodyHolds: Story = {
+  args: {
+    text: 'nobody.zec',
+    lookup: { kind: 'missing', name: 'nobody.zec' },
+  },
+};
+
 export const MixnetUnreachable: Story = {
   args: {
     text: 'zooko.zcash',

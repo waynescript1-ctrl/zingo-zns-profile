@@ -8,11 +8,16 @@ import { ZNS } from 'zcashname-sdk';
 import { ChainNameEnum } from '@app/AppState';
 import type { LookupTransport } from '@app/uris/lookupTransport';
 import { setLookupTransports, setPrivateLookups } from '@app/uris/lookupRoute';
-import { clearZnsCache, resolveZnsName } from '@app/uris/resolveZnsName';
+import {
+  clearZnsCache,
+  resolveZnsName,
+  znsAnsweredAt,
+} from '@app/uris/resolveZnsName';
 import {
   clearZcashMeCache,
   lookupZcashMe,
   peekZcashMe,
+  zcashMeAnsweredAt,
 } from '@app/uris/zcashMeProfile';
 
 const answering = (
@@ -135,5 +140,35 @@ describe('Zcash.me cache and the lookup route', () => {
       profile: expect.objectContaining({ via: 'nym' }),
     });
     expect(nym.send).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the time a cached answer arrived', () => {
+  test('Tests that a cached ZNS answer reports the time it arrived on its own route and none on the other route.', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    jest
+      .spyOn(ZNS.prototype, 'resolveName')
+      .mockResolvedValue({ address: 'u1z' } as never);
+    await resolveZnsName('zooko.zcash', ChainNameEnum.mainChainName);
+    now.mockReturnValue(1_000_000 + 180_000);
+    expect(znsAnsweredAt('zooko.zec', ChainNameEnum.mainChainName)).toBe(
+      1_000_000,
+    );
+    setPrivateLookups(true);
+    expect(
+      znsAnsweredAt('zooko.zcash', ChainNameEnum.mainChainName),
+    ).toBeUndefined();
+  });
+
+  test('Tests that a cached Zcash.me answer reports the time it arrived and none once it expired.', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(2_000_000);
+    setLookupTransports({
+      nym: answering('nym', profile),
+      clearnet: answering('clearnet', profile),
+    });
+    await lookupZcashMe('zooko');
+    expect(zcashMeAnsweredAt('zooko')).toBe(2_000_000);
+    now.mockReturnValue(2_000_000 + 11 * 60_000);
+    expect(zcashMeAnsweredAt('zooko')).toBeUndefined();
   });
 });

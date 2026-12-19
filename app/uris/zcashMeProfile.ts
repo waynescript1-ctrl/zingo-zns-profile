@@ -322,6 +322,15 @@ export const peekZcashMe = (username: string): ZcashMeLookup | undefined => {
   return hit && hit.until > Date.now() ? hit.answer : undefined;
 };
 
+/** When the cached answer for `username` on the current route arrived, undefined without one. */
+export const zcashMeAnsweredAt = (username: string): number | undefined => {
+  const name = zcashMeUsername(username);
+  const hit = name ? cache.get(keyOf(currentLookupRoute(), name)) : undefined;
+  return hit?.answer && hit.until > Date.now()
+    ? hit.until - CACHE_TTL_MS
+    : undefined;
+};
+
 /** Compares a lookup with the address the payment goes to. */
 export const zcashMeCheckFor = (
   name: string,

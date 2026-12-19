@@ -43,3 +43,15 @@ export const freshCheckFor = (
     : twin.kind === 'confusable'
       ? { kind: 'fresh-lookalike', name, known: twin.known }
       : { kind: 'fresh', name };
+
+/** Whole minutes from `at` to `now`, undefined under one minute or without `at`. */
+export const minutesSince = (
+  at: number | undefined,
+  now: number,
+): number | undefined => {
+  if (at === undefined) {
+    return undefined;
+  }
+  const minutes = Math.floor((now - at) / 60_000);
+  return minutes >= 1 ? minutes : undefined;
+};

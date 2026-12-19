@@ -1,4 +1,9 @@
-import { FRESH_BLOCKS, freshCheckFor, registrationAge } from '@app/uris/znsAge';
+import {
+  FRESH_BLOCKS,
+  freshCheckFor,
+  minutesSince,
+  registrationAge,
+} from '@app/uris/znsAge';
 
 const at = (height: number) => ({ txid: 'a'.repeat(64), height });
 
@@ -59,4 +64,15 @@ describe('freshCheckFor', () => {
       ).toEqual({ kind: 'none' });
     },
   );
+});
+
+describe('minutesSince', () => {
+  test('Tests that the age reads in whole minutes when it is a minute or more.', () => {
+    expect(minutesSince(0, 3 * 60_000 + 59_000)).toBe(3);
+  });
+
+  test('Tests that the age is absent under a minute or without a time.', () => {
+    expect(minutesSince(0, 59_000)).toBeUndefined();
+    expect(minutesSince(undefined, 10 * 60_000)).toBeUndefined();
+  });
 });

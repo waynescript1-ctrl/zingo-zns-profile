@@ -85,6 +85,18 @@ const cache: Map<string, { found: ZnsResolution; until: number }> = new Map();
 /** Forgets every cached answer. */
 export const clearZnsCache = (): void => cache.clear();
 
+/** When the cached answer for `alias` on the current route arrived, undefined without one. */
+export const znsAnsweredAt = (
+  alias: string,
+  chainName: ChainNameEnum,
+): number | undefined => {
+  const name = znsName(alias);
+  const hit = name
+    ? cache.get(`${currentLookupRoute()}:${chainName}:${name}`)
+    : undefined;
+  return hit && hit.until > Date.now() ? hit.until - CACHE_TTL_MS : undefined;
+};
+
 /**
  * Resolve "alice.zcash" (or "alice.zec") to the unified address it points at.
  *

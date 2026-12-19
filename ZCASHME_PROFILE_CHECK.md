@@ -199,7 +199,7 @@ A donation whose note is `#<order> <amount> KZT`, the memo the Unstoppable fork'
 ## Tests
 
 ```
-npx jest                       # whole suite: 439 suites, 3723 tests at 5882a85, 103 test files ours
+npx jest                       # whole suite: 442 suites, 3743 tests at c95273d, 106 test files ours
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors, 14 warnings in upstream files
 ```

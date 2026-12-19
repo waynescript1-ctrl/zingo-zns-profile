@@ -3,6 +3,8 @@
  */
 
 import { AppRegistry } from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { watchCopies } from '@app/utils/copyWatch';
 import App from '@app/App';
 import { name as appName } from './app.json';
 
@@ -28,5 +30,9 @@ if (!__DEV__) {
   console.debug = () => {};
   console.info = () => {};
 }
+
+// Every in-app copy of an address leaves its SHA-256 in memory for a
+// minute, so Send can tell a pasted address from the one just copied.
+watchCopies(Clipboard);
 
 AppRegistry.registerComponent(appName, () => Root);

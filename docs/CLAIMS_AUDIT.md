@@ -42,7 +42,7 @@ Status values:
 | 103 of 439 test files, 773 call sites in them and 48 in upstream files, of 2893, were added after `93dc58a` (at `5882a85`) | `scripts/count-own-tests.sh` | code |
 | `npx eslint .` gives 0 errors and 14 warnings in upstream files | Rerun on 19 Dec 2026: 14 warnings in 4 files that this fork did not change | code |
 | Nine upstream defects, each with a test that fails on upstream | `__tests__/upstreamBugs.unit.test.ts`, the run steps in `docs/UPSTREAM_BUGS.md` (16 failed on upstream) | test |
-| The video is 76 seconds | The file's duration (`mdls`) | code |
+| The earlier video `zingo-zcashme-check.mp4` is 76 seconds | The file's duration (`mdls`) | code |
 | The comparison with Zeno names the files read | Zeno is outside this repository | stated only: the README says "we did not run it" and marks unread points as not verified |
 | Names in Zingo downloads the whole registry | Their own description | stated only: labelled "by its own description" |
 | zingolib, zcashname-sdk and React Native versions | `binding-layer.json`, `package.json` | code |

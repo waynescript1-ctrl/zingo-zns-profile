@@ -24,11 +24,13 @@ Dependencies are the packages in `package.json` (React Native 0.81.6, `zcashname
 Installation steps:
 
 ```sh
-git clone https://github.com/waynescript1-ctrl/zingo-zns-profile.git
-cd zingo-zns-profile          # default branch: zns-profile-verification
+git clone -b zcashme-profile-check https://github.com/waynescript1-ctrl/zingo-zns-profile.git
+cd zingo-zns-profile
 nvm install                   # Node from .nvmrc
 yarn                          # installs dependencies
 ```
+
+The branch of this entry is `zcashme-profile-check`. The branch `zns-profile-verification`, the default on GitHub, mirrors it.
 
 `yarn` runs `postinstall`, which applies `patch-package` and runs `node scripts/generate-swapkit-secrets.js`. That script writes the gitignored `app/swap/swapKitSecrets.ts`. Without a `SWAPKIT_API_KEY` environment variable it writes a placeholder, which is enough for TypeScript, Jest, Storybook and a build. Only swaps (an upstream feature, not part of this entry) need a real key. If the file is missing, run `node scripts/generate-swapkit-secrets.js` again.
 

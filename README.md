@@ -25,7 +25,7 @@ The APK is a release build of `da5fc83` (`assembleProdRelease`, arm64-v8a). Buil
 
 ## Check it in 5 minutes (no phone needed)
 
-Three screens from emulator runs: [`aaron.zec` over Nym on mainnet](docs/img/rc3-mainnet-aaron-lookup.png), [the testnet payment confirmed in 3 blocks](docs/img/testnet-b5-zingo-sent.png) and [History labelling the paid invoice](docs/img/rc3-history-invoice-tag.png). There is no 30-second clip. The [76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) shows the review.
+Three screens from emulator runs: [`aaron.zec` over Nym on mainnet](docs/img/rc3-mainnet-aaron-lookup.png), [the testnet payment confirmed in 3 blocks](docs/img/testnet-b5-zingo-sent.png) and [History labelling the paid invoice](docs/img/rc3-history-invoice-tag.png). There is no 30-second clip. The earlier [76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) shows the review.
 
 In a clone after `yarn install`:
 
@@ -231,7 +231,7 @@ All limitations and known issues: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 - Zingo Mobile is by Zingo Labs, under the MIT License ([`LICENSE`](LICENSE), "Copyright (c) 2026 The Zingoista Movement"). Upstream: https://github.com/zingolabs/zingo-mobile.
 - The changes in this fork are released under the same MIT License.
-- Only our changes: [compare `93dc58a`…`zns-profile-verification`](https://github.com/waynescript1-ctrl/zingo-zns-profile/compare/93dc58abb778860cd6a7ed445042fa42e44ad86f...zns-profile-verification).
+- Only our changes: [compare `93dc58a`…`zcashme-profile-check`](https://github.com/waynescript1-ctrl/zingo-zns-profile/compare/93dc58abb778860cd6a7ed445042fa42e44ad86f...zcashme-profile-check).
 - ZNS: [zcashname-sdk](https://www.npmjs.com/package/zcashname-sdk). Profiles: [Zcash.me](https://zcash.me).
 - This repository is an independent fork for a hackathon entry and is not endorsed by Zingo Labs.
 - The README of the original app: [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).

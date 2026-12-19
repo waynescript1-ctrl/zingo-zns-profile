@@ -658,6 +658,7 @@
     "name-nobody": "Henüz kimse bu ada sahip değil. Yazımı kontrol edin.",
     "name-failed": "Ad hizmetine ulaşılamadı. Şu anda adla ödeme yapılamıyor; bunun yerine adresi yapıştırın.",
     "name-mixnet": "Ad hizmetine mixnet üzerinden ulaşılamadı ve açık internete hiçbir şey gitmedi. Şu anda adla ödeme yapılamıyor: yeniden denemek için dokunun veya adresi yapıştırın.",
+    "name-offline": "Bağlantı yok: yalnızca kişileriniz aranıyor. Yeniden çevrimiçi olduğunuzda adı aramak için dokunun.",
     "via-nym": "Nym üzerinden",
     "name-fresh": "son bir günde kaydedildi",
     "name-public": "ödemeler zincirde herkese açık",

@@ -41,6 +41,8 @@ export type NameLookup =
   | { kind: 'missing'; name: string }
   | { kind: 'failed'; name: string }
   | { kind: 'mixnet'; name: string }
+  /** The phone has no network: only saved contacts are searched. */
+  | { kind: 'offline'; name: string }
   | { kind: 'lookalike' }
   | { kind: 'confusable'; name: string; known: string };
 
@@ -298,6 +300,18 @@ export default function RecipientField({
           subtitle={t(
             lookup.kind === 'missing' ? 'send.name-nobody' : 'send.name-failed',
           )}
+        />,
+      );
+    } else if (lookup.kind === 'offline') {
+      rows.push(
+        <ListRow
+          key="name"
+          testID="send.result.name-offline"
+          divider={rows.length > 0}
+          leading={searchAvatar}
+          title={lookup.name}
+          subtitle={t('send.name-offline')}
+          onPress={onRetryName}
         />,
       );
     } else if (lookup.kind === 'mixnet') {

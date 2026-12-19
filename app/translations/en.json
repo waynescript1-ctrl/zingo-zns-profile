@@ -658,6 +658,7 @@
     "name-nobody": "No one has this name yet. Check the spelling.",
     "name-failed": "Could not reach the name service. Paying by name is not possible now; paste the address instead.",
     "name-mixnet": "Could not reach the name service through the mixnet, and nothing went out over the open internet. Paying by name is not possible now: tap to retry, or paste the address instead.",
+    "name-offline": "No connection: only your contacts are searched. Tap to look the name up once you are back online.",
     "via-nym": "via Nym",
     "name-fresh": "registered in the last day",
     "name-public": "payments are public on the chain",

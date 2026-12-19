@@ -14,14 +14,14 @@ Step 3 of the path of one donation: a payer is sure the name leads to the real r
 
 ## Try it in 2 minutes
 
-1. Download `zingo-zns-profile-arm64.apk` from the pre-release [build-weekend-2026-rc2](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc2) (arm64, Android 9+, Zcash mainnet). Check it with `shasum -a 256`: `f9a0e803a4732ed3553d3197cd5c4d6cc6e190bebb1f5d8d47284339c05c9e00`.
+1. Download `zingo-zns-profile-arm64.apk` from the pre-release [build-weekend-2026-rc3](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc3) (arm64, Android 9+, Zcash mainnet, 90,327,115 bytes). Check it with `shasum -a 256`: `596470e5babaef93c24d844715f3c4452e05e777188d4781819c14d7dd6c9fe0`.
 2. Install it with `adb install zingo-zns-profile-arm64.apk` or open the file on the phone.
 3. Create a new wallet. No funds are needed.
 4. Open Send and type `aaron.zec`. After a short pause the row shows the address the name points to.
 5. Type `аaron.zec` with a Cyrillic `а`. The row says "Letters from another alphabet" and nothing is looked up.
 6. Settings → Privacy & Security → Private lookups (Nym) on, then type the name again. The row adds "via Nym". The first lookup can take about 40 s.
 
-The APK was built from `768063e`. Address words, Request with my name and Copy check report came later and need a build from source or the Storybook ([docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md)).
+The APK is a release build of `da5fc83` (`assembleProdRelease`, arm64-v8a). Building from source is in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
 
 ## What is proven, what is not
 
@@ -35,14 +35,14 @@ Proven:
 - A scanned, pasted or linked payment request gets the same label check and AQ1 line, and a scan sends no name lookup before the user asks: `__tests__/Send.scanEntry.unit.tsx`.
 - A release build of `4a9245e` on an Android emulator with a testnet wallet opened the Ashyq Qor fund's donation link (path step 3): a shielded unified address, 0.002 TAZ, the line "Donation to auyl-mektep · donor code 115X5DVS", and "Check by voice" words on the review. The payment was cancelled there: [docs/RUN-TESTNET-2026-12-19.md](docs/RUN-TESTNET-2026-12-19.md).
 - The same build paid a shop invoice from the Unstoppable cashier through Review and Confirm over Nym. The first try failed with "no TAZ left your wallet" and History listed it as Failed. The second was confirmed in 3 blocks (tx `7001c619…b959cde7`), and the cashier marked the order Paid.
+- The `rc3` APK on the testnet emulator shows the cashier's invoice #8 link as "Invoice #8 · 300 ₸ · dukeni-almaty · invoice code E7G2V9F5".
 - Every statement in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) names the test behind it, or says that none covers it.
 
 Not proven:
 
 - Nothing ran on a physical phone, and iOS was not built.
 - The name warnings on the review (the pin, the Zcash.me note, the request label row) were never reached on a device: the testnet payments went to links without a ZNS name.
-- The clipboard swap check, contact look-alikes, the sent name line and the other features after `768063e`, except the address words, are shown by Jest tests and Storybook only.
-- The invoice wording of `3718f94` was not run on a device.
+- The clipboard swap check, contact look-alikes, the sent name line and the other features not listed above are shown by Jest tests and Storybook only.
 - The Nym lookup time (about 40 s for the first lookup) was measured once, on one emulator run.
 - The Ashyq Qor fund's own donation request is a testnet one. A mainnet Zingo refuses it as "Was not a valid Zcash address" and fills nothing (`__tests__/Send.scanEntry.unit.tsx`); the fund has no ZNS name. A testnet Zingo opened it on the emulator.
 
@@ -51,7 +51,7 @@ Not proven:
 Five commands. The first needs the APK from [Try it in 2 minutes](#try-it-in-2-minutes); the others run in a clone of this repository after `yarn install`, and the script makes its own fresh clone.
 
 ```
-shasum -a 256 zingo-zns-profile-arm64.apk   # f9a0e803a4732ed3553d3197cd5c4d6cc6e190bebb1f5d8d47284339c05c9e00
+shasum -a 256 zingo-zns-profile-arm64.apk   # 596470e5babaef93c24d844715f3c4452e05e777188d4781819c14d7dd6c9fe0
 bash scripts/verify-from-clone.sh           # fresh clone: tsc, eslint and the whole Jest suite, logs kept
 npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.unit.tsx   # look-alike names; what Zcash.me receives
 npx jest __tests__/Send.scanEntry.unit.tsx __tests__/Send.znsCheck.unit.tsx __tests__/Confirm.znsPin.unit.tsx   # scan, paste, link; moved-name warning
@@ -60,7 +60,7 @@ FUZZ_SEED=12345 npx jest __tests__/nameParsers.fuzz.unit.test.ts __tests__/Send.
 
 `verify-from-clone.sh` takes an optional repository URL and branch, and needs git, Node (see `.nvmrc`) and Yarn 1. It builds no app and starts no emulator. `FUZZ_SEED` adds a run with that seed to the fixed ones; any whole number works.
 
-The latest full run on this branch: 431 suites and 3649 tests pass at `b3dada9` (`npx jest --maxWorkers=1`).
+The latest full run on this branch: 431 suites and 3660 tests pass at `6d37688` (`npx jest --maxWorkers=1`).
 
 ## This fork and Zeno
 
@@ -150,7 +150,7 @@ yarn storybook:web            # http://localhost:6006, no wallet needed
 ## 6. Testing
 
 ```sh
-npx jest                      # 431 suites, 3649 tests pass at b3dada9
+npx jest                      # 431 suites, 3660 tests pass at 6d37688
 npx tsc --noEmit
 npx eslint .                  # 0 errors, 14 warnings in upstream files
 ```

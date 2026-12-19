@@ -27,7 +27,7 @@ The second try ended with "Sent · Confirmed in 3 blocks", tx `7001c6198300ff777
 
 ## A wording bug the run found
 
-The fund ledger reads the invoice memo as an AQ1 donation, and the `4a9245e` build showed it as one. Send said "Donation to dukeni-almaty · donor code …", the sent screen said that the fund's audit page lists this donation, and History said "Your donation". Commit `3718f94` shows a memo whose note is `#<order> <amount> KZT` as an invoice: "Invoice #8 · 300 ₸ · dukeni-almaty" and an invoice code, with no audit line. That build was not run on the emulator.
+The fund ledger reads the invoice memo as an AQ1 donation, and the `4a9245e` build showed it as one. Send said "Donation to dukeni-almaty · donor code …", the sent screen said that the fund's audit page lists this donation, and History said "Your donation". Commit `3718f94` shows a memo whose note is `#<order> <amount> KZT` as an invoice: "Invoice #8 · 300 ₸ · dukeni-almaty" and an invoice code, with no audit line. The `rc3` release APK, built from `da5fc83`, was later installed on the same emulator wallet and showed the #8 link as "Invoice #8 · 300 ₸ · dukeni-almaty · invoice code E7G2V9F5".
 
 ## What did not run
 

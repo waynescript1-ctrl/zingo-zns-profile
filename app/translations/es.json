@@ -676,6 +676,7 @@
     "zns-nym-differs-title": "{name} da otra dirección por Nym",
     "zns-nym-differs": "Por internet abierto el nombre apuntaba a {address}, por Nym a {other}. El pago sigue yendo a {address}. Alguien entre usted y el servicio de nombres puede haber cambiado una respuesta. Compruebe la dirección con el destinatario antes de pagar.",
     "zns-nym-failed": "No se pudo contactar con el servicio de nombres a través de la mixnet. Nada de este pago ha cambiado.",
+    "address-of-contact": "Es la dirección de {contact} ({name}).",
     "name-age": "{name} se comprobó hace {n} min.",
     "profile-age": "El perfil de Zcash.me se comprobó hace {n} min.",
     "zns-pin-unread-title": "No se pudo comprobar el registro de {name}",

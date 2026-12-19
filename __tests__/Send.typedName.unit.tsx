@@ -75,6 +75,7 @@ import {
   defaultAppContextLoaded,
 } from '@app/context';
 import {
+  AddressBookFileClass,
   ChainNameEnum,
   remoteServer,
   Route,
@@ -110,7 +111,9 @@ const sendUi = ({
   privateLookups = false,
   latestBlock = mockInfo.latestBlock,
   chain = ChainNameEnum.mainChainName,
+  addressBook = [],
 }: {
+  addressBook?: AddressBookFileClass[];
   zcashMeCheck?: boolean;
   includeUAMemo?: boolean;
   privateLookups?: boolean;
@@ -131,7 +134,7 @@ const sendUi = ({
   state.netInfo = mockOnline.netInfo;
   state.mixnetView = mockOnline.mixnetView;
   state.sendPermitNow = () => sendPermit(mockOnline);
-  state.addressBook = [];
+  state.addressBook = addressBook;
   state.zcashMeCheck = zcashMeCheck;
   state.privateLookups = privateLookups;
   return (
@@ -412,5 +415,27 @@ describe('Send row of a name with a transparent address or a cached answer', () 
     mockAnsweredAt.mockReturnValue(Date.now());
     await typeName();
     expect(screen.queryByText(/send\.checked-ago/)).toBeNull();
+  });
+});
+
+describe('Send hint for a pasted address of a named contact', () => {
+  test('Tests that pasting the address of a contact saved from a name names the contact and the name and sends no lookup', async () => {
+    const maria = new AddressBookFileClass(
+      'Maria',
+      MARIA,
+      '#e35f36',
+      false,
+      ChainNameEnum.mainChainName,
+      'ZEC',
+      'maria.zec',
+    );
+    render(sendUi({ addressBook: [maria] }));
+    await settle();
+    fireEvent.changeText(screen.getByTestId('send.addressplaceholder'), MARIA);
+    advance(700);
+    await settle();
+    expect(screen.getByTestId('send.address.contact-name')).toBeTruthy();
+    expect(mockResolve).not.toHaveBeenCalled();
+    expect(mockLookup).not.toHaveBeenCalled();
   });
 });

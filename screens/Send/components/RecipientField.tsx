@@ -176,7 +176,22 @@ export default function RecipientField({
     </View>
   );
 
-  const footer =
+  /** A pasted address that a contact saved from a ZNS name holds, read from the book only. */
+  const contactHint =
+    token && contact?.znsAlias ? (
+      <Text
+        testID="send.address.contact-name"
+        variant="bodySmall"
+        tone="muted"
+        style={{ flexShrink: 1 }}
+      >
+        {t('send.address-of-contact')
+          .replace('{contact}', contact.label)
+          .replace('{name}', contact.znsAlias)}
+      </Text>
+    ) : undefined;
+
+  const addressFooter =
     valid !== 1
       ? undefined
       : transparent
@@ -212,6 +227,16 @@ export default function RecipientField({
                 {!token && saveContact}
               </>,
             );
+
+  const footer =
+    contactHint && addressFooter ? (
+      <View style={{ gap: space4 }}>
+        {contactHint}
+        {addressFooter}
+      </View>
+    ) : (
+      (contactHint ?? addressFooter)
+    );
 
   const tokenView = token ? (
     <View

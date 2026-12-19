@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react-native';
+import { AddressBookFileClass, ChainNameEnum } from '@app/AppState';
 import RecipientField from './RecipientField';
 import { withAppContext } from '../../../.storybook/storyDecorators';
 
@@ -108,6 +109,23 @@ export const NameCheckedMinutesAgo: Story = {
       address: 'u1ttvp37uy9xq4h2kq0e6rwlm6t9k',
       checkedMinutes: 3,
     },
+  },
+};
+
+export const PastedAddressOfNamedContact: Story = {
+  args: {
+    text: 'u1ttvp37uy9xq4h2kq0e6rwlm6t9k',
+    valid: 1,
+    focused: false,
+    contact: new AddressBookFileClass(
+      'Maria',
+      'u1ttvp37uy9xq4h2kq0e6rwlm6t9k',
+      '#e35f36',
+      false,
+      ChainNameEnum.mainChainName,
+      'ZEC',
+      'maria.zec',
+    ),
   },
 };
 

@@ -676,6 +676,7 @@
     "zns-nym-differs-title": "{name} gives another address over Nym",
     "zns-nym-differs": "Over the open internet the name pointed to {address}, over Nym to {other}. The payment still goes to {address}. Someone between you and the name service may have changed one answer. Check the address with the recipient before you pay.",
     "zns-nym-failed": "Could not reach the name service through the mixnet. Nothing in this payment changed.",
+    "address-of-contact": "This is the address of {contact} ({name}).",
     "name-age": "{name} was checked {n} min ago.",
     "profile-age": "The Zcash.me profile was checked {n} min ago.",
     "zns-pin-unread-title": "Could not check the registration of {name}",

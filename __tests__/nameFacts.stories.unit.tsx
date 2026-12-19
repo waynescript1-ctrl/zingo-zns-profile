@@ -24,6 +24,7 @@ import {
   NameCheckedMinutesAgo,
   NameFresh,
   NamePublic,
+  PastedAddressOfNamedContact,
 } from '@screens/Send/components/RecipientField.stories';
 
 const withContext = (node: React.ReactNode) => (
@@ -134,4 +135,36 @@ describe('Nym recheck note stories', () => {
     );
     expect(getByTestId(testID)).toBeTruthy();
   });
+});
+
+test('Tests that the pasted address story names the contact and its name under the field.', () => {
+  const story = PastedAddressOfNamedContact.args;
+  const { getByTestId } = render(
+    withContext(
+      <RecipientField
+        text={story?.text ?? ''}
+        onChangeText={jest.fn()}
+        onClear={jest.fn()}
+        valid={story?.valid ?? 0}
+        publicReceiver={false}
+        legacyReceiver={false}
+        focused={false}
+        onFocus={jest.fn()}
+        onBlur={jest.fn()}
+        contact={story?.contact}
+        pickedName=""
+        matches={[]}
+        lookup={{ kind: 'none' }}
+        onPickContact={jest.fn()}
+        onPickName={jest.fn()}
+        onSaveContact={jest.fn()}
+        onOpenBook={jest.fn()}
+        onScan={jest.fn()}
+        scanRef={React.createRef()}
+        busy={false}
+        own={false}
+      />,
+    ),
+  );
+  expect(getByTestId('send.address.contact-name')).toBeTruthy();
 });

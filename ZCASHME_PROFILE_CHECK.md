@@ -305,7 +305,7 @@ Each privacy and security statement of this file, with its observer and its test
 - The notes reuse the existing `Banner` and `Text` components.
 - The review notes, the AQ1 hint and badge, the donor code copy button, Check now and the campaign chip carry accessibility roles and labels. A screen reader reads each Zcash.me and pin note as one summary or alert with its title and body.
 - The comparison logic lives in `app/uris/` and knows nothing about display. Copy exists in `en`, `ru`, `es`, `pt`, `tr` and `kk`.
-- Zingo also ships in Kazakh. `app/translations/kk.json` holds all 1,670 keys of the English catalog (1,709 texts), and Settings → Language offers Қазақша. Dates and durations use the date-fns `kk` locale.
+- Zingo also ships in Kazakh. `app/translations/kk.json` holds all 1,718 keys of the English catalog (1,759 texts), and Settings → Language offers Қазақша. Dates and durations use the date-fns `kk` locale.
 
 ## Use of AI
 

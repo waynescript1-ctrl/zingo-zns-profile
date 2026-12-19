@@ -20,7 +20,7 @@ During step 4 the device log (`adb logcat`, tag `MixnetProxy`) printed the zingo
 
 ## What did not run
 
-The Review and Confirm screens need a balance, and the wallet had none. The Zcash.me note on the review, the pin tick box and the look-alike row were not reached on the emulator. A second lookup of `aaron.zec` after Nym was turned on came back at once from the in-memory cache, without the "via Nym" tag.
+The Review and Confirm screens need a balance, and the wallet had none. The Zcash.me note on the review, the pin tick box and the look-alike row were not reached on the emulator. A second lookup of `aaron.zec` after Nym was turned on came back at once from the in-memory cache, without the "via Nym" tag. A later commit, `a31e7c6` ("fix(uris): key the ZNS and Zcash.me caches by lookup route"), keyed both caches by route. A lookup over Nym now never takes an answer cached over clearnet (`__tests__/privateLookups.cacheRoute.unit.test.ts`). The fix was not run on the emulator.
 
 ## Build notes
 

@@ -100,7 +100,7 @@ On an Android emulator or phone with the app installed (sections 4 and 5) and a 
 7. **The review (needs a balance).** Pick the found name, enter an amount and open the review. You see "What this payment shows" with the lookups behind it, and, with Check names on Zcash.me off (the default for a new wallet), the button "Check @alice on Zcash.me". Press it to see the profile note. Cancel sends nothing.
 8. **Pin warning (needs a balance and a name whose address changes).** Pay a name, have its holder point it at another address, and start a new payment to it. The review warns that the name pointed to a different address and holds the send button until the box is ticked. Without such a name, the story Send / ZNS pin note → Changed shows this state.
 
-Private lookups (Nym) are in Settings → Privacy & Security on Android. With them on, a found name carries "via Nym" after up to 30 s. That step was not run on a device for this entry (section 7).
+Private lookups (Nym) are in Settings → Privacy & Security on Android. With them on, a found name carries "via Nym". On an Android 14 emulator the first lookup took about 40 s ([docs/nym/RUN-ANDROID-2026-12-19.md](docs/nym/RUN-ANDROID-2026-12-19.md)). The 30 s is the deadline of each request (`NYM_TIMEOUT_MS` in `app/uris/lookupTransport.ts`, applied per request in `app/uris/lookupRoute.ts`). The first request also waits for the native module to start a Nym client when the wallet runs none (`lookupEndpoint` in `NymTransportModule.kt`), inside that deadline. A name whose last ZNS action kept its holder costs a second request for its events, with its own 30 s. The Send screen starts the lookup 700 ms after typing stops. The run did not log which of these made up its 40 s.
 
 ## Part of a pipeline
 
@@ -269,7 +269,7 @@ The Storybook toolbar has a Locale switch. `kk` renders the stories in Kazakh.
 2. **Settings switch.** Settings → Privacy & Security → Check names on Zcash.me off. Expected: no Zcash.me note on the review, only the ZNS line in Check my name, no Check now in the address book.
 3. **Lookalike letters.** Paste `аlice.zec` where the first letter is Cyrillic `а` (U+0430). Expected: the "Letters from another alphabet" row under the field and no lookup. This also works on testnet.
 4. **Pin change.** Pay a name once, then have the name's owner point it to another address in ZNS, and start a new payment to the same name. Expected: the warning "… pointed to a different address when you last paid it" with "Forget this name's saved address" and a tick box. The send button is disabled until the box is ticked. A tap on it hides the banner and shows a snackbar. This step needs a name whose address changes. The Storybook story and `__tests__/Confirm.znsPin.unit.tsx` show the same state without one.
-5. **Private lookups (Nym).** Settings → Privacy & Security → Private lookups (Nym) on, save, then type a ZNS name on Send. Expected: the name row shows "via Nym" after up to 30 s, and the review's Zcash.me note carries the "via Nym" tag. With the network off, expected: a row that starts "Could not reach the name service" and says to paste the address instead. This step was not run for this entry (see section 7).
+5. **Private lookups (Nym).** Settings → Privacy & Security → Private lookups (Nym) on, save, then type a ZNS name on Send. Expected: the name row shows "via Nym", and the review's Zcash.me note carries the "via Nym" tag. With the network off, expected: a row that starts "Could not reach the name service" and says to paste the address instead. The name lookup over Nym ran once on an Android 14 emulator and showed "via Nym" after about 40 s for the first lookup ([docs/nym/RUN-ANDROID-2026-12-19.md](docs/nym/RUN-ANDROID-2026-12-19.md)). The review and the network-off case were not run.
 6. **Check my name.** Receive → Check my name under the address card, type a name. Expected: one line for ZNS and one for Zcash.me, accent with a check mark when the name points to this wallet, danger with a cross when it points elsewhere. No funds needed.
 
 ## 7. Project Limitations
@@ -315,7 +315,7 @@ Times are git commit times.
 
 ## Challenge
 
-- Submitted to the **Zingo × Zcash Name Service Challenge**, category **II Identity**. It is one of five separate entries from the same team (see Part of a pipeline); each is judged on its own.
+- Submitted to the **Zingo × Zcash Name Service Challenge**, category **II Identity**. It is one of five separate projects by the same author (see Part of a pipeline), each submitted on its own.
 
 ## Existing work and AI assistance
 

@@ -21,6 +21,7 @@ A ZNS name maps to an address, and a person is known by a profile. Zingo resolve
 | The user types a name with a letter from another alphabet, such as a Cyrillic `а` in `аlice.zec` | A "Letters from another alphabet" row under the field. The name reaches no registry | <img src="docs/zcashme-check/name-lookalike.png" width="300" alt="Recipient field with alice.zec typed with a Cyrillic a, and the Letters from another alphabet row"> |
 | The memo starts with `AQ1\|` and the fund ledger reads it as foreign | Muted caption under the details. The send button keeps its state | <img src="docs/zcashme-check/aq1-malformed.png" width="300" alt="Muted caption: the memo breaks the AQ1 fund format"> |
 | A donation or a vote was sent | The donor code with a copy action on the sending screen | <img src="docs/zcashme-check/donor-code.png" width="200" alt="In the mempool, donor code 7KQ2M9XD with a copy action"> |
+| The Fund memos filter is on and the user types the donor code from a receipt | A donor code field over the list keeps the donations and votes with that code. A wrong check symbol adds one line, Check symbol does not match | <img src="docs/zcashme-check/donor-search-mismatch.png" width="300" alt="Donor code field with 7KQ2-M9XD-Z and the line Check symbol does not match"> |
 | The owner of a name taps Check my name on Receive | One line per registry: accent with a check mark when the name points to this wallet | <img src="docs/zcashme-check/check-name-here.png" width="300" alt="Two accent lines with check marks for ZNS and Zcash.me"> |
 | The user picks Қазақша in Settings → Language | Every screen in Kazakh, the notes and lines above included. See [Қазақша](#қазақша) | <img src="docs/zcashme-check/kk/contacts.png" width="300" alt="The address book Zcash.me lines in Kazakh"> |
 
@@ -32,7 +33,7 @@ Each image is the real component rendered by the repository's web Storybook with
 
 ```
 yarn storybook:web             # Storybook on http://localhost:6006
-npx jest zcashMe ZcashMe znsPin znsName aq1Memo nameSelfCheck CheckName
+npx jest zcashMe ZcashMe znsPin znsName aq1Memo donorCodeSearch nameSelfCheck CheckName
 ```
 
 | Story | States | Image |
@@ -43,6 +44,7 @@ npx jest zcashMe ZcashMe znsPin znsName aq1Memo nameSelfCheck CheckName
 | *LoadedApp/ComputingTx* | DonationInMempool | [donor-code.png](docs/zcashme-check/donor-code.png) |
 | *LoadedApp/ValueTransferDetail* | ReceivedDonation, SentAnchor | <img src="docs/zcashme-check/detail-donation.png" width="200" alt="Donation tag with baspana-almaty and the donor code"> <img src="docs/zcashme-check/detail-anchor.png" width="200" alt="Anchor tag with baspana-almaty and P3"> |
 | *AddressBook/Zcash.me line* | Contacts | [contacts.png](docs/zcashme-check/contacts.png) |
+| *History/Donor code search* | Empty, Receipt, Mismatch | [donor-search-mismatch.png](docs/zcashme-check/donor-search-mismatch.png) |
 | *Send/Recipient field* | Lookalike | [name-lookalike.png](docs/zcashme-check/name-lookalike.png) |
 | *Receive/Check my name* | Empty (type a name and press Check) | [check-name-here.png](docs/zcashme-check/check-name-here.png), <img src="docs/zcashme-check/check-name-elsewhere.png" width="300" alt="ZNS line with a check mark, Zcash.me line in danger with a cross"> |
 
@@ -150,6 +152,8 @@ When the typed memo starts with `AQ1|`, the review parses the memo that goes on 
 
 History reads each memo of a transfer with the same parser. A received donation or vote and a sent spend or anchor get a tag in the payment detail with the entry (Donation, Vote, Spend, Anchor), the campaign slug, and then the donor code or the proposal. The History row names the entry and the slug before the date, for example "Donation · baspana-almaty · Dec 3". The direction follows the ledger. The fund counts donations and votes when they arrive and spends and anchors when they leave. A spend or an anchor that the wallet sends to itself counts as leaving, the way the fund sends its anchors. A received spend or anchor keeps its plain memo and gets no tag. A donation or a vote that this wallet sent gets its own tag, Your donation or Your vote, in the neutral tone with the slug and the donor code. The counted entries keep the accent tone. The History filters sheet has a Fund memos chip that keeps the transfers with any of these tags.
 
+With the Fund memos chip on, a field over the list finds a donor code from a receipt. It keeps the donations and votes, received or sent, whose donor code holds the typed code. The field reads the code with the rules of the memo journal in the Android fork. It ignores case, spaces and dashes, reads I and L as 1 and O as 0. One group of four characters is enough, and the check symbol is optional. A code with a check symbol counts only when the symbol matches. A wrong check symbol adds one line, Check symbol does not match, for a query with a digit or in the receipt form `XXXX-XXXX-X`. A word of nine letters gets no line. The rules live in `app/utils/donorCodeSearch.ts`.
+
 A `zcash:` payment URI (ZIP-321) whose memo is a donation or a vote adds one muted line under the memo field on Send, for example "Donation to baspana-almaty · your donor code 7KQ2M9XD". The line reads the memo that goes on chain and leaves once the memo changes.
 
 After a send whose memo is a donation or a vote, the sending screen shows the donor code with a copy action once the transaction exists. One line under it says that the fund's audit page lists the donation or the vote under this code. The code comes from the memo that went on chain, with the reply-to address. A vote that the reply-to address broke shows no code.
@@ -157,7 +161,7 @@ After a send whose memo is a donation or a vote, the sending screen shows the do
 ## Tests
 
 ```
-npx jest                       # 365 suites, 2757 tests, all pass
+npx jest                       # 367 suites, 2833 tests, all pass
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -212,6 +216,8 @@ AQ1 fund memos
 - `__tests__/Confirm.aq1Hint.unit.tsx`: the review shows each AQ1 hint, shows none for a well-formed or plain memo, and keeps the send button enabled.
 - `__tests__/History.aq1Row.unit.test.ts`, `__tests__/ValueTransferDetail.aq1.unit.tsx`: the entry in each direction, the row line, the tag in the payment detail, and the plain memo in the wrong direction.
 - `__tests__/History.fundFilter.unit.tsx`, `__tests__/History.filters.unit.tsx`, `__tests__/Send.aq1Uri.unit.tsx`: the own donation tag, the Fund memos chip and the list it leaves, the URI line for a donation and a vote, and the line leaving after an edit.
+- `__tests__/donorCodeSearch.unit.test.ts`: a table of typed and pasted codes (the receipt form, case, Unicode dashes, I, L and O, groups of four, the codes of the AQ1 vectors), the check symbol line and the words that get none.
+- `__tests__/History.donorSearch.unit.tsx`: the field under the Fund memos chip, the donations and votes it keeps, the check symbol line, and an empty field after Clear.
 - `__tests__/sendSubject.donor.unit.test.ts`, `__tests__/Computing.donor.unit.tsx`: the donor code from the memo on chain, the vote that the reply-to address breaks, the code with its copy action after the send, and no code before it or after a failure.
 
 Kazakh

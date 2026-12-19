@@ -4,6 +4,10 @@
 > **What anyone can check:** where ZNS says a name points, what the Zcash.me profile with the same name says about that address, and whether the name moved to another address since your last payment.\
 > **Why both:** [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
 
+![The path of one donation in five steps; step 3 is Zingo × ZNS](docs/path-of-money.svg)
+
+Step 3 of the path of one donation; the other steps are separate submissions. The picture is copied from the Ashyq Qor repository (`docs/path-of-money.svg` at `1c78994`, MIT) and holds no addresses.
+
 ## Try it in 2 minutes
 
 1. Download `zingo-zns-profile-arm64.apk` from the pre-release [build-weekend-2026-rc2](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc2) (arm64, Android 9+, Zcash mainnet). Check it with `shasum -a 256`: `f9a0e803a4732ed3553d3197cd5c4d6cc6e190bebb1f5d8d47284339c05c9e00`.
@@ -14,6 +18,26 @@
 6. Settings → Privacy & Security → Private lookups (Nym) on, then type the name again. The row adds "via Nym". The first lookup can take about 40 s.
 
 The APK was built from `768063e`. Address words, Request with my name and Copy check report came later and need a build from source (section 4) or the Storybook (section 6).
+
+## What is proven, what is not
+
+Proven:
+
+- A typed ZNS name resolved to its address on Send in an Android 14 emulator, over clearnet and over Nym (commit `803cf92`, 19 Dec 2026): [docs/nym/RUN-ANDROID-2026-12-19.md](docs/nym/RUN-ANDROID-2026-12-19.md).
+- A name with a letter from another alphabet shows "Letters from another alphabet" and asks no registry: `__tests__/Send.nameInput.unit.tsx`.
+- A Zcash.me profile that holds another address than ZNS shows a warning, and the payment keeps the ZNS address: `__tests__/SendConfirm.zcashMe.flow.unit.tsx`.
+- A name that now points to another address than at the last payment shows the pin warning on the review: `__tests__/Send.znsCheck.unit.tsx`, `__tests__/Confirm.znsPin.unit.tsx`.
+- No Zcash.me request carries the payment address, the amount or the memo: `__tests__/SendConfirm.zcashMe.flow.unit.tsx`.
+- A scanned, pasted or linked payment request gets the same label check and AQ1 line, and a scan sends no name lookup before the user asks: `__tests__/Send.scanEntry.unit.tsx`.
+- Every statement in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) names the test behind it, or says that none covers it.
+
+Not proven:
+
+- Nothing ran on a physical phone, and iOS was not built.
+- The review, its warnings and a real payment were never reached on a device: the emulator wallet had no balance.
+- The clipboard swap check, contact look-alikes, the sent name line and the other features after `768063e` are shown by Jest tests and Storybook only.
+- The Nym lookup time (about 40 s for the first lookup) was measured once, on one emulator run.
+- The Ashyq Qor fund's own donation request is a testnet one. A mainnet Zingo refuses it as "Was not a valid Zcash address" and fills nothing (`__tests__/Send.scanEntry.unit.tsx`); the fund has no ZNS name.
 
 A fork of [zingolabs/zingo-mobile](https://github.com/zingolabs/zingo-mobile) for Zcash Build Weekend ([buildz.cash](https://buildz.cash)), challenge "Integrating Zcash Names into Zingo". The README of the original app is kept in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
 
@@ -148,6 +172,7 @@ What this fork does today:
 - Step 3. A typed name resolves to its address on Send. Look-alike names are stopped before any lookup. The review shows the Zcash.me profile with the same name and warns when the name now points to another address than at the last payment. All of this is covered by Jest tests and Storybook stories. On an Android 14 emulator a name resolved over clearnet and over Nym. The review and its warnings were not reached there, because the wallet had no balance (section 7).
 - Step 1. The `zcash:` request parser fixes nine upstream defects, each shown by a test ([docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md)).
 - Step 4. History tags AQ1 donations, votes, spends and anchors of the Ashyq Qor fund format, with a donor code search (see *Also in this fork*).
+- Step 3 with the fund's own request. The Ashyq Qor donation request of its live testnet round (0.01, an AQ1 memo, no label) is refused by this mainnet wallet, because its address is a testnet one. The same request with a mainnet address shows the AQ1 donation line and no label row: the fund publishes no ZNS name, so there is no name to check (`__tests__/Send.scanEntry.unit.tsx`).
 - Steps 2, 5, 6 and 7 are not in this fork.
 
 Repository links of the other projects follow on Sunday.
@@ -368,6 +393,24 @@ Times are git commit times.
 - ZNS: [zcashname-sdk](https://www.npmjs.com/package/zcashname-sdk). Profiles: [Zcash.me](https://zcash.me).
 - This repository is an independent fork for a hackathon entry and is not endorsed by Zingo Labs.
 - The README of the original app: [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
+
+## This fork and Zeno
+
+[Zeno (ToxGL/zingo-pc)](https://github.com/ToxGL/zingo-pc) is another fork for the same challenge. We read its README and four source files through the GitHub API on 19 Dec 2026 (`src/utils/zns.ts`, `src/components/send/recheckZnsContacts.ts`, `src/components/sideBar/components/PayURIModal.tsx`, `public/paymentUri.js`). We did not run it.
+
+| | This fork | Zeno |
+| --- | --- | --- |
+| Platform | Zingo mobile (React Native); ran on an Android 14 emulator | Zingo PC, a desktop Electron app (its README) |
+| Name lookup on Send | Yes | Yes (`src/utils/zns.ts`) |
+| Zcash.me profile with a mismatch warning | Yes, a warning on the review | Yes, Confirm locked behind an alert and a check box (its README) |
+| Lookups over Nym | Yes, off by default | Yes, HTTPS POST over Nym in its own zingolib fork (its README) |
+| Names in History | Yes, off by default | Yes (its README) |
+| Re-check of saved contacts' names | Yes | Yes (`recheckZnsContacts.ts`) |
+| Name registration, petitions | No | Yes (its README) |
+| Names outside a to z and 0 to 9 | A row "Letters from another alphabet", no lookup | The name pattern refuses them (`zns.ts`); what the screen says: not verified |
+| The label of a payment request checked against ZNS | Yes | Not found in the files read; not verified for the whole repository |
+
+One thing this fork has that we did not find in Zeno: a scanned, pasted or linked payment request whose label names a ZNS name is checked against ZNS, and Review waits for a tick unless ZNS points that name at the address of the request.
 
 ## Also in this fork
 

@@ -15,6 +15,7 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | Name squatter | Registers a name in ZNS or a username on Zcash.me that looks like or equals a name the user trusts, or repoints a name after the user paid it once |
 | Recipient | The other side of a payment. For AQ1, the sender of a memo the wallet receives |
 | Device storage | A person or app that reads the app's key-value store |
+| Chain reader | Anyone who reads the block chain. Sees the amount and the recipient of a payment to a transparent address |
 
 ## Statements and tests
 
@@ -54,6 +55,7 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 79 | The ZNS and Zcash.me caches keep each lookup route apart. After private lookups are turned on, an answer fetched over clearnet serves no lookup, and the name is asked again over the mixnet. | Network observer | `__tests__/privateLookups.cacheRoute.unit.test.ts` › Tests that a name cached in the open is asked again over Nym once private lookups are on. (new) |
 | 80 | An answer that came over the mixnet keeps its "via Nym" tag when the cache serves it. | Network observer | `__tests__/privateLookups.cacheRoute.unit.test.ts` › Tests that a name found over Nym keeps its tag when the cache answers. (new) |
 | 81 | A name shown on Send is looked up again on the new route when private lookups change. | Network observer | `__tests__/Send.typedName.unit.tsx` › Tests that the found name is looked up again and tagged via Nym when private lookups are turned on while it is shown (new) |
+| 94 | A name or Zcash.me answer served from the cache shows its age in minutes on Send and on the review. An answer under a minute old shows no age, an expired one reports none, and an unchecked Zcash.me result never shows one. | Name squatter | `__tests__/privateLookups.cacheRoute.unit.test.ts` › Tests that a cached ZNS answer reports the time it arrived on its own route and none on the other route., › Tests that a cached Zcash.me answer reports the time it arrived and none once it expired., `__tests__/Send.typedName.unit.tsx` › Tests that the found name shows how long ago it was checked and the review gets that time when the answer came from the cache, `__tests__/Confirm.cachedAnswer.unit.tsx` › Tests that the review shows no profile age when the Zcash.me check did not run |
 
 ### Names that look alike or change
 
@@ -100,6 +102,7 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 74 | The review lists a transparent recipient, a dropped memo, a clearnet name lookup and a clearnet Zcash.me profile each only when it applies, and shows no note when none applies. | Network observer, ZNS indexer, Zcash.me server | `__tests__/Confirm.leaks.unit.tsx` › Tests that the review shows no leak note when the payment goes to a shielded address and every lookup went over Nym (new), › Tests that the review lists the transparent line alone when the recipient is transparent and no memo was written (new), › Tests that the review lists the name line when the name lookup went over clearnet (new), and › Tests that the review lists the profile line when the Zcash.me profile came over clearnet (new). `__tests__/paymentLeaks.unit.test.ts` › Tests that every line is listed in order when all four apply (new) |
 | 75 | Send leaves out a memo the user asked for when the recipient is transparent, and the review shows it. | Recipient, network observer | `__tests__/Send.typedName.unit.tsx` › Tests that Send leaves the memo out and tells the review when the user asked for their address in the memo of a transparent payment (new). `__tests__/Confirm.leaks.unit.tsx` › Tests that the review lists the dropped memo when Send left a memo out for a transparent recipient (new) |
 | 76 | The route Send passes to the review is the route of each lookup: the name's and the Zcash.me profile's. | Network observer | `__tests__/Send.typedName.unit.tsx` › Tests that the review gets a clearnet name lookup and no profile lookup when the name resolved over clearnet and Zcash.me checks are off (new), › Tests that the review gets a Nym name lookup when the name resolved over the mixnet (new), and › Tests that the review gets a clearnet profile lookup when Zcash.me answered over clearnet (new) |
+| 93 | A name whose ZNS address is transparent says on its Send row and on the review that payments to it are public on the chain. The note does not hold the payment, and a pasted transparent address with no name gets no such line. | Chain reader | `__tests__/Send.typedName.unit.tsx` › Tests that the found name says its payments are public when its address is transparent, `__tests__/Confirm.cachedAnswer.unit.tsx` › Tests that the review says payments to the name are public and keeps the send button enabled when the name points at a transparent address, › Tests that the review has no public name note when a pasted transparent address has no name |
 
 ### Private lookups over Nym
 
@@ -145,7 +148,7 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 58 | The "via Nym" mark on a History name means both of its lookups came over the mixnet. | Network observer | `__tests__/History.znsNames.unit.tsx` › Tests that the row and the detail carry via Nym when both lookups came over the mixnet. `__tests__/reverseZns.unit.test.ts` › Tests that a name shows when its forward lookup returns the paid address. The SDK asks for at most five names. |
 | 59 | History names live in memory, and a change of either switch forgets them. | Device storage | Not covered by tests. The cache is a module-level `Map` in `app/uris/reverseZns.ts`, and `LoadedApp` calls `clearHistoryNames` in both setters |
 
-78 statements, 72 of them checked by a Jest test. Rows 13, 44, 45, 46, 50 and 59 are not covered by tests. Rows 60 to 73 sit at the end of the table of look-alike and changed names, and rows 77 and 78 at the end of the AQ1 table, to keep the older row numbers.
+94 statements, 88 of them checked by a Jest test. Rows 13, 44, 45, 46, 50 and 59 are not covered by tests. A row keeps its number when later rows join its section, so numbers within a section are not always in order.
 
 ## What is not protected
 

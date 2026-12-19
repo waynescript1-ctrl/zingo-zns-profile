@@ -34,12 +34,15 @@ Protections around the check:
 - **Latin look-alikes of known names.** A name that reads like a name in the address book or a name the wallet paid before, such as `rnaria` with `maria` saved, `a1ice` after a payment to `alice`, or `paypa1`, shows "Looks like maria" under the field and reaches no registry. The check folds `rn`, `vv`, `0`, `1` and `i` into `m`, `w`, `o`, `l` and `l` and runs on the phone.
 - **Name → address pin.** After each completed payment to a name, Zingo keeps a fingerprint of the address paid (the first 32 hex digits of its SHA-256). If ZNS later gives another address for that name, the review shows "alice.zcash pointed to a different address when you last paid it", with "Forget this name's saved address" under it. The send button is disabled until the user ticks "I checked the new address with the recipient". Forget removes the pin and keeps the tick box on that review. A saved contact whose name now points to a new address gets the same tick box.
 - **Name registered again.** The pin also keeps the registration of the name: the txid and height of the indexer event that gave the name to its holder. When ZNS later names another registration (the name expired and someone registered it, or it changed hands), the review shows "This name was registered again since your last payment", at the same address too, and the send button waits for the tick. A pin written before this change shows no such warning and takes the registration at the next payment.
+- **A name that pays in public.** A found name whose ZNS address is transparent says "payments are public on the chain" on its Send row, and the review repeats it for that name. The send button keeps its state.
+- **Age of a cached answer.** ZNS answers are cached for 5 minutes and Zcash.me answers for 10. A name or profile answer that came from the cache shows "checked 3 min ago" on the Send row and the review. An answer under a minute old shows no age.
+- **Name service down.** When the ZNS indexer does not answer, or the mixnet cannot carry the lookup, the Send row says the name service could not be reached and that paying by name is not possible now, and to paste the address instead. With Private lookups (Nym) on, nothing is retried over clearnet.
 - **Name registered in the last day.** When ZNS places the registration of a name less than 1152 blocks (about one day) below the server's chain tip, the found name on Send says "registered in the last day" and the review shows a caution. The send button keeps its state. A fresh name that also reads like a saved or paid name waits for the tick. The check reads the registration height the indexer already returned and sends no request.
 - **What this payment shows.** One note on the review lists, only when they apply: a transparent recipient (amount and address public on the chain), a memo Send left out because a transparent address carries none, a name looked up over clearnet (the ZNS indexer saw the name and the IP address), and a Zcash.me profile fetched over clearnet.
 - **Check my name** on Receive: the owner of a name sees where ZNS and Zcash.me send payments for it, and whether that is this wallet. When ZNS points to this wallet, a card lists the name, "ZNS → this wallet: yes", the Zcash.me answer and the block height, and Share result hands that text to the phone's share sheet. The card holds no address and no balance. The wallet wrote it, and a reader checks it by resolving the name.
 - **Address book:** each contact with a ZNS name shows the last known Zcash.me outcome. Opening the book sends no request. Check now asks again.
 - **Switch:** Settings → Privacy & Security → Check names on Zcash.me (mainnet). It is off for a new wallet, and a wallet that saved it on keeps it on. With it off, the review offers a one-time "Check @alice on Zcash.me" button.
-- **Private lookups (Nym):** Settings → Privacy & Security → Private lookups (Nym), off by default, mainnet. With it on, the ZNS `resolve` POST and the Zcash.me GET travel the Nym mixnet, and the two servers see a Nym exit address in place of the phone's. A lookup the mixnet cannot carry fails with "Couldn't reach the mixnet" and is never retried over clearnet. Send, the review, Check my name and the address book's Check now all show that message. The switch appears where the app can send a lookup over the mixnet (Android), and remains visible while the setting is on. A profile that came over the mixnet carries a "via Nym" tag. This adds POST support next to zingolib's GET-only `mixnetFetch`, the first idea of the challenge. Details and the trust model: [docs/nym/README.md](docs/nym/README.md). Two runs of the lookup code over the real mixnet: [docs/nym/RUN-2026-12-19.md](docs/nym/RUN-2026-12-19.md).
+- **Private lookups (Nym):** Settings → Privacy & Security → Private lookups (Nym), off by default, mainnet. With it on, the ZNS `resolve` POST and the Zcash.me GET travel the Nym mixnet, and the two servers see a Nym exit address in place of the phone's. A lookup the mixnet cannot carry fails and is never retried over clearnet. The Send row says the name service could not be reached through the mixnet, that nothing went out over the open internet, and to retry or paste the address. The review, Check my name and the address book's Check now say "Couldn't reach the mixnet for alice". The switch appears where the app can send a lookup over the mixnet (Android), and remains visible while the setting is on. A profile that came over the mixnet carries a "via Nym" tag. This adds POST support next to zingolib's GET-only `mixnetFetch`, the first idea of the challenge. Details and the trust model: [docs/nym/README.md](docs/nym/README.md). Two runs of the lookup code over the real mixnet: [docs/nym/RUN-2026-12-19.md](docs/nym/RUN-2026-12-19.md).
 - **Names in History:** Settings → Privacy & Security → Show names in history, off by default, mainnet and testnet. A sent payment to a unified address that is not a contact shows the ZNS name of that address, such as `alice.zcash`, in its History row and its payment detail. Zingo asks the indexer which names point to the address with the SDK's reverse lookup `resolveAddress`, resolves each of them forward, and shows a name only when exactly one forward answer is the same address. Two matching names, or more than three names listed, show no name. A malicious indexer that maps the address to a name it does not hold gets no name shown. The holder of a name picks its address, and anyone can point a name such as `kaspi-shop` at a shop's address. The detail row reads "ZNS name, set by its holder" and says ZNS does not check who the holder is. With Private lookups (Nym) on, both requests travel the mixnet with no clearnet retry, and the name carries "via Nym". The switch is separate from Private lookups because a reverse lookup hands the indexer the list of addresses the wallet paid, and the mixnet hides who asks, not that list. This is the challenge's reverse lookup idea.
 - **Private lookup variant:** branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) resolves ZNS names against the whole registry downloaded to the phone. The typed name never reaches the ZNS indexer (see section 3).
 
@@ -61,10 +64,39 @@ The category asks a user to prove an identity or an access right and to reveal o
 | Pins and the re-registration warning | [`app/uris/znsPin.ts`](app/uris/znsPin.ts), [`screens/Confirm/components/ZnsPinNote.tsx`](screens/Confirm/components/ZnsPinNote.tsx) | `__tests__/znsPin.unit.test.ts`, `__tests__/Confirm.znsPin.unit.tsx`, `__tests__/SendConfirm.znsPin.flow.unit.tsx` |
 | Caution for a name registered in the last day | [`app/uris/znsAge.ts`](app/uris/znsAge.ts), [`screens/Confirm/components/ZnsFreshNote.tsx`](screens/Confirm/components/ZnsFreshNote.tsx) | `__tests__/znsAge.unit.test.ts`, `__tests__/Confirm.znsFresh.unit.tsx` |
 | Private lookups over Nym | [`app/uris/lookupTransport.ts`](app/uris/lookupTransport.ts), [`app/uris/lookupRoute.ts`](app/uris/lookupRoute.ts), [`MixnetHttp.kt`](android/app/src/main/java/org/ZingoLabs/Zingo/MixnetHttp.kt) | `__tests__/lookupRoute.unit.test.ts`, `__tests__/privateLookups.unit.test.ts`, `__tests__/privateLookups.noFallback.unit.test.ts`, `__tests__/privateLookups.cacheRoute.unit.test.ts` |
+| Public-name note, age of a cached answer, name service down | [`screens/Send/components/RecipientField.tsx`](screens/Send/components/RecipientField.tsx), [`screens/Confirm/Confirm.tsx`](screens/Confirm/Confirm.tsx), [`app/uris/znsAge.ts`](app/uris/znsAge.ts) | `__tests__/Send.typedName.unit.tsx`, `__tests__/Confirm.cachedAnswer.unit.tsx`, `__tests__/privateLookups.unit.test.ts` |
 | What this payment shows | [`app/uris/paymentLeaks.ts`](app/uris/paymentLeaks.ts), [`screens/Confirm/components/PaymentLeaksNote.tsx`](screens/Confirm/components/PaymentLeaksNote.tsx) | `__tests__/paymentLeaks.unit.test.ts`, `__tests__/Confirm.leaks.unit.tsx` |
 | Check my name (the owner's side) | [`app/uris/nameSelfCheck.ts`](app/uris/nameSelfCheck.ts), [`screens/Receive/components/CheckName.tsx`](screens/Receive/components/CheckName.tsx) | `__tests__/nameSelfCheck.unit.test.ts` |
 
 What these checks prove is narrow. A ZNS name proves that someone holds the name and pointed it at an address. A wallet or a name proves nothing about a person's legal name, age or status. A Zcash.me profile is published by its owner, and its "verified" flag is Zcash.me's own statement about the address. The review shows what each registry says and pays the ZNS address.
+
+**What each check proves and does not prove**
+
+| Check | Proves | Does not prove |
+| --- | --- | --- |
+| ZNS lookup | The indexer says the name points at this address | Who holds the name, or that the indexer tells the truth |
+| Zcash.me profile | The profile with the same username lists this address, and "verified" is Zcash.me's own statement about it | That the ZNS holder and the profile owner are one person when one operator runs both and lies in both |
+| Pin | The name points at the address paid last time | That the first payment went to the right person |
+| Registration check | The indexer names the same registration as at the last payment | That the indexer showed every event of the name |
+| Fresh-name caution | The indexer places the registration less than 1152 blocks below the server's tip | That an older name is safe: a squatter can wait a day |
+| Look-alike check | The typed name does not read like a saved or paid name on this phone | Anything about names this phone never saw, or swaps outside the folded groups |
+| Name in History | The holder of the name pointed it at the address paid | Who the holder is |
+| Check my name card | This wallet saw ZNS point the name at it, at that block height | A reader cannot check the card itself, only resolve the name again |
+
+## Check it in 5 minutes
+
+On an Android emulator or phone with the app installed (sections 4 and 5) and a mainnet wallet. Only steps 7 and 8 need a balance.
+
+1. **Other alphabet.** Send → paste `аlice.zec`, where the first letter is Cyrillic `а`. You see "Letters from another alphabet" under the field. No lookup is made.
+2. **Latin look-alike.** Save a contact named `maria` with any address, for example the wallet's own from Receive. On Send type `rnaria.zec`. You see "Looks like maria" and no lookup is made.
+3. **A name.** On Send type a ZNS name you know is registered. After a short pause its row shows the address, shortened. The row adds "registered in the last day" when ZNS places the registration that recently, and "payments are public on the chain" when the address is transparent.
+4. **A cached answer.** Wait at least one minute, clear the field and type the same name. The row adds "checked 1 min ago" or more. The answer stays cached for 5 minutes.
+5. **Name service down.** Turn the network off and type a name you have not typed yet. The row says the name service could not be reached, that paying by name is not possible now, and to paste the address instead.
+6. **Check my name.** Receive → Check my name, type a name and press Check. You see one line for ZNS and one for Zcash.me. When ZNS points at this wallet, a card with Share result appears.
+7. **The review (needs a balance).** Pick the found name, enter an amount and open the review. You see "What this payment shows" with the lookups behind it, and, with Check names on Zcash.me off (the default for a new wallet), the button "Check @alice on Zcash.me". Press it to see the profile note. Cancel sends nothing.
+8. **Pin warning (needs a balance and a name whose address changes).** Pay a name, have its holder point it at another address, and start a new payment to it. The review warns that the name pointed to a different address and holds the send button until the box is ticked. Without such a name, the story Send / ZNS pin note → Changed shows this state.
+
+Private lookups (Nym) are in Settings → Privacy & Security on Android. With them on, a found name carries "via Nym" after up to 30 s. That step was not run on a device for this entry (section 7).
 
 ## Part of a pipeline
 
@@ -172,11 +204,11 @@ npx eslint .                  # ESLint
 
 | Check | Result on this branch |
 | --- | --- |
-| `npx jest` | 392 suites, 3121 tests. The last run, in a checkout with a symlinked `node_modules`, passed 3112 and failed the 9 `testUri` snapshot suites described below |
-| `npx tsc --noEmit` | no errors |
-| `npx eslint .` | 0 errors, 14 warnings in files this fork does not change |
+| `npx jest` | See the CI run of the commit (`ci.yaml` calls `jest-test.yaml`). This text gives no totals: they change with each commit, and the whole suite was not run again when this table was last edited |
+| `npx tsc --noEmit` | No errors on the commit that last edited this table |
+| `npx eslint .` | See the CI run of the commit (`js-static-checks.yaml`, `yarn lint:check`) |
 
-A checkout that symlinks `node_modules` from another folder fails 9 snapshot suites, only because the snapshots record a `testUri` path. Run the suite on a normal install. The video shows an earlier test count.
+A checkout that symlinks `node_modules` from another folder fails the snapshot suites that record a `testUri` path, only because of that path. Run the suite on a normal install. The video shows an earlier test count.
 
 Only the tests for this entry:
 
@@ -195,7 +227,7 @@ MIX_FETCH=/tmp/nymproof/node_modules/@nymproject/mix-fetch/dist/index.js \
   scripts/nym-proof/run.ts zooko aarnott
 ```
 
-Expected results: Jest, TypeScript and ESLint give the numbers in the table above. The mixnet run prints one table row per request. The recorded runs are in [docs/nym/RUN-2026-12-19.md](docs/nym/RUN-2026-12-19.md).
+Expected results: Jest, TypeScript and ESLint pass with no errors. The mixnet run prints one table row per request. The recorded runs are in [docs/nym/RUN-2026-12-19.md](docs/nym/RUN-2026-12-19.md).
 
 What each test file covers is listed in [ZCASHME_PROFILE_CHECK.md → Tests](ZCASHME_PROFILE_CHECK.md#tests).
 
@@ -205,7 +237,7 @@ What each test file covers is listed in [ZCASHME_PROFILE_CHECK.md → Tests](ZCA
 | --- | --- |
 | Send / Zcash.me note → Verified, Unverified, OtherAddress, Unchecked | The four review notes |
 | Send / Zcash.me note → VerifiedViaNym, MixnetUnreachable | The "via Nym" tag over a verified note, and the mixnet failure caption |
-| Send / Recipient field → NameViaNym, MixnetUnreachable | A found name with "via Nym" in its row, and the "Couldn't reach the mixnet" row |
+| Send / Recipient field → NameViaNym, MixnetUnreachable | A found name with "via Nym" in its row, and the row that says the name service could not be reached through the mixnet |
 | Send / ZNS pin note → Changed, Acknowledged | The pin warning with "Forget this name's saved address" and the tick box, clear and ticked |
 | Send / ZNS pin note → Reregistered, ReregisteredMoved | "This name was registered again since your last payment", at the same address and at another one |
 | Send / Payment leaks note → Transparent, Clearnet, All | The "What this payment shows" note with its lines |
@@ -222,7 +254,7 @@ The Storybook toolbar has a Locale switch. `kk` renders the stories in Kazakh.
 2. **Settings switch.** Settings → Privacy & Security → Check names on Zcash.me off. Expected: no Zcash.me note on the review, only the ZNS line in Check my name, no Check now in the address book.
 3. **Lookalike letters.** Paste `аlice.zec` where the first letter is Cyrillic `а` (U+0430). Expected: the "Letters from another alphabet" row under the field and no lookup. This also works on testnet.
 4. **Pin change.** Pay a name once, then have the name's owner point it to another address in ZNS, and start a new payment to the same name. Expected: the warning "… pointed to a different address when you last paid it" with "Forget this name's saved address" and a tick box. The send button is disabled until the box is ticked. A tap on it hides the banner and shows a snackbar. This step needs a name whose address changes. The Storybook story and `__tests__/Confirm.znsPin.unit.tsx` show the same state without one.
-5. **Private lookups (Nym).** Settings → Privacy & Security → Private lookups (Nym) on, save, then type a ZNS name on Send. Expected: the name row shows "via Nym" after up to 30 s, and the review's Zcash.me note carries the "via Nym" tag. With the network off, expected: "Couldn't reach the mixnet. Tap to retry, or turn off private lookups in Settings." This step was not run for this entry (see section 7).
+5. **Private lookups (Nym).** Settings → Privacy & Security → Private lookups (Nym) on, save, then type a ZNS name on Send. Expected: the name row shows "via Nym" after up to 30 s, and the review's Zcash.me note carries the "via Nym" tag. With the network off, expected: a row that starts "Could not reach the name service" and says to paste the address instead. This step was not run for this entry (see section 7).
 6. **Check my name.** Receive → Check my name under the address card, type a name. Expected: one line for ZNS and one for Zcash.me, accent with a check mark when the name points to this wallet, danger with a cross when it points elsewhere. No funds needed.
 
 ## 7. Project Limitations

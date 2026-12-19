@@ -149,7 +149,7 @@ Settings → Privacy & Security holds Check names on Zcash.me, shown on mainnet.
 
 The check runs on mainnet only. Zcash.me profiles hold mainnet addresses, and on testnet the comparison would always say "another address".
 
-Settings → Privacy & Security → Private lookups (Nym), off by default and shown on mainnet, sends the Zcash.me GET and the ZNS `resolve` POST through the Nym proxy that zingolib runs in the app. zcash.me and the indexer then see a Nym exit address. A request the mixnet cannot carry fails. The recipient field shows "Couldn't reach the mixnet. Tap to retry, or turn off private lookups in Settings." and the review's caption, Check my name and the address book's Check now name the mixnet. The name check right before the review waits 33 s over the mixnet. The switch appears where the app can send a lookup over the mixnet (Android, not iOS), and remains visible while the setting is on. Zingo never resends it over clearnet. A profile that came over the mixnet carries a "via Nym" tag on the review. The trust model and the runs over the real mixnet are in [docs/nym/README.md](docs/nym/README.md) and [docs/nym/RUN-2026-12-19.md](docs/nym/RUN-2026-12-19.md).
+Settings → Privacy & Security → Private lookups (Nym), off by default and shown on mainnet, sends the Zcash.me GET and the ZNS `resolve` POST through the Nym proxy that zingolib runs in the app. zcash.me and the indexer then see a Nym exit address. A request the mixnet cannot carry fails. The recipient field shows "Could not reach the name service through the mixnet, and nothing went out over the open internet. Paying by name is not possible now: tap to retry, or paste the address instead." The review's caption, Check my name and the address book's Check now name the mixnet. The name check right before the review waits 33 s over the mixnet. The switch appears where the app can send a lookup over the mixnet (Android, not iOS), and remains visible while the setting is on. Zingo never resends it over clearnet. A profile that came over the mixnet carries a "via Nym" tag on the review. The trust model and the runs over the real mixnet are in [docs/nym/README.md](docs/nym/README.md) and [docs/nym/RUN-2026-12-19.md](docs/nym/RUN-2026-12-19.md).
 
 With Private lookups (Nym) off, the ZNS indexer request depends on the chain alone. It goes over clearnet on mainnet and testnet, whatever the mixnet state. A bare word that starts like an address goes to neither server (see [Name normalization](#name-normalization)). The Zcash.me lookup follows the same rule on mainnet and adds its own switch.
 
@@ -189,9 +189,9 @@ After a send whose memo is a donation or a vote, the sending screen shows the do
 ## Tests
 
 ```
-npx jest                       # 392 suites, 3121 tests (9 testUri snapshot suites fail in a checkout with a symlinked node_modules)
+npx jest                       # whole suite; totals: see the CI run of the commit
 npx tsc --noEmit               # clean
-npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
+npx eslint .                   # no errors; warnings: see the CI run of the commit
 ```
 
 The checks run as unit tests with a mocked network, plus a live call to the Zcash.me API from a shell. The new tests, by area:
@@ -216,7 +216,8 @@ Address pins
 - `__tests__/SendConfirm.znsPin.flow.unit.tsx`: Send opens the review with a changed pin and keeps running under it. Without the tick nothing is sent. With it the payment leaves and the name is pinned to the new address.
 - `__tests__/Confirm.notesA11y.unit.tsx`: a screen reader reads the tick box as a checkbox with its words and its state.
 - `__tests__/znsRegistration.unit.test.ts`: the registration of a record and of a page of events, the `events` request, one request for a registered name and two for an updated one, on clearnet and over the mixnet with no clearnet request.
-- `__tests__/Send.typedName.unit.tsx`: a typed name carries its registration to the review, and the review gets the route of each lookup and the dropped memo.
+- `__tests__/Send.typedName.unit.tsx`: a typed name carries its registration to the review, and the review gets the route of each lookup and the dropped memo. A found name with a transparent address says its payments are public, and a cached answer shows its age.
+- `__tests__/Confirm.cachedAnswer.unit.tsx`: the review's line for a name with a transparent address, none for a pasted transparent address, and the age of a cached name or Zcash.me answer.
 - `__tests__/Confirm.znsPin.unit.tsx` (registration and contact): the registration warning at the same and at another address, the tick it needs, and the tick under the contact warning.
 
 What this payment shows

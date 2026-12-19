@@ -126,7 +126,7 @@ npx eslint .                  # ESLint
 
 | Check | Result on this branch (clean `yarn` install) |
 | --- | --- |
-| `npx jest` | 373 suites, 2912 tests, all pass |
+| `npx jest` | 378 suites, 2953 tests, all pass |
 | `npx tsc --noEmit` | no errors |
 | `npx eslint .` | 0 errors, 14 warnings in files this fork does not change |
 

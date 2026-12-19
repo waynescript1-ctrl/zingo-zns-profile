@@ -46,3 +46,9 @@ export const OtherAddress: Story = {
 export const Unchecked: Story = {
   args: { check: { kind: 'unchecked', name: 'alice' } },
 };
+export const VerifiedViaNym: Story = {
+  args: { check: { kind: 'verified', profile: { ...profile, via: 'nym' } } },
+};
+export const MixnetUnreachable: Story = {
+  args: { check: { kind: 'unchecked', name: 'alice', mixnet: true } },
+};

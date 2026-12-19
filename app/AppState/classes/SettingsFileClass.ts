@@ -27,6 +27,7 @@ export default class SettingsFileClass {
   flipToHide: boolean = false;
   // Mainnet payments to a ZNS name ask Zcash.me for the profile with that name.
   zcashMeCheck: boolean = true;
+  privateLookups: boolean = false;
 
   constructor(
     server: ServerType,

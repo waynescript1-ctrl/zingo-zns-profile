@@ -183,6 +183,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
   // invalid-address text, which would be wrong: the address is not malformed,
   // the name simply is not registered.
   const [nameLookup, setNameLookup] = useState<NameLookup>({ kind: 'none' });
+  const [nameAttempt, setNameAttempt] = useState<number>(0);
   // The alias a resolution came from, kept beside the address it produced.
   // Resolving replaces the alias in the field with a unified address, and
   // without this the origin of that address would be lost — the user typed
@@ -723,10 +724,17 @@ const Send: React.FunctionComponent<SendProps> = () => {
       }
       setNameLookup(
         resolution.ok
-          ? { kind: 'found', name: nameQuery, address: resolution.address }
-          : resolution.reason === 'network'
-            ? { kind: 'failed', name: nameQuery }
-            : { kind: 'missing', name: nameQuery },
+          ? {
+              kind: 'found',
+              name: nameQuery,
+              address: resolution.address,
+              via: resolution.via,
+            }
+          : resolution.reason === 'mixnet'
+            ? { kind: 'mixnet', name: nameQuery }
+            : resolution.reason === 'network'
+              ? { kind: 'failed', name: nameQuery }
+              : { kind: 'missing', name: nameQuery },
       );
     }, NAME_LOOKUP_MS);
     return () => {
@@ -735,7 +743,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
     };
     // addressText only matters through nameQuery, which it derives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nameQuery, lookalike, server.chainName]);
+  }, [nameQuery, lookalike, server.chainName, nameAttempt]);
 
   useEffect(() => {
     const getMemoEnabled = async (
@@ -1347,6 +1355,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
                   onPickContact={entry =>
                     updateToField(entry.address, null, null, null, null)
                   }
+                  onRetryName={() => setNameAttempt(n => n + 1)}
                   onPickName={(name, address) => {
                     setZns({ alias: name, address });
                     updateToField(address, null, null, null, null);

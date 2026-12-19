@@ -50,6 +50,7 @@ export const defaultAppContextLoaded: AppContextLoaded = {
   privacySetting: false,
   flipToHide: false,
   zcashMeCheck: true,
+  privateLookups: false,
   readOnly: false,
   translate: () => '',
   backgroundSyncInfo: {
@@ -111,6 +112,7 @@ export const defaultAppContextLoaded: AppContextLoaded = {
   setPrivacyOption: async () => {},
   setFlipToHideOption: async () => {},
   setZcashMeCheckOption: async () => {},
+  setPrivateLookupsOption: async () => {},
   seedBackedUp: true,
   seedBackedUpAt: 0,
   setSeedBackedUp: async () => {},

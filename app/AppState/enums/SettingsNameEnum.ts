@@ -8,6 +8,7 @@ export enum SettingsNameEnum {
   blockExplorer = 'blockExplorer',
   flipToHide = 'flipToHide',
   zcashMeCheck = 'zcashMeCheck',
+  privateLookups = 'privateLookups',
   fiatCurrency = 'fiatCurrency',
 
   // internal management

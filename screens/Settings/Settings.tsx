@@ -89,6 +89,7 @@ type SettingName =
   | 'privacy'
   | 'flip'
   | 'zcashme'
+  | 'private-lookups'
   | 'biometrics'
   | 'blockexplorer';
 
@@ -124,6 +125,8 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
     setFlipToHideOption,
     zcashMeCheck: zcashMeCheckContext,
     setZcashMeCheckOption,
+    privateLookups: privateLookupsContext,
+    setPrivateLookupsOption,
     server,
     setBackgroundError,
     zingolibVersion,
@@ -162,6 +165,9 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
   const [flipToHide, setFlipToHide] = useState<boolean>(flipToHideContext);
   const [zcashMeCheck, setZcashMeCheck] =
     useState<boolean>(zcashMeCheckContext);
+  const [privateLookups, setPrivateLookups] = useState<boolean>(
+    privateLookupsContext,
+  );
   const [flipAvailable, setFlipAvailable] = useState<boolean>(false);
   const [biometrics, setBiometrics] = useState<boolean>(biometricsContext);
   const [blockExplorer, setBlockExplorer] =
@@ -268,6 +274,7 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       privacySettingContext === privacy &&
       flipToHideContext === flipToHide &&
       zcashMeCheckContext === zcashMeCheck &&
+      privateLookupsContext === privateLookups &&
       biometricsContext === biometrics &&
       blockExplorerContext === blockExplorer
     ) {
@@ -286,6 +293,8 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
     flipToHideContext,
     zcashMeCheck,
     zcashMeCheckContext,
+    privateLookups,
+    privateLookupsContext,
     blockExplorer,
     blockExplorerContext,
     biometrics,
@@ -310,6 +319,7 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       ['privacy', privacySettingContext !== privacy],
       ['flip', flipToHideContext !== flipToHide],
       ['zcashme', zcashMeCheckContext !== zcashMeCheck],
+      ['private-lookups', privateLookupsContext !== privateLookups],
       ['biometrics', biometricsContext !== biometrics],
       ['blockexplorer', blockExplorerContext !== blockExplorer],
     ] as const
@@ -392,6 +402,9 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       }
       if (zcashMeCheckContext !== zcashMeCheck) {
         await setZcashMeCheckOption(zcashMeCheck);
+      }
+      if (privateLookupsContext !== privateLookups) {
+        await setPrivateLookupsOption(privateLookups);
       }
       if (biometricsContext !== biometrics) {
         await setBiometricsOption(biometrics);
@@ -722,6 +735,36 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
                     onValueChange={next => setZcashMeCheck(next)}
                     accessibilityLabel={
                       translate('settings.zcashme-title') as string
+                    }
+                  />
+                </View>
+              )}
+
+              {server.chainName === ChainNameEnum.mainChainName && (
+                <View style={rowStyle(false)}>
+                  <View style={{ flex: 1 }}>
+                    <InfoTooltip
+                      testID="settings.private-lookups-info"
+                      label={translate('settings.private-lookups-title') as string}
+                      text={translate('settings.private-lookups-hint') as string}
+                      open={openInfoSection === 'private-lookups'}
+                      onToggle={open =>
+                        setOpenInfoSection(open ? 'private-lookups' : null)
+                      }
+                      alignStart
+                    >
+                      <Text variant="bodyStrong">
+                        {translate('settings.private-lookups-title') as string}
+                      </Text>
+                    </InfoTooltip>
+                  </View>
+                  <Switch
+                    testID="settings.private-lookups"
+                    value={privateLookups}
+                    disabled={disabled}
+                    onValueChange={next => setPrivateLookups(next)}
+                    accessibilityLabel={
+                      translate('settings.private-lookups-title') as string
                     }
                   />
                 </View>

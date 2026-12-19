@@ -1,4 +1,5 @@
 import { checkedSummary } from '@app/uris/checkedSummary';
+import { qrLabelClaim } from '@app/uris/qrLabel';
 import type { ZnsCheck } from '@app/uris/recheckZnsContact';
 import type { ZnsPinCheck } from '@app/uris/znsPin';
 
@@ -139,6 +140,17 @@ describe('checkedSummary', () => {
       label: { check: { kind: 'lookalike', label: 'aaron\u202Ecez.zec' } },
     });
     expect(summary?.name).toBe('aaron[U+202E]cez.zec');
+  });
+
+  test('Tests that a look-alike label adds no line to the check report when it hides a line break. The break is written as a code point.', () => {
+    const claim = qrLabelClaim('aaron\nsaved.zec');
+    expect(claim.kind).toBe('lookalike');
+    const label = claim.kind === 'lookalike' ? claim.label : '';
+    const summary = checkedSummary({
+      ...base,
+      label: { check: { kind: 'lookalike', label } },
+    });
+    expect(summary?.name).toBe('aaron[U+000A]saved.zec');
   });
 
   test('Tests that a name wins over a request label when the payment was resolved from a name', () => {

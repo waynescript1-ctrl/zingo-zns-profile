@@ -210,6 +210,32 @@ describe('local matching on, private lookups off', () => {
   });
 });
 
+describe('Check again over Nym in local mode', () => {
+  beforeEach(() => setLocalRegistry(true));
+
+  test('Tests that the review re-check over Nym downloads a registry over the mixnet and sends the name nowhere when local matching is on and private lookups are off.', async () => {
+    const found = await resolveZnsName('zooko.zcash', main, {
+      fresh: true,
+      route: 'nym',
+    });
+    expect(found).toEqual(
+      expect.objectContaining({ ok: true, address: PAID, via: 'nym' }),
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(sdkName).not.toHaveBeenCalled();
+    expect(sdkEvents).not.toHaveBeenCalled();
+    expect(mockMixnetHttp).toHaveBeenCalled();
+    expect(
+      mockMixnetHttp.mock.calls.every(
+        ([request]) =>
+          request.url.includes('light.zcash.me') &&
+          JSON.parse(request.body).params.query === '',
+      ),
+    ).toBe(true);
+    expect(sentBodies().every(b => !b.includes('zooko'))).toBe(true);
+  });
+});
+
 describe('local matching on, private lookups on', () => {
   beforeEach(() => {
     setLocalRegistry(true);

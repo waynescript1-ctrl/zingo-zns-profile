@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Text from '@ui/primitives/Text';
 import Banner from '@ui/widgets/Banner';
 import Tag from '@ui/widgets/Tag';
-import { space8, space16 } from '@app/theme';
+import { space16 } from '@app/theme';
 import { ContextAppLoaded } from '@app/context';
 import type { ZcashMeCheck, ZcashMeProfile } from '@app/uris/zcashMeProfile';
 
@@ -65,17 +65,17 @@ const ZcashMeNote = ({ check }: Props) => {
       }
       style={{ marginTop: space16 }}
     >
-      {profile.via === 'nym' && (
-        <View style={styles.via}>
-          <Tag tone="accent" testID="send.confirm.zcashme-via-nym">
-            {t('send.via-nym')}
-          </Tag>
-        </View>
-      )}
       <Banner
         tone={check.kind === 'other-address' ? 'warning' : 'info'}
         plain={check.kind !== 'other-address'}
         title={title}
+        tag={
+          profile.via === 'nym' && (
+            <Tag tone="accent" testID="send.confirm.zcashme-via-nym">
+              {t('send.via-nym')}
+            </Tag>
+          )
+        }
       >
         {body}
       </Banner>
@@ -85,7 +85,6 @@ const ZcashMeNote = ({ check }: Props) => {
 
 const styles = StyleSheet.create({
   unchecked: { marginTop: space16, textAlign: 'center' },
-  via: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: space8 },
 });
 
 export default ZcashMeNote;

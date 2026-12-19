@@ -104,13 +104,24 @@ Private lookups (Nym) are in Settings → Privacy & Security on Android. With th
 
 ## Part of a pipeline
 
-- ashyq-qor: an open fund with votes in the memo and an AI brief for ZEC.
-- unstoppable-kazakhstan: a ZEC cashier in tenge.
-- zingo-zns-profile: this repository.
-- mor: a file stamp in Zcash.
-- zip321-kit: a ZIP-321 request generator and checker.
+This fork is one of five separate projects by the same author. Each works alone and is submitted on its own. Together they follow one gift: Aigerim from Pavlodar helps an animal shelter.
 
-The fund can be found by its name in Zingo. Repository links follow on Sunday.
+1. Aigerim scans the shelter's QR. The link is checked before she pays (zip321-kit).
+2. She pays in tenge, and the shop or fund sees "paid" only after the payment is in a block (Unstoppable Kazakhstan, category I).
+3. **She is sure she pays the real shelter: its name leads to its address, with a warning when that address changed (this fork, Zingo × ZNS, category II).**
+4. Her gift stays hidden, the fund's books stay open, and her vote is counted (Ashyq Qor, category IV).
+5. The fund decides by rules: discussion, quorum, veto, milestone reports (ZIP 1016).
+6. Reports and receipts are sealed in Zcash (Mor, category III).
+7. Anyone buys an AI check "is the fund honest" for cents in ZEC, and the AI pays for its own model (Overpay).
+
+What this fork does today:
+
+- **Step 3.** A typed name resolves to its address on Send. Look-alike names are stopped before any lookup. The review shows the Zcash.me profile with the same name and warns when the name now points to another address than at the last payment. All of this is covered by Jest tests and Storybook stories. On an Android 14 emulator a name resolved over clearnet and over Nym. The review and its warnings were not reached there, because the wallet had no balance (section 7).
+- **Step 1.** The `zcash:` request parser fixes nine upstream defects, each shown by a test ([docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md)).
+- **Step 4.** History tags AQ1 donations, votes, spends and anchors of the Ashyq Qor fund format, with a donor code search (see *Also in this fork*).
+- Steps 2, 5, 6 and 7 are not in this fork.
+
+Repository links of the other projects follow on Sunday.
 
 ## 3. Zcash Integration
 

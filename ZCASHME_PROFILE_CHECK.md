@@ -22,6 +22,7 @@ A ZNS name maps to an address, and a person is known by a profile. Zingo resolve
 | The memo starts with `AQ1\|` and the fund ledger reads it as foreign | Muted caption under the details. The send button keeps its state | <img src="docs/zcashme-check/aq1-malformed.png" width="300" alt="Muted caption: the memo breaks the AQ1 fund format"> |
 | A donation or a vote was sent | The donor code with a copy action on the sending screen | <img src="docs/zcashme-check/donor-code.png" width="200" alt="In the mempool, donor code 7KQ2M9XD with a copy action"> |
 | The Fund memos filter is on and the user types the donor code from a receipt | A donor code field over the list keeps the donations and votes with that code. A wrong check symbol adds one line, Check symbol does not match | <img src="docs/zcashme-check/donor-search-mismatch.png" width="300" alt="Donor code field with 7KQ2-M9XD-Z and the line Check symbol does not match"> |
+| The Fund memos filter is on | A Campaigns block over the list, one line per campaign with the donations received and the user's own donations in ZEC. A tap on a line keeps that campaign's transfers and shows it as a chip with Clear | <img src="docs/zcashme-check/campaign-totals.png" width="300" alt="Campaigns block with five campaign lines and 1 more"> |
 | The owner of a name taps Check my name on Receive | One line per registry: accent with a check mark when the name points to this wallet | <img src="docs/zcashme-check/check-name-here.png" width="300" alt="Two accent lines with check marks for ZNS and Zcash.me"> |
 | The user picks Қазақша in Settings → Language | Every screen in Kazakh, the notes and lines above included. See [Қазақша](#қазақша) | <img src="docs/zcashme-check/kk/contacts.png" width="300" alt="The address book Zcash.me lines in Kazakh"> |
 
@@ -33,7 +34,7 @@ Each image is the real component rendered by the repository's web Storybook with
 
 ```
 yarn storybook:web             # Storybook on http://localhost:6006
-npx jest zcashMe ZcashMe znsPin znsName aq1Memo donorCodeSearch nameSelfCheck CheckName
+npx jest zcashMe ZcashMe znsPin znsName aq1Memo donorCodeSearch campaignTotals CampaignTotals nameSelfCheck CheckName
 ```
 
 | Story | States | Image |
@@ -45,6 +46,7 @@ npx jest zcashMe ZcashMe znsPin znsName aq1Memo donorCodeSearch nameSelfCheck Ch
 | *LoadedApp/ValueTransferDetail* | ReceivedDonation, SentAnchor | <img src="docs/zcashme-check/detail-donation.png" width="200" alt="Donation tag with baspana-almaty and the donor code"> <img src="docs/zcashme-check/detail-anchor.png" width="200" alt="Anchor tag with baspana-almaty and P3"> |
 | *AddressBook/Zcash.me line* | Contacts | [contacts.png](docs/zcashme-check/contacts.png) |
 | *History/Donor code search* | Empty, Receipt, Mismatch | [donor-search-mismatch.png](docs/zcashme-check/donor-search-mismatch.png) |
+| *History/Campaign totals* | Totals, Chosen | [campaign-totals.png](docs/zcashme-check/campaign-totals.png) |
 | *Send/Recipient field* | Lookalike | [name-lookalike.png](docs/zcashme-check/name-lookalike.png) |
 | *Receive/Check my name* | Empty (type a name and press Check) | [check-name-here.png](docs/zcashme-check/check-name-here.png), <img src="docs/zcashme-check/check-name-elsewhere.png" width="300" alt="ZNS line with a check mark, Zcash.me line in danger with a cross"> |
 
@@ -154,6 +156,8 @@ History reads each memo of a transfer with the same parser. A received donation 
 
 With the Fund memos chip on, a field over the list finds a donor code from a receipt. It keeps the donations and votes, received or sent, whose donor code holds the typed code. The field reads the code with the rules of the memo journal in the Android fork. It ignores case, spaces and dashes, reads I and L as 1 and O as 0. One group of four characters is enough, and the check symbol is optional. A code with a check symbol counts only when the symbol matches. A wrong check symbol adds one line, Check symbol does not match, for a query with a digit or in the receipt form `XXXX-XXXX-X`. A word of nine letters gets no line. The rules live in `app/utils/donorCodeSearch.ts`. Both forks check the same 46 donor search vectors from `__mocks__/dataMocks/donorSearchVectors.json`.
 
+Over the list, the Campaigns block sums the donations of each campaign the way the memo journal of the Android fork does when it is filtered. A transfer counts once, under the campaign of its first fund memo, with the direction rules of the tags: received donations on one line, the donations this wallet sent on a second. Failed transfers and transfers within the wallet add nothing. The block lists the five campaigns with the most ZEC received, then a count of the rest, and follows the donor code field. A tap on a campaign keeps the transfers tagged with it, votes and spends included. The sums live in `screens/History/campaignTotals.ts`, in zatoshis.
+
 A `zcash:` payment URI (ZIP-321) whose memo is a donation or a vote adds one muted line under the memo field on Send, for example "Donation to baspana-almaty · your donor code 7KQ2M9XD". The line reads the memo that goes on chain and leaves once the memo changes.
 
 After a send whose memo is a donation or a vote, the sending screen shows the donor code with a copy action once the transaction exists. One line under it says that the fund's audit page lists the donation or the vote under this code. The code comes from the memo that went on chain, with the reply-to address. A vote that the reply-to address broke shows no code.
@@ -161,7 +165,7 @@ After a send whose memo is a donation or a vote, the sending screen shows the do
 ## Tests
 
 ```
-npx jest                       # 367 suites, 2821 tests, all pass
+npx jest                       # 371 suites, 2853 tests
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -218,6 +222,12 @@ AQ1 fund memos
 - `__tests__/History.fundFilter.unit.tsx`, `__tests__/History.filters.unit.tsx`, `__tests__/Send.aq1Uri.unit.tsx`: the own donation tag, the Fund memos chip and the list it leaves, the URI line for a donation and a vote, and the line leaving after an edit.
 - `__tests__/donorCodeSearch.unit.test.ts`: the 46 donor search vectors that the Android fork checks too (the receipt form, case, Unicode dashes, I, L and O, queries of 3, 4, 8 and 9 characters, words of nine letters), the receipt form of each AQ1 vector code, and the tag match.
 - `__tests__/History.donorSearch.unit.tsx`: the field under the Fund memos chip, the donations and votes it keeps, the check symbol line, and an empty field after Clear.
+
+Campaign totals
+
+- `__tests__/campaignTotals.unit.test.ts`: a table of transfers with one and several memos per transfer (two campaigns, a vote, a spend or a plain memo first), each direction, failed transfers and transfers within the wallet, zatoshi sums, the order, five lines and the rest.
+- `__tests__/CampaignTotals.unit.tsx`: the lines, "N more", privacy masking, the tap, and the chip with Clear.
+- `__tests__/History.campaignTotals.unit.tsx`: the block under the Fund memos chip, the list a tap leaves, the donor code query, and the reset after Clear.
 - `__tests__/sendSubject.donor.unit.test.ts`, `__tests__/Computing.donor.unit.tsx`: the donor code from the memo on chain, the vote that the reply-to address breaks, the code with its copy action after the send, and no code before it or after a failure.
 
 Kazakh
@@ -236,7 +246,7 @@ Accessibility
 - The notes reuse the existing `Banner` and `Text` components.
 - The review notes, the AQ1 hint and badge, and the donor code copy button carry accessibility roles and labels. A screen reader reads each Zcash.me and pin note as one summary or alert with its title and body.
 - The comparison logic lives in `app/uris/` and knows nothing about display. Copy exists in `en`, `ru`, `es`, `pt`, `tr` and `kk`.
-- Zingo also ships in Kazakh. `app/translations/kk.json` holds all 1,661 keys of the English catalog (1,700 texts), and Settings → Language offers Қазақша. Dates and durations use the date-fns `kk` locale.
+- Zingo also ships in Kazakh. `app/translations/kk.json` holds all 1,669 keys of the English catalog (1,708 texts), and Settings → Language offers Қазақша. Dates and durations use the date-fns `kk` locale.
 
 ## Use of AI
 

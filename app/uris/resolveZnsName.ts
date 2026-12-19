@@ -1,12 +1,14 @@
 import { ZNS } from 'zcashname-sdk';
 import { ChainNameEnum } from '@app/AppState';
 import { znsName } from './znsName';
+import { currentLookupRoute, lookup } from './lookupRoute';
+import { ZnsNetwork, askZnsIndexer } from './znsRpc';
 
 // Zcash Name Service (ZNS) resolution for the Send recipient field.
 //
-// The lookup is a clearnet request to the ZNS indexer. It does not go through
-// the mixnet, so it discloses to that indexer which name this IP is about to
-// pay. That is an accepted trade-off, taken deliberately and matching zingo-pc.
+// With private lookups on, the request travels the Nym mixnet as the JSON-RPC
+// call in znsRpc.ts, and a mixnet failure comes back as `mixnet`. With them
+// off, the SDK sends it from the device's IP, as zingo-pc does.
 //
 // zingo-pc drives this same SDK from its Electron main process because its
 // renderer cannot reach the network (CSP, CORS from file://, sandboxing).
@@ -18,24 +20,24 @@ const RESOLVE_TIMEOUT_MS = 5000;
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
 export type ZnsResolution =
-  | { ok: true; address: string }
-  | { ok: false; reason: 'not-found' | 'network' | 'unsupported-chain' };
+  | { ok: true; address: string; via?: 'nym' }
+  | {
+      ok: false;
+      reason: 'not-found' | 'network' | 'mixnet' | 'unsupported-chain';
+    };
 
 // The resolver runs off a debounced keystroke, so the client is kept per
 // network rather than rebuilt on every lookup.
 const clients: Map<string, ZNS> = new Map();
 
-const clientFor = (chainName: ChainNameEnum): ZNS | null => {
-  const network =
+const networkOf = (chainName: ChainNameEnum): ZnsNetwork | null =>
     chainName === ChainNameEnum.mainChainName
       ? 'mainnet'
       : chainName === ChainNameEnum.testChainName
         ? 'testnet'
-        : // Regtest is a local dev chain with no ZNS indexer.
-          null;
-  if (!network) {
-    return null;
-  }
+        : null;
+
+const clientFor = (network: ZnsNetwork): ZNS => {
   const cached = clients.get(network);
   if (cached) {
     return cached;
@@ -56,8 +58,9 @@ export const clearZnsCache = (): void => cache.clear();
 /**
  * Resolve "alice.zcash" (or "alice.zec") to the unified address it points at.
  *
- * Never throws. An unreachable indexer, a malformed answer or the 5s deadline
- * all come back as `network`. The SDK's fetch takes no abort signal, so the
+ * Never throws. On clearnet an unreachable indexer, a malformed answer or the
+ * 5s deadline come back as `network`. Over the mixnet a failed request comes
+ * back as `mixnet` after at most 30s. The SDK's fetch takes no abort signal, so the
  * deadline stops us waiting on the request rather than cancelling it.
  * `fresh` skips the cache: the lookup right before a payment must see a
  * change made a minute ago.
@@ -73,8 +76,8 @@ export const resolveZnsName = async (
   if (name === null) {
     return { ok: false, reason: 'not-found' };
   }
-  const client = clientFor(chainName);
-  if (!client) {
+  const network = networkOf(chainName);
+  if (!network) {
     return { ok: false, reason: 'unsupported-chain' };
   }
   const key = `${chainName}:${name}`;
@@ -82,11 +85,30 @@ export const resolveZnsName = async (
   if (!fresh && cached && cached.until > Date.now()) {
     return cached.found;
   }
-  const found = await ask(client, name);
+  const found =
+    currentLookupRoute() === 'nym'
+      ? await askPrivately(network, name)
+      : await ask(clientFor(network), name);
   if (found.ok || found.reason === 'not-found') {
     cache.set(key, { found, until: Date.now() + CACHE_TTL_MS });
   }
   return found;
+};
+
+/** Asks the indexer over the Nym mixnet, with no clearnet retry. */
+const askPrivately = async (
+  network: ZnsNetwork,
+  name: string,
+): Promise<ZnsResolution> => {
+  const answer = await askZnsIndexer(network, name, lookup);
+  if (answer.kind === 'address') {
+    return answer.via === 'nym'
+      ? { ok: true, address: answer.address, via: 'nym' }
+      : { ok: true, address: answer.address };
+  }
+  return answer.kind === 'not-found'
+    ? { ok: false, reason: 'not-found' }
+    : { ok: false, reason: answer.reason };
 };
 
 const ask = async (client: ZNS, name: string): Promise<ZnsResolution> => {

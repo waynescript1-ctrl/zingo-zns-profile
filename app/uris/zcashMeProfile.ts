@@ -4,12 +4,21 @@
 // belong to two people. The review compares the profile's address with the
 // payment address and shows the outcome. The payment goes to the ZNS address.
 //
-// The lookup is a clearnet GET to zcash.me that carries the bare username,
-// the trade-off resolveZnsName takes for the ZNS indexer. The address, the
-// amount and the memo stay on the device.
+// The lookup is a GET to zcash.me that carries the bare username. With
+// private lookups on it travels the Nym mixnet (lookupRoute.ts), and without
+// them it goes from the device's IP. The address, the amount and the memo
+// stay on the device.
+
+import {
+  LookupOutcome,
+  LookupRequest,
+  LookupTransport,
+  fetchTransport,
+  sendLookup,
+} from './lookupTransport';
+import { lookup as routedLookup } from './lookupRoute';
 
 const LOOKUP_URL = 'https://zcash.me/api/lookup/';
-const LOOKUP_TIMEOUT_MS = 5000;
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const MAX_LINKS = 4;
 const MAX_CACHED = 200;
@@ -41,12 +50,15 @@ export type ZcashMeProfile = {
   addressVerified: boolean;
   verifiedAt?: string;
   links: ZcashMeLink[];
+  /** Set when the answer came over the Nym mixnet. */
+  via?: 'nym';
 };
 
 export type ZcashMeLookup =
   | { kind: 'profile'; profile: ZcashMeProfile }
   | { kind: 'not-found' }
   | { kind: 'network' }
+  | { kind: 'mixnet' }
   | { kind: 'aborted' };
 
 /** What the payment review shows about the Zcash.me profile of a ZNS name. */
@@ -55,16 +67,15 @@ export type ZcashMeCheck =
   | { kind: 'verified'; profile: ZcashMeProfile }
   | { kind: 'unverified'; profile: ZcashMeProfile }
   | { kind: 'other-address'; profile: ZcashMeProfile }
-  | { kind: 'unchecked'; name: string };
+  | { kind: 'unchecked'; name: string; mixnet?: true };
 
-type Fetch = (
-  url: string,
-  init: { signal: AbortSignal },
-) => Promise<{
-  status: number;
-  headers: { get: (name: string) => string | null };
-  text: () => Promise<string>;
-}>;
+type Fetch = Parameters<typeof fetchTransport>[1];
+
+/** Sends a lookup request, cancelled when `signal` fires. */
+type Send = (
+  request: LookupRequest,
+  signal: AbortSignal,
+) => Promise<LookupOutcome>;
 
 /** A text field without control and bidi characters, cut to `max`. */
 const field = (raw: unknown, max: number): string | undefined => {
@@ -124,33 +135,35 @@ export const parseZcashMeProfile = (
 
 const ask = async (
   name: string,
-  fetchImpl: Fetch,
+  send: Send,
   controller: AbortController,
 ): Promise<ZcashMeLookup> => {
-  const timer = setTimeout(() => controller.abort(), LOOKUP_TIMEOUT_MS);
+  const outcome = await send(
+    { method: 'GET', url: LOOKUP_URL + encodeURIComponent(name) },
+    controller.signal,
+  );
+  if (outcome.kind === 'failed') {
+    return outcome.route === 'nym' ? { kind: 'mixnet' } : { kind: 'network' };
+  }
+  const { status, contentType, contentLength, body } = outcome.response;
+  if (status === 404) {
+    return { kind: 'not-found' };
+  }
+  if (
+    status !== 200 ||
+    !JSON_TYPE.test(contentType) ||
+    contentLength > MAX_BODY_CHARS ||
+    body.length > MAX_BODY_CHARS
+  ) {
+    return { kind: 'network' };
+  }
   try {
-    const res = await fetchImpl(LOOKUP_URL + encodeURIComponent(name), {
-      signal: controller.signal,
-    });
-    if (res.status === 404) {
-      return { kind: 'not-found' };
-    }
-    if (
-      res.status !== 200 ||
-      !JSON_TYPE.test(res.headers.get('content-type') ?? '') ||
-      Number(res.headers.get('content-length') ?? 0) > MAX_BODY_CHARS
-    ) {
-      return { kind: 'network' };
-    }
-    const body = await res.text();
-    if (body.length > MAX_BODY_CHARS) {
-      return { kind: 'network' };
-    }
-    return parseZcashMeProfile(JSON.parse(body), name);
+    const found = parseZcashMeProfile(JSON.parse(body), name);
+    return found.kind === 'profile' && outcome.route === 'nym'
+      ? { kind: 'profile', profile: { ...found.profile, via: 'nym' } }
+      : found;
   } catch {
     return { kind: 'network' };
-  } finally {
-    clearTimeout(timer);
   }
 };
 
@@ -230,16 +243,32 @@ const join = (
   });
 };
 
-type LookupOptions = { fetchImpl?: Fetch; signal?: AbortSignal };
+type LookupOptions = {
+  fetchImpl?: Fetch;
+  transport?: LookupTransport;
+  signal?: AbortSignal;
+};
+
+/** The sender for a lookup: the given transport or fetch, else the route the setting picks. */
+const senderFor = ({ fetchImpl, transport }: LookupOptions): Send => {
+  const given =
+    transport ?? (fetchImpl && fetchTransport('clearnet', fetchImpl));
+  if (given) {
+    return (request, signal) =>
+      sendLookup(given.route, { [given.route]: given }, request, signal);
+  }
+  return (request, signal) => routedLookup(request, signal);
+};
 
 /**
- * Asks Zcash.me for the profile of `username` within 5 s, and never throws.
+ * Asks Zcash.me for the profile of `username` within the route's deadline, and never throws.
  * The request stops when every caller waiting on it has fired its `signal`.
  */
 export const lookupZcashMe = (
   username: string,
-  { fetchImpl = fetch, signal }: LookupOptions = {},
+  options: LookupOptions = {},
 ): Promise<ZcashMeLookup> => {
+  const { signal } = options;
   const name = zcashMeUsername(username);
   if (!name) {
     return Promise.resolve({ kind: 'not-found' });
@@ -254,7 +283,7 @@ export const lookupZcashMe = (
   prune(Date.now());
   const stop = new AbortController();
   const entry: Entry = {
-    lookup: ask(name, fetchImpl, stop),
+    lookup: ask(name, senderFor(options), stop),
     until: Infinity,
     stop,
     waiters: 0,
@@ -263,7 +292,10 @@ export const lookupZcashMe = (
   entry.lookup.then(lookup => {
     entry.answer = lookup;
     entry.until = Date.now() + CACHE_TTL_MS;
-    if (cache.get(name) === entry && lookup.kind === 'network') {
+    if (
+      cache.get(name) === entry &&
+      (lookup.kind === 'network' || lookup.kind === 'mixnet')
+    ) {
       cache.delete(name);
     }
   });
@@ -285,6 +317,9 @@ export const zcashMeCheckFor = (
 ): ZcashMeCheck => {
   if (lookup.kind === 'not-found') {
     return { kind: 'none' };
+  }
+  if (lookup.kind === 'mixnet') {
+    return { kind: 'unchecked', name, mixnet: true };
   }
   if (lookup.kind === 'network' || lookup.kind === 'aborted') {
     return { kind: 'unchecked', name };

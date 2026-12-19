@@ -478,11 +478,11 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       if (flipToHideContext !== flipToHide) {
         await setFlipToHideOption(flipToHide);
       }
-      if (zcashMeCheckContext !== zcashMeCheck) {
-        await setZcashMeCheckOption(zcashMeCheck);
-      }
       if (privateLookupsContext !== privateLookups) {
         await setPrivateLookupsOption(privateLookups);
+      }
+      if (zcashMeCheckContext !== zcashMeCheck) {
+        await setZcashMeCheckOption(zcashMeCheck);
       }
       if (historyNamesContext !== historyNames) {
         await setHistoryNamesOption(historyNames);

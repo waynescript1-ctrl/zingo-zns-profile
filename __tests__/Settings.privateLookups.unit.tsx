@@ -120,3 +120,17 @@ test('Tests that the user can turn private lookups off when the setting is on an
   expect(setPrivateLookupsOption).toHaveBeenCalledWith(false);
   mockAvailable.mockReturnValue(true);
 });
+
+test('Tests that Private lookups is saved before the Zcash.me check when the user turns both on in one save. A Zcash.me request never leaves over clearnet in between.', async () => {
+  await renderSettings();
+  await act(async () => {
+    fireEvent.press(screen.getByTestId('settings.zcashme'));
+    fireEvent.press(screen.getByTestId('settings.private-lookups'));
+  });
+  await save();
+  expect(setPrivateLookupsOption).toHaveBeenCalledWith(true);
+  expect(setZcashMeCheckOption).toHaveBeenCalledWith(true);
+  expect(setPrivateLookupsOption.mock.invocationCallOrder[0]).toBeLessThan(
+    setZcashMeCheckOption.mock.invocationCallOrder[0],
+  );
+});

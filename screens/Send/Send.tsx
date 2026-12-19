@@ -1209,7 +1209,9 @@ const Send: React.FunctionComponent<SendProps> = () => {
     const run = ++labelRun.current;
     setLabelAck(false);
     setLabelCheck({ kind: 'checking', alias });
-    const found = await resolveZnsName(alias, server.chainName);
+    const found = await resolveZnsName(alias, server.chainName, {
+      route: privateLookups ? 'nym' : 'clearnet',
+    });
     if (run === labelRun.current) {
       setLabelCheck(qrLabelVerdict(alias, found, address));
     }

@@ -461,7 +461,9 @@ describe('Send check of the ZNS name in a request label', () => {
   test('Tests that a label name ZNS points at the paid address shows a quiet match and leaves the button as it was, with private lookups on', async () => {
     mockResolve.mockResolvedValue({ ok: true, address: MARIA });
     await pasteRequest('maria.zec', { privateLookups: true });
-    expect(mockResolve).toHaveBeenCalledWith('maria.zec', expect.anything());
+    expect(mockResolve).toHaveBeenCalledWith('maria.zec', expect.anything(), {
+      route: 'nym',
+    });
     expect(screen.getByTestId('send.qr-label-match')).toBeTruthy();
     expect(screen.queryByTestId('send.qr-label-ack')).toBeNull();
     expect(screen.getByTestId('send.button')).toBeEnabled();
@@ -537,8 +539,20 @@ describe('Send check of the ZNS name in a request label', () => {
       fireEvent.press(screen.getByTestId('send.qr-label-check'));
     });
     await settle();
-    expect(mockResolve).toHaveBeenCalledWith('maria.zec', expect.anything());
+    expect(mockResolve).toHaveBeenCalledWith('maria.zec', expect.anything(), {
+      route: 'clearnet',
+    });
     expect(screen.getByTestId('send.qr-label-match')).toBeTruthy();
+    expect(screen.getByTestId('send.button')).toBeEnabled();
+  });
+
+  test('Tests that a label name nobody holds shows the red row and holds the review until the tick', async () => {
+    mockResolve.mockResolvedValue({ ok: false, reason: 'not-found' });
+    await pasteRequest('maria.zec', { privateLookups: true });
+    expect(screen.getByTestId('send.qr-label-nobody')).toBeTruthy();
+    expect(screen.getByTestId('send.button')).toBeDisabled();
+    fireEvent.press(screen.getByTestId('send.qr-label-ack'));
+    await settle();
     expect(screen.getByTestId('send.button')).toBeEnabled();
   });
 

@@ -79,7 +79,7 @@ FUZZ_SEED=12345 npx jest __tests__/nameParsers.fuzz.unit.test.ts __tests__/Send.
 
 `bash scripts/verify-no-clearnet.sh` runs the 8 suites of the no-clearnet-fallback rule and the pcap reader self-test, and prints a PASS/FAIL table. It uses a mocked network and captures no device traffic.
 
-The latest full run on this branch: 431 suites and 3660 tests pass at `6d37688` (`npx jest --maxWorkers=1`).
+The latest full run on this branch: 431 suites and 3660 tests pass at `6d37688` (`npx jest --maxWorkers=1`). 95 of the 431 test files and 778 of the 2850 `it`/`test` call sites were added after upstream `93dc58a` (a static count from git by `scripts/count-own-tests.sh`, `.each` tables counted once).
 
 ## This fork and Zeno
 
@@ -171,7 +171,7 @@ yarn storybook:web            # http://localhost:6006, no wallet needed
 ## 6. Testing
 
 ```sh
-npx jest                      # 431 suites, 3660 tests pass at 6d37688
+npx jest                      # 431 suites, 3660 tests pass at 6d37688 (95 test files ours)
 npx tsc --noEmit
 npx eslint .                  # 0 errors, 14 warnings in upstream files
 ```

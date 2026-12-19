@@ -14,6 +14,6 @@ This fork, [Zeno (ToxGL/zingo-pc)](https://github.com/ToxGL/zingo-pc) and [Names
 | Petitions to a name holder | No | Yes | Not stated |
 | A live payment | Testnet, through Review and Confirm, tx `7001c619…b959cde7`, to a shop invoice link without a ZNS name ([RUN-TESTNET-2026-12-19.md](RUN-TESTNET-2026-12-19.md)) | Not stated | Yes. A live payment to `almatymeetup.zcash` |
 | Traffic outside Nym | Jest tests of the no-fallback rule (`scripts/verify-no-clearnet.sh`). No device traffic capture | "E2E 6/6, 0 leaks outside Nym" | Not stated |
-| Tests | 431 suites and 3660 tests in the full run at `6d37688`, upstream suites included. 95 test files in `__tests__` were added after upstream `93dc58a` | Not stated | Not stated |
+| Tests | 431 suites and 3660 tests in the full run at `6d37688`, upstream suites included. 95 of the 431 test files and 778 of the 2850 `it`/`test` call sites were added after upstream `93dc58a` (a static count from git by `scripts/count-own-tests.sh`, `.each` tables counted once) | Not stated | Not stated |
 
 The README section "This fork and Zeno" compares the two with Zeno's source files read through the GitHub API.

@@ -171,8 +171,16 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 111 | 4 words = 32 bits: a quick voice check against mistakes and casual swaps, not a guarantee against an attacker who grinds addresses. An attacker needs about 4 billion addresses on average to match the words of one given address. In the test, no two of 1000 random addresses shared all four words. | Recipient, name squatter | `__tests__/addressWords.unit.test.ts` › Tests that no two of 1000 random addresses share all four words when each is hashed (new) |
 | 112 | The words are computed on the phone from the address alone. No request leaves and nothing is stored. | Network observer, device storage | `__tests__/addressWords.unit.test.ts` › Tests that the words module imports only the hash library and its word lists when its source is read (new) |
 | 113 | Every word holds plain letters of its alphabet, and any two words of a list differ by at least two letters. | Recipient | `__tests__/addressWords.unit.test.ts` › Tests that every %s word holds lower-case letters of its alphabet only when it is checked (new) |
+| 114 | The review shows the words of the recipient address from the address alone, with no request and no change to the send button. | Network observer, recipient | `__tests__/Confirm.addressWords.unit.tsx` › Tests that the send button keeps its state when the words show (new) |
 
-113 statements, 107 of them checked by a Jest test. Rows 13, 44, 45, 46, 50 and 59 are not covered by tests. A row keeps its number when later rows join its section, so numbers within a section are not always in order.
+### Request with my name
+
+| # | Statement | Observer | Test |
+| --- | --- | --- | --- |
+| 115 | Receive offers Request with my name only on the card of the address that Check my name found the ZNS name on. Another address of the wallet, another wallet or no check shows no offer. | Recipient, name squatter | `__tests__/Receive.nameRequest.unit.tsx` › Tests that Receive hides the request when ZNS points the name to another address of the wallet (new) |
+| 116 | The request carries the address and the name as its label. The offer reuses the answer of Check my name and sends no request. | ZNS indexer | `__tests__/nameRequest.unit.test.ts` › Tests that the request is a ZIP-321 URI whose label the payer reads as the ZNS name when it is scanned (new) |
+
+116 statements, 110 of them checked by a Jest test. Rows 13, 44, 45, 46, 50 and 59 are not covered by tests. A row keeps its number when later rows join its section, so numbers within a section are not always in order.
 
 ## What is not protected
 
@@ -197,5 +205,6 @@ Each row below is one privacy or security statement from [README.md section 3](.
 - A History name proves only that the holder of the name pointed it at the address. The holder picks the address, and anyone can register `kaspi-shop` and point it at a shop's address that has no other name. The detail row says the holder set the name.
 - The forward check of a History name asks the same indexer. An indexer that lies the same way in both directions passes it, as it would pass a payment typed in Send.
 - The address words depend on the app language. A phone in Russian and a phone in English show different words for one address. Spanish, Portuguese and Turkish show the English words.
+- A name can point to another address after Check my name ran. The offer on Receive follows the last check, and a request shared before a change carries the old answer. The payer's label check asks ZNS again when the payer opens it.
 - The address words prove only that two screens show the same address. They prove nothing about who holds the address, and a person who reads the words of a wrong address over the phone passes the check.
 - The ZNS lookup of a name typed in Send starts before the user decides to pay. The 700 ms pause limits it to names the user stopped on. The Zcash.me request waits for the pick.

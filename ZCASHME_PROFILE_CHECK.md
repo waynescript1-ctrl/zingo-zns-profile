@@ -125,6 +125,8 @@ On mainnet, Receive shows Check my name under the address card. The owner of a n
 
 The name goes through the same rule as the payment check. A name outside `^[A-Za-z0-9_-]{1,62}$` reaches no registry and the field shows an error. A Zcash.me username with `_` or upper case reaches Zcash.me only, because ZNS names hold lower-case letters and digits. The comparison lives in `app/uris/nameSelfCheck.ts` and knows nothing about display.
 
+After a check that finds the ZNS name on an address of this wallet, the card of that address offers Request with my name. The sheet shows a ZIP-321 request, `zcash:<address>?label=alice.zcash`, as a QR code with Copy. A payer's wallet that reads the label can resolve the name and compare it with the address. The offer uses the answer the check already got and sends no request of its own. It shows only on the card of the address the name resolves to. The answer lives in memory and is gone after a restart. Nothing is stored. The rule lives in `app/uris/nameRequest.ts`.
+
 ### Zcash.me outcome in the payment detail
 
 A sent payment to a ZNS name keeps what Zcash.me said at the review: the outcome and the username, stored under each txid of the send in `zcashme:sent:<wallet id>`. The store keeps the newest 200 records, holds no address, and leaves with the wallet. The payment detail in History shows one line under its rows, for example "Zcash.me: verified profile @alice at send time." A payment without a Zcash.me profile keeps no record.
@@ -145,7 +147,7 @@ The switch is off by default and separate from Private lookups. A reverse lookup
 
 ### Address words
 
-Receive and an open contact row in the address book show four words for the address: "Check by voice: thunder · chess · ocean · galaxy". The note under them reads "Read these words to the other person over the phone. If they see the same words, the address is the same." Each word is one of the first four bytes of the SHA-256 of the address, looked up in a list of 256 nouns. The address is trimmed first, and a bech32 or unified address written in one case is lowered. English, Russian and Kazakh have their own lists. Spanish, Portuguese and Turkish use the English one. Any two words of a list differ by at least two letters, and no word holds a hidden or bidi character. The words take 32 bits. They catch a mistyped or swapped address, and an attacker who generates about 4 billion addresses can match them. The words are computed on the phone and sent nowhere. The code is in `app/uris/addressWords.ts` and `ui/widgets/AddressWords.tsx`.
+Receive, an open contact row in the address book and the review before a payment show four words for the address: "Check by voice: thunder · chess · ocean · galaxy". On Receive and in the address book the note under them reads "Read these words to the other person over the phone. If they see the same words, the address is the same." Each word is one of the first four bytes of the SHA-256 of the address, looked up in a list of 256 nouns. The address is trimmed first, and a bech32 or unified address written in one case is lowered. English, Russian and Kazakh have their own lists. Spanish, Portuguese and Turkish use the English one. Any two words of a list differ by at least two letters, and no word holds a hidden or bidi character. The words take 32 bits. They catch a mistyped or swapped address, and an attacker who generates about 4 billion addresses can match them. The words are computed on the phone and sent nowhere. The code is in `app/uris/addressWords.ts` and `ui/widgets/AddressWords.tsx`.
 
 ## Privacy and security
 
@@ -241,6 +243,7 @@ Address words
 
 - `__tests__/addressWords.unit.test.ts`: fixed words for a unified and a transparent address in each language, the English fallback, case and spaces, 1000 random addresses without a shared set of words, the word lists, the imports of the module and the copy in six catalogs.
 - `__tests__/AddressWords.screens.unit.tsx`: the words on the Receive card and screen, on an open contact row, none on a closed row, and the Russian words.
+- `__tests__/Confirm.addressWords.unit.tsx`: the words of a unified and a transparent recipient on the review, without the note, and the send button state.
 
 Recipient name input
 
@@ -252,6 +255,8 @@ Check my name
 
 - `__tests__/nameSelfCheck.unit.test.ts`: the name rule, each registry here, elsewhere, not found and without an answer, and no request for an unsafe name.
 - `__tests__/CheckName.unit.tsx`: the sheet lines, the field error, the reset on a new name, the mainnet-only entry on the address card, the block height taken when the check ran, and a card QR code with the Share text and no address or balance.
+- `__tests__/nameRequest.unit.test.ts`: the own name from each ZNS answer, the address it belongs to, and the request URI whose label the payer's label check reads as the name.
+- `__tests__/Receive.nameRequest.unit.tsx`: no offer before a check, the offer and the copied request for the address the name resolves to, and no offer for another address of the wallet or another wallet.
 
 Settings switch
 

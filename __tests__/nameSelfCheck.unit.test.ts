@@ -69,7 +69,7 @@ describe('checkOwnName', () => {
     ).resolves.toEqual({
       kind: 'checked',
       username: 'alice',
-      zns: { kind: 'here' },
+      zns: { kind: 'here', address: 'u1mine-a' },
       zcashMe: { kind: 'off' },
     });
     expect(lookup).not.toHaveBeenCalled();
@@ -87,7 +87,7 @@ describe('checkOwnName', () => {
     ).resolves.toEqual({
       kind: 'checked',
       username: 'alice',
-      zns: { kind: 'here' },
+      zns: { kind: 'here', address: 'u1mine1' },
       zcashMe: { kind: 'here', verified: true },
     });
   });
@@ -115,7 +115,7 @@ describe('checkOwnName', () => {
       ),
     );
     expect(check).toMatchObject({
-      zns: { kind: 'here' },
+      zns: { kind: 'here', address: 'u1mine' },
       zcashMe: { kind: 'elsewhere' },
     });
   });
@@ -203,7 +203,10 @@ describe('nameProofOf', () => {
   test('Tests that the proof holds the name, the Zcash.me answer and the height when ZNS points to this wallet.', () => {
     expect(
       nameProofOf(
-        checked({ kind: 'here' }, { kind: 'here', verified: true }),
+        checked(
+          { kind: 'here', address: 'u1mine' },
+          { kind: 'here', verified: true },
+        ),
         3_000_000,
       ),
     ).toEqual({ name: 'alice', zcashMe: 'verified', height: 3_000_000 });
@@ -211,7 +214,10 @@ describe('nameProofOf', () => {
 
   test('Tests that the proof holds no field with an address in it.', () => {
     const proof = nameProofOf(
-      checked({ kind: 'here' }, { kind: 'here', verified: false }),
+      checked(
+        { kind: 'here', address: 'u1mine' },
+        { kind: 'here', verified: false },
+      ),
       7,
     );
     expect(Object.keys(proof ?? {}).sort()).toEqual([
@@ -233,14 +239,20 @@ describe('nameProofOf', () => {
   });
 
   test('Tests that the proof leaves out Zcash.me when the check is off and the height when the tip is unknown.', () => {
-    expect(nameProofOf(checked({ kind: 'here' }, { kind: 'off' }), 0)).toEqual({
+    expect(
+      nameProofOf(
+        checked({ kind: 'here', address: 'u1mine' }, { kind: 'off' }),
+        0,
+      ),
+    ).toEqual({
       name: 'alice',
     });
   });
 
   test('Tests that a Zcash.me profile with another address or none reads as no, and a failed lookup as unknown.', () => {
     const at = (zcashMe: ZcashMeAnswer) =>
-      nameProofOf(checked({ kind: 'here' }, zcashMe), 7)?.zcashMe;
+      nameProofOf(checked({ kind: 'here', address: 'u1mine' }, zcashMe), 7)
+        ?.zcashMe;
     expect(at({ kind: 'elsewhere' })).toBe('no');
     expect(at({ kind: 'not-found' })).toBe('no');
     expect(at({ kind: 'no-answer' })).toBe('unknown');

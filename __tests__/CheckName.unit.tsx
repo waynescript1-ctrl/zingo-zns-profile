@@ -21,6 +21,8 @@ import AddressCard from '@screens/Receive/components/AddressCard';
 import { mockAddresses } from '../__mocks__/dataMocks/mockAddresses';
 import QRCode from 'react-native-qrcode-svg';
 
+const OWN_UA = mockAddresses[0].address;
+
 const ui = (zcashMeCheck = true, latestBlock = 3_000_000) =>
   render(
     <ContextAppLoadedProvider
@@ -51,7 +53,7 @@ describe('CheckName', () => {
     mockCheck.mockResolvedValue({
       kind: 'checked',
       username: 'alice',
-      zns: { kind: 'here' },
+      zns: { kind: 'here', address: OWN_UA },
       zcashMe: { kind: 'off' },
     });
     const view = ui(false);
@@ -68,7 +70,7 @@ describe('CheckName', () => {
     mockCheck.mockResolvedValue({
       kind: 'checked',
       username: 'alice',
-      zns: { kind: 'here' },
+      zns: { kind: 'here', address: OWN_UA },
       zcashMe: { kind: 'here', verified: true },
     });
     const view = ui();
@@ -132,7 +134,7 @@ describe('CheckName', () => {
     mockCheck.mockResolvedValue({
       kind: 'checked',
       username: 'alice',
-      zns: { kind: 'here' },
+      zns: { kind: 'here', address: OWN_UA },
       zcashMe: { kind: 'elsewhere' },
     });
     const view = ui();
@@ -160,7 +162,7 @@ describe('CheckName', () => {
       finish({
         kind: 'checked',
         username: 'alice',
-        zns: { kind: 'here' },
+        zns: { kind: 'here', address: OWN_UA },
         zcashMe: { kind: 'here', verified: true },
       });
     });
@@ -188,7 +190,7 @@ describe('CheckName', () => {
       finish({
         kind: 'checked',
         username: 'alice',
-        zns: { kind: 'here' },
+        zns: { kind: 'here', address: OWN_UA },
         zcashMe: { kind: 'here', verified: true },
       });
     });
@@ -241,7 +243,7 @@ describe('CheckName shareable result', () => {
     mockCheck.mockResolvedValue({
       kind: 'checked',
       username: 'alice',
-      zns: { kind: 'here' },
+      zns: { kind: 'here', address: OWN_UA },
       zcashMe: { kind: 'here', verified: true },
     });
     const view = ui();
@@ -275,7 +277,7 @@ describe('CheckName height of the shareable result', () => {
     mockCheck.mockResolvedValue({
       kind: 'checked',
       username: 'alice',
-      zns: { kind: 'here' },
+      zns: { kind: 'here', address: OWN_UA },
       zcashMe: { kind: 'off' },
     });
     const at = (latestBlock: number) => (
@@ -311,7 +313,7 @@ describe('CheckName QR of the result', () => {
     mockCheck.mockResolvedValue({
       kind: 'checked',
       username: 'alice',
-      zns: { kind: 'here' },
+      zns: { kind: 'here', address: OWN_UA },
       zcashMe: { kind: 'here', verified: false },
     });
     const view = ui();

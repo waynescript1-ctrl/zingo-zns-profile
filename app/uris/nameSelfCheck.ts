@@ -10,7 +10,8 @@ import { cleaned, znsName } from './znsName';
 
 /** `mixnet`: private lookups are on and the request did not get through Nym. */
 export type ZnsAnswer =
-  | { kind: 'here' }
+  /** `address` is the wallet address the name resolves to. */
+  | { kind: 'here'; address: string }
   | { kind: 'elsewhere' }
   | { kind: 'not-found' }
   | { kind: 'no-answer' }
@@ -68,7 +69,7 @@ const znsAnswer = async (
         : { kind: 'no-answer' };
   }
   return (await isMine(found.address))
-    ? { kind: 'here' }
+    ? { kind: 'here', address: found.address }
     : { kind: 'elsewhere' };
 };
 

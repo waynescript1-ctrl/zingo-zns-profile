@@ -213,6 +213,8 @@ const History: React.FunctionComponent<HistoryProps> = () => {
       setNameQuery('');
     }
   }, []);
+  const activeNameQuery =
+    filterName && historyNames ? historyNameQuery(nameQuery) : undefined;
   const namesVersion = useSyncExternalStore(
     subscribeHistoryNames,
     historyNamesVersion,
@@ -906,6 +908,7 @@ const History: React.FunctionComponent<HistoryProps> = () => {
             registerSwipeable={registerSwipeable(index)}
             closeAllSwipeables={() => closeAllSwipeables()}
             closeOtherSwipeables={() => closeAllSwipeables(index)}
+            nameQuery={activeNameQuery}
           />
         );
       default:
@@ -919,6 +922,7 @@ const History: React.FunctionComponent<HistoryProps> = () => {
               registerSwipeable={registerSwipeable(index)}
               closeAllSwipeables={() => closeAllSwipeables()}
               closeOtherSwipeables={() => closeAllSwipeables(index)}
+              nameQuery={activeNameQuery}
             />
           </FreshGlow>
         );
@@ -1176,7 +1180,10 @@ const History: React.FunctionComponent<HistoryProps> = () => {
                         layoutProvider={layoutProvider}
                         dataProvider={dataProvider}
                         rowRenderer={rowRenderer}
-                        extendedState={{ freshRows }}
+                        extendedState={{
+                          freshRows,
+                          ...(activeNameQuery ? { activeNameQuery } : {}),
+                        }}
                         onEndReached={onEndReached}
                         onEndReachedThreshold={0.5}
                         renderFooter={() =>

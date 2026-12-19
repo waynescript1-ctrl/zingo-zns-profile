@@ -10,6 +10,7 @@ import ValueTransferLine from '@screens/History/components/ValueTransferLine';
 import {
   SentToAddress,
   SentToZnsName,
+  SentToZnsNameMatched,
   SentToZnsNameViaNym,
 } from '@screens/History/components/ValueTransferLine.stories';
 
@@ -36,6 +37,7 @@ const line = (story: typeof SentToZnsName) => {
         registerSwipeable={jest.fn()}
         closeAllSwipeables={jest.fn()}
         closeOtherSwipeables={jest.fn()}
+        nameQuery={story.args?.nameQuery}
       />
     </ContextAppLoadedProvider>,
   );
@@ -51,6 +53,16 @@ describe('ValueTransferLine ZNS stories', () => {
     line(SentToZnsName);
     expect(screen.getByText('alice.zcash')).toBeTruthy();
     expect(screen.queryByText(/send\.via-nym/)).toBeNull();
+  });
+
+  test('Tests that the matched story draws the searched part of the name apart', () => {
+    line(SentToZnsNameMatched);
+    expect(screen.getByTestId('history.name-match')).toHaveTextContent('lic');
+  });
+
+  test('Tests that the name story draws no match when no search runs', () => {
+    line(SentToZnsName);
+    expect(screen.queryByTestId('history.name-match')).toBeNull();
   });
 
   test('Tests that the mixnet story renders the name with via Nym', () => {

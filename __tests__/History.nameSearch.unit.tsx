@@ -227,3 +227,31 @@ test('Tests that a payment to a saved contact is not found by its ZNS name when 
   await search('bob');
   expect(rows()).toHaveLength(0);
 });
+
+test('Tests that the row draws the matched part of its ZNS name apart when the name search holds a query. Case and the suffix do not matter.', async () => {
+  await renderNameSearch(true);
+  expect(screen.queryByTestId('history.name-match')).toBeNull();
+
+  await search('LIC');
+  expect(screen.getByTestId('history.name-match')).toHaveTextContent('lic');
+  expect(screen.getByText(/alice\.zcash/)).toBeTruthy();
+
+  await search('bob.zec');
+  expect(screen.getByTestId('history.name-match')).toHaveTextContent('bob');
+});
+
+test('Tests that no row draws a match when the user empties the name search. The name keeps its place in the row.', async () => {
+  await renderNameSearch(true);
+  await search('ali');
+  expect(screen.getAllByTestId('history.name-match')).toHaveLength(1);
+
+  await search('');
+  expect(screen.queryByTestId('history.name-match')).toBeNull();
+  expect(screen.getByText('alice.zcash')).toBeTruthy();
+});
+
+test('Tests that no row draws a match when names in History are off and the search holds a query', async () => {
+  await renderNameSearch(false);
+  await search('ali');
+  expect(screen.queryByTestId('history.name-match')).toBeNull();
+});

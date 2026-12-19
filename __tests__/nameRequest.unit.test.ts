@@ -1,0 +1,53 @@
+import { nameRequestUri, ownAliasFor, ownNameOf } from '@app/uris/nameRequest';
+import type { NameSelfCheck, ZnsAnswer } from '@app/uris/nameSelfCheck';
+import { qrLabelClaim } from '@app/uris/qrLabel';
+
+const OWN = 'u1mine7wq3r9h0m4ld8x2kfz6tq5n0yp3c8vj2s7g4e9ha6r1u5m3k8d2xq9f';
+
+const checked = (zns: ZnsAnswer): NameSelfCheck => ({
+  kind: 'checked',
+  username: 'alice',
+  zns,
+  zcashMe: { kind: 'off' },
+});
+
+describe('nameRequest', () => {
+  test('Tests that a check whose ZNS name points to the wallet gives the name and the address it points to.', () => {
+    expect(ownNameOf(checked({ kind: 'here', address: OWN }))).toEqual({
+      kind: 'own-name',
+      alias: 'alice.zcash',
+      address: OWN,
+    });
+  });
+
+  test('Tests that every other ZNS answer gives no own name when the check finishes.', () => {
+    for (const zns of [
+      { kind: 'elsewhere' },
+      { kind: 'not-found' },
+      { kind: 'no-answer' },
+      { kind: 'mixnet' },
+    ] as ZnsAnswer[]) {
+      expect(ownNameOf(checked(zns))).toEqual({ kind: 'none' });
+    }
+    expect(
+      ownNameOf({ kind: 'error', errorKey: 'receive.checkname-invalid' }),
+    ).toEqual({ kind: 'none' });
+  });
+
+  test('Tests that the alias is offered only for the address the name points to when Receive shows another one.', () => {
+    const own = ownNameOf(checked({ kind: 'here', address: OWN }));
+    expect(ownAliasFor(own, OWN)).toBe('alice.zcash');
+    expect(ownAliasFor(own, 'u1other')).toBeUndefined();
+    expect(ownAliasFor({ kind: 'none' }, OWN)).toBeUndefined();
+  });
+
+  test('Tests that the request is a ZIP-321 URI whose label the payer reads as the ZNS name when it is scanned.', () => {
+    const uri = nameRequestUri(OWN, 'alice.zcash');
+    expect(uri).toBe(`zcash:${OWN}?label=alice.zcash`);
+    const label = decodeURIComponent(uri.split('?label=')[1]);
+    expect(qrLabelClaim(label)).toEqual({
+      kind: 'name',
+      alias: 'alice.zcash',
+    });
+  });
+});

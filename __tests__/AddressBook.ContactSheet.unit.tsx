@@ -270,4 +270,48 @@ describe('ContactSheet chain', () => {
     expect(screen.getByTestId('chainselect.ticker')).toHaveTextContent('BASE');
     expect(screen.getByTestId('chainselect.field')).toBeDisabled();
   });
+
+  test.each([
+    ['a zero-width space', 'Ali\u200bce'],
+    ['a right-to-left override', '\u202eecilA'],
+    ['a direction isolate', 'Bob\u2067'],
+    ['a soft hyphen', 'Bo\u00adb'],
+  ])(
+    'Tests that Save stays disabled and the name error shows when the name holds %s, so it cannot pass for another contact.',
+    async (_case, name) => {
+      const onSave = jest.fn();
+      const screen = sheet(onSave, (key: string) => key);
+      fireEvent.changeText(screen.getByTestId('addressbook.name-field'), name);
+      fireEvent.changeText(
+        screen.getByTestId('addressbook.address-field'),
+        'u1new',
+      );
+      await act(async () => {
+        jest.advanceTimersByTime(300);
+      });
+      expect(screen.getByTestId('addressbook.note.err')).toHaveTextContent(
+        'addressbook.name-hidden',
+      );
+      fireEvent.press(screen.getByTestId('addressbook.save'));
+      expect(onSave).not.toHaveBeenCalled();
+    },
+  );
+
+  test('Tests that a name with an emoji joiner still saves.', async () => {
+    const onSave = jest.fn(async () => {});
+    const screen = sheet(onSave);
+    fireEvent.changeText(
+      screen.getByTestId('addressbook.name-field'),
+      'Team \u{1F469}\u200d\u{1F4BB}',
+    );
+    fireEvent.changeText(
+      screen.getByTestId('addressbook.address-field'),
+      'u1team',
+    );
+    await act(async () => {
+      jest.advanceTimersByTime(300);
+    });
+    fireEvent.press(screen.getByTestId('addressbook.save'));
+    expect(onSave).toHaveBeenCalled();
+  });
 });

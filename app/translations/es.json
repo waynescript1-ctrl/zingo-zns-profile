@@ -121,6 +121,7 @@
     "updated": "Contacto actualizado",
     "added": "{name} añadido a tu libreta de direcciones",
     "dup-name": "Ya tienes un contacto llamado {name}.",
+    "name-hidden": "Un nombre no puede contener caracteres invisibles ni caracteres que cambien la dirección del texto.",
     "dup-address": "Ya tienes un contacto llamado {name} con esta dirección.",
     "own-address": "Esta dirección es de esta billetera.",
     "no-sapling": "No se pueden guardar direcciones Sapling. Pide una dirección Ironwood.",

@@ -11,8 +11,8 @@
 const MEMO_MAX_BYTES = 512;
 const PREFIX = 'AQ1';
 const SEP = '|';
-const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-const CHECK_SYMBOLS = `${CROCKFORD}*~$=U`;
+export const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+export const CHECK_SYMBOLS = `${CROCKFORD}*~$=U`;
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?\n?$/;
 const CODE = /^[0-9A-HJKMNP-TV-Z]{8}$/;
 const PROPOSAL = /^[Pp]?([1-9][0-9]{0,8})$/;
@@ -83,7 +83,7 @@ const checkSymbol = (body: string) => {
 };
 
 /** An 8-character donor code, or 9 with a matching check symbol. */
-const donorCode = (raw: string): string | undefined => {
+export const donorCode = (raw: string): string | undefined => {
   const c = pyStrip(raw)
     .toUpperCase()
     .replace(/[IL]/g, '1')

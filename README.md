@@ -39,6 +39,20 @@ Not proven:
 - The Nym lookup time (about 40 s for the first lookup) was measured once, on one emulator run.
 - The Ashyq Qor fund's own donation request is a testnet one. A mainnet Zingo refuses it as "Was not a valid Zcash address" and fills nothing (`__tests__/Send.scanEntry.unit.tsx`); the fund has no ZNS name.
 
+## How to verify our claims
+
+Five commands. The first needs the APK from [Try it in 2 minutes](#try-it-in-2-minutes); the others run in a clone of this repository after `yarn install`, and the script makes its own fresh clone.
+
+```
+shasum -a 256 zingo-zns-profile-arm64.apk   # f9a0e803a4732ed3553d3197cd5c4d6cc6e190bebb1f5d8d47284339c05c9e00
+bash scripts/verify-from-clone.sh           # fresh clone: tsc, eslint and the whole Jest suite, logs kept
+npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.unit.tsx   # look-alike names; what Zcash.me receives
+npx jest __tests__/Send.scanEntry.unit.tsx __tests__/Send.znsCheck.unit.tsx __tests__/Confirm.znsPin.unit.tsx   # scan, paste, link; moved-name warning
+FUZZ_SEED=12345 npx jest __tests__/nameParsers.fuzz.unit.test.ts __tests__/Send.adversarial.unit.tsx __tests__/adversarial.round2.unit.test.ts   # random and hostile input
+```
+
+`verify-from-clone.sh` takes an optional repository URL and branch, and needs git, Node (see `.nvmrc`) and Yarn 1. It builds no app and starts no emulator. `FUZZ_SEED` adds a run with that seed to the fixed ones; any whole number works.
+
 A fork of [zingolabs/zingo-mobile](https://github.com/zingolabs/zingo-mobile) for Zcash Build Weekend ([buildz.cash](https://buildz.cash)), challenge "Integrating Zcash Names into Zingo". The README of the original app is kept in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
 
 ## 1. Team

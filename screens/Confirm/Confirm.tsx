@@ -37,6 +37,8 @@ import { mixnetLookupsAvailable } from '@app/walletBackend/utils/mixnetHttp';
 import Checkbox from '@ui/primitives/Checkbox';
 import Aq1MemoHint from '@screens/Confirm/components/Aq1MemoHint';
 import PaymentLeaksNote from '@screens/Confirm/components/PaymentLeaksNote';
+import CheckedSummary from '@screens/Confirm/components/CheckedSummary';
+import { checkedSummary } from '@app/uris/checkedSummary';
 import {
   isTransparentAddress,
   paymentLeaks,
@@ -120,6 +122,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     checkedAt = {},
     lookups = {},
     memoDropped = false,
+    label,
   } = route.params;
   const to = sendPageState.toaddr;
   /** The user dropped the saved address of the recipient's name on this review. */
@@ -242,6 +245,20 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
       asked.kind === 'done' ? { ...lookups, profile: asked.route } : lookups,
   });
   const who = contact?.label ?? (to.znsAlias || '');
+  const summary = checkedSummary({
+    alias: to.znsAlias,
+    contactName:
+      !!to.znsAlias &&
+      !!contact?.znsAlias &&
+      isSameZnsAlias(contact.znsAlias, to.znsAlias),
+    znsCheck,
+    nameRoute: lookups.name,
+    nameAt: checkedAt.name,
+    znsPin,
+    pinForgotten,
+    label,
+    now,
+  });
 
   const close = () => {
     if (navigation.canGoBack()) {
@@ -533,6 +550,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
           {t('send.zcashme-none').replace('{name}', zcashMeAsk)}
         </Text>
       )}
+      <CheckedSummary summary={summary} />
       <PaymentLeaksNote leaks={leaks} />
       <View style={{ marginTop: space16 }}>
         <NymNote text={t('send.nym-warning')} />

@@ -12,6 +12,13 @@ import {
   CheckedMinutesAgo,
   PublicAddress,
 } from '@screens/Confirm/components/NameFacts.stories';
+import CheckedSummary from '@screens/Confirm/components/CheckedSummary';
+import {
+  ContactCachedAnswer,
+  RequestLabelMismatch,
+  RequestLabelNotAsked,
+  TypedNameOverNym,
+} from '@screens/Confirm/components/CheckedSummary.stories';
 import NymRecheckNote from '@screens/Confirm/components/NymRecheckNote';
 import {
   Differs,
@@ -195,4 +202,28 @@ describe('QR label check stories', () => {
     );
     expect(getByTestId(`send.qr-label-${kind}`)).toBeTruthy();
   });
+});
+
+describe('What was checked stories', () => {
+  test.each([
+    ['typed name', TypedNameOverNym, 'pin'],
+    ['contact', ContactCachedAnswer, 'pin'],
+    ['label mismatch', RequestLabelMismatch, 'label'],
+    ['label not asked', RequestLabelNotAsked, 'label'],
+  ])(
+    'Tests that the %s story renders its rows with the pin or label row.',
+    (_kind, story, last) => {
+      const { getByTestId, queryByTestId } = render(
+        withContext(<CheckedSummary summary={story.args?.summary} />),
+      );
+      for (const row of ['name', 'source', 'route', 'answer', last]) {
+        expect(getByTestId(`send.confirm.checked.${row}`)).toBeTruthy();
+      }
+      expect(
+        queryByTestId(
+          `send.confirm.checked.${last === 'pin' ? 'label' : 'pin'}`,
+        ),
+      ).toBeNull();
+    },
+  );
 });

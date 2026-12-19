@@ -1,5 +1,9 @@
 # Zingo — Zcash.me profile check before you pay
 
+> **What stays hidden:** the amount, the memo and whether you paid never reach the name servers. With Private lookups (Nym) on, they also do not see your IP address.\
+> **What anyone can check:** where ZNS says a name points, what the Zcash.me profile with the same name says about that address, and whether the name moved to another address since your last payment.\
+> **Why both:** [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
+
 A fork of [zingolabs/zingo-mobile](https://github.com/zingolabs/zingo-mobile) for Zcash Build Weekend ([buildz.cash](https://buildz.cash)), challenge "Integrating Zcash Names into Zingo". The README of the original app is kept in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
 
 ## 1. Team

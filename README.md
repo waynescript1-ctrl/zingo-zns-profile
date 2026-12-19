@@ -34,6 +34,7 @@ Protections around the check:
 - **Latin look-alikes of known names.** A name that reads like a name in the address book or a name the wallet paid before, such as `rnaria` with `maria` saved, `a1ice` after a payment to `alice`, or `paypa1`, shows "Looks like maria" under the field and reaches no registry. The check folds `rn`, `vv`, `0`, `1` and `i` into `m`, `w`, `o`, `l` and `l` and runs on the phone.
 - **Name → address pin.** After each completed payment to a name, Zingo keeps a fingerprint of the address paid (the first 32 hex digits of its SHA-256). If ZNS later gives another address for that name, the review shows "alice.zcash pointed to a different address when you last paid it", with "Forget this name's saved address" under it. The send button is disabled until the user ticks "I checked the new address with the recipient". Forget removes the pin and keeps the tick box on that review. A saved contact whose name now points to a new address gets the same tick box.
 - **Name registered again.** The pin also keeps the registration of the name: the txid and height of the indexer event that gave the name to its holder. When ZNS later names another registration (the name expired and someone registered it, or it changed hands), the review shows "This name was registered again since your last payment", at the same address too, and the send button waits for the tick. A pin written before this change shows no such warning and takes the registration at the next payment.
+- **Name registered in the last day.** When ZNS places the registration of a name less than 1152 blocks (about one day) below the server's chain tip, the found name on Send says "registered in the last day" and the review shows a caution. The send button keeps its state. A fresh name that also reads like a saved or paid name waits for the tick. The check reads the registration height the indexer already returned and sends no request.
 - **What this payment shows.** One note on the review lists, only when they apply: a transparent recipient (amount and address public on the chain), a memo Send left out because a transparent address carries none, a name looked up over clearnet (the ZNS indexer saw the name and the IP address), and a Zcash.me profile fetched over clearnet.
 - **Check my name** on Receive: the owner of a name sees where ZNS and Zcash.me send payments for it, and whether that is this wallet.
 - **Address book:** each contact with a ZNS name shows the last known Zcash.me outcome. Opening the book sends no request. Check now asks again.
@@ -48,6 +49,33 @@ Bugs found in upstream: nine defects in the `zcash:` request parser and the ZNS 
 
 [76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) with subtitles in [English](docs/zcashme-check/video/zingo-zcashme-check.en.srt), [Kazakh](docs/zcashme-check/video/zingo-zcashme-check.kk.srt) and [Russian](docs/zcashme-check/video/zingo-zcashme-check.ru.srt). Screens of every state, request flow and design notes: [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md).
 
+## Category II: what is asked and where it is
+
+The category asks a user to prove an identity or an access right and to reveal only what the proof needs. In this fork a payer checks who a ZNS name belongs to before paying it, and the owner of a name checks where it leads. Each piece below names its code and its tests.
+
+| Piece | Code | Tests |
+| --- | --- | --- |
+| ZNS name → address | [`app/uris/resolveZnsName.ts`](app/uris/resolveZnsName.ts), [`app/uris/znsRpc.ts`](app/uris/znsRpc.ts) | `__tests__/resolveZnsName.unit.test.ts`, `__tests__/znsRpc.unit.test.ts` |
+| Zcash.me profile check on the review | [`app/uris/zcashMeProfile.ts`](app/uris/zcashMeProfile.ts), [`screens/Confirm/components/ZcashMeNote.tsx`](screens/Confirm/components/ZcashMeNote.tsx) | `__tests__/zcashMeProfile.unit.test.ts`, `__tests__/SendConfirm.zcashMe.flow.unit.tsx` |
+| Look-alike check (other alphabets, `rn`/`m`, `0`/`o`, `1`/`l`) | [`app/uris/znsName.ts`](app/uris/znsName.ts), [`app/uris/confusable.ts`](app/uris/confusable.ts) | `__tests__/confusable.unit.test.ts`, `__tests__/Send.nameInput.unit.tsx` |
+| Pins and the re-registration warning | [`app/uris/znsPin.ts`](app/uris/znsPin.ts), [`screens/Confirm/components/ZnsPinNote.tsx`](screens/Confirm/components/ZnsPinNote.tsx) | `__tests__/znsPin.unit.test.ts`, `__tests__/Confirm.znsPin.unit.tsx`, `__tests__/SendConfirm.znsPin.flow.unit.tsx` |
+| Caution for a name registered in the last day | [`app/uris/znsAge.ts`](app/uris/znsAge.ts), [`screens/Confirm/components/ZnsFreshNote.tsx`](screens/Confirm/components/ZnsFreshNote.tsx) | `__tests__/znsAge.unit.test.ts`, `__tests__/Confirm.znsFresh.unit.tsx` |
+| Private lookups over Nym | [`app/uris/lookupTransport.ts`](app/uris/lookupTransport.ts), [`app/uris/lookupRoute.ts`](app/uris/lookupRoute.ts), [`MixnetHttp.kt`](android/app/src/main/java/org/ZingoLabs/Zingo/MixnetHttp.kt) | `__tests__/lookupRoute.unit.test.ts`, `__tests__/privateLookups.unit.test.ts`, `__tests__/privateLookups.noFallback.unit.test.ts`, `__tests__/privateLookups.cacheRoute.unit.test.ts` |
+| What this payment shows | [`app/uris/paymentLeaks.ts`](app/uris/paymentLeaks.ts), [`screens/Confirm/components/PaymentLeaksNote.tsx`](screens/Confirm/components/PaymentLeaksNote.tsx) | `__tests__/paymentLeaks.unit.test.ts`, `__tests__/Confirm.leaks.unit.tsx` |
+| Check my name (the owner's side) | [`app/uris/nameSelfCheck.ts`](app/uris/nameSelfCheck.ts), [`screens/Receive/components/CheckName.tsx`](screens/Receive/components/CheckName.tsx) | `__tests__/nameSelfCheck.unit.test.ts` |
+
+What these checks prove is narrow. A ZNS name proves that someone holds the name and pointed it at an address. A wallet or a name proves nothing about a person's legal name, age or status. A Zcash.me profile is published by its owner, and its "verified" flag is Zcash.me's own statement about the address. The review shows what each registry says and pays the ZNS address.
+
+## Part of a pipeline
+
+- ashyq-qor: an open fund with votes in the memo and an AI brief for ZEC.
+- unstoppable-kazakhstan: a ZEC cashier in tenge.
+- zingo-zns-profile: this repository.
+- mor: a file stamp in Zcash.
+- zip321-kit: a ZIP-321 request generator and checker.
+
+The fund can be found by its name in Zingo. Repository links follow on Sunday.
+
 ## 3. Zcash Integration
 
 **Libraries**
@@ -60,9 +88,9 @@ Bugs found in upstream: nine defects in the `zcash:` request parser and the ZNS 
 
 The wallet, the transaction and the review screen are upstream Zingo. This fork adds the checks before the review. It leaves the transaction as upstream builds it, apart from one case. A memo the user asked for is left out when the recipient is transparent, and the review shows it.
 
-**ZNS resolver.** [`app/uris/resolveZnsName.ts`](app/uris/resolveZnsName.ts) calls zcashname-sdk with its default indexer for the wallet's network. In zcashname-sdk 0.12.0 these are `https://light.zcash.me/zns-mainnet` and `https://light.zcash.me/zns-testnet`. Regtest has no ZNS. Answers are cached in memory for 5 minutes, and the recheck before the review skips the cache.
+**ZNS resolver.** [`app/uris/resolveZnsName.ts`](app/uris/resolveZnsName.ts) calls zcashname-sdk with its default indexer for the wallet's network. In zcashname-sdk 0.12.0 these are `https://light.zcash.me/zns-mainnet` and `https://light.zcash.me/zns-testnet`. Regtest has no ZNS. Answers are cached in memory for 5 minutes per lookup route, and the recheck before the review skips the cache.
 
-**Zcash.me API.** [`app/uris/zcashMeProfile.ts`](app/uris/zcashMeProfile.ts) calls `GET https://zcash.me/api/lookup/<username>` with a 5 s timeout over clearnet and 30 s over the Nym mixnet. It keeps only a `200` answer with an `application/json` body of at most 64 KB, strips control and bidi characters from every shown field, keeps at most four `https://` links (shown as text, not tappable) and ignores the profile image URL. Answers are cached in memory for 10 minutes, up to 200 usernames, and never written to disk.
+**Zcash.me API.** [`app/uris/zcashMeProfile.ts`](app/uris/zcashMeProfile.ts) calls `GET https://zcash.me/api/lookup/<username>` with a 5 s timeout over clearnet and 30 s over the Nym mixnet. It keeps only a `200` answer with an `application/json` body of at most 64 KB, strips control and bidi characters from every shown field, keeps at most four `https://` links (shown as text, not tappable) and ignores the profile image URL. Answers are cached in memory per lookup route for 10 minutes, up to 200 usernames, and never written to disk.
 
 **What is sent, to which server, and when**
 

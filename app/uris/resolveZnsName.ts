@@ -30,14 +30,16 @@ export type ZnsResolution =
 // network rather than rebuilt on every lookup.
 const clients: Map<string, ZNS> = new Map();
 
-const networkOf = (chainName: ChainNameEnum): ZnsNetwork | null =>
+/** The ZNS network of a chain, null for a chain without ZNS. */
+export const networkOf = (chainName: ChainNameEnum): ZnsNetwork | null =>
     chainName === ChainNameEnum.mainChainName
       ? 'mainnet'
       : chainName === ChainNameEnum.testChainName
         ? 'testnet'
         : null;
 
-const clientFor = (network: ZnsNetwork): ZNS => {
+/** The SDK client of `network`, made once. */
+export const clientFor = (network: ZnsNetwork): ZNS => {
   const cached = clients.get(network);
   if (cached) {
     return cached;

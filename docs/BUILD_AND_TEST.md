@@ -1,0 +1,125 @@
+# Build, run and test
+
+Moved from the README.
+
+## Installation
+
+**Without building (about a minute):** the pre-release [build-weekend-2026-rc2](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc2) has `zingo-zns-profile-arm64.apk` (arm64, Android 9+, JavaScript bundled, debug-signed, Zcash mainnet), built from `768063e`, SHA-256 `f9a0e803a4732ed3553d3197cd5c4d6cc6e190bebb1f5d8d47284339c05c9e00`. Check it with `shasum -a 256`, install with `adb install`, create a new wallet without funds, open Send and type a name such as `aaron.zec`. It ran on an Android 14 emulator on 19 Dec 2026, not on a phone: the name resolved via Nym, and a `zcash:` link opened from another app with `label=aaron.zec` and a different address showed the red QR label row with its own Why? text and tick. Commits after `768063e` need a build from source.
+
+Prerequisites, from [docs/android_developer_quickstart.md](android_developer_quickstart.md):
+
+- Node at the version in [`.nvmrc`](../.nvmrc) (24.22.0, and `package.json` requires `>=22.13.0`). `nvm install` reads `.nvmrc`.
+- Yarn 1 (`packageManager` is `yarn@1.22.22`).
+- OpenJDK 18.
+- Android SDK command-line tools, Platform API 36, Build-Tools 35.0.0, NDK 28.2.13676358, CMake.
+- `ccache` on `PATH` (the Android C++ build fails without it).
+- `ANDROID_HOME` and `JAVA_HOME` set as in the quickstart.
+- Network access to `ghcr.io` for the first build: the Gradle build fetches the prebuilt zingolib Binding Layer pinned in `binding-layer.json`. No Rust toolchain is needed.
+- For iOS: macOS with Xcode and CocoaPods, see [docs/ios_developer_quickstart.md](ios_developer_quickstart.md).
+
+Tests and Storybook need only Node and Yarn.
+
+Dependencies are the packages in `package.json` (React Native 0.81.6, `zcashname-sdk` 0.12.0) and the zingolib Binding Layer pinned in `binding-layer.json`.
+
+Installation steps:
+
+```sh
+git clone https://github.com/waynescript1-ctrl/zingo-zns-profile.git
+cd zingo-zns-profile          # default branch: zns-profile-verification
+nvm install                   # Node from .nvmrc
+yarn                          # installs dependencies
+```
+
+`yarn` runs `postinstall`, which applies `patch-package` and runs `node scripts/generate-swapkit-secrets.js`. That script writes the gitignored `app/swap/swapKitSecrets.ts`. Without a `SWAPKIT_API_KEY` environment variable it writes a placeholder, which is enough for TypeScript, Jest, Storybook and a build. Only swaps (an upstream feature, not part of this entry) need a real key. If the file is missing, run `node scripts/generate-swapkit-secrets.js` again.
+
+Optional: `scripts/verify-from-clone.sh [repository URL] [branch]` does the same from a fresh clone in a new temporary directory (by default this fork, branch `zcashme-profile-check`): `yarn install --frozen-lockfile` with the placeholder swapKit file, then `tsc --noEmit`, `eslint .` and `jest --maxWorkers=1`, and prints the Jest totals and the path of the logs. It builds no app. The full Jest run takes several minutes.
+
+## Running the Project
+
+Configuration requirements: none for tests and Storybook. The app needs `android/local.properties` with `sdk.dir`, as in the quickstart. Private lookups (Nym) are off by default and turn on in Settings.
+
+**Android app**
+
+```sh
+yarn start                    # Metro bundler, in its own terminal
+yarn android:prod             # builds prodDebug and installs it on a running emulator or device
+```
+
+Or open `android/` in Android Studio, pick the `prodDebug` build variant and run `app`. An AVD with API 30 or higher matching the CPU (`arm64-v8a` on Apple Silicon, `x86_64` otherwise) is recommended in the quickstart.
+
+**Network.** Zingo fixes the network (Mainnet, Testnet or Regtest) when a wallet is created. Testnet is supported: ZNS names resolve on testnet through `light.zcash.me/zns-testnet`, and the lookalike row, the pins with their address and registration warnings, and the fresh-name caution work there too. Each wallet keeps its own pins, and a wallet holds one network. The Zcash.me check, Check my name and the address book lines run on mainnet only, because Zcash.me profiles hold mainnet addresses (on testnet the comparison would always say "another address").
+
+**Storybook (no wallet, no phone)**
+
+```sh
+yarn storybook:web            # http://localhost:6006
+```
+
+## Testing
+
+**Automated**
+
+```sh
+npx jest                      # whole suite
+npx tsc --noEmit              # TypeScript
+npx eslint .                  # ESLint
+```
+
+| Check | Result on this branch |
+| --- | --- |
+| `npx jest` | 431 suites, 3649 tests, all pass (full run at `b3dada9`, `--maxWorkers=1`). Later commits change the totals; the CI run of a commit (`ci.yaml` calls `jest-test.yaml`) has its own |
+| `npx tsc --noEmit` | No errors on the commit that last edited this table |
+| `npx eslint .` | 0 errors, 14 warnings, all in upstream files (same run) |
+
+A checkout that symlinks `node_modules` from another folder fails the snapshot suites that record a `testUri` path, only because of that path. Run the suite on a normal install. The video shows an earlier test count.
+
+Only the tests for this entry:
+
+```sh
+npx jest zcashMe ZcashMe znsPin znsName znsRegistration paymentLeaks Confirm.leaks Send.typedName confusable nameSelfCheck CheckName contactZcashMe Send.nameInput Send.znsCheck
+npx jest lookupTransport lookupRoute znsRpc privateLookups Settings.privateLookups   # Private lookups (Nym)
+npx jest reverseZns History.znsName                                                  # Names in History
+npx jest qrLabel checkedSummary Confirm.checkedSummary Confirm.checkReport addressWords AddressWords Confirm.addressWords nameRequest Receive.nameRequest memoNames checkedRecipient   # labels, summary, words, name request
+```
+
+The mixnet run from a Mac uses the same lookup code with Nym's `mixFetch` as the transport. Node 22 or later:
+
+```sh
+mkdir /tmp/nymproof && (cd /tmp/nymproof && npm init -y && npm i @nymproject/mix-fetch@3.1.2 tsx@4)
+MIX_FETCH=/tmp/nymproof/node_modules/@nymproject/mix-fetch/dist/index.js \
+  /tmp/nymproof/node_modules/.bin/tsx --tsconfig scripts/nym-proof/tsconfig.json \
+  scripts/nym-proof/run.ts zooko aarnott
+```
+
+Expected results: Jest, TypeScript and ESLint pass with no errors. The mixnet run prints one table row per request. The recorded runs are in [docs/nym/RUN-2026-12-19.md](nym/RUN-2026-12-19.md).
+
+What each test file covers is listed in [ZCASHME_PROFILE_CHECK.md → Tests](../ZCASHME_PROFILE_CHECK.md#tests).
+
+**Storybook.** Run `yarn storybook:web` and open http://localhost:6006. In the sidebar:
+
+| Story | What you should see |
+| --- | --- |
+| Send / Zcash.me note → Verified, Unverified, OtherAddress, Unchecked | The four review notes |
+| Send / Zcash.me note → VerifiedViaNym, MixnetUnreachable | The "via Nym" tag over a verified note, and the mixnet failure caption |
+| Send / Recipient field → NameViaNym, MixnetUnreachable | A found name with "via Nym" in its row, and the row that says the name service could not be reached through the mixnet |
+| Send / ZNS pin note → Changed, Acknowledged | The pin warning with "Forget this name's saved address" and the tick box, clear and ticked |
+| Send / ZNS pin note → Reregistered, ReregisteredMoved | "This name was registered again since your last payment", at the same address and at another one |
+| Send / Payment leaks note → Transparent, Clearnet, All | The "What this payment shows" note with its lines |
+| Send / Recipient field → LooksLikeKnownName | The "Looks like maria" row for `rnaria` |
+| Send / Recipient field → Lookalike | The "Letters from another alphabet" row |
+| AddressBook / Zcash.me line → Contacts | Four contacts: verified, another address at send time, unverified at send time, no check yet |
+| Receive / Check my name → Empty | Type a name and press Check. One line per registry |
+| Receive / Address words → OwnAddress, ContactRow | Four words and the note |
+| Receive / Request with my name → OwnName | The QR of `zcash:…?label=alice.zcash` with Copy |
+| Send / What was checked → TypedNameOverNym, RequestLabelMismatch | The What was checked table with Copy check report |
+
+The Storybook toolbar has a Locale switch. `kk` renders the stories in Kazakh.
+
+**Manual, in the app (mainnet wallet)**
+
+1. **Profile on the review.** On Send, type a ZNS name whose username also has a Zcash.me profile. Pick the resolved name, enter an amount and open the review. Expected: one Zcash.me note under the details (verified, unverified or another address), with the profile's links as text. Zingo opens the review for a valid send only, and the wallet needs some spendable ZEC. Cancel on the review sends nothing.
+2. **Settings switch.** Settings → Privacy & Security → Check names on Zcash.me off. Expected: no Zcash.me note on the review, only the ZNS line in Check my name, no Check now in the address book.
+3. **Lookalike letters.** Paste `аlice.zec` where the first letter is Cyrillic `а` (U+0430). Expected: the "Letters from another alphabet" row under the field and no lookup. This also works on testnet.
+4. **Pin change.** Pay a name once, then have the name's owner point it to another address in ZNS, and start a new payment to the same name. Expected: the warning "… pointed to a different address when you last paid it" with "Forget this name's saved address" and a tick box. The send button is disabled until the box is ticked. A tap on it hides the banner and shows a snackbar. This step needs a name whose address changes. The Storybook story and `__tests__/Confirm.znsPin.unit.tsx` show the same state without one.
+5. **Private lookups (Nym).** Settings → Privacy & Security → Private lookups (Nym) on, save, then type a ZNS name on Send. Expected: the name row shows "via Nym", and the review's Zcash.me note carries the "via Nym" tag. With the network off, expected: a row that starts "Could not reach the name service" and says to paste the address instead. The name lookup over Nym ran once on an Android 14 emulator and showed "via Nym" after about 40 s for the first lookup ([docs/nym/RUN-ANDROID-2026-12-19.md](nym/RUN-ANDROID-2026-12-19.md)). The Zcash.me note over Nym on the review and the network-off case were not run on a device.
+6. **Check my name.** Receive → Check my name under the address card, type a name. Expected: one line for ZNS and one for Zcash.me, accent with a check mark when the name points to this wallet, danger with a cross when it points elsewhere. No funds needed.

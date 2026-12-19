@@ -4,7 +4,7 @@ The entry is described in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md): 
 
 ![One memo format, one name client, three wallets: the donor pays from the Unstoppable fork with an AQ1 memo, a payer in Zingo pays a ZNS name after a Zcash.me profile check, the Ashyq Qor fund counts the gift by its public viewing key, and anyone audits with a watch-only wallet](docs/zcashme-check/pipeline.png)
 
-This branch is one of three parts that share one memo format (`AQ1`) and one ZNS client: the [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor) fund, the [Unstoppable fork](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan), and this Zingo branch. With zip321-kit and Mor they make five separate projects by the same author, each submitted on its own (README, *Part of a pipeline*).
+This branch is one of three parts that share one memo format (`AQ1`) and one ZNS client: the [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor) fund, the [Unstoppable fork](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan), and this Zingo branch. With zip321-kit and Mor they make five separate projects by the same author, each submitted on its own ([docs/PIPELINE.md](docs/PIPELINE.md)).
 
 ## Goal
 When a user sends to a Zcash name (for example `alice.zec`), show the recipient's public profile and verification status before the payment is confirmed, using the ZNS resolver and the Zcash.me profile API. If the name does not resolve, or the profile cannot be verified, say so plainly and let the user decide.

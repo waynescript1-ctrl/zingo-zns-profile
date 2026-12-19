@@ -15,7 +15,7 @@ One scenario, real screens. Each scene has the English line for subtitles and th
 | S7 | The review with "pointed to a different address when you last paid it" and the tick box holding Send | wallet with a balance and a name whose address changes | TODO. Without such a name, use the Storybook story Send / ZNS pin note → Changed with its caption |
 | S8 | The tick, then Send, then the sent payment in History | same | TODO |
 | S9 | Terminal: `npx jest` summary line | laptop | must match the README totals |
-| S10 | The path-of-money scheme (README, *Part of a pipeline*) | slide | |
+| S10 | The path-of-money scheme ([docs/PIPELINE.md](docs/PIPELINE.md)) | slide | |
 
 ## 0:00–0:30 The problem
 

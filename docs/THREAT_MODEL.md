@@ -2,7 +2,7 @@
 
 This file covers what the fork added to Zingo Mobile: the Zcash.me profile check on the review, the ZNS address pins and their warnings, the note of what a payment shows, the look-alike rules in the recipient field, Check my name, the Zcash.me lines in the address book, private lookups over Nym, the ZNS names in History, the AQ1 memo tags, and the four words that name an address for a check by voice. The wallet, the transaction and lightwalletd traffic are upstream Zingo and sit outside this file.
 
-Each row below is one privacy or security statement from [README.md section 3](../README.md#3-zcash-integration), [ZCASHME_PROFILE_CHECK.md](../ZCASHME_PROFILE_CHECK.md) or [docs/nym/README.md](nym/README.md). The observer column names who the statement protects against. The last column names the Jest test that checks it, as `file › test name`. Tests marked "new" were added with this file.
+Each row below is one privacy or security statement from [INTEGRATION.md](INTEGRATION.md), [ZCASHME_PROFILE_CHECK.md](../ZCASHME_PROFILE_CHECK.md) or [docs/nym/README.md](nym/README.md). The observer column names who the statement protects against. The last column names the Jest test that checks it, as `file › test name`. Tests marked "new" were added with this file.
 
 ## Observers
 

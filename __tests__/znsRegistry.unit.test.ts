@@ -185,6 +185,30 @@ describe('the registry download', () => {
     expect(registryStatus('mainnet', 'clearnet')).toEqual({ kind: 'none' });
   });
 
+  test('Tests that a download asks no further page when the registry is cleared midway. A switch to Nym or another wallet sends nothing more over the old route.', async () => {
+    const records = Array.from({ length: REGISTRY_PAGE * 3 }, (_, i) =>
+      record(`name${i}`, A2),
+    );
+    let pageServed: () => void = () => {};
+    const served = new Promise<void>(resolve => {
+      pageServed = resolve;
+    });
+    fetchMock.mockImplementation(async (_url: string, init: { body: string }) => {
+      pageServed();
+      return {
+        status: 200,
+        headers: { get: () => 'application/json' },
+        text: async () => pagesOf(records)(init.body),
+      };
+    });
+    const asked = loadRegistry('mainnet', 'clearnet');
+    await served;
+    clearRegistry();
+    await asked;
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(registryStatus('mainnet', 'clearnet')).toEqual({ kind: 'none' });
+  });
+
   test('Tests that the registry is written to no store when it downloads. It lives in memory only.', async () => {
     fetchServes(pagesOf([record('alice', A1)]));
     await loadRegistry('mainnet', 'clearnet');

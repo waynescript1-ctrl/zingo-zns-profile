@@ -180,11 +180,15 @@ const failureOf = (outcome: LookupOutcome): RegistryFailure =>
 const download = async (
   network: ZnsNetwork,
   route: LookupRoute,
+  started: number,
 ): Promise<RegistryOutcome> => {
   const send = lookupOn(route);
   const records: unknown[] = [];
   const bodies: string[] = [];
   for (let page = 0; page < REGISTRY_MAX_PAGES; page += 1) {
+    if (started !== generation) {
+      return { kind: 'failed', reason: route === 'nym' ? 'mixnet' : 'network' };
+    }
     const outcome = await send(registryRequest(network, page * REGISTRY_PAGE));
     if (outcome.kind === 'failed') {
       return { kind: 'failed', reason: failureOf(outcome) };
@@ -231,7 +235,7 @@ export const loadRegistry = (
     return running;
   }
   const started = generation;
-  const asked = download(network, route).then(outcome => {
+  const asked = download(network, route, started).then(outcome => {
     if (started !== generation) {
       return outcome;
     }

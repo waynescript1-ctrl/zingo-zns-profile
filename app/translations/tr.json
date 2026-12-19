@@ -1239,7 +1239,9 @@
     "aq1-anchor": "Çapa",
     "aq1-own-donation": "Bağışınız",
     "aq1-own-vote": "Oyunuz",
-    "filter-fund": "Fon notları"
+    "filter-fund": "Fon notları",
+    "donor-search": "Makbuzdaki bağışçı kodu",
+    "donor-search-mismatch": "Kontrol simgesi eşleşmiyor"
   },
   "walleterror": {
     "chain-title": "Bu cüzdan {net} ağında",

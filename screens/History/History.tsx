@@ -92,6 +92,8 @@ import { scanCaughtUp } from '@app/walletBackend/utils/syncProgress';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Filters, { HISTORY_FILTERS, filterOf } from './components/Filters';
 import { aq1BadgeOf } from './historyRowText';
+import { DonorCodeSearch } from './components/DonorCodeSearch';
+import { tagMatchesDonorQuery } from '@app/utils/donorCodeSearch';
 import Text from '@ui/primitives/Text';
 import Button from '@ui/primitives/Button';
 import FreshGlow from './components/FreshGlow';
@@ -179,7 +181,14 @@ const History: React.FunctionComponent<HistoryProps> = () => {
   const [filterKind, setFilterKind] = useState<FilterEnum | null>(null);
   const [filterFailed, setFilterFailed] = useState<boolean>(false);
   const [filterMemos, setFilterMemos] = useState<boolean>(false);
-  const [filterFund, setFilterFund] = useState<boolean>(false);
+  const [filterFund, setFundOnly] = useState<boolean>(false);
+  const [donorQuery, setDonorQuery] = useState<string>('');
+  const setFilterFund = useCallback((on: boolean) => {
+    setFundOnly(on);
+    if (!on) {
+      setDonorQuery('');
+    }
+  }, []);
   const [showFilters, setShowFilters] = useState<boolean>(false);
   // measured dynamically to compute history sheet snap points
   const [containerH, setContainerH] = useState<number>(0);
@@ -553,8 +562,11 @@ const History: React.FunctionComponent<HistoryProps> = () => {
           selectedMemos = true;
         }
       }
-      if (filterFund && aq1BadgeOf(vt).kind === 'none') {
-        return false;
+      if (filterFund) {
+        const tag = aq1BadgeOf(vt);
+        if (tag.kind === 'none' || !tagMatchesDonorQuery(tag, donorQuery)) {
+          return false;
+        }
       }
       if (filterWithFunds) {
         selectedWithFunds = false;
@@ -571,6 +583,7 @@ const History: React.FunctionComponent<HistoryProps> = () => {
     filterKind,
     filterMemos,
     filterFund,
+    donorQuery,
     filterWithFunds,
     mergedValueTransfers,
     valueTransfers,
@@ -852,7 +865,7 @@ const History: React.FunctionComponent<HistoryProps> = () => {
       setFilterFund(false);
       setFilterWithFunds(false);
     }
-  }, [noHistory]);
+  }, [noHistory, setFilterFund]);
 
   const historyHeader = (
     <TitleBar
@@ -1040,6 +1053,12 @@ const History: React.FunctionComponent<HistoryProps> = () => {
                       </Text>
                     </Pressable>
                   </View>
+                )}
+                {filterFund && !noHistory && (
+                  <DonorCodeSearch
+                    query={donorQuery}
+                    onChangeQuery={setDonorQuery}
+                  />
                 )}
                 {valueTransfersSliced && valueTransfersSliced.length > 0 ? (
                   <>

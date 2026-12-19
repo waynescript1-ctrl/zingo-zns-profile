@@ -52,7 +52,7 @@ Not proven:
 | --- | --- | --- |
 | ZNS indexer (`light.zcash.me`) | The name, or a paid address with Show names in history on, and the phone's IP | The same, with a Nym exit's IP |
 | `zcash.me` | The name, when the profile check runs, and the phone's IP | The name and a Nym exit's IP |
-| Nym gateway and exit | Nothing | The gateway sees the phone's IP. The exit sees the host, timing and size inside TLS |
+| Nym gateway and exit | Nothing | The gateway sees the phone's IP. The exit sees the host and the timing and size of the TLS stream |
 | The phone's network | DNS and TLS to both hosts | Traffic to a Nym gateway |
 | Wallet server (lightwalletd) | Nothing about names | Nothing about names |
 
@@ -91,6 +91,8 @@ The latest full run on this branch: 431 suites and 3660 tests pass at `6d37688` 
 | The label of a payment request checked against ZNS | Yes | Not found in the files read; not verified for the whole repository |
 
 One thing this fork has that we did not find in Zeno: a scanned, pasted or linked payment request whose label names a ZNS name is checked against ZNS, and Review waits for a tick unless ZNS points that name at the address of the request.
+
+A third fork, Names in Zingo (azaslight/zingo-pc), downloads the whole ZNS registry by its own description. The three side by side, their columns from their own statements: [docs/COMPARISON.md](docs/COMPARISON.md).
 
 ## 1. Team
 

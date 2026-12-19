@@ -271,7 +271,7 @@ describe('Send entries of a payment request', () => {
     }
   });
 
-  test('Tests that a payment link to a Sapling address shows the Sapling refusal and still shows the label row when the link carries a name label. The emulator run of 19 Dec 2026 showed both on a testnet wallet.', async () => {
+  test('Tests that a payment link to a Sapling address shows the Sapling refusal and still shows the label row when the link carries a name label. The emulator run of 19 Dec 2026 showed both on a testnet wallet, docs/img/testnet-zt-qrlabel-sapling.png.', async () => {
     mount();
     jest.spyOn(Utils, 'isValidAddress').mockResolvedValue({
       isValid: true,

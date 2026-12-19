@@ -1,4 +1,9 @@
-jest.mock('@app/RPCModule', () => ({ __esModule: true, default: {} }));
+jest.mock('@app/RPCModule', () => ({
+  __esModule: true,
+  default: {
+    parseAddressInfo: async () => JSON.stringify({ status: 'error' }),
+  },
+}));
 
 let mockRecord: unknown;
 
@@ -15,7 +20,7 @@ jest.mock('@app/context', () => ({
 
 import 'react-native';
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import {
   ContextAppLoadedProvider,
   defaultAppContextLoaded,
@@ -152,4 +157,15 @@ test('Tests that Swap more is hidden when the wallet is read-only', () => {
   );
 
   expect(screen.queryByTestId('swap.detail.swap-more')).toBeNull();
+});
+
+test('Tests that Save contact stays on screen past the contact form check when the swap address is not saved. The hidden contact form checks the address after 250 ms.', async () => {
+  jest.useFakeTimers();
+  renderDetail(swap(SwapDirectionEnum.Outbound), []);
+  await act(async () => {
+    jest.advanceTimersByTime(300);
+  });
+  await act(async () => {});
+  jest.useRealTimers();
+  expect(screen.getByTestId('swap.detail.save-contact')).toBeTruthy();
 });

@@ -16,6 +16,31 @@ let lastCopy: { hash: string; at: number } | undefined;
 const hashOf = (address: string): string =>
   bytesToHex(sha256(utf8ToBytes(address)));
 
+/**
+ * How many characters of `after` are new: those outside the longest common
+ * start and end with `before`. A paste over an address already in the field
+ * counts in full, though the length stays the same.
+ */
+const changedChars = (before: string, after: string): number => {
+  let start = 0;
+  while (
+    start < before.length &&
+    start < after.length &&
+    before[start] === after[start]
+  ) {
+    start += 1;
+  }
+  let end = 0;
+  while (
+    end < before.length - start &&
+    end < after.length - start &&
+    before[before.length - 1 - end] === after[after.length - 1 - end]
+  ) {
+    end += 1;
+  }
+  return after.length - start - end;
+};
+
 /** The address a pasted text pays: the text itself, or the address of a `zcash:` request. */
 const addressIn = (text: string): string => {
   const trimmed = text.trim();
@@ -53,7 +78,7 @@ export const swappedPaste = (
   if (!lastCopy || now - lastCopy.at > COPY_WATCH_MS || now < lastCopy.at) {
     return undefined;
   }
-  if (after.length - before.length < PASTE_CHARS) {
+  if (changedChars(before, after) < PASTE_CHARS) {
     return undefined;
   }
   const address = addressIn(after);

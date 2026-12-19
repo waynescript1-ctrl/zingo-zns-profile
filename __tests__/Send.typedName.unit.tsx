@@ -513,11 +513,18 @@ describe('Send check of the ZNS name in a request label', () => {
     expect(screen.queryByTestId(/send\.qr-label/)).toBeNull();
   });
 
-  test('Tests that a name service that cannot be reached shows the yellow row and holds the review until the tick', async () => {
+  test('Tests that a name service that cannot be reached shows the yellow row, holds the review until the tick and offers to check again', async () => {
     mockResolve.mockResolvedValue({ ok: false, reason: 'mixnet' });
     await pasteRequest('maria.zec', { privateLookups: true });
     expect(screen.getByTestId('send.qr-label-unreachable')).toBeTruthy();
     expect(screen.getByTestId('send.button')).toBeDisabled();
+    mockResolve.mockResolvedValue({ ok: true, address: MARIA });
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('send.qr-label-check'));
+    });
+    await settle();
+    expect(screen.getByTestId('send.qr-label-match')).toBeTruthy();
+    expect(screen.getByTestId('send.button')).toBeEnabled();
   });
 
   test('Tests that with private lookups off the label name is not sent until the user presses Check', async () => {

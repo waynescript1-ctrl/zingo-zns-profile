@@ -1588,7 +1588,11 @@ const Send: React.FunctionComponent<SendProps> = () => {
                 <QrLabelNote
                   check={labelCheck}
                   onCheck={() => {
-                    if (labelCheck.kind === 'unchecked' && qrLabel) {
+                    if (
+                      (labelCheck.kind === 'unchecked' ||
+                        labelCheck.kind === 'unreachable') &&
+                      qrLabel
+                    ) {
                       checkLabel(labelCheck.alias, qrLabel.address);
                     }
                   }}

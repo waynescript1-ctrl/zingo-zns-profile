@@ -1247,6 +1247,7 @@
     "campaign-yours": "Your donations {count} · {amount}",
     "campaign-more": "{count} more",
     "campaign-show": "Show only {slug}",
+    "campaign-chip": "Campaign {slug}, tap to clear",
     "campaign-clear": "Show every campaign"
   },
   "walleterror": {

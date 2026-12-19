@@ -1247,6 +1247,7 @@
     "campaign-yours": "Сіздің қайырымдылықтарыңыз {count} · {amount}",
     "campaign-more": "Тағы {count}",
     "campaign-show": "Тек {slug} көрсету",
+    "campaign-chip": "{slug} науқаны, тазалау үшін түртіңіз",
     "campaign-clear": "Барлық науқанды көрсету"
   },
   "walleterror": {

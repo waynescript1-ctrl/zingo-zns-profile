@@ -29,6 +29,7 @@ import ZnsPinNote from '@screens/Confirm/components/ZnsPinNote';
 import ZnsFreshNote from '@screens/Confirm/components/ZnsFreshNote';
 import NameFacts from '@screens/Confirm/components/NameFacts';
 import WhyNote from '@screens/Send/components/WhyNote';
+import { WARNING_KEYS } from '@screens/Send/components/warningKeys';
 import NymRecheckNote from '@screens/Confirm/components/NymRecheckNote';
 import type { NymRecheck } from '@screens/Confirm/components/NymRecheckNote';
 import { resolveZnsName, type ZnsResolution } from '@app/uris/resolveZnsName';
@@ -421,11 +422,11 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
               Utils.trimToSmall(znsCheck.previous, 6),
             )}
           </Banner>
-          <WhyNote topic="changed" />
+          <WhyNote topic={WARNING_KEYS['contact-changed'].why} />
           {!pinNote && (
             <Checkbox
               testID="send.confirm.zns-changed-ack"
-              label={t('send.zns-pin-ack')}
+              label={t(WARNING_KEYS['contact-changed'].tick ?? '')}
               checked={acknowledged}
               onChange={setAcknowledged}
             />
@@ -479,7 +480,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
         </Text>
       )}
       {znsUnread && znsPin.kind !== 'unread' && (
-        <WhyNote topic="unchecked" center />
+        <WhyNote topic={WARNING_KEYS.unchecked.why} center />
       )}
       {znsCheck.kind === 'unchecked' && (
         <Text
@@ -491,7 +492,9 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
           {t('send.zns-unchecked').replace('{name}', znsCheck.alias)}
         </Text>
       )}
-      {znsCheck.kind === 'unchecked' && <WhyNote topic="unchecked" center />}
+      {znsCheck.kind === 'unchecked' && (
+        <WhyNote topic={WARNING_KEYS.unchecked.why} center />
+      )}
       <ZcashMeNote check={asked.kind === 'done' ? asked.check : zcashMe} />
       {asked.kind !== 'done' &&
         zcashMe.kind !== 'none' &&

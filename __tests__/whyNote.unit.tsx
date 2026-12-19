@@ -94,7 +94,7 @@ describe('Why? explanations', () => {
     },
   );
 
-  test('Tests that the fresh name, public name and Nym warnings carry their explanations.', () => {
+  test('Tests that the fresh name, public name and Nym warnings carry their own explanations.', () => {
     const fresh = render(
       withContext(
         <ZnsFreshNote
@@ -126,6 +126,6 @@ describe('Why? explanations', () => {
         />,
       ),
     );
-    expect(nym.getByTestId('send.why.changed')).toBeTruthy();
+    expect(nym.getByTestId('send.why.nym-differs')).toBeTruthy();
   });
 });

@@ -1,5 +1,6 @@
 import React, { useContext } from 'react';
 import WhyNote from '@screens/Send/components/WhyNote';
+import { WARNING_KEYS } from '@screens/Send/components/warningKeys';
 import { StyleSheet } from 'react-native';
 import Text from '@ui/primitives/Text';
 import { space16 } from '@app/theme';
@@ -32,7 +33,7 @@ const NameFacts = ({ alias, publicAddress, checkedMinutes }: Props) => {
           {t('send.zns-public').replace('{name}', alias)}
         </Text>
       )}
-      {publicAddress && <WhyNote topic="public" center />}
+      {publicAddress && <WhyNote topic={WARNING_KEYS.public.why} center />}
       {checkedMinutes !== undefined && (
         <Text
           testID="send.confirm.name-age"

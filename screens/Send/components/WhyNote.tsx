@@ -7,27 +7,49 @@ import { ContextAppLoaded } from '@app/context';
 
 /** A warning that has an explanation behind its Why? link. */
 export type WhyTopic =
-  'lookalike' | 'changed' | 'reregistered' | 'fresh' | 'public' | 'unchecked';
+  | 'lookalike'
+  | 'changed'
+  | 'contact-changed'
+  | 'reregistered'
+  | 'fresh'
+  | 'public'
+  | 'unchecked'
+  | 'nym-differs'
+  | 'qr-mismatch'
+  | 'qr-nobody'
+  | 'qr-unreachable'
+  | 'qr-unchecked'
+  | 'qr-lookalike';
 
 export const WHY_TOPICS: readonly WhyTopic[] = [
   'lookalike',
   'changed',
+  'contact-changed',
   'reregistered',
   'fresh',
   'public',
   'unchecked',
+  'nym-differs',
+  'qr-mismatch',
+  'qr-nobody',
+  'qr-unreachable',
+  'qr-unchecked',
+  'qr-lookalike',
 ];
 
 type Props = {
   topic: WhyTopic;
   /** Centres the link under a centred caption. */
   center?: boolean;
+  /** The name the text speaks of, for a text with `{name}`. */
+  name?: string;
 };
 
 /** A Why? link under a warning that opens what the attack looks like and what to do. */
-const WhyNote = ({ topic, center = false }: Props) => {
+const WhyNote = ({ topic, center = false, name = '' }: Props) => {
   const { translate } = useContext(ContextAppLoaded);
-  const t = (key: string) => translate(key) as string;
+  const t = (key: string) =>
+    (translate(key) as string).split('{name}').join(name);
   const [open, setOpen] = useState(false);
   return (
     <View style={[styles.box, center && styles.center]}>

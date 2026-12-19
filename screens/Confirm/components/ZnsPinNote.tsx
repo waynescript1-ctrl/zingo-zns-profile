@@ -1,5 +1,6 @@
 import React, { useContext } from 'react';
 import WhyNote from '@screens/Send/components/WhyNote';
+import { WARNING_KEYS } from '@screens/Send/components/warningKeys';
 import { StyleSheet, View } from 'react-native';
 import Banner from '@ui/widgets/Banner';
 import Button from '@ui/primitives/Button';
@@ -42,6 +43,19 @@ const ZnsPinNote = ({
   const name = alias || check.name;
   const again = check.kind === 'reregistered';
   const unread = check.kind === 'unread';
+  const moved = (again || unread) && check.moved;
+  const keys =
+    WARNING_KEYS[
+      unread
+        ? moved
+          ? 'pin-unread-moved'
+          : 'pin-unread'
+        : again
+          ? moved
+            ? 'pin-reregistered-moved'
+            : 'pin-reregistered'
+          : 'pin-changed'
+    ];
   const title = unread
     ? t('send.zns-pin-unread-title').replace('{name}', name)
     : again
@@ -78,16 +92,10 @@ const ZnsPinNote = ({
           {body}
         </Banner>
       </View>
-      <WhyNote
-        topic={unread ? 'unchecked' : again ? 'reregistered' : 'changed'}
-      />
+      <WhyNote topic={keys.why} />
       <Checkbox
         testID="send.confirm.zns-pin-ack"
-        label={t(
-          (again || unread) && !check.moved
-            ? 'send.zns-pin-ack-owner'
-            : 'send.zns-pin-ack',
-        )}
+        label={t(keys.tick ?? '')}
         checked={acknowledged}
         onChange={onAcknowledge}
       />

@@ -1,5 +1,6 @@
 import React, { useContext } from 'react';
 import WhyNote from '@screens/Send/components/WhyNote';
+import { WARNING_KEYS } from '@screens/Send/components/warningKeys';
 import { View } from 'react-native';
 import Banner from '@ui/widgets/Banner';
 import Checkbox from '@ui/primitives/Checkbox';
@@ -55,11 +56,11 @@ const ZnsFreshNote = ({
           {body}
         </Banner>
       </View>
-      <WhyNote topic="fresh" />
+      <WhyNote topic={WARNING_KEYS.fresh.why} />
       {lookalike && withAck && (
         <Checkbox
           testID="send.confirm.zns-fresh-ack"
-          label={t('send.zns-pin-ack-owner')}
+          label={t(WARNING_KEYS.fresh.tick ?? '')}
           checked={acknowledged}
           onChange={onAcknowledge}
         />

@@ -1,5 +1,6 @@
 import React, { useContext } from 'react';
 import WhyNote from '@screens/Send/components/WhyNote';
+import { WARNING_KEYS } from '@screens/Send/components/warningKeys';
 import { StyleSheet, View } from 'react-native';
 import Banner from '@ui/widgets/Banner';
 import Button from '@ui/primitives/Button';
@@ -79,11 +80,11 @@ const NymRecheckNote = ({
           .replaceAll('{address}', Utils.trimToSmall(address, 6))
           .replace('{other}', Utils.trimToSmall(check.address, 6))}
       </Banner>
-      <WhyNote topic="changed" />
+      <WhyNote topic={WARNING_KEYS['nym-differs'].why} />
       {withAck && (
         <Checkbox
           testID="send.confirm.zns-nym-ack"
-          label={t('send.zns-pin-ack')}
+          label={t(WARNING_KEYS['nym-differs'].tick ?? '')}
           checked={acknowledged}
           onChange={onAcknowledge}
         />

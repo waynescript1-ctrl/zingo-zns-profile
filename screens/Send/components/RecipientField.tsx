@@ -1,6 +1,7 @@
 /* eslint-disable react-native/no-inline-styles */
 import { isTransparentAddress } from '@app/uris/paymentLeaks';
 import WhyNote from './WhyNote';
+import { WARNING_KEYS } from './warningKeys';
 import React, { useContext, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
@@ -321,7 +322,7 @@ export default function RecipientField({
           title={t('send.name-lookalike-title')}
           subtitle={t('send.name-lookalike')}
         />,
-        <WhyNote key="why" topic="lookalike" />,
+        <WhyNote key="why" topic={WARNING_KEYS.lookalike.why} />,
       );
     } else if (lookup.kind === 'confusable') {
       rows.push(
@@ -338,7 +339,7 @@ export default function RecipientField({
             .replace('{name}', lookup.name)
             .replaceAll('{known}', lookup.known)}
         />,
-        <WhyNote key="why" topic="lookalike" />,
+        <WhyNote key="why" topic={WARNING_KEYS.lookalike.why} />,
       );
     } else if (lookup.kind === 'found') {
       const saved = addressBook.find(entry => entry.address === lookup.address);

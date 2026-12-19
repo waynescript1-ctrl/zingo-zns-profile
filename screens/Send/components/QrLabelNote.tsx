@@ -10,6 +10,7 @@ import { iconSizeSm, space8, space12, useTheme } from '@app/theme';
 import { ContextAppLoaded } from '@app/context';
 import { qrLabelNeedsTick, type QrLabelCheck } from '@app/uris/qrLabel';
 import WhyNote from './WhyNote';
+import { WARNING_KEYS } from './warningKeys';
 
 type Props = {
   check: QrLabelCheck;
@@ -32,10 +33,15 @@ const QrLabelNote = ({
     return undefined;
   }
   const name = check.kind === 'lookalike' ? check.label : check.alias;
-  const tick = qrLabelNeedsTick(check) && check.kind !== 'checking' && (
+  const keys =
+    check.kind === 'match' || check.kind === 'checking'
+      ? undefined
+      : WARNING_KEYS[`qr-${check.kind}`];
+  const why = keys && <WhyNote topic={keys.why} name={name} />;
+  const tick = qrLabelNeedsTick(check) && keys?.tick && (
     <Checkbox
       testID="send.qr-label-ack"
-      label={t('send.zns-pin-ack')}
+      label={t(keys.tick)}
       checked={acknowledged}
       onChange={onAcknowledge}
     />
@@ -68,7 +74,7 @@ const QrLabelNote = ({
             {t(`send.qr-label-${check.kind}`).replace('{name}', name)}
           </Text>
         </View>
-        <WhyNote topic={check.kind === 'lookalike' ? 'lookalike' : 'changed'} />
+        {why}
         {tick}
       </View>
     );
@@ -78,6 +84,7 @@ const QrLabelNote = ({
       <Banner tone="warning" title={t(`send.qr-label-${check.kind}-title`)}>
         {t(`send.qr-label-${check.kind}`).replace('{name}', name)}
       </Banner>
+      {why}
       {(check.kind === 'unchecked' || check.kind === 'unreachable') && (
         <View style={styles.button}>
           <Button

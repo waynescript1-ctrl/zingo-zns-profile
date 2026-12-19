@@ -55,6 +55,27 @@ describe('pinCheckFor', () => {
     });
   });
 
+  test('Tests that a name reads as unread when the pin holds a registration and the lookup could not read one', () => {
+    const pins = { pepe: pinOf('u1pay', first) };
+    expect(pinCheckFor(pins, 'pepe', 'u1pay', undefined, true)).toEqual({
+      kind: 'unread',
+      name: 'pepe',
+      moved: false,
+    });
+    expect(pinCheckFor(pins, 'pepe', 'u1new', undefined, true)).toEqual({
+      kind: 'unread',
+      name: 'pepe',
+      moved: true,
+    });
+  });
+
+  test('Tests that an unread registration reads by the address alone when the pin holds no registration', () => {
+    const pins = { pepe: pinOf('u1pay') };
+    expect(pinCheckFor(pins, 'pepe', 'u1pay', undefined, true)).toEqual({
+      kind: 'same',
+    });
+  });
+
   test('Tests that the same registration reads as same or changed by the address alone', () => {
     const pins = { pepe: pinOf('u1pay', first) };
     expect(pinCheckFor(pins, 'pepe', 'u1pay', first)).toEqual({ kind: 'same' });

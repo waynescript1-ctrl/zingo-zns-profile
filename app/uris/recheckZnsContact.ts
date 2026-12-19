@@ -15,7 +15,11 @@ const RECHECK_TIMEOUT_MS = 8000;
 const NYM_RECHECK_TIMEOUT_MS = NYM_TIMEOUT_MS + 3000;
 
 /** The route and the registration of an answer that named an address. */
-type ZnsFound = { via?: 'nym'; registration?: ZnsRegistration };
+type ZnsFound = {
+  via?: 'nym';
+  registration?: ZnsRegistration;
+  registrationUnread?: true;
+};
 
 /** What the lookup right before a payment found for its recipient. */
 export type ZnsCheck =
@@ -89,6 +93,7 @@ export const recheckZnsContact = async (
     const found: ZnsFound = {
       ...(answer.via ? { via: answer.via } : {}),
       ...(answer.registration ? { registration: answer.registration } : {}),
+      ...(answer.registrationUnread ? { registrationUnread: true } : {}),
     };
     return answer.address === contact.address
       ? { kind: 'current', alias, address: answer.address, ...found }

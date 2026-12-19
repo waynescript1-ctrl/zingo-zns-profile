@@ -24,7 +24,9 @@ export type ZnsPinCheck =
   | { kind: 'same' }
   | { kind: 'changed'; name: string }
   /** `moved` is set when the address changed too. */
-  | { kind: 'reregistered'; name: string; moved: boolean };
+  | { kind: 'reregistered'; name: string; moved: boolean }
+  /** The pin holds a registration and ZNS gave none to compare it with. */
+  | { kind: 'unread'; name: string; moved: boolean };
 
 /** The first 32 hex digits of the SHA-256 of `address`. */
 export const pinFingerprint = (address: string): string =>
@@ -39,12 +41,16 @@ export const pinOf = (
     ? { fingerprint: pinFingerprint(address), registration }
     : { fingerprint: pinFingerprint(address) };
 
-/** Compares the address and the registration a payment goes to with the pin of `name`. */
+/**
+ * Compares the address and the registration a payment goes to with the pin
+ * of `name`, `unread` when the lookup could not read the registration.
+ */
 export const pinCheckFor = (
   pins: ZnsPins,
   name: string,
   address: string,
   registration?: ZnsRegistration,
+  unread = false,
 ): ZnsPinCheck => {
   const pin = Object.prototype.hasOwnProperty.call(pins, name)
     ? pins[name]
@@ -59,6 +65,9 @@ export const pinCheckFor = (
     pin.registration.txid !== registration.txid
   ) {
     return { kind: 'reregistered', name, moved };
+  }
+  if (pin.registration && !registration && unread) {
+    return { kind: 'unread', name, moved };
   }
   return moved ? { kind: 'changed', name } : { kind: 'same' };
 };

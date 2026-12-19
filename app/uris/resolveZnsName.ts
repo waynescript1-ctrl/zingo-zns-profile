@@ -35,6 +35,8 @@ export type ZnsResolution =
       via?: 'nym';
       /** The registration behind the name, when the indexer named it. */
       registration?: ZnsRegistration;
+      /** The record named an unknown action, or its events gave no registration. */
+      registrationUnread?: true;
     }
   | {
       ok: false;
@@ -141,14 +143,14 @@ const askPrivately = async (
 ): Promise<ZnsResolution> => {
   const answer = await askZnsIndexer(network, name, lookup);
   if (answer.kind === 'address') {
-    const registration = await registrationFor(answer.hold, () =>
+    const read = await registrationFor(answer.hold, () =>
       askZnsRegistration(network, name, lookup),
     );
     return {
       ok: true,
       address: answer.address,
       ...(answer.via === 'nym' ? { via: 'nym' } : {}),
-      ...(registration ? { registration } : {}),
+      ...read,
     };
   }
   return answer.kind === 'not-found'
@@ -158,17 +160,25 @@ const askPrivately = async (
 
 /**
  * The registration behind a name: the one its record starts, else the
- * latest one in its events when the last action kept the holder.
+ * latest one in its events when the last action kept the holder, and
+ * unread for an unknown action or events that name none.
  */
 const registrationFor = async (
   hold: ZnsHold | undefined,
   events: () => Promise<ZnsRegistration | undefined>,
-): Promise<ZnsRegistration | undefined> =>
-  hold?.kind === 'start'
-    ? hold.registration
-    : hold?.kind === 'kept'
-      ? events()
-      : undefined;
+): Promise<{ registration?: ZnsRegistration; registrationUnread?: true }> => {
+  if (hold?.kind === 'start') {
+    return { registration: hold.registration };
+  }
+  if (hold?.kind === 'unknown') {
+    return { registrationUnread: true };
+  }
+  if (hold?.kind === 'kept') {
+    const registration = await events();
+    return registration ? { registration } : { registrationUnread: true };
+  }
+  return {};
+};
 
 /** Settles with `asked`, or rejects after the clearnet deadline. */
 const withinDeadline = async <T>(asked: Promise<T>): Promise<T> => {
@@ -194,14 +204,12 @@ const ask = async (client: ZNS, name: string): Promise<ZnsResolution> => {
     if (!found?.address) {
       return { ok: false, reason: 'not-found' };
     }
-    const registration = await registrationFor(holdOf(found), () =>
+    const read = await registrationFor(holdOf(found), () =>
       withinDeadline(client.events({ name, limit: EVENTS_LIMIT }))
         .then(page => registrationInEvents(page.events))
         .catch(() => undefined),
     );
-    return registration
-      ? { ok: true, address: found.address, registration }
-      : { ok: true, address: found.address };
+    return { ok: true, address: found.address, ...read };
   } catch {
     return { ok: false, reason: 'network' };
   }

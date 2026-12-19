@@ -37,13 +37,18 @@ export type ZnsRegistration = { txid: string; height: number };
 
 /**
  * What a record says about the registration behind it: the registration it
- * starts, or `kept` when its action leaves the holder as it was.
+ * starts, `kept` when its action leaves the holder as it was, or `unknown`
+ * for an action Zingo does not know.
  */
 export type ZnsHold =
-  { kind: 'start'; registration: ZnsRegistration } | { kind: 'kept' };
+  | { kind: 'start'; registration: ZnsRegistration }
+  | { kind: 'kept' }
+  | { kind: 'unknown' };
 
 /** The actions with which a holder changes a name they keep. */
 const KEEPS_HOLDER = new Set(['update', 'list', 'delist']);
+/** The actions that hand a name to a holder. */
+const STARTS_HOLDER = new Set(['claim', 'register', 'buy', 'sale', 'auction']);
 const TXID = /^[0-9a-f]{64}$/;
 
 const fieldOf = (record: unknown, key: string): unknown =>
@@ -72,18 +77,26 @@ export const holdOf = (record: unknown): ZnsHold | undefined => {
   ) {
     return undefined;
   }
-  return KEEPS_HOLDER.has(action.toLowerCase())
+  const known = action.toLowerCase();
+  return KEEPS_HOLDER.has(known)
     ? { kind: 'kept' }
-    : { kind: 'start', registration: { txid, height } };
+    : STARTS_HOLDER.has(known)
+      ? { kind: 'start', registration: { txid, height } }
+      : { kind: 'unknown' };
 };
 
-/** The latest registration in a page of a name's events. */
+/** The latest registration in a page of a name's events, none when an unknown action is as late. */
 export const registrationInEvents = (
   events: unknown,
 ): ZnsRegistration | undefined => {
   let latest: { registration: ZnsRegistration; id: number } | undefined;
+  let unknownHeight = -1;
   for (const event of Array.isArray(events) ? events : []) {
     const hold = holdOf(event);
+    const rawHeight = fieldOf(event, 'height');
+    if (hold?.kind === 'unknown' && typeof rawHeight === 'number') {
+      unknownHeight = Math.max(unknownHeight, rawHeight);
+    }
     const rawId = fieldOf(event, 'id');
     const id = typeof rawId === 'number' ? rawId : 0;
     if (
@@ -96,7 +109,9 @@ export const registrationInEvents = (
       latest = { registration: hold.registration, id };
     }
   }
-  return latest?.registration;
+  return latest && latest.registration.height > unknownHeight
+    ? latest.registration
+    : undefined;
 };
 
 export type ZnsAnswer =

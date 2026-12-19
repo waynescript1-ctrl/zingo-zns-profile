@@ -91,6 +91,12 @@ describe('holdOf', () => {
     }
   });
 
+  test('Tests that a record reads as an unknown hold when its action is one Zingo does not know', () => {
+    expect(holdOf(record('transmogrify', CLAIM_TX, 7))).toEqual({
+      kind: 'unknown',
+    });
+  });
+
   test('Tests that a record reads as no hold when it lacks a full txid or a whole height', () => {
     expect(holdOf(record('claim', 'abc', 7))).toBeUndefined();
     expect(holdOf(record('claim', CLAIM_TX, 7.5))).toBeUndefined();
@@ -105,6 +111,21 @@ describe('registrationInEvents', () => {
         event(3, 'update', UPDATE_TX, 30),
         event(2, 'claim', RECLAIM_TX, 20),
         event(1, 'claim', CLAIM_TX, 10),
+      ]),
+    ).toEqual({ txid: RECLAIM_TX, height: 20 });
+  });
+
+  test('Tests that a page reads as no registration when an unknown action is as late as the latest registration', () => {
+    expect(
+      registrationInEvents([
+        event(2, 'transmogrify', UPDATE_TX, 20),
+        event(1, 'claim', CLAIM_TX, 10),
+      ]),
+    ).toBeUndefined();
+    expect(
+      registrationInEvents([
+        event(2, 'claim', RECLAIM_TX, 20),
+        event(1, 'transmogrify', UPDATE_TX, 10),
       ]),
     ).toEqual({ txid: RECLAIM_TX, height: 20 });
   });
@@ -189,7 +210,7 @@ describe('the registration of a resolved name', () => {
     expect(events).toHaveBeenCalledWith({ name: 'zecsy', limit: 50 });
   });
 
-  test('Tests that the address still resolves without a registration when the events request fails', async () => {
+  test('Tests that the address resolves with the registration marked unread when the events request fails', async () => {
     jest.spyOn(ZNS.prototype, 'resolveName').mockResolvedValue({
       address: 'u1now',
       txid: UPDATE_TX,
@@ -201,8 +222,30 @@ describe('the registration of a resolved name', () => {
       'zecsy.zcash',
       ChainNameEnum.mainChainName,
     );
-    expect(found).toEqual({ ok: true, address: 'u1now' });
+    expect(found).toEqual({
+      ok: true,
+      address: 'u1now',
+      registrationUnread: true,
+    });
     expect(found).not.toHaveProperty('registration');
+  });
+
+  test('Tests that the address resolves with the registration marked unread and no events request when the last action is unknown', async () => {
+    jest.spyOn(ZNS.prototype, 'resolveName').mockResolvedValue({
+      address: 'u1now',
+      txid: CLAIM_TX,
+      height: 7,
+      lastAction: 'transmogrify',
+    } as never);
+    const events = jest.spyOn(ZNS.prototype, 'events');
+    await expect(
+      resolveZnsName('zecsy.zcash', ChainNameEnum.mainChainName),
+    ).resolves.toEqual({
+      ok: true,
+      address: 'u1now',
+      registrationUnread: true,
+    });
+    expect(events).not.toHaveBeenCalled();
   });
 
   test('Tests that both requests travel the mixnet when private lookups are on. The events request follows an update and neither reaches the SDK or clearnet.', async () => {

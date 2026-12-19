@@ -197,9 +197,11 @@ Times are git commit times.
 
 - Submitted to the **Zingo × Zcash Name Service Challenge** only (no category). The author's main project, Ashyq Qor, is a separate submission.
 
-## Use of AI
+## Existing work and AI assistance
 
-The code, the tests and the documentation, this README included, were written with Claude Code (Anthropic) under the direction of the project's single author.
+- **Upstream (not ours):** Zingo Mobile (Zingo Labs) — the whole wallet, ZNS resolution in Send included; see License and credits.
+- **Ours:** every commit on this branch after the upstream base named in *Before and during the event*.
+- **AI:** The code, the tests and the documentation, this README included, were written with Claude Code (Anthropic) under the direction of the project's single author.
 
 ## License and credits
 

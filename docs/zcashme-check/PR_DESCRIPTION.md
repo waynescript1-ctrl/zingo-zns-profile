@@ -20,6 +20,7 @@ The change also adds these screens and lines.
 - The address book shows the last known Zcash.me outcome under each contact with a ZNS name, from the lookup cache and the send records, with Check now. Opening the book sends no request.
 - The recipient field cleans pasted names (edge spaces, zero-width characters, wide dots, a closing dot, any case). A name with letters from another alphabet gets its own row and reaches no registry.
 - AQ1 fund memos (`AQ1|<slug>|...`) get a hint on the review when the fund ledger would read them as foreign, a tag in History and the payment detail, a Fund memos filter, a line for a payment URI, and the donor code with a copy action after the send.
+- With the Fund memos filter on, a field over the History list finds the donations and votes of a donor code typed or pasted from a receipt (`XXXX-XXXX-X`). It ignores case, spaces and dashes, reads I and L as 1 and O as 0, and takes a group of four or the code without its check symbol. A wrong check symbol adds one line, Check symbol does not match.
 - Settings → Privacy & Security gains Check names on Zcash.me, on by default and shown on mainnet.
 - Kazakh joins the language picker with a full catalog and the date-fns `kk` locale.
 
@@ -47,16 +48,20 @@ Each commit builds with `tsc` and passes the jest suites of its area.
 10. `feat(receive)`: Check my name.
 11. `feat(addressbook)`: the Zcash.me line, Check now and Forget.
 12. `chore(storybook)`: stories for the new components and a Locale toolbar switch in the web Storybook.
+13. `feat(history)`: the donor code search under the Fund memos filter, with its strings in all six languages.
+14. `chore(storybook)`: a story for the donor code search.
+15. `test(history)`: 46 donor search vectors in `__mocks__/dataMocks/donorSearchVectors.json`, each with the code it names and the codes it finds.
 
 ## How to verify
 
 ```
-npx jest                       # 365 suites, 2757 tests
+npx jest                       # 367 suites, 2821 tests
 npx tsc --noEmit
 npx eslint .
 yarn storybook:web             # Send/Zcash.me note, Send/ZNS pin note, Send/AQ1 memo hint,
                                # Send/Recipient field, Receive/Check my name,
-                               # AddressBook/Zcash.me line, LoadedApp/ValueTransferDetail
+                               # AddressBook/Zcash.me line, LoadedApp/ValueTransferDetail,
+                               # History/Donor code search
 ```
 
 The lookup tests run against a fetch stub and cover 404, 500, a thrown fetch, a malformed body, another content type, a body over 64 KB, bidi overrides, an overlong display name, a foreign username, the cache, abort with one and two callers, and look-alike names. `SendConfirm.zcashMe.flow` drives Send with the real lookup and checks each review note. The response fields were checked against the live API on 2026-12-18.

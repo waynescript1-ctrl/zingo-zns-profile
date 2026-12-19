@@ -4,6 +4,8 @@ import { ContextAppLoaded } from '@app/context';
 import { ChainNameEnum } from '@app/AppState';
 import { routeFor } from '@app/uris/lookupTransport';
 import { networkOf } from '@app/uris/resolveZnsName';
+import { minutesSince } from '@app/uris/znsAge';
+import { useNowMs } from '@app/hooks/useNowMs';
 import {
   REGISTRY_MAX_PAGES,
   REGISTRY_PAGE,
@@ -25,24 +27,33 @@ const RegistryStatus = ({ chain, testID }: Props) => {
   const { translate, privateLookups } = useContext(ContextAppLoaded);
   const t = (key: string) => translate(key) as string;
   useSyncExternalStore(subscribeRegistry, registryVersion);
+  useNowMs();
   const network = networkOf(chain);
   if (!network) {
     return null;
   }
   const status = registryStatus(network, routeFor(privateLookups));
   if (status.kind === 'loaded') {
+    const age = minutesSince(status.at, Date.now());
     return (
-      <Text testID={testID} variant="caption" tone="muted">
-        {fill(t('settings.local-registry-loaded'), {
-          count: String(status.count),
-          sha: status.sha256.slice(0, 16),
-          via: t(
-            status.route === 'nym'
-              ? 'settings.local-registry-via-nym'
-              : 'settings.local-registry-via-direct',
-          ),
-        })}
-      </Text>
+      <>
+        <Text testID={testID} variant="caption" tone="muted">
+          {fill(t('settings.local-registry-loaded'), {
+            count: String(status.count),
+            sha: status.sha256.slice(0, 16),
+            via: t(
+              status.route === 'nym'
+                ? 'settings.local-registry-via-nym'
+                : 'settings.local-registry-via-direct',
+            ),
+          })}
+        </Text>
+        <Text testID={`${testID}.age`} variant="caption" tone="muted">
+          {age === undefined
+            ? t('settings.local-registry-age-now')
+            : fill(t('settings.local-registry-age'), { n: String(age) })}
+        </Text>
+      </>
     );
   }
   if (status.kind === 'failed') {

@@ -198,7 +198,7 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 120 | Receive offers Request with my name only on the card of the address that Check my name found the ZNS name on. Another address of the wallet, another wallet or no check shows no offer. | Recipient, name squatter | `__tests__/Receive.nameRequest.unit.tsx` › Tests that Receive hides the request when ZNS points the name to another address of the wallet (new) |
 | 121 | The request carries the address and the name as its label. The offer reuses the answer of Check my name and sends no request. | ZNS indexer | `__tests__/nameRequest.unit.test.ts` › Tests that the request is a ZIP-321 URI whose label the payer reads as the ZNS name when it is scanned (new) |
 
-128 statements, 122 of them checked by a Jest test. Rows 13, 44, 45, 46, 50 and 59 are not covered by tests. A row keeps its number when later rows join its section, so numbers within a section are not always in order.
+134 statements, 128 of them checked by a Jest test. Rows 13, 44, 45, 46, 50 and 59 are not covered by tests. A row keeps its number when later rows join its section, so numbers within a section are not always in order.
 
 ## What is not protected
 

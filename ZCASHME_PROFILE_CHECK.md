@@ -199,7 +199,7 @@ A donation whose note is `#<order> <amount> KZT`, the memo the Unstoppable fork'
 ## Tests
 
 ```
-npx jest                       # whole suite: 412 suites, 3428 tests on 19 Dec 2026 at 768063e
+npx jest                       # whole suite: 431 suites, 3649 tests at b3dada9
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors, 14 warnings in upstream files
 ```
@@ -335,7 +335,7 @@ Each privacy and security statement of this file, with its observer and its test
 - The notes reuse the existing `Banner` and `Text` components.
 - The review notes, the AQ1 hint and badge, the donor code copy button, Check now and the campaign chip carry accessibility roles and labels. A screen reader reads each Zcash.me and pin note as one summary or alert with its title and body.
 - The comparison logic lives in `app/uris/` and knows nothing about display. Copy exists in `en`, `ru`, `es`, `pt`, `tr` and `kk`.
-- Zingo also ships in Kazakh. `app/translations/kk.json` holds all 1,862 keys of the English catalog (1,901 texts), and Settings → Language offers Қазақша. Dates and durations use the date-fns `kk` locale.
+- Zingo also ships in Kazakh. `app/translations/kk.json` holds every key of the English catalog, and Settings → Language offers Қазақша. Dates and durations use the date-fns `kk` locale.
 
 ## Proving "I own this name" (design only, not built)
 

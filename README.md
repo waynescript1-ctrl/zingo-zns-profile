@@ -35,6 +35,10 @@ Proven:
 - A scanned, pasted or linked payment request gets the same label check and AQ1 line, and a scan sends no name lookup before the user asks: `__tests__/Send.scanEntry.unit.tsx`.
 - A release build of `4a9245e` on an Android emulator with a testnet wallet opened the Ashyq Qor fund's donation link (path step 3): a shielded unified address, 0.002 TAZ, the line "Donation to auyl-mektep · donor code 115X5DVS", and "Check by voice" words on the review. The payment was cancelled there: [docs/RUN-TESTNET-2026-12-19.md](docs/RUN-TESTNET-2026-12-19.md).
 - The same build paid a shop invoice from the Unstoppable cashier through Review and Confirm over Nym. The first try failed with "no TAZ left your wallet" and History listed it as Failed. The second was confirmed in 3 blocks (tx `7001c619…b959cde7`), and the cashier marked the order Paid.
+
+  <img src="docs/img/testnet-b3-zingo-review.png" width="230" alt="Review of invoice #8 on the emulator: Send through NYM, check words elbow robot garage yacht"> <img src="docs/img/testnet-b5a-zingo-nym-timeout.png" width="230" alt="First try: Couldn't send it, no TAZ left the wallet"> <img src="docs/img/testnet-b5-zingo-sent.png" width="230" alt="Second try: Sent, confirmed in 3 blocks">
+
+  Review over Nym, the first try failed with no TAZ spent, the second confirmed as tx `7001c619…b959cde7` (emulator, testnet, build `4a9245e`).
 - The `rc3` APK on the testnet emulator shows the cashier's invoice #8 link as "Invoice #8 · 300 ₸ · dukeni-almaty · invoice code E7G2V9F5".
 - Every statement in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) names the test behind it, or says that none covers it.
 

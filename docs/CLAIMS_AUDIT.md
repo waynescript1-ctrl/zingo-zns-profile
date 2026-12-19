@@ -4,7 +4,7 @@ Each factual statement of README.md, FORK_README.md, ZCASHME_PROFILE_CHECK.md, d
 
 Status values:
 
-- **test**: a Jest test in this repository shows it. Every cited file exists. The 165 test names that docs/THREAT_MODEL.md cites were matched against the test files.
+- **test**: a Jest test in this repository shows it. Every cited file exists. The test names that docs/THREAT_MODEL.md cites (168 found by a script) were matched against the test files.
 - **emulator**: an emulator run shows it, with a run log, a txid or a screenshot in this repository.
 - **code**: the code or a file in the repository shows it directly (a constant, a count, a script output).
 - **stated only**: nothing in the repository shows it. The last column says what was done.
@@ -28,7 +28,7 @@ Status values:
 | The invoice payment over Nym: a failed first try, then tx `7001c619…b959cde7` in 3 blocks | `docs/RUN-TESTNET-2026-12-19.md`, `docs/img/testnet-b3-*.png`, `testnet-b5a-*.png`, `testnet-b5-*.png` | emulator |
 | `rc3` shows "Invoice #8 · 300 ₸ · dukeni-almaty · invoice code E7G2V9F5" | `docs/img/testnet-z-invoice-fixed.png` | emulator |
 | `rc3` History labels it "Invoice payment · dukeni-almaty" | `docs/img/rc3-history-invoice-tag.png` (the row is cut at "dukeni-al…" on screen) | emulator |
-| Every THREAT_MODEL statement names its test | The 165 cited names were matched against the test files | test |
+| Every THREAT_MODEL statement names its test | The 168 cited names found by a script were matched against the test files. Rows 44, 45 and 46 say how they were checked outside Jest | test |
 | The first five Not proven items (no traffic capture, no phone or iOS, no local registry, review warnings not on a device, Nym time measured once) | Statements of absence | listed under Not proven |
 | The Ashyq Qor request is testnet, mainnet refuses it | `__tests__/Send.scanEntry.unit.tsx` | test |
 | Who learns what table | `docs/WHO_LEARNS_WHAT.md`, rows below | code |

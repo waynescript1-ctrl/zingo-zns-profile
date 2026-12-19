@@ -4,7 +4,7 @@ Each factual statement of README.md, FORK_README.md, ZCASHME_PROFILE_CHECK.md, d
 
 Status values:
 
-- **test**: a Jest test in this repository shows it. Every cited file exists. The test names that docs/THREAT_MODEL.md cites (195 found by a script, 27 of them in rows 135 to 142) were matched against the test files.
+- **test**: a Jest test in this repository shows it. Every cited file exists. The test names that docs/THREAT_MODEL.md cites (195 found by a script, 27 of them in rows 135 to 142, and 12 added on 19 Dec 2026 in rows 138 and 143 to 150) were matched against the test files.
 - **emulator**: an emulator run shows it, with a run log, a txid or a screenshot in this repository.
 - **code**: the code or a file in the repository shows it directly (a constant, a count, a script output).
 - **stated only**: nothing in the repository shows it. The last column says what was done.
@@ -34,7 +34,7 @@ Status values:
 | Who learns what table | `docs/WHO_LEARNS_WHAT.md`, rows below | code |
 | Check it in 5 minutes: the expected output of the three commands | `verify-no-clearnet.sh` printed RESULT: PASS on 19 Dec 2026 before the last registry test joined. `count-own-tests.sh` printed the counts at `6843cf7`. The Jest line was not run at `6843cf7` | code, test (the Jest line awaits the next full run) |
 | `rc3` resolved `aaron.zec` over Nym on mainnet, Review stayed disabled at 0.0 ZEC | `docs/img/rc3-mainnet-aaron-lookup.png` | emulator |
-| Match names locally: no request carries the name or the address, Nym only with private lookups on, fails closed, memory only, count and SHA-256 in Settings | `__tests__/localRegistry.lookups.unit.test.ts`, `__tests__/znsRegistry.unit.test.ts`, `__tests__/localRegistry.memoryOnly.unit.tsx`, `__tests__/Settings.localRegistry.unit.tsx`, `__tests__/privateLookups.everyCaller.unit.test.ts`, THREAT_MODEL rows 135 to 142 | test (mocked indexer, not on a device) |
+| Match names locally: no request carries the name or the address, Nym only with private lookups on, fails closed, memory only, count and SHA-256 in Settings | `__tests__/localRegistry.lookups.unit.test.ts`, `__tests__/znsRegistry.unit.test.ts`, `__tests__/localRegistry.memoryOnly.unit.tsx`, `__tests__/Settings.localRegistry.unit.tsx`, `__tests__/privateLookups.everyCaller.unit.test.ts`, THREAT_MODEL rows 135 to 142, 144 and 149 | test (mocked indexer, not on a device) |
 | Match names locally on the emulator: two downloads of 439 names in 5 pages over Nym with the same SHA-256 `1b9efb1b6f9ba737`, `aaron.zec` via Nym, counters ZNS 10 over Nym 10, zcash.me 0, the registry cleared after the lock screen | `docs/img/live-local-registry-send.png`, `docs/img/live-local-registry-cleared.png`, `docs/img/live-local-registry-settings.png` (the 439 line and the counters). The clearing follows from `componentWillUnmount` in `app/LoadedApp/LoadedApp.tsx` | emulator (one run, unpublished APK of `5882a85`, SHA-256 `16f79c30…97885352`) |
 | The emulator traffic capture of 19 Dec 2026 | Its report held no wallet traffic, not even the `zec.global` sync | not evidence: its PASS is used nowhere as proof (`scripts/e2e-nym-capture.md`) |
 | Match names locally is off by default and changes nothing when off | `__tests__/SettingsFileImpl.localRegistry.ts`, `__tests__/localRegistry.lookups.unit.test.ts` (local matching off) | test |

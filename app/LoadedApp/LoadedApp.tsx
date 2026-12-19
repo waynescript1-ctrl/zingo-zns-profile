@@ -2043,14 +2043,14 @@ export class LoadedAppClass extends Component<
   };
 
   setPrivateLookupsOption = async (value: boolean): Promise<void> => {
-    await SettingsFileImpl.writeSettings(
-      SettingsNameEnum.privateLookups,
-      value,
-    );
     setPrivateLookups(value);
     clearRegistry();
     clearHistoryNames();
     this.setState({ privateLookups: value });
+    await SettingsFileImpl.writeSettings(
+      SettingsNameEnum.privateLookups,
+      value,
+    );
   };
 
   setHistoryNamesOption = async (value: boolean): Promise<void> => {

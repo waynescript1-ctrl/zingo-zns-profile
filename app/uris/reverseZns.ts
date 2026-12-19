@@ -153,6 +153,8 @@ const listeners: Set<() => void> = new Set();
 let running = 0;
 /** Grows on each clear, so a lookup started before it keeps no answer. */
 let generation = 0;
+/** Grows whenever an answer is kept or the names are cleared. */
+let version = 0;
 
 const keyOf = (network: ZnsNetwork, address: string) => `${network}:${address}`;
 
@@ -169,6 +171,9 @@ export const historyNameOf = (
   const network = networkOf(chainName);
   return network ? fresh(network, address)?.found : undefined;
 };
+
+/** A number that changes whenever a History name is learned or the names are cleared. */
+export const historyNamesVersion = (): number => version;
 
 /** Calls `listener` whenever a History name is learned. */
 export const subscribeHistoryNames = (listener: () => void): (() => void) => {
@@ -193,6 +198,7 @@ export const rememberHistoryName = (
       Date.now() + (found.kind === 'failed' ? FAILED_TTL_MS : FOUND_TTL_MS),
   });
   cache.set(network, byAddress);
+  version += 1;
   listeners.forEach(listener => listener());
 };
 
@@ -245,5 +251,6 @@ export const clearHistoryNames = (): void => {
   cache.clear();
   waiting.length = 0;
   asked.clear();
+  version += 1;
   listeners.forEach(listener => listener());
 };

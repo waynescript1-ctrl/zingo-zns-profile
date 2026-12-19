@@ -179,8 +179,8 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     (znsPin.kind === 'changed' && znsCheck.kind !== 'changed') ||
     znsPin.kind === 'reregistered' ||
     znsPin.kind === 'unread';
-  /** The payment waits for the tick while the review warns of a new address, a new registration or a fresh look-alike name. */
-  const ackNeeded =
+  /** Whether a ZNS note on the review shows the tick box. */
+  const znsAck =
     pinNote ||
     znsCheck.kind === 'changed' ||
     znsFresh.kind === 'fresh-lookalike' ||
@@ -234,12 +234,19 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     if (lookup.kind === 'aborted') {
       return;
     }
+    const check = zcashMeCheckFor(name, lookup, to.to);
+    if (check.kind === 'other-address') {
+      setAcknowledged(false);
+    }
     setAsked({
       kind: 'done',
-      check: zcashMeCheckFor(name, lookup, to.to),
+      check,
       route: profileRouteOf(lookup, current),
     });
   };
+  const profileCheck = asked.kind === 'done' ? asked.check : zcashMe;
+  /** The payment waits for the tick while the review warns of a new address, a new registration, a fresh look-alike name or a profile with another address. */
+  const ackNeeded = znsAck || profileCheck.kind === 'other-address';
   const now = Date.now();
   const nameAge = to.znsAlias ? minutesSince(checkedAt.name, now) : undefined;
   const profileAge = minutesSince(checkedAt.profile, now);
@@ -520,7 +527,13 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
       {znsCheck.kind === 'unchecked' && (
         <WhyNote topic={WARNING_KEYS.unchecked.why} center />
       )}
-      <ZcashMeNote check={asked.kind === 'done' ? asked.check : zcashMe} />
+      <ZcashMeNote
+        check={profileCheck}
+        address={to.to}
+        withAck={!znsAck}
+        acknowledged={acknowledged}
+        onAcknowledge={setAcknowledged}
+      />
       {asked.kind !== 'done' &&
         zcashMe.kind !== 'none' &&
         zcashMe.kind !== 'unchecked' &&

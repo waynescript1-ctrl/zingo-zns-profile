@@ -131,6 +131,18 @@ describe('Confirm one-time Zcash.me check', () => {
     expect(getByTestId('send.confirm.button')).toBeEnabled();
   });
 
+  test('Tests that a press that finds another address in the profile holds the send button until the tick', async () => {
+    mockLookup.mockResolvedValue(profile('u1elsewhere'));
+    const { getByTestId } = render(confirmUi('pepe'));
+    await act(async () => {
+      fireEvent.press(getByTestId('send.confirm.zcashme-ask'));
+    });
+    expect(getByTestId('send.confirm.zcashme-other-address')).toBeTruthy();
+    expect(getByTestId('send.confirm.button')).toBeDisabled();
+    fireEvent.press(getByTestId('send.confirm.zcashme-ack'));
+    expect(getByTestId('send.confirm.button')).toBeEnabled();
+  });
+
   test('Tests that the review says there is no profile when zcash.me has none', async () => {
     mockLookup.mockResolvedValue({ kind: 'not-found' });
     const { getByTestId } = render(confirmUi('pepe'));

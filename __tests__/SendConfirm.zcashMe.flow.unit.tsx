@@ -279,6 +279,42 @@ describe('Send to review with Zcash.me', () => {
     expect(params.sendPageState.toaddr.to).toBe(PEPE);
   });
 
+  test('Tests that the send button waits for the tick when the Zcash.me profile holds another address. The note names both short addresses and the payment keeps the ZNS address.', async () => {
+    fetchMock.mockResolvedValue(profile('u1elsewhere', true));
+    const view = await review();
+    expect(view.getByTestId('send.confirm.zcashme-addresses')).toBeTruthy();
+    expect(view.getByTestId('send.confirm.button')).toBeDisabled();
+    fireEvent.press(view.getByTestId('send.confirm.zcashme-ack'));
+    expect(view.getByTestId('send.confirm.button')).toBeEnabled();
+    const [, params] = navigate.mock.calls.find(
+      ([route]) => route === Route.Confirm,
+    );
+    expect(params.sendPageState.toaddr.to).toBe(PEPE);
+  });
+
+  test('Tests that the send button is enabled with no tick box when the Zcash.me profile holds the payment address', async () => {
+    fetchMock.mockResolvedValue(profile(PEPE, true));
+    const view = await review();
+    expect(view.queryByTestId('send.confirm.zcashme-ack')).toBeNull();
+    expect(view.getByTestId('send.confirm.button')).toBeEnabled();
+  });
+
+  test('Tests that the send button is enabled with no tick box when Zcash.me could not be reached', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Network request failed'));
+    const view = await review();
+    expect(notes(view)).toEqual(['unchecked']);
+    expect(view.queryByTestId('send.confirm.zcashme-ack')).toBeNull();
+    expect(view.getByTestId('send.confirm.button')).toBeEnabled();
+  });
+
+  test('Tests that Zcash.me gets no request and the send button is enabled when the user turned the check off', async () => {
+    fetchMock.mockResolvedValue(profile('u1elsewhere', true));
+    const view = await review(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(view.queryByTestId('send.confirm.zcashme-ack')).toBeNull();
+    expect(view.getByTestId('send.confirm.button')).toBeEnabled();
+  });
+
   test('Tests that the review says Zcash.me went unchecked when the request fails', async () => {
     fetchMock.mockRejectedValue(new TypeError('Network request failed'));
     const view = await review();

@@ -48,7 +48,7 @@ Proven:
 
 - A typed ZNS name resolved to its address on Send in an Android 14 emulator, over clearnet and over Nym (commit `803cf92`, 19 Dec 2026): [docs/nym/RUN-ANDROID-2026-12-19.md](docs/nym/RUN-ANDROID-2026-12-19.md).
 - A name with a letter from another alphabet shows "Letters from another alphabet" and asks no registry: `__tests__/Send.nameInput.unit.tsx`.
-- A Zcash.me profile that holds another address than ZNS shows a warning, and the payment keeps the ZNS address: `__tests__/SendConfirm.zcashMe.flow.unit.tsx`.
+- A Zcash.me profile that holds another address than ZNS shows a warning with both short addresses and holds Send until the tick. The payment keeps the ZNS address: `__tests__/SendConfirm.zcashMe.flow.unit.tsx`.
 - A name that now points to another address than at the last payment shows the pin warning on the review: `__tests__/Send.znsCheck.unit.tsx`, `__tests__/Confirm.znsPin.unit.tsx`.
 - No Zcash.me request carries the payment address, the amount or the memo: `__tests__/SendConfirm.zcashMe.flow.unit.tsx`.
 - A scanned, pasted or linked payment request gets the same label check and AQ1 line, and a scan sends no name lookup before the user asks: `__tests__/Send.scanEntry.unit.tsx`.
@@ -119,7 +119,7 @@ The latest full run on this branch: 442 suites and 3743 tests pass at `c95273d` 
 | --- | --- | --- |
 | Platform | Zingo mobile (React Native); ran on an Android 14 emulator | Zingo PC, a desktop Electron app (its README) |
 | Name lookup on Send | Yes | Yes (`src/utils/zns.ts`) |
-| Zcash.me profile with a mismatch warning | Yes, a warning on the review | Yes, Confirm locked behind an alert and a check box (its README) |
+| Zcash.me profile with a mismatch warning | Yes, a warning on the review that holds Send until the tick | Yes, Confirm locked behind an alert and a check box (its README) |
 | Lookups over Nym | Yes, off by default | Yes, HTTPS POST over Nym in its own zingolib fork (its README) |
 | Names in History | Yes, off by default | Yes (its README) |
 | Re-check of saved contacts' names | Yes | Yes (`recheckZnsContacts.ts`) |

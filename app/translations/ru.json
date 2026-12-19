@@ -712,6 +712,8 @@
     "zcashme-unverified": "Профиль Zcash.me с этим именем указывает адрес, на который вы платите. Zcash.me его пока не подтвердил.",
     "zcashme-other-address-title": "Zcash.me: у {who} другой адрес",
     "zcashme-other-address": "У Zcash.me и ZNS свои реестры имён, и одно и то же имя может принадлежать двум разным людям. Платёж уйдёт на адрес ZNS выше. Уточните у получателя, если вы имели в виду профиль Zcash.me.",
+    "zcashme-other-address-addresses": "Вы платите на {address}. В профиле указан {other}.",
+    "zcashme-other-address-ack": "Сверено с получателем, плачу на адрес ZNS",
     "zcashme-unchecked": "Zcash.me не успел ответить про {name}.",
     "zcashme-mixnet": "Не удалось подключиться к сети Nym для {name}. Повторите или выключите приватный поиск в Настройках.",
     "zcashme-ask": "Проверить @{name} на Zcash.me",

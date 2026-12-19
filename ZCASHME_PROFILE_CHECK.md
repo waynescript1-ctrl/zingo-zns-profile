@@ -14,7 +14,7 @@ A ZNS name maps to an address, and a person is known by a profile. Zingo resolve
 | --- | --- | --- |
 | The profile holds the payment address and Zcash.me verified it | Info note on the review: "Zcash.me: Alice (@alice) verified this address", with up to four profile links (platform and handle, as text) | <img src="docs/zcashme-check/verified.png" width="300" alt="Info note: Zcash.me verified this address, with profile links"> |
 | The profile holds the payment address, unverified | Info note: the profile lists this address, and Zcash.me has no verification for it yet | <img src="docs/zcashme-check/unverified.png" width="300" alt="Info note: the profile lists this address without verification"> |
-| The profile holds another address | Warning: Zcash.me and ZNS are two registries and the name may belong to two people. The payment goes to the ZNS address | <img src="docs/zcashme-check/other-address.png" width="300" alt="Warning: the Zcash.me profile holds another address"> |
+| The profile holds another address | Warning: Zcash.me and ZNS are two registries and the name may belong to two people. A line names both short addresses, and Send waits for the tick. The payment goes to the ZNS address. The screen on the right predates the tick box | <img src="docs/zcashme-check/other-address.png" width="300" alt="Warning: the Zcash.me profile holds another address"> |
 | Zcash.me did not answer in time (5 s, 30 s over the Nym mixnet) | Muted caption under the details | <img src="docs/zcashme-check/unchecked.png" width="300" alt="Muted caption: Zcash.me did not answer"> |
 | The name pointed to a different address when the user last paid it | Warning banner, with Forget this name's saved address and the box "I checked the new address with the recipient" under it. The send button waits for the tick, Forget included | <img src="docs/zcashme-check/zns-pin-changed.png" width="300" alt="Warning banner: alice.zcash pointed to a different address when you last paid it, with the Forget action under it"> |
 | ZNS shows a newer registration of the name than at the last payment, at the same address or another one | Warning banner "This name was registered again since your last payment" with a tick box. The send button waits for the tick | Storybook story *Send/ZNS pin note → Reregistered, ReregisteredMoved* |
@@ -330,7 +330,7 @@ Each privacy and security statement of this file, with its observer and its test
 
 ## Design notes
 
-- The payment goes to the address the ZNS recheck returned. The Zcash.me notes, the AQ1 hint and the leak note inform, and the send button keeps its state. The pin warning, the registration warning and the contact warning disable the send button until the user ticks the box.
+- The payment goes to the address the ZNS recheck returned. The other Zcash.me notes, the AQ1 hint and the leak note inform, and the send button keeps its state. The Zcash.me note of another address, the pin warning, the registration warning and the contact warning disable the send button until the user ticks the box.
 - A Zcash.me username and a ZNS name are matched by exact text after normalization, and the check never guesses that two different spellings are the same person.
 - The notes reuse the existing `Banner` and `Text` components.
 - The review notes, the AQ1 hint and badge, the donor code copy button, Check now and the campaign chip carry accessibility roles and labels. A screen reader reads each Zcash.me and pin note as one summary or alert with its title and body.

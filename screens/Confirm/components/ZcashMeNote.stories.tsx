@@ -41,7 +41,13 @@ export const Unverified: Story = {
   },
 };
 export const OtherAddress: Story = {
-  args: { check: { kind: 'other-address', profile } },
+  args: {
+    check: { kind: 'other-address', profile },
+    address: 'u1zns7xk3p9qd2m4w8v6t0y5r',
+    withAck: true,
+    acknowledged: false,
+    onAcknowledge: () => {},
+  },
 };
 export const Unchecked: Story = {
   args: { check: { kind: 'unchecked', name: 'alice' } },

@@ -1,338 +1,219 @@
-> **Zingo × Zcash Name Service entry: Zcash.me profile check before payment.** This is a fork of `zingolabs/zingo-mobile`, and the history below is upstream's. The entry: **[ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md)** (outcomes, screenshots, video, privacy, tests). **[See only our changes](../../compare/dev...zcashme-profile-check)**. The maximum-privacy variant, which resolves ZNS names on the device, is on branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md).
+# Zingo — Zcash.me profile check before you pay
 
-# Zingo Android and iOS apps
+A fork of [zingolabs/zingo-mobile](https://github.com/zingolabs/zingo-mobile) for Zcash Build Weekend ([buildz.cash](https://buildz.cash)), challenge "Integrating Zcash Names into Zingo". The README of the original app is kept in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
 
-Zingo Mobile is a shielded Zcash light-client wallet for Android and iOS, built with React Native and powered by the [Zingolib](https://github.com/zingolabs/zingolib) Rust SDK.
+## 1. Team
 
-App Store: [https://apps.apple.com/app/zingo/id1668209531](https://apps.apple.com/app/zingo/id1668209531)
+| Name | Role |
+| --- | --- |
+| Begzat Amangeldi (Wayne) | Developer. Solo entry |
 
-Google Play: [https://play.google.com/store/apps/details?id=org.ZingoLabs.Zingo](https://play.google.com/store/apps/details?id=org.ZingoLabs.Zingo)
+Commits signed "Wayne (laptop)" come from the same author's second computer.
 
-## Security Vulnerability Disclosure
+## 2. Project Description
 
-If you believe you have discovered a security issue, please contact us at:
+**Before you pay a ZNS name, Zingo shows the Zcash.me profile with the same name: who it is, their links, and whether Zcash.me verified the address you are about to pay.**
 
-zingodisclosure@proton.me
+Zingo already pays Zcash Name Service names such as `alice.zcash` or `alice.zec`: it resolves the name to an address and resolves it again right before the review screen. A name is not a person, though. Zcash.me is a second registry of usernames, each with an address, links and a verification flag, and one name can belong to two different people across the two registries.
 
-## Features
+On mainnet, this fork asks Zcash.me for the profile with the same username and puts one note on the review screen:
 
-**Wallet**
+| Situation | What the review shows |
+| --- | --- |
+| The profile holds the payment address and Zcash.me verified it | "Zcash.me: Alice (@alice) verified this address", with up to four profile links (platform and handle, as text) |
+| The profile holds the payment address, not verified | The profile lists this address, and Zcash.me has no verification for it yet |
+| The profile holds another address | A warning: ZNS and Zcash.me are two registries and the name may belong to two people. The payment goes to the ZNS address |
+| Zcash.me did not answer in 5 s | A muted caption |
+| No Zcash.me profile with that name | Nothing |
 
-- Light client: no full chain download, it syncs from a `lightwalletd` server through zingolib
-- Follows the chain while it is open, so a payment shows up when it lands
-- Background sync while the app is closed: once a day on Android, around 3 a.m., on an unmetered
-  network while charging; when iOS grants a background processing task. Each night visits every wallet,
-  the open one first, within 8 minutes 30 seconds on Android
-- Create from a new seed, restore from a seed, or import a Unified Full Viewing Key (view-only)
-- Several wallets, each with its own name, network and server. The header switches between them, and the
-  Wallets sheet adds, renames or deletes one
-- Wallets left on the device by a previous install are found and imported again
-- Mainnet, Testnet and Regtest, fixed when the wallet is created; a server on another network is caught
-  on opening, with a switch to the right one
-- Offline mode: create or restore a wallet with no server, and sync once one is chosen
-- Seed backup flow (the words, a check that they are on paper, three words to confirm), with a reminder
-  in History until it is done; a restored wallet counts as backed up
-- Seed phrase and viewing key screens, behind device authentication
-- Sync report with a scanning map, the last background sync, and Rescan
-- A birthday below Sapling activation is raised to it, and the app says so once
-- A wallet file that cannot be opened is classified (missing, encrypted…) and explained; Try Again
-  retries without changing any setting
-- After an update, What's New lists the release's changes once over History, and About opens it again. A
-  fresh install gets a guided tour instead, replayed from Settings
+The payment always goes to the address the ZNS recheck returned. The notes inform, and the send button keeps its state.
 
-**Transactions**
+Protections around the check:
 
-- Unified, Sapling, Transparent and TEX addresses; a TEX send goes out as two transactions through a
-  temporary transparent address. History shows the first as "TEX first step" and names the
-  `tex1…` address as the recipient of the second
-- Shielded by default: new addresses are Ironwood unless Transparent is chosen
-- From NU8, Sapling takes no new payments. Send refuses a Sapling recipient, and a unified address
-  without Ironwood warns that the payment is public. A unified address with Ironwood and Sapling
-  says the funds go to Ironwood. Receive and the address book mark Sapling
-  addresses as legacy. The address book refuses new Sapling contacts. A saved one shows dimmed,
-  offers only Copy and Delete, and an info icon says why
-- Max sends what fits one transaction. A wallet with more notes keeps the rest, which a later send
-  can move
-- Encrypted memos, with a byte counter
-- Shield the transparent balance from History or Pools
-- Any amount can be typed in the chosen fiat currency instead of ZEC (mainnet); what is sent is always
-  ZEC, and Available follows the unit being typed
-- Scan a QR into the recipient field
-- `zcash:` payment links open the app (ZIP-321, first recipient)
-- Send progress in steps (build, mixnet, mempool, confirmations), with what to do when one fails. A
-  failed send is never sent again on its own
-- History with filters (received, sent, shielded, failed, memos, swaps), and Messages for transfers
-  carrying memos, each with its amount
-- Receive: every address grouped by pool, with tags, pins, ownership check and new addresses by type
-- Pools: the balance per pool (Ironwood, Orchard (legacy), Sapling (legacy), Transparent); the legacy
-  pools show only when they hold funds
-- Financial Insight: activity over time and amounts per recipient; failed sends, which never left the wallet, are not counted
+- **Lookalike letters.** A name typed with a letter from another alphabet, such as a Cyrillic `а` in `аlice.zec`, shows a "Letters from another alphabet" row under the recipient field and reaches no registry.
+- **Name → address pin.** After each completed payment to a name, Zingo keeps a fingerprint of the address paid (the first 32 hex digits of its SHA-256). If ZNS later gives another address for that name, the review shows "alice.zcash pointed to a different address when you last paid it", with "Forget this name's saved address" under it.
+- **Check my name** on Receive: the owner of a name sees where ZNS and Zcash.me send payments for it, and whether that is this wallet.
+- **Address book:** each contact with a ZNS name shows the last known Zcash.me outcome. Opening the book sends no request. Check now asks again.
+- **Switch:** Settings → Privacy & Security → Check names on Zcash.me (on by default, mainnet).
+- **Private lookup variant:** branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) resolves ZNS names against the whole registry downloaded to the phone. The typed name never reaches the ZNS indexer (see section 3).
 
-**Servers**
+[![Zingo · Zcash.me profile check](docs/zcashme-check/video/poster.jpg)](docs/zcashme-check/video/zingo-zcashme-check.mp4)
 
-- Automatic, from a list, custom (with a test that shows each step) or offline, chosen per wallet
-- Live list from the community registry ([hosh.zec.rocks](https://hosh.zec.rocks)), ranked by 30-day
-  uptime and then ping, fetched over the mixnet once a wallet is open. Before that, or when the mixnet
-  cannot reach it, the built-in list is used. A server behind the chain tip is marked
-- Server health in the sync line, the menu and a status sheet: slow, down, or answering without
-  syncing. The sheet offers the best other server it measured. The app never changes server on its own
-- In Automatic on another server, the default server is checked every 10 minutes, and the way back is
-  offered once it answers up to date
-- A wallet that cannot open because of its server offers Change server and Retry connection
+[76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) with subtitles in [English](docs/zcashme-check/video/zingo-zcashme-check.en.srt), [Kazakh](docs/zcashme-check/video/zingo-zcashme-check.kk.srt) and [Russian](docs/zcashme-check/video/zingo-zcashme-check.ru.srt). Screens of every state, request flow and design notes: [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md).
 
-**Privacy**
+## 3. Zcash Integration
 
-- Nym mixnet transport through a native SOCKS5 proxy handed to zingolib. It is always on: the app has no
-  switch to turn it off
-- Sending fails closed: a payment goes out over the mixnet or not at all
-- What travels the mixnet, and what does not:
+**Libraries**
 
-  | Over the mixnet                                                           | Not over the mixnet (direct connection)                                                         |
-  | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-  | Every payment: sends, shielding, the Ironwood migration and swap deposits | Wallet sync with the `lightwalletd` server (a system VPN such as NymVPN can cover it)           |
-  | The ZEC price in USD (zingolib)                                           | Server checks: the latency and tip of each server, the server health and the custom server test |
-  | The ZEC price in any other currency (CoinGecko and Coinbase)              | SwapKit: quotes, orders and tracking for every provider                                         |
-  | The server list from hosh.zec.rocks, with a wallet open                   | Midgard and Mayanode, for Maya and THORChain swaps                                              |
-  |                                                                           | Zcash Names lookups                                                                             |
-  |                                                                           | Explorer links, which open in the browser                                                       |
-  |                                                                           | The server list from hosh.zec.rocks in onboarding, once the user opens it                       |
+| What | Version | Where it is set |
+| --- | --- | --- |
+| zingolib (Rust wallet and Nym proxy, as a prebuilt Binding Layer) | zingolib commit `1b088d2c63fb798e92799186a2061bcae17260d1`, Android artifact `org.zingolabs:zingo-binding-layer:9.0.0-1b088d2c63fb798e` | [`binding-layer.json`](binding-layer.json) |
+| zcashname-sdk (ZNS resolver) | 0.12.0 | [`package.json`](package.json), [`yarn.lock`](yarn.lock) |
+| React Native | 0.81.6 | [`package.json`](package.json) |
 
-- A request that needs the mixnet waits for it and never falls back to a direct connection: while the
-  mixnet starts or after it fails, the price is missing and the server list is the built-in one
-- Mixnet Doctor: diagnoses the transport and the server through the tunnel, with a redacted report to copy
-- Hide sensitive values from the header: amounts, addresses and contact names (only their first letter
-  shows) are masked across History, Messages, Insight and the transaction detail until a tap reveals them
-- Flip to hide (Settings, off by default): turning the phone face down and back up within half a second
-  hides or shows the amounts
-- Screenshots and screen recording blocked on the seed and key screens (Android `FLAG_SECURE`, capture
-  detection on iOS); a copied seed or viewing key is cleared from the clipboard after 60 seconds
+The wallet, the transaction and the review screen are upstream Zingo. This fork adds the checks before the review and leaves the transaction unchanged.
 
-**Swaps**
+**ZNS resolver.** [`app/uris/resolveZnsName.ts`](app/uris/resolveZnsName.ts) calls zcashname-sdk with its default indexer for the wallet's network. In zcashname-sdk 0.12.0 these are `https://light.zcash.me/zns-mainnet` and `https://light.zcash.me/zns-testnet`. Regtest has no ZNS. Answers are cached in memory for 5 minutes, and the recheck before the review skips the cache.
 
-- Swap ZEC to and from assets on other chains through SwapKit (NEAR Intents, Maya, THORChain and Flashnet)
-- Routes compared against the market rate, with the slippage tolerance chosen
-- Swap history, detail and tracking, with links to each chain's explorer and refund tracking. A completed
-  swap shows what it cost, and Swap more starts a new one the same way
-- When a provider offers no route, its own reason is given (a minimum to reach, a pair it does not
-  trade…); a provider that refuses to start a swap it has just quoted is set aside, with its reason
-- Deposit QR and payment link for paying a purchase from another wallet; a token deposit that needs a
-  memo gets no QR, since no payment link can carry it
-- Buying ZEC with a token (USDT, USDC…) from another wallet never goes through Maya or THORChain: their
-  memo travels only through the router contract, which no wallet's Send calls, and a plain token transfer
-  to their vault is neither seen nor refunded. Those routes are listed as unavailable, with the reason;
-  paying with a chain's own coin (BTC, ETH…) keeps them
-- The address field reads a QR code and checks each chain's format
-- A Maya deposit is paid in one shielded transaction, with its memo in a 0 ZEC note to Maya's memo
-  address, when Maya takes it; otherwise, and for THORChain, the memo rides in an OP_RETURN after a
-  deshield. A deposit whose second transaction did not go out is finished by Try Again
-- From NU8, Maya pays purchases and refunds to transparent addresses only
-- A NEAR purchase lands shielded, in Ironwood, from any chain, and a NEAR sale's refund goes to a new
-  unified address
-- When SwapKit refuses the unified address, the swap goes ahead with the transparent one
-- Buying ZEC through NEAR for less than $300 first warns that NEAR refunds no mistake (wrong coin, wrong
-  network) under that line. The warning can be hidden for good
-- An expired purchase is still watched for a late payment
-- The addresses made for swaps have their own group in Receive
-- When the swap service is busy (it rate-limits the app's key), quotes pause with a countdown and resume
-  by themselves
-- Swap records are kept per wallet and cleared with it
-- SwapKit, Midgard and Mayanode go over a direct connection. The ZEC deposit itself is a payment and
-  goes through the mixnet
-- Live values (the amount typed, routes, fees, the review) show in the chosen fiat currency; a finished
-  swap keeps the USD values it was recorded with, shown only when the currency is USD
+**Zcash.me API.** [`app/uris/zcashMeProfile.ts`](app/uris/zcashMeProfile.ts) calls `GET https://zcash.me/api/lookup/<username>` with a 5 s timeout. It keeps only a `200` answer with an `application/json` body of at most 64 KB, strips control and bidi characters from every shown field, keeps at most four `https://` links (shown as text, not tappable) and ignores the profile image URL. Answers are cached in memory for 10 minutes, up to 200 usernames, and never written to disk.
 
-**Ironwood migration**
+**What is sent, to which server, and when**
 
-- Meet Ironwood, then a choice: migrate now or not; the migration sends the Orchard funds to Ironwood
-  in self-transactions that confirm together
+| Server | What it receives | When |
+| --- | --- | --- |
+| ZNS indexer (`light.zcash.me/zns-mainnet` or `/zns-testnet`) | The name, and the IP address of the phone | When the recipient field settles on a name, when a contact sheet resolves a name, again right before the review, and in Check my name. Mainnet and testnet. This is upstream Zingo behaviour |
+| `zcash.me` | The bare username in lower case (`alice` for `alice.zcash`), and the IP address of the phone | Mainnet only: 400 ms after the recipient field settles on a ZNS name, at the review (served from the same cached request), when the owner presses Check in Check my name, and when the user presses Check now in the address book. Never with the switch off |
+| lightwalletd and the Nym mixnet, through zingolib | Upstream Zingo traffic: wallet sync, and every payment over the mixnet | Unchanged by this fork |
 
-**Address book**
+**What remains on the phone:** the payment address, the amount and the memo are never sent to zcash.me or to the ZNS indexer. A name with a non-ASCII letter, or outside `^[A-Za-z0-9_-]{1,62}$`, reaches no server. A bare word that starts like an address (`t1`, `u1`, `zs`…) is never looked up as a name. The address pins (`zns:pins:<wallet id>`, fingerprints only) and the Zcash.me outcome kept per sent payment (`zcashme:sent:<wallet id>`, newest 200, no address) live in the app's key-value store and are deleted with the wallet.
 
-- Contacts per network, searchable, shared by every wallet on the device. A contact that holds an
-  address of the open wallet is listed in the other wallets only
-- Tags name addresses of one wallet (yours from Receive, and the address a swap makes). They live with
-  that wallet and leave with it
-- An address of the open wallet with a tag and a contact shows both names, as `tag / contact`
-- Contacts on other chains too, with Swap To / Swap From
-- Scan a QR into a contact, or save one from Send, Swap or a transaction's detail
-- Zcash Names: type `alice`, `alice.zcash` or `alice.zec` in Send, or a full name in a contact, and it
-  resolves to the address. A contact saved from a name follows it: right before the review the name is
-  asked again, a payment goes to the address the owner points it to now and the review says so, and a
-  name nobody holds stops the payment. Answers are kept for five minutes, a lookup waits at most 5 s,
-  and a lookup that fails says so apart from a name nobody holds
+**Who can see what:** both lookups go over clearnet HTTPS, outside the mixnet, as upstream Zingo already does for ZNS. The operator of the ZNS indexer and the operator of zcash.me can see the IP address together with the name looked up. They do not see the amount, the memo or whether a payment was sent. The payment itself is a Zcash transaction sent by zingolib over the Nym mixnet, as in upstream Zingo.
 
-**Settings**
+**Private lookup branch.** On [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) the resolver no longer sends the typed name. It downloads the whole registry with `listAllRegistrations` (pages of 500 names, at most 40 pages), builds a name → address map in memory and looks the name up on the phone. The indexer learns that this IP downloaded the list, and when, but not which name. The download happens on the first lookup, after the 5-minute cache runs out, and before a payment to a saved name or a Check my name when the registry is 60 s old or older. A registry above the 40-page cap resolves as a network error: there is no fallback that sends the name. On that branch the only name that leaves the phone goes to zcash.me, and the Settings switch turns that request off.
 
-- Languages: English, Spanish, Portuguese, Russian and Turkish
-- Currency for the ZEC price: 32 fiat currencies (the ECB reference set, RUB and ARS), searchable by name
-  or code, with the device region's currencies first as recommended. USD comes from zingolib; any other
-  currency comes from CoinGecko and Coinbase, the first valid answer winning, and only the chosen one is
-  asked for. Past transactions keep their USD price, so their fiat shows only when the currency is USD
-- The currency can also be changed from Home, by tapping the fiat value under the balance (a pill whose
-  edge counts down to the next price), and from the start menu's chip; a choice there applies at once.
-  A fresh install starts in the device region's currency, and an existing one keeps USD until changed
-- Block explorer for transactions and addresses (ZcashExplorer, ZecBlock, ZecBlock Private, ShieldedScan,
-  ZExplorer or none)
-- Device authentication (biometrics or the device PIN) to open the app, and again before a send, a swap
-  deposit, the seed or the viewing key, importing or deleting a wallet, and turning it off
-- Support email with redacted diagnostics
+## 4. Installation
 
-## Building The App
+Prerequisites, from [docs/android_developer_quickstart.md](docs/android_developer_quickstart.md):
 
-Please see the platform-specific [iOS](./docs/ios_developer_quickstart.md) and [Android](./docs/android_developer_quickstart.md) quickstarts.
+- Node at the version in [`.nvmrc`](.nvmrc) (24.22.0, and `package.json` requires `>=22.13.0`). `nvm install` reads `.nvmrc`.
+- Yarn 1 (`packageManager` is `yarn@1.22.22`).
+- OpenJDK 18.
+- Android SDK command-line tools, Platform API 36, Build-Tools 35.0.0, NDK 28.2.13676358, CMake.
+- `ccache` on `PATH` (the Android C++ build fails without it).
+- `ANDROID_HOME` and `JAVA_HOME` set as in the quickstart.
+- Network access to `ghcr.io` for the first build: the Gradle build fetches the prebuilt zingolib Binding Layer pinned in `binding-layer.json`. No Rust toolchain is needed.
+- For iOS: macOS with Xcode and CocoaPods, see [docs/ios_developer_quickstart.md](docs/ios_developer_quickstart.md).
 
-- Node is pinned in `.nvmrc` (`nvm install` reads it), and the package manager is Yarn 1.
-- Swaps need a SwapKit API key. Set `SWAPKIT_API_KEY` before `yarn install`: its `postinstall` writes
-  `app/swap/swapKitSecrets.ts`, which is gitignored. Without the variable a placeholder is written, so
-  TypeScript and Jest still run, but every swap call fails.
-- The first build fetches the Binding Layer (see below), which needs network access to `ghcr.io`.
-
-## The Binding Layer
-
-The Rust wallet and the mixnet proxy, with their Kotlin and Swift bindings,
-live in [zingolabs/zingolib](https://github.com/zingolabs/zingolib), which
-publishes them as Prebuilt Bundles. This repository pins one published
-zingolib commit in `binding-layer.json`, the Bundle Pin (ADR
-zingo-mobile/0020). The Android and iOS builds fetch the pinned bundles
-through the `fetch:binding-layer` script. A build host needs Node and
-network access to `ghcr.io` the first time. `yarn pin <commit>` moves the
-pin to another published commit. The tests that read zingolib's source
-run in zingolib.
-
-## Releasing
-
-Zingo ships as two parallel apps from this repo:
-
-- **Production** (`org.ZingoLabs.Zingo`): App Store and Play Production.
-- **Beta** (`org.ZingoLabs.Zingo.Beta`): TestFlight External and Play Open Testing.
-
-Both share the same JS bundle and Rust libs; only the native shell differs
-(bundle ID, display name, icon with `BETA` band). Version/build bumps are
-scoped per channel via:
-
-```bash
-yarn release:prod:prep <version> <build>
-yarn release:beta:prep <version> <build>
-```
-
-Create the tag **before** building the app: the About screen shows the
-zingo-mobile descriptor that the app build computes, so an app built before the
-tag ships naming its commit instead of the tag.
-See [Release order](./docs/release_quickstart.md#release-order-tag-first-then-build).
-
-Pushing a `zingo-<version>-<build>` or `zingo-beta-<version>-<build>` tag
-triggers a CI workflow that builds the 4 ABI APKs and a universal APK on the
-tagged commit, against the Binding Layer AAR that the Bundle Pin names, and
-publishes them to a fresh GitHub Release.
-
-Full step-by-step for both stores, signing setup, and the underlying iOS/Android
-flavor architecture: see [docs/release_quickstart.md](./docs/release_quickstart.md).
-
-## Architecture decision records
-
-Architecture decision records live in
-[zingo-adrs](https://github.com/zingolabs/zingo-adrs), and zingo-mobile's own
-records sit under `docs/adr/zingo-mobile/` once the submodule is initialised.
-The [zingo-adrs README](https://github.com/zingolabs/zingo-adrs#pointing-a-code-repository-at-zingo-adrs) explains how to read them, advance the
-pointer, and propose a record.
-
-[CONTEXT.md](./CONTEXT.md) is the glossary of the terms this repository uses,
-and [docs/agents/](./docs/agents/) holds the notes for coding agents (domain,
-security practices, wallet file states, issue triage).
-
-## Testing
-
-### JavaScript checks
-
-These run on every pull request:
-
-- `yarn test`: the Jest suite
-- `yarn typecheck`: TypeScript
-- `yarn lint:check`: ESLint
-- `yarn prettier:check`: Prettier over every JS/TS file in the repository, so one unformatted file fails it
-- `yarn check:compiler:changed --base=origin/dev`: the React Compiler ratchet; a changed file may not
-  add bailouts over its version in the base
-
-### Memory Benchmark
-
-Peak heap per wallet-file path, on a connected Android device or emulator.
-
-- `yarn bench:memory`: measure and compare against `scripts/wallet_memory_baseline.json`, non-zero exit on a regression
-- `yarn bench:memory --report`: measure only
-- `yarn bench:memory:accept`: record a new baseline
-
-### Device Tests
-
-The device tests exercise the Binding Layer through Kotlin and Swift on an
-emulator or a simulator. An annotation on each Android test class names its
-kind (`CONTEXT.md` defines the terms).
-
-- An offline device test (`@OfflineDeviceTest`) opens a wallet with an empty
-  server URI and reads no chain.
-- A public-chain test (`@PublicChainTest`) reads mainnet or testnet through a
-  public server. A test that needs funds reads a testnet fixture wallet
-  (`docs/testnet_fixture_wallets.md`).
-
-The `android-ubuntu-integration-test-ci` workflow runs both kinds on every
-pull request, and `ios-integration-test` runs the XCTest classes of
-`ios/ZingoTests`.
-
-To run the Android tests, boot an emulator and run these commands from the
-`android` directory. Replace `x86_64` with the ABI of the emulator.
+Tests and Storybook need only Node and Yarn.
 
 ```sh
-./gradlew :app:connectedProdDebugAndroidTest \
-  -PreactNativeArchitectures=x86_64 \
-  -Pandroid.testInstrumentationRunnerArguments.annotation=org.ZingoLabs.Zingo.OfflineDeviceTest
-
-./gradlew :app:connectedProdDebugAndroidTest \
-  -PreactNativeArchitectures=x86_64 \
-  -Pandroid.testInstrumentationRunnerArguments.annotation=org.ZingoLabs.Zingo.PublicChainTest \
-  -Pandroid.testInstrumentationRunnerArguments.timeout_msec=420000
+git clone https://github.com/waynescript1-ctrl/zingo-zns-profile.git
+cd zingo-zns-profile          # default branch: zns-profile-verification
+nvm install                   # Node from .nvmrc
+yarn                          # installs dependencies
 ```
 
-To run the iOS tests, open `ios/Zingo.xcworkspace` in Xcode and run the
-`ZingoTests` target on a simulator.
+`yarn` runs `postinstall`, which applies `patch-package` and runs `node scripts/generate-swapkit-secrets.js`. That script writes the gitignored `app/swap/swapKitSecrets.ts`. Without a `SWAPKIT_API_KEY` environment variable it writes a placeholder, which is enough for TypeScript, Jest, Storybook and a build. Only swaps (an upstream feature, not part of this entry) need a real key. If the file is missing, run `node scripts/generate-swapkit-secrets.js` again.
 
-### End-to-End Tests (Maestro UI flows)
+## 5. Running the Project
 
-[Maestro](https://maestro.mobile.dev/) drives the released app from the
-outside, asserting on the rendered UI. Flows live in `.maestro/` as YAML
-(`01_new_wallet.yaml` to `09_screen_awake.yaml`). They run nightly in CI via
-`.github/workflows/maestro-nightly.yaml` against both Android and iOS;
-this is the e2e suite that PR reviewers and releases lean on.
+**Android app**
 
-To run locally:
+```sh
+yarn start                    # Metro bundler, in its own terminal
+yarn android:prod             # builds prodDebug and installs it on a running emulator or device
+```
 
-1. Install the Maestro CLI: <br />
-   `curl -Ls "https://get.maestro.mobile.dev" | bash` (puts the binary in `~/.maestro/bin`)
+Or open `android/` in Android Studio, pick the `prodDebug` build variant and run `app`. An AVD with API 30 or higher matching the CPU (`arm64-v8a` on Apple Silicon, `x86_64` otherwise) is recommended in the quickstart.
 
-2. Boot an emulator/simulator and install the app you want to test against
-   (debug or release). Maestro talks to whatever device is currently
-   selected by `adb` / `xcrun simctl`.
+**Network.** Zingo fixes the network (Mainnet, Testnet or Regtest) when a wallet is created. Testnet is supported: ZNS names resolve on testnet through `light.zcash.me/zns-testnet`, and the lookalike row works there too. The Zcash.me check, the pin warning, Check my name and the address book lines run on mainnet only, because Zcash.me profiles hold mainnet addresses (on testnet the comparison would always say "another address").
 
-3. From the repo root: <br />
-   `maestro test --exclude-tags=screen-awake .maestro/`
-   Or run a single flow: <br />
-   `maestro test .maestro/01_new_wallet.yaml`
+**Storybook (no wallet, no phone)**
 
-The flows restore or create their wallets on mainnet, and need network
-access. The `screen-awake` flow runs alone in CI, after a step that
-shortens the device's screen-off timeout. New e2e coverage lands as
-Maestro flows.
+```sh
+yarn storybook:web            # http://localhost:6006
+```
 
-## Storybook & visual review
+## 6. Testing
 
-Browse components in isolation with Storybook (on-device via
-`yarn storybook:ios`/`storybook:android`, web via `yarn storybook:web`).
+**Automated**
 
-The web build powers per-PR visual regression: `yarn visual` captures and
-diffs components and animations against a baseline. On a pull request whose
-captures changed, a comment of `/visual-accept` by someone with write access
-records the new baseline. See [visual/README.md](./visual/README.md) for the
-harness, and [.github/CLOUDFLARE.md](./.github/CLOUDFLARE.md) for the
-Cloudflare Pages deploy that publishes the review site.
+```sh
+npx jest                      # whole suite
+npx tsc --noEmit              # TypeScript
+npx eslint .                  # ESLint
+```
 
-## Troubleshooting
+| Check | Result on this branch (clean `yarn` install) |
+| --- | --- |
+| `npx jest` | 373 suites, 2912 tests, all pass |
+| `npx tsc --noEmit` | no errors |
+| `npx eslint .` | 0 errors, 14 warnings in files this fork does not change |
 
-For notes on known issues and problems, see the [trouble-shooting notes](./TROUBLESHOOTING.md).
+A checkout that symlinks `node_modules` from another folder fails 9 snapshot suites, only because the snapshots record a `testUri` path. Run the suite on a normal install. The video shows an earlier test count.
+
+Only the tests for this entry:
+
+```sh
+npx jest zcashMe ZcashMe znsPin znsName nameSelfCheck CheckName contactZcashMe Send.nameInput Send.znsCheck
+```
+
+What each test file covers is listed in [ZCASHME_PROFILE_CHECK.md → Tests](ZCASHME_PROFILE_CHECK.md#tests).
+
+**Storybook.** Run `yarn storybook:web` and open http://localhost:6006. In the sidebar:
+
+| Story | What you should see |
+| --- | --- |
+| Send / Zcash.me note → Verified, Unverified, OtherAddress, Unchecked | The four review notes |
+| Send / ZNS pin note → Changed | The pin warning with "Forget this name's saved address" |
+| Send / Recipient field → Lookalike | The "Letters from another alphabet" row |
+| AddressBook / Zcash.me line → Contacts | Four contacts: verified, another address at send time, unverified at send time, no check yet |
+| Receive / Check my name → Empty | Type a name and press Check. One line per registry |
+
+The Storybook toolbar has a Locale switch. `kk` renders the stories in Kazakh.
+
+**Manual, in the app (mainnet wallet)**
+
+1. **Profile on the review.** On Send, type a ZNS name whose username also has a Zcash.me profile. Pick the resolved name, enter an amount and open the review. Expected: one Zcash.me note under the details (verified, unverified or another address), with the profile's links as text. Zingo opens the review for a valid send only, and the wallet needs some spendable ZEC. Cancel on the review sends nothing.
+2. **Settings switch.** Settings → Privacy & Security → Check names on Zcash.me off. Expected: no Zcash.me note on the review, only the ZNS line in Check my name, no Check now in the address book.
+3. **Lookalike letters.** Paste `аlice.zec` where the first letter is Cyrillic `а` (U+0430). Expected: the "Letters from another alphabet" row under the field and no lookup. This also works on testnet.
+4. **Pin change.** Pay a name once, then have the name's owner point it to another address in ZNS, and start a new payment to the same name. Expected: the warning "… pointed to a different address when you last paid it" with "Forget this name's saved address". A tap on it hides the banner and shows a snackbar. This step needs a name whose address changes. The Storybook story and `__tests__/Confirm.znsPin.unit.tsx` show the same state without one.
+5. **Check my name.** Receive → Check my name under the address card, type a name. Expected: one line for ZNS and one for Zcash.me, accent with a check mark when the name points to this wallet, danger with a cross when it points elsewhere. No funds needed.
+
+## 7. Project Limitations
+
+**Incomplete features**
+
+- The check runs on mainnet only. Zcash.me profiles hold mainnet addresses. A testnet wallet shows no Zcash.me note, pin warning, Check my name or address book line.
+- The fork reads Zcash.me profiles and does not register or edit names in ZNS or on Zcash.me.
+- Profile links are shown as text and cannot be tapped, and the profile picture is not shown. Both are deliberate (no second request to a third host).
+- A Zcash.me username and a ZNS name are matched by exact text after normalization. Zingo never guesses that two spellings belong to one person.
+
+**Known issues**
+
+- The checks of this entry ran as Jest tests with a mocked network, one live call to the Zcash.me API from a shell, and the web Storybook. The screenshots in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md) and the video are Storybook renders with sample data. The repository does not record a run of this fork on an Android emulator, an Android device or iOS.
+- iOS is not covered by this entry: nothing in it was built or tried on iOS.
+- Both lookups go over clearnet, outside the Nym mixnet: the ZNS indexer (on the main branch) and zcash.me see the IP address with the name. The private lookup branch removes the name from the indexer request. zcash.me receives it while the switch is on.
+- The private lookup branch downloads the whole registry (439 names, about 140 KB on mainnet on 2026-12-18, per [ZNS_PRIVATE_LOOKUP.md](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md)). Above 20 000 names it stops resolving rather than sending the name.
+- Building the app needs network access to `ghcr.io` for the prebuilt zingolib bundle.
+
+## Before and during the event
+
+The event started on Saturday 19.12.2026 at 11:00 UTC+5 (06:00 UTC).
+
+- The fork starts from upstream `dev` at `93dc58abb778860cd6a7ed445042fa42e44ad86f` (Zingo Labs, 2026-12-18 16:27 UTC). Everything in upstream Zingo, ZNS resolution in Send included, existed before this fork.
+- On this branch, 153 commits sit on top of `93dc58a`, from 2026-12-18 17:14 UTC to 2026-12-19 04:30 UTC. **All 153 were made before the event started.** They hold the whole entry: the Zcash.me check, the review notes, the pins, the lookalike rule, Check my name, the address book lines, the Settings switch, the tests, the Storybook stories, the screenshots and the video. Together they change 160 files (+12 972 / −106 lines, images included).
+- The last commit before the start is `f6a41ee63136761ddbf97b40e00ec55fc3296885` (2026-12-19 04:30 UTC).
+- The [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/tree/zns-private-lookup) branch has 14 more commits, the last on 2026-12-19 02:18 UTC, also before the start.
+- After the start, this README was rewritten to follow the hackathon template and the upstream README moved to `docs/UPSTREAM_README.md`. Any later commit is listed by:
+
+```sh
+git log --since=2026-12-19T06:00:00Z --format='%H %cI %s'
+```
+
+Times are git commit times.
+
+## Category and challenge
+
+- **Category:** Identity, Access & Communication
+- **Challenge:** Zingo × Zcash Name Service Challenge
+
+## Use of AI
+
+The code, the tests and the documentation, this README included, were written with Claude Code (Anthropic) under the direction of the project's single author.
+
+## License and credits
+
+- Zingo Mobile is by Zingo Labs, under the MIT License ([`LICENSE`](LICENSE), "Copyright (c) 2026 The Zingoista Movement"). Upstream: https://github.com/zingolabs/zingo-mobile.
+- The changes in this fork are released under the same MIT License.
+- Only our changes: [compare `93dc58a`…`zns-profile-verification`](https://github.com/waynescript1-ctrl/zingo-zns-profile/compare/93dc58abb778860cd6a7ed445042fa42e44ad86f...zns-profile-verification).
+- ZNS: [zcashname-sdk](https://www.npmjs.com/package/zcashname-sdk). Profiles: [Zcash.me](https://zcash.me).
+- This repository is an independent fork for a hackathon entry and is not endorsed by Zingo Labs.
+- The README of the original app: [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
+
+## Also in this fork
+
+Not part of the ZNS entry, listed for completeness. Details in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md#aq1-fund-memos) and [FORK_README.md](FORK_README.md):
+
+- AQ1 fund memos: History tags donations, votes, spends and anchors of the Ashyq Qor fund format, with a donor code search and campaign totals.
+- Zingo in Kazakh: Settings → Language → Қазақша.

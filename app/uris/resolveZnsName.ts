@@ -2,7 +2,8 @@ import { countRequest } from './requestCounter';
 import { ZNS } from 'zcashname-sdk';
 import { ChainNameEnum } from '@app/AppState';
 import { znsName } from './znsName';
-import { currentLookupRoute, lookup } from './lookupRoute';
+import { currentLookupRoute, lookupOn } from './lookupRoute';
+import type { LookupRoute } from './lookupTransport';
 import {
   EVENTS_LIMIT,
   ZnsHold,
@@ -109,11 +110,15 @@ export const znsAnsweredAt = (
  * `fresh` skips the cache: the lookup right before a payment must see a
  * change made a minute ago. A name whose last action kept its holder costs a
  * second request on the same route, for the registration in its events.
+ * `route` overrides the setting for this one lookup, with no fallback.
  */
 export const resolveZnsName = async (
   alias: string,
   chainName: ChainNameEnum,
-  { fresh = false }: { fresh?: boolean } = {},
+  {
+    fresh = false,
+    route = currentLookupRoute(),
+  }: { fresh?: boolean; route?: LookupRoute } = {},
 ): Promise<ZnsResolution> => {
   // A name the protocol would refuse cannot be registered, so it resolves to
   // nothing rather than being worth a round trip.
@@ -125,7 +130,6 @@ export const resolveZnsName = async (
   if (!network) {
     return { ok: false, reason: 'unsupported-chain' };
   }
-  const route = currentLookupRoute();
   const key = `${route}:${chainName}:${name}`;
   const cached = cache.get(key);
   if (!fresh && cached && cached.until > Date.now()) {
@@ -154,6 +158,7 @@ const askPrivately = async (
   network: ZnsNetwork,
   name: string,
 ): Promise<ZnsResolution> => {
+  const lookup = lookupOn('nym');
   const answer = await askZnsIndexer(network, name, lookup);
   if (answer.kind === 'address') {
     const read = await registrationFor(answer.hold, () =>

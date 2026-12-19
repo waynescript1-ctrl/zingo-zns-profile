@@ -253,3 +253,36 @@ describe('mixnetHttp', () => {
     expect(parseMixnetHttp(raw).kind).toBe('failed');
   });
 });
+
+describe('ZNS resolution forced over the mixnet', () => {
+  test('Tests that a lookup asked over Nym takes the mixnet while the setting is off, and neither the SDK nor clearnet sends anything.', async () => {
+    const sdk = jest.spyOn(ZNS.prototype, 'resolveName');
+    const nym = nymAnswering(
+      200,
+      JSON.stringify({ result: { address: 'u1z' } }),
+    );
+    setLookupTransports({ nym, clearnet: clearnetSpy });
+    await expect(
+      resolveZnsName('zooko.zcash', ChainNameEnum.mainChainName, {
+        fresh: true,
+        route: 'nym',
+      }),
+    ).resolves.toEqual({ ok: true, address: 'u1z', via: 'nym' });
+    expect(currentLookupRoute()).toBe('clearnet');
+    expect(sdk).not.toHaveBeenCalled();
+    expect(clearnetSpy.send).not.toHaveBeenCalled();
+  });
+
+  test('Tests that a lookup asked over Nym fails with no clearnet retry when the mixnet is down.', async () => {
+    const sdk = jest.spyOn(ZNS.prototype, 'resolveName');
+    setLookupTransports({ nym: nymDown, clearnet: clearnetSpy });
+    await expect(
+      resolveZnsName('zooko.zcash', ChainNameEnum.mainChainName, {
+        fresh: true,
+        route: 'nym',
+      }),
+    ).resolves.toEqual({ ok: false, reason: 'mixnet' });
+    expect(sdk).not.toHaveBeenCalled();
+    expect(clearnetSpy.send).not.toHaveBeenCalled();
+  });
+});

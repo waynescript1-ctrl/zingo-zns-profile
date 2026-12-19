@@ -10,7 +10,7 @@ import type {
 
 export type ZnsNetwork = 'mainnet' | 'testnet';
 
-/** The ZNS indexers zcashname-sdk 0.12 talks to. */
+/** The ZNS indexers zcashname-sdk 0.12 talks to, on the same zcash.me hosts as the profile API. */
 export const ZNS_INDEXER: Record<ZnsNetwork, string> = {
   mainnet: 'https://light.zcash.me/zns-mainnet',
   testnet: 'https://light.zcash.me/zns-testnet',

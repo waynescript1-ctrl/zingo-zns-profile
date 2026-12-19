@@ -1,4 +1,4 @@
-import { pinCheckFor, pinFingerprint } from '@app/uris/znsPin';
+import { pinCheckFor, pinFingerprint, pinOf } from '@app/uris/znsPin';
 
 describe('pinFingerprint', () => {
   test('Tests that the fingerprint is 32 hex digits of the SHA-256 of the address', () => {
@@ -16,12 +16,12 @@ describe('pinCheckFor', () => {
   });
 
   test('Tests that a payment to the pinned address reads as same', () => {
-    const pins = { pepe: pinFingerprint('u1pay') };
+    const pins = { pepe: pinOf('u1pay') };
     expect(pinCheckFor(pins, 'pepe', 'u1pay')).toEqual({ kind: 'same' });
   });
 
   test('Tests that a payment to another address reads as changed with the name', () => {
-    const pins = { pepe: pinFingerprint('u1pay') };
+    const pins = { pepe: pinOf('u1pay') };
     expect(pinCheckFor(pins, 'pepe', 'u1new')).toEqual({
       kind: 'changed',
       name: 'pepe',
@@ -32,5 +32,44 @@ describe('pinCheckFor', () => {
     for (const name of ['constructor', 'toString', '__proto__']) {
       expect(pinCheckFor({}, name, 'u1pay')).toEqual({ kind: 'unpinned' });
     }
+  });
+
+  const first = { txid: 'a'.repeat(64), height: 10 };
+  const again = { txid: 'c'.repeat(64), height: 20 };
+
+  test('Tests that a name reads as registered again when the registration differs and the address is the same', () => {
+    const pins = { pepe: pinOf('u1pay', first) };
+    expect(pinCheckFor(pins, 'pepe', 'u1pay', again)).toEqual({
+      kind: 'reregistered',
+      name: 'pepe',
+      moved: false,
+    });
+  });
+
+  test('Tests that a name reads as registered again and moved when the registration and the address differ', () => {
+    const pins = { pepe: pinOf('u1pay', first) };
+    expect(pinCheckFor(pins, 'pepe', 'u1new', again)).toEqual({
+      kind: 'reregistered',
+      name: 'pepe',
+      moved: true,
+    });
+  });
+
+  test('Tests that the same registration reads as same or changed by the address alone', () => {
+    const pins = { pepe: pinOf('u1pay', first) };
+    expect(pinCheckFor(pins, 'pepe', 'u1pay', first)).toEqual({ kind: 'same' });
+    expect(pinCheckFor(pins, 'pepe', 'u1new', first)).toEqual({
+      kind: 'changed',
+      name: 'pepe',
+    });
+  });
+
+  test('Tests that no registration warning shows when either side lacks a registration. An old pin and a lookup without one both pass.', () => {
+    expect(
+      pinCheckFor({ pepe: pinOf('u1pay') }, 'pepe', 'u1pay', again),
+    ).toEqual({ kind: 'same' });
+    expect(
+      pinCheckFor({ pepe: pinOf('u1pay', first) }, 'pepe', 'u1pay'),
+    ).toEqual({ kind: 'same' });
   });
 });

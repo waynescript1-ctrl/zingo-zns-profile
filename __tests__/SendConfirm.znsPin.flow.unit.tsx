@@ -108,7 +108,7 @@ import {
 } from '@app/context';
 import { Route, SendPageStateClass, ToAddrClass } from '@app/AppState';
 import type { TranslateType } from '@app/AppState';
-import { pinFingerprint } from '@app/uris/znsPin';
+import { pinOf } from '@app/uris/znsPin';
 import Utils from '@app/utils';
 import RPCModule from '@app/RPCModule';
 import { sendPermit } from '@app/walletBackend/transforms/sendPermit';
@@ -182,8 +182,8 @@ const review = async () => {
 beforeEach(() => {
   jest.clearAllMocks();
   global.fetch = jest.fn();
-  mockReadPins.mockResolvedValue({ pepe: pinFingerprint('u1old') });
-  mockPin.mockResolvedValue({ pepe: pinFingerprint(PEPE) });
+  mockReadPins.mockResolvedValue({ pepe: pinOf('u1old') });
+  mockPin.mockResolvedValue({ pepe: pinOf(PEPE) });
   sendTransaction.mockResolvedValue({ kind: 'sent', receipt: 'txid' });
   mockRecheck.mockResolvedValue({
     kind: 'current',

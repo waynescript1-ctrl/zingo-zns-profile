@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { readOpenWalletId } from '@app/walletBackend/utils/walletStore';
-import { pinFingerprint, type ZnsPins } from '@app/uris/znsPin';
+import { pinOf, type ZnsPin, type ZnsPins } from '@app/uris/znsPin';
+import type { ZnsRegistration } from '@app/uris/znsRpc';
 import { queued } from './keyQueue';
 
 /**
@@ -10,6 +11,41 @@ import { queued } from './keyQueue';
 export const ZNS_PINS_KEY_PREFIX = 'zns:pins:';
 
 const FINGERPRINT = /^[0-9a-f]{32}$/;
+const TXID = /^[0-9a-f]{64}$/;
+
+/** The registration in a stored pin, when it is well formed. */
+const registrationIn = (raw: unknown): ZnsRegistration | undefined => {
+  if (typeof raw !== 'object' || raw === null) {
+    return undefined;
+  }
+  const { txid, height } = raw as Record<string, unknown>;
+  return typeof txid === 'string' &&
+    TXID.test(txid) &&
+    typeof height === 'number' &&
+    Number.isSafeInteger(height) &&
+    height >= 0
+    ? { txid, height }
+    : undefined;
+};
+
+/**
+ * One stored pin. A bare fingerprint string is the form written before
+ * registrations were kept, and reads as a pin without one.
+ */
+const pinIn = (raw: unknown): ZnsPin | undefined => {
+  if (typeof raw === 'string') {
+    return FINGERPRINT.test(raw) ? { fingerprint: raw } : undefined;
+  }
+  if (typeof raw !== 'object' || raw === null) {
+    return undefined;
+  }
+  const { fingerprint, registration } = raw as Record<string, unknown>;
+  if (typeof fingerprint !== 'string' || !FINGERPRINT.test(fingerprint)) {
+    return undefined;
+  }
+  const kept = registrationIn(registration);
+  return kept ? { fingerprint, registration: kept } : { fingerprint };
+};
 
 /** The well-formed pins in a stored value. */
 const pinsIn = (raw: string | null): ZnsPins => {
@@ -23,8 +59,9 @@ const pinsIn = (raw: string | null): ZnsPins => {
     return {};
   }
   const pins: ZnsPins = {};
-  for (const [name, pin] of Object.entries(stored)) {
-    if (typeof pin === 'string' && FINGERPRINT.test(pin)) {
+  for (const [name, entry] of Object.entries(stored)) {
+    const pin = pinIn(entry);
+    if (pin) {
       pins[name] = pin;
     }
   }
@@ -57,10 +94,20 @@ export async function readZnsPins(): Promise<ZnsPins> {
     : {};
 }
 
-/** Pins `address` under `name` for the loaded wallet. */
-export const pinZnsAddress = (name: string, address: string) =>
+/**
+ * Pins `address` and `registration` under `name` for the loaded wallet. A
+ * payment without a known registration keeps the one pinned before.
+ */
+export const pinZnsAddress = (
+  name: string,
+  address: string,
+  registration?: ZnsRegistration,
+) =>
   update(pins => {
-    pins[name] = pinFingerprint(address);
+    const previous = Object.prototype.hasOwnProperty.call(pins, name)
+      ? pins[name].registration
+      : undefined;
+    pins[name] = pinOf(address, registration ?? previous);
   });
 
 /** Drops the pin of `name` for the loaded wallet. */

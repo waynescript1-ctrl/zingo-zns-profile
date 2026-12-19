@@ -85,7 +85,7 @@ import {
   screen,
 } from '@testing-library/react-native';
 import { deliver } from '@app/navigation/results';
-import { pinFingerprint } from '@app/uris/znsPin';
+import { pinOf } from '@app/uris/znsPin';
 import { useNavigation } from '@react-navigation/native';
 import Send from '@screens/Send';
 import {
@@ -412,7 +412,7 @@ describe('Send ZNS name check', () => {
     });
 
     test('Tests that the review gets a changed pin when the name pointed to another address at the last payment', async () => {
-      mockReadPins.mockResolvedValue({ pepe: pinFingerprint('u1old') });
+      mockReadPins.mockResolvedValue({ pepe: pinOf('u1old') });
       const view = render(sendUi(online, jest.fn(), jest.fn()));
       layoutSend();
       await openConfirmScreen(view);

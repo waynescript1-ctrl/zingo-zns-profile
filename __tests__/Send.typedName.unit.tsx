@@ -872,6 +872,20 @@ describe('Send check of the ZNS name in a request label', () => {
     expect(screen.getByTestId('send.button')).toBeEnabled();
   });
 
+  test('Tests that a label check whose open request got no answer shows the yellow row and holds the review until the tick, with private lookups off', async () => {
+    mockResolve.mockResolvedValue({ ok: false, reason: 'network' });
+    await pasteRequest('maria.zec');
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('send.qr-label-check'));
+    });
+    await settle();
+    expect(screen.getByTestId('send.qr-label-unreachable')).toBeTruthy();
+    expect(screen.getByTestId('send.button')).toBeDisabled();
+    fireEvent.press(screen.getByTestId('send.qr-label-ack'));
+    await settle();
+    expect(screen.getByTestId('send.button')).toBeEnabled();
+  });
+
   test('Tests that with private lookups off the label name is not sent until the user presses Check', async () => {
     mockResolve.mockResolvedValue({ ok: true, address: MARIA });
     await pasteRequest('maria.zec');
@@ -971,4 +985,45 @@ describe('Send check of the ZNS name in the label of a zcash: link', () => {
     expect(screen.getByTestId('send.qr-label-unchecked')).toBeTruthy();
     expect(screen.getByTestId('send.button')).toBeDisabled();
   });
+});
+
+describe('Send with a typed name whose lookup got no answer', () => {
+  test.each([
+    [
+      'the open request failed',
+      'network',
+      'send.result.name',
+      'send.name-failed',
+      false,
+    ],
+    [
+      'the mixnet gave no answer',
+      'mixnet',
+      'send.result.name-mixnet',
+      'send.name-mixnet',
+      true,
+    ],
+  ])(
+    'Tests that the name row says why, To gets no address and no review button shows when %s',
+    async (_case, reason, testID, line, privateLookups) => {
+      mockResolve.mockResolvedValue({ ok: false, reason });
+      render(sendUi({ privateLookups }));
+      await settle();
+      fireEvent.changeText(
+        screen.getByTestId('send.addressplaceholder'),
+        'maria.zec',
+      );
+      advance(700);
+      await settle();
+      expect(screen.getByTestId(testID)).toHaveTextContent(line, {
+        exact: false,
+      });
+      expect(screen.queryByText(MARIA)).toBeNull();
+      expect(screen.queryByTestId('send.button')).toBeNull();
+      expect(navigate).not.toHaveBeenCalledWith(
+        Route.Confirm,
+        expect.anything(),
+      );
+    },
+  );
 });

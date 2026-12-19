@@ -1,4 +1,8 @@
-import { memoNameMentions, visibleForm } from '@app/uris/memoNames';
+import {
+  hasHiddenCharacters,
+  memoNameMentions,
+  visibleForm,
+} from '@app/uris/memoNames';
 
 describe('memoNameMentions', () => {
   test('Tests that a plain name in a memo is read as a name when the memo mentions it', () => {
@@ -51,5 +55,24 @@ describe('memoNameMentions', () => {
 
   test('Tests that visibleForm writes every hidden character as its code point', () => {
     expect(visibleForm('a\u200d\ufeffb')).toBe('a[U+200D][U+FEFF]b');
+  });
+});
+
+describe('hasHiddenCharacters', () => {
+  test.each([
+    ['a bidi override', 'u1abc\u202edef'],
+    ['a zero-width space', 'u1abc\u200bdef'],
+    ['a word joiner', 'u1abc\u2060def'],
+    ['a byte order mark', '\ufeffu1abcdef'],
+    ['a line break', 'u1abc\ndef'],
+    ['a space', 'u1abc def'],
+    ['a combining mark', 'u1abc\u0301def'],
+  ])('Tests that an address is flagged when it holds %s', (_what, text) => {
+    expect(hasHiddenCharacters(text)).toBe(true);
+  });
+
+  test('Tests that a plain address is not flagged when it is checked twice in a row', () => {
+    expect(hasHiddenCharacters('u1plainaddress0123')).toBe(false);
+    expect(hasHiddenCharacters('u1plainaddress0123')).toBe(false);
   });
 });

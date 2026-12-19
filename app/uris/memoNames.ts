@@ -23,6 +23,10 @@ export const visibleForm = (text: string): string =>
       `[U+${(ch.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')}]`,
   );
 
+/** True when the text holds a control, format, combining or space character that can hide inside an address. */
+export const hasHiddenCharacters = (text: string): boolean =>
+  new RegExp(HIDDEN.source, 'u').test(text);
+
 /** The ZNS names a memo mentions, at most three, read locally and never looked up. */
 export const memoNameMentions = (memo: string): MemoMention[] => {
   const mentions: MemoMention[] = [];

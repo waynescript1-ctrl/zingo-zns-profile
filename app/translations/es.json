@@ -1439,6 +1439,7 @@
     "tx-memo": "Memo",
     "memo-name": "Este memo menciona {name}. Los memos son texto libre: el nombre no se comprobó.",
     "memo-name-lookalike": "Este memo menciona {name}, escrito con caracteres ocultos o letras de otro alfabeto. Los memos son texto libre: el nombre no se comprobó.",
+    "replyto-hidden": "Esta dirección de respuesta tiene caracteres ocultos. Se muestran abajo y no se puede copiar.",
     "tx-op-return": "OP_RETURN",
     "send-more": "Enviar más",
     "op-return-copied": "OP_RETURN copiado al portapapeles",

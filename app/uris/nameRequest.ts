@@ -1,12 +1,19 @@
 import type { NameSelfCheck } from './nameSelfCheck';
+import { znsName } from './znsName';
 
 /** The user's ZNS name that the last Check my name found on a wallet address. */
 export type OwnName =
   { kind: 'none' } | { kind: 'own-name'; alias: string; address: string };
 
-/** The own name a completed Check my name proves, `none` when ZNS gave another answer. */
+/** A plain ZNS name in lower case: what a request label may carry. */
+const PLAIN = /^[a-z0-9]{1,62}$/;
+
+/** The own name a completed Check my name proves, `none` when ZNS gave another answer or the username is not a plain ZNS name. */
 export const ownNameOf = (check: NameSelfCheck): OwnName =>
-  check.kind === 'checked' && check.zns.kind === 'here'
+  check.kind === 'checked' &&
+  check.zns.kind === 'here' &&
+  PLAIN.test(check.username) &&
+  znsName(`${check.username}.zcash`) === check.username
     ? {
         kind: 'own-name',
         alias: `${check.username}.zcash`,

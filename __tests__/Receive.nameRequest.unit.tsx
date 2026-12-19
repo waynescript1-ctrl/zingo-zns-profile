@@ -123,4 +123,26 @@ describe('Receive request with my name', () => {
     expect(mockCheck).toHaveBeenCalled();
     expect(view.queryByTestId('receive.name-request-open')).toBeNull();
   });
+
+  test('Tests that Receive hides the request again when a later Check my name gets no answer from ZNS. The earlier name is not kept.', async () => {
+    mockCheck.mockResolvedValueOnce({
+      kind: 'checked',
+      username: 'alice',
+      zns: { kind: 'here', address: OWN },
+      zcashMe: { kind: 'off' },
+    });
+    const view = receive();
+    await checkName(view);
+    expect(view.getByTestId('receive.name-request-open')).toBeTruthy();
+    mockCheck.mockResolvedValueOnce({
+      kind: 'checked',
+      username: 'alice',
+      zns: { kind: 'no-answer' },
+      zcashMe: { kind: 'off' },
+    });
+    await act(async () => {
+      fireEvent.press(view.getByTestId('receive.checkname-run'));
+    });
+    expect(view.queryByTestId('receive.name-request-open')).toBeNull();
+  });
 });

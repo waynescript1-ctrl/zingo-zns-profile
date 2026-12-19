@@ -1439,6 +1439,7 @@
     "tx-memo": "Memo",
     "memo-name": "This memo mentions {name}. Memos are free text: the name was not checked.",
     "memo-name-lookalike": "This memo mentions {name}, written with hidden characters or letters from another alphabet. Memos are free text: the name was not checked.",
+    "replyto-hidden": "This reply-to address has hidden characters. They are written out below and it cannot be copied.",
     "tx-op-return": "OP_RETURN",
     "send-more": "Send more",
     "op-return-copied": "OP_RETURN copied to Clipboard",

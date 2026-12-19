@@ -28,13 +28,14 @@ const USERNAME = /^[A-Za-z0-9_-]{1,62}$/;
 const MAX_BODY_CHARS = 64 * 1024;
 const MAX_DISPLAY_NAME = 64;
 const JSON_TYPE = /^application\/json\s*(?:;|$)/i;
-/** A C0 or C1 control, DEL, or a bidi mark, embedding, override or isolate. */
+/** A C0 or C1 control, DEL, a zero-width character, or a bidi mark, embedding, override or isolate. */
 const unsafe = (cp: number) =>
   cp < 0x20 ||
   (cp >= 0x7f && cp <= 0x9f) ||
   cp === 0x061c ||
-  cp === 0x200e ||
-  cp === 0x200f ||
+  (cp >= 0x200b && cp <= 0x200f) ||
+  cp === 0x2060 ||
+  cp === 0xfeff ||
   (cp >= 0x202a && cp <= 0x202e) ||
   (cp >= 0x2066 && cp <= 0x2069);
 const hasUnsafe = (text: string) =>

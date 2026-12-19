@@ -1753,6 +1753,12 @@ const Send: React.FunctionComponent<SendProps> = () => {
                       }
                       disabled={!sendButtonEnabled || checkingName}
                       onPress={async () => {
+                        if (
+                          review.current &&
+                          !review.current.stop.signal.aborted
+                        ) {
+                          return;
+                        }
                         setSendButtonEnabled(false);
                         updateToField(null, null, null, memoText, null);
                         if (!netInfo.isConnected || server.kind === 'offline') {

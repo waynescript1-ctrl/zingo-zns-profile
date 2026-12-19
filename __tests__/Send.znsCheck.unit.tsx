@@ -391,6 +391,33 @@ describe('Send ZNS name check', () => {
     expect(view.queryByText('send.zns-checking')).toBeNull();
   });
 
+  test('Tests that the review button stays disabled and a second press starts no second check when the name check is in flight', async () => {
+    let finish: (check: unknown) => void = () => {};
+    mockRecheck.mockReturnValue(
+      new Promise(resolve => {
+        finish = resolve;
+      }),
+    );
+    const view = render(sendUi(online, jest.fn(), jest.fn()));
+    layoutSend();
+    const sendButton = await waitFor(() => view.getByTestId('send.button'), {
+      timeout: 5000,
+    });
+    fireEvent.press(sendButton);
+    await waitFor(() => view.getByText('send.zns-checking'));
+    const busy = view.getByText('send.zns-checking');
+    expect(
+      view.queryByTestId('send.button') ??
+        view.getByTestId('send.button-disabled'),
+    ).toBeDisabled();
+    fireEvent.press(busy);
+    await act(async () => {});
+    expect(mockRecheck).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      finish({ kind: 'none' });
+    });
+  });
+
   describe('pins', () => {
     const to = sendPageState.toaddr.to;
     const profile = {

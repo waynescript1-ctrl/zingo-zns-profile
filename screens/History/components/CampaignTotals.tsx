@@ -137,15 +137,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   title: { paddingHorizontal: space12, paddingBottom: space4 },
-  line: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    columnGap: space12,
-    paddingHorizontal: space12,
-    paddingVertical: space8,
-  },
-  slug: { flexShrink: 1, fontWeight: '600' },
-  figures: { marginLeft: 'auto', alignItems: 'flex-end' },
+  line: { paddingHorizontal: space12, paddingVertical: space8 },
+  slug: { fontWeight: '600' },
+  figures: { marginTop: space4 },
   more: { paddingHorizontal: space12, paddingTop: space4 },
   chipRow: {
     flexDirection: 'row',

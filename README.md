@@ -44,6 +44,12 @@ npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.un
 # Test Suites: 5 passed, 5 total
 ```
 
+| Command | What you see | Recorded |
+| --- | --- | --- |
+| `bash scripts/verify-no-clearnet.sh` | A PASS/FAIL line for each of 10 Jest suites and the pcap reader self-test, then `RESULT: PASS` | at `fb518d8` |
+| `bash scripts/count-own-tests.sh` | `Test files now: 443`, `Test files added after upstream: 107`, `it/test call sites now: 2936` | at `fb518d8` |
+| `npx jest` with the five suites | `Test Suites: 5 passed, 5 total` | in the full run at `fb518d8`, which held these five suites |
+
 The first command runs the lookup code with a mocked network. The second counts from git and runs no test. The third covers look-alike names, what Zcash.me receives, the moved-name warning and Match names locally. What these show and what they leave open: [What is proven, what is not](#what-is-proven-what-is-not), [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md), [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
 
 ## What is proven, what is not

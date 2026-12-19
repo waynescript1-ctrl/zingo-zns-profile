@@ -2,7 +2,7 @@ import { SendPageStateClass, ToAddrClass } from '@app/AppState';
 import type ZcashURITargetClass from '@app/uris/classes/ZcashURITargetClass';
 import { toAmountInput } from '@app/utils/formatAmount';
 
-/** The Send state a `zcash:` link fills: address, amount, memo and the request's label for Send's name check. */
+/** The Send state a `zcash:` link fills: address, amount, memo, and the request's label and memo for Send's checks. */
 export const linkSendState = (
   target: ZcashURITargetClass,
 ): SendPageStateClass => {
@@ -11,5 +11,6 @@ export const linkSendState = (
   to.amount = target.amount ? toAmountInput(target.amount) : '';
   to.memo = target.memoString || '';
   to.uriLabel = target.label || '';
+  to.uriMemo = target.memoString || '';
   return new SendPageStateClass(to);
 };

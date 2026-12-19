@@ -89,6 +89,8 @@ import { Route, SendPageStateClass, ToAddrClass } from '@app/AppState';
 import type { TranslateType } from '@app/AppState';
 import { HomeTabScreenProps } from '@app/types';
 import Utils from '@app/utils';
+import ZcashURITargetClass from '@app/uris/classes/ZcashURITargetClass';
+import { linkSendState } from '@app/LoadedApp/linkSendState';
 import RPCModule from '@app/RPCModule';
 import {
   SendPermitInputs,
@@ -230,6 +232,45 @@ describe('Send AQ1 payment URI', () => {
       fireEvent.changeText(field, 'thanks');
     });
     expect(screen.queryByTestId('send.aq1-uri')).toBeNull();
+  });
+
+  test('Tests that a zcash: link opened from another app shows the AQ1 line under its memo', async () => {
+    mockRecheck.mockResolvedValue({ kind: 'none' });
+    jest.spyOn(Utils, 'isValidOrchardOrSaplingAddress').mockResolvedValue(true);
+    const link = linkSendState(
+      new ZcashURITargetClass('u1fundaddress', 0.5, DONATION),
+    );
+    const before = sendPageState.toaddr;
+    sendPageState.toaddr = link.toaddr;
+    try {
+      render(sendUi(online, jest.fn(), jest.fn()));
+      layoutSend();
+      await waitFor(() =>
+        expect(screen.getByTestId('send.aq1-uri')).toHaveTextContent(
+          'send.aq1-uri-donation baspana-almaty 7KQ2M9XD',
+        ),
+      );
+    } finally {
+      sendPageState.toaddr = before;
+    }
+  });
+
+  test('Tests that a send state from outside Send with a typed memo shows no AQ1 line', async () => {
+    const typed = new ToAddrClass(0);
+    typed.to = 'u1fundaddress';
+    typed.memo = DONATION;
+    mockRecheck.mockResolvedValue({ kind: 'none' });
+    jest.spyOn(Utils, 'isValidOrchardOrSaplingAddress').mockResolvedValue(true);
+    const before = sendPageState.toaddr;
+    sendPageState.toaddr = typed;
+    try {
+      render(sendUi(online, jest.fn(), jest.fn()));
+      layoutSend();
+      await waitFor(() => screen.getByTestId('send.memo-field'));
+      expect(screen.queryByTestId('send.aq1-uri')).toBeNull();
+    } finally {
+      sendPageState.toaddr = before;
+    }
   });
 
   test('Tests that a URI with a plain memo shows no AQ1 line', async () => {

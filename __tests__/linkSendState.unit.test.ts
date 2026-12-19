@@ -29,6 +29,16 @@ describe('linkSendState', () => {
     expect(toaddr.uriLabel).toBe('aaron.zec');
   });
 
+  test('Tests that a zcash: link keeps its memo as the request memo for the AQ1 line', () => {
+    const { toaddr } = linkSendState(
+      new ZcashURITargetClass('u1link', 0.5, 'AQ1|baspana-almaty|7KQ2M9XD|hi'),
+    );
+    expect(toaddr.uriMemo).toBe('AQ1|baspana-almaty|7KQ2M9XD|hi');
+    expect(
+      linkSendState(new ZcashURITargetClass('u1link')).toaddr.uriMemo,
+    ).toBe('');
+  });
+
   test('Tests that a link without a label leaves the label empty', () => {
     expect(
       linkSendState(new ZcashURITargetClass('u1link')).toaddr.uriLabel,

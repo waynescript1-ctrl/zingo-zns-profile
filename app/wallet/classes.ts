@@ -16,6 +16,10 @@ export class ToAddrClass {
   // The `label` of the zcash: request this recipient came from, empty
   // otherwise. Send checks a ZNS name in it against the address.
   uriLabel: string;
+  // The memo of the zcash: request this recipient came from, empty
+  // otherwise. Send reads an AQ1 donation or vote in it while the memo
+  // stays as the request gave it.
+  uriMemo: string;
 
   constructor(id: number) {
     this.id = id;
@@ -26,6 +30,7 @@ export class ToAddrClass {
     this.includeUAMemo = false;
     this.znsAlias = '';
     this.uriLabel = '';
+    this.uriMemo = '';
   }
 }
 

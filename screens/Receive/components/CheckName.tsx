@@ -1,10 +1,13 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Keyboard, Share, View } from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
 import {
   iconSizeSm,
+  radiusMd,
   space4,
   space8,
+  space12,
   space16,
   space20,
   useTheme,
@@ -202,6 +205,24 @@ const CheckName = () => {
               </Text>
             ))}
           </Card>
+          <View
+            testID="receive.checkname-proof-qr"
+            style={{
+              marginTop: space8,
+              alignSelf: 'center',
+              padding: space12,
+              borderRadius: radiusMd,
+              backgroundColor: colors.bgQrPaper,
+            }}
+          >
+            <QRCode
+              value={proofLines.join('\n')}
+              size={160}
+              ecl="M"
+              color={colors.fgQrInk}
+              backgroundColor={colors.bgQrPaper}
+            />
+          </View>
           <View style={{ marginTop: space8, alignItems: 'center' }}>
             <Button
               testID="receive.checkname-proof-share"

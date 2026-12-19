@@ -12,9 +12,9 @@ The voice is English, at most 2.3 words a second and at most 1,400 characters in
 | 0:08–0:15 | Problem | Money gone, no undo | Motion: the name splits into two addresses, one marked wrong. No phone |  | One wrong name, and the money goes to someone else for good. | 12 / 7 s |
 | 0:15–0:30 | Solution | 02 · Check before you pay | Motion: the chapter titles of 0:30–1:50 appear one by one in gold, left |  | This fork checks the name before you pay. A mismatch holds the send button until you tick a box. | 18 / 15 s |
 | 0:30–0:42 | How it works | Names over Nym | `zns-name-lookup.mp4` 14.0–21.0 s at 1x (looking up, then the row with the address and "via Nym"), hold the last frame | Android emulator, mainnet | With private lookups on, the name travels the Nym mixnet. The name server sees a Nym exit. | 17 / 12 s |
-| 0:42–0:54 | How it works | A name registered yesterday | TO RECORD: testnet Review for `zingopaytest`, with the card "zingopaytest was registered recently". Plan A in the testnet run notes | Android emulator, testnet (after recording) | A name registered less than a day ago gets a caution on the review. | 14 / 12 s |
+| 0:42–0:54 | How it works | A name registered yesterday | `docs/img/testnet-zt-send-fresh.png`, then `docs/img/testnet-zt-review-fresh.png` with the card "zingopaytest.zec was registered recently" | Android emulator, testnet, stills | A name registered less than a day ago gets a caution on the review. | 14 / 12 s |
 | 0:54–1:06 | How it works | Look-alike names | `docs/zcashme-check/name-lookalike.png` | Storybook render | A name with a letter from another alphabet is flagged, and nothing is looked up. | 15 / 12 s |
-| 1:06–1:20 | How it works | The QR label is not trusted | `zns-qr-label.mp4` 2.0–14.0 s (3.5 s "Checking aaron.zec from this QR", 7.5 s the red row and the tick box). TO RECORD: the testnet Review waiting for that tick, plan C | Android emulator, mainnet. The Review part: testnet (after recording) | A payment link can call itself a name. Zingo checks the label, and the review waits for a tick. | 19 / 14 s |
+| 1:06–1:20 | How it works | The QR label is not trusted | `zns-qr-label.mp4` 2.0–14.0 s (3.5 s "Checking aaron.zec from this QR", 7.5 s the red row and the tick box). Then the testnet stills `docs/img/testnet-zt-qrlabel-send.png` (Review disabled until the tick) and `docs/img/testnet-zt-qrlabel-review.png` (Came from "Payment request") | Android emulator, mainnet. The stills: testnet | A payment link can call itself a name. Zingo checks the label, and Send waits for a tick. | 19 / 14 s |
 | 1:20–1:32 | How it works | Zcash.me and ZNS disagree | `docs/zcashme-check/other-address.png`, a render from before the tick box. TO RECORD: the story with the tick box, or an emulator recording | Storybook render | When Zcash.me holds another address, the review names both, and Send waits for a tick. | 15 / 12 s |
 | 1:32–1:41 | How it works | Find a payment by name | TO RECORD: History → Filters → ZNS names, typing `ali`, the matched part in bold | Android emulator (after recording) | History finds payments by name, without asking any server. | 9 / 9 s |
 | 1:41–1:50 | How it works | Match names locally | Stills `docs/img/live-local-registry-send.png`, then `docs/img/live-local-registry-settings.png` ("439 names in memory, downloaded over Nym", "ZNS indexer: 10, over Nym: 10", "zcash.me: 0") | Android emulator, mainnet | Or Zingo downloads all 439 names over Nym and matches them on the phone. | 14 / 9 s |
@@ -41,13 +41,11 @@ The two clips and `A1`, `B6` are kept outside the repository with the video proj
 
 ## To record
 
-- 0:42, plan A: testnet Review for `zingopaytest` with the fresh-name card. The name was registered at testnet height 4763302 and reads as fresh until about height 4764454.
-- 1:06, plan C: a `zcash:` link with `label=zingopaytest.zcash` and another address, opened on the testnet wallet, then Review waiting for the tick.
 - 1:20: the Zcash.me other-address note with its tick box. `other-address.png` predates the tick box.
 - 1:32: History → Filters → ZNS names with a query.
 - Look-alike names (0:54) and Match names locally (1:41) have stills only, no clip.
 
-If a shot is not recorded, its voice line and a text card take its place, and the 2:40 card adds the review warnings to "Not proven".
+If a shot is not recorded, its voice line and a text card take its place, and the 2:40 card adds that warning to "Not proven". The 0:42 and 1:06 Review shots were taken as testnet stills on 19 Dec 2026.
 - `B7-cashier-paid8.png` shows the Unstoppable cashier, a separate project. It is left out.
 
 ## Numbers on screen

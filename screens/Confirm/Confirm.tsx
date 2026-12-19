@@ -27,6 +27,7 @@ import { isSameZnsAlias } from '@app/uris/znsName';
 import ZcashMeNote from '@screens/Confirm/components/ZcashMeNote';
 import ZnsPinNote from '@screens/Confirm/components/ZnsPinNote';
 import ZnsFreshNote from '@screens/Confirm/components/ZnsFreshNote';
+import NameFacts from '@screens/Confirm/components/NameFacts';
 import Checkbox from '@ui/primitives/Checkbox';
 import Aq1MemoHint from '@screens/Confirm/components/Aq1MemoHint';
 import PaymentLeaksNote from '@screens/Confirm/components/PaymentLeaksNote';
@@ -389,28 +390,11 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
         acknowledged={acknowledged}
         onAcknowledge={setAcknowledged}
       />
-      {!!to.znsAlias && isTransparentAddress(to.to) && (
-        <Text
-          testID="send.confirm.zns-public"
-          variant="caption"
-          tone="muted"
-          style={{ marginTop: space16, textAlign: 'center' }}
-        >
-          {t('send.zns-public').replace('{name}', to.znsAlias)}
-        </Text>
-      )}
-      {nameAge !== undefined && (
-        <Text
-          testID="send.confirm.name-age"
-          variant="caption"
-          tone="muted"
-          style={{ marginTop: space16, textAlign: 'center' }}
-        >
-          {t('send.name-age')
-            .replace('{name}', to.znsAlias)
-            .replace('{n}', String(nameAge))}
-        </Text>
-      )}
+      <NameFacts
+        alias={to.znsAlias}
+        publicAddress={isTransparentAddress(to.to)}
+        checkedMinutes={nameAge}
+      />
       {znsUnread && znsPin.kind !== 'unread' && (
         <Text
           testID="send.confirm.zns-unread"

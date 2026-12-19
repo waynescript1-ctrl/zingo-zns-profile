@@ -76,6 +76,41 @@ export const MixnetUnreachable: Story = {
   },
 };
 
+export const NamePublic: Story = {
+  args: {
+    text: 'shop.zcash',
+    lookup: {
+      kind: 'found',
+      name: 'shop.zcash',
+      address: 't1Rv4exT7bqhZqi2j7xz8bUHDMxwosrjADU',
+    },
+  },
+};
+
+export const NameFresh: Story = {
+  args: {
+    text: 'a1ice.zcash',
+    lookup: {
+      kind: 'found',
+      name: 'a1ice.zcash',
+      address: 'u1ttvp37uy9xq4h2kq0e6rwlm6t9k',
+      fresh: true,
+    },
+  },
+};
+
+export const NameCheckedMinutesAgo: Story = {
+  args: {
+    text: 'zooko.zcash',
+    lookup: {
+      kind: 'found',
+      name: 'zooko.zcash',
+      address: 'u1ttvp37uy9xq4h2kq0e6rwlm6t9k',
+      checkedMinutes: 3,
+    },
+  },
+};
+
 const styles = StyleSheet.create({
   frame: { margin: 20 },
 });

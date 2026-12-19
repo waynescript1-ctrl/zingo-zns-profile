@@ -41,3 +41,13 @@ Each row takes a capability one of the two other projects names in its README an
 | Look-alike names | Not stated by either | Letters from another alphabet, Latin look-alikes of saved and paid names and hidden characters are shown before any lookup | `__tests__/Send.nameInput.unit.tsx`, `__tests__/contactTwin.unit.test.ts`, `__tests__/confusable.unit.test.ts`, THREAT_MODEL rows 23, 60, 62 and 126 |
 | What a payment memo means in History | Not stated by either | An AQ1 memo names the invoice or the donation, such as "Invoice payment · dukeni-almaty" | [docs/img/rc3-history-invoice-tag.png](img/rc3-history-invoice-tag.png), `__tests__/History.aq1Row.unit.test.ts` |
 | A cut or oversized answer | Zeno: a 4 MiB cap on a streamed answer | A registry page over 64 KB fails the download as too large | `__tests__/znsRegistry.unit.test.ts` › Tests that a page over 64 KB fails the download as too large when the mixnet cuts the answer at its limit |
+
+## Not in this fork
+
+- Zafu and ZID: this fork has no Zafu wallet or ZID integration.
+- ZecAuth: this fork offers no sign-in with a Zcash wallet.
+- Signed messages: the wallet reads no signed message and checks no signature.
+- Message signing: the wallet signs no message with its keys.
+- Zunker Post: this fork has no Zunker Post integration.
+- The Shielded Messaging RFI: this fork adds no messaging beyond payment memos.
+- Petitions to a name holder: this fork sends none. Zeno has them, per its README.

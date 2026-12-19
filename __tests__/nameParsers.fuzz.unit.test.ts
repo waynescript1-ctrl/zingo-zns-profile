@@ -226,3 +226,76 @@ describe('name parser fuzz', () => {
     expect(memos).toBeGreaterThan(10);
   });
 });
+
+/**
+ * Five more fixed seeds, 1000 strings each, and one more from the
+ * FUZZ_SEED environment variable when it is set, for a longer local run.
+ */
+const EXTRA_SEEDS = [
+  0x0badc0de, 0x13572468, 0x2468ace0, 0x7a3f91c5, 0xdeadbeef,
+];
+const EXTRA_COUNT = 1000;
+const envSeed = Number(process.env.FUZZ_SEED);
+const seeds = Number.isInteger(envSeed)
+  ? [...EXTRA_SEEDS, envSeed]
+  : EXTRA_SEEDS;
+const INVISIBLE = /[\p{Cf}\p{Cc}\p{Mn}\p{Me}]/gu;
+
+describe.each(seeds.map(seed => [seed.toString(16)]))(
+  'name parser fuzz with seed 0x%s',
+  hex => {
+    const corpus = (() => {
+      const rand = prng(parseInt(hex, 16));
+      return Array.from({ length: EXTRA_COUNT }, () => {
+        const text = randomString(rand);
+        // Hide a name behind an invisible character in a share of the strings.
+        return rand() < 0.2
+          ? `ali${['\u200b', '\u202e', '\u0301', '\u00ad'][Math.floor(rand() * 4)]}ce${text.slice(0, 3)}.zec`
+          : text;
+      });
+    })();
+
+    test('Tests that the name readers never throw and look up only plain a-z and 0-9 names', () => {
+      for (const text of corpus) {
+        const typed = parseTypedName(text);
+        if (typed.kind === 'alias') {
+          expect(typed.alias).toMatch(PLAIN_ALIAS);
+        }
+        const claim = qrLabelClaim(text);
+        if (claim.kind === 'name') {
+          expect(claim.alias).toMatch(PLAIN_ALIAS);
+        }
+        for (const mention of memoNameMentions(`hi ${text} bye`)) {
+          if (mention.kind === 'name') {
+            expect(mention.alias).toMatch(PLAIN_ALIAS);
+          }
+        }
+      }
+    });
+
+    test('Tests that a label which reads as a .zec or .zcash name once invisible characters are dropped never claims nothing', () => {
+      for (const text of corpus) {
+        const shown = text.replace(INVISIBLE, '');
+        if (
+          shown !== text &&
+          /\.(?:zcash|zec)\.?$/i.test(shown.trim()) &&
+          parseTypedName(shown).kind !== 'none'
+        ) {
+          expect(qrLabelClaim(text).kind).not.toBe('none');
+        }
+      }
+    });
+
+    test('Tests that parseZcashURI never throws and returns a documented result', async () => {
+      for (const [i, text] of corpus.entries()) {
+        const parsed = await parseZcashURI(uriOf(text, i), server);
+        if (parsed.kind === 'error') {
+          expect(ERROR_KEYS).toContain(parsed.errorKey);
+          expect(parsed).not.toHaveProperty('target');
+        } else {
+          expect(parsed.target.address).toMatch(/^u1[a-z0-9]{10,}$/);
+        }
+      }
+    });
+  },
+);

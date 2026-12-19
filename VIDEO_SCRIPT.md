@@ -8,7 +8,7 @@ One scenario, real screens. Each scene has the English line for subtitles and th
 | --- | --- | --- | --- |
 | S1 | A phone with a chat message "pay me at alice.zec" | any phone | a staged message, no real person |
 | S2 | Send, recipient `abraham.zec` typed, Private lookups (Nym) on, the row turns `u13z3y...errrlc · via Nym` | Android emulator, mainnet wallet | about 40 s in the recorded run. Speed the wait up and show a timer |
-| S3 | Settings → Privacy & Security with the three switches | same | recorded on 19 Dec (`docs/nym/shots/android-settings.png`) |
+| S3 | Settings → Privacy & Security with its switches | same | recorded on 19 Dec with three of them (`docs/nym/shots/android-settings.png`). Settings now has more: re-record |
 | S4 | Send, recipient `аlice.zec` with a Cyrillic `а`: "Letters from another alphabet" | same | needs no balance |
 | S5 | Send, `rnaria.zec` with a contact `maria` saved: "Looks like maria" | same | needs no balance |
 | S6 | The review with the Zcash.me note for a found name | mainnet wallet with a small balance | TODO: not reached on a device yet |

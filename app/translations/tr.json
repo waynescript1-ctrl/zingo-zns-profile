@@ -759,6 +759,8 @@
     "why-qr-lookalike-todo": "Alıcıdan adını veya adresini düz Latin harfleriyle, bu uygulamanın dışında isteyin.",
     "qr-label-ack": "Bu adresin alıcıya ait olduğunu onunla doğruladım",
     "zns-nym-ack": "Hangi adresin alıcıya ait olduğunu onunla doğruladım",
+    "contact-twin-title": "Kişiniz değil",
+    "contact-twin": "Kişiniz {known} gibi görünüyor ama farklı bir ad.",
     "clipboard-swap": "Yapıştırdığınız adres az önce kopyaladığınız adres değil. Bazı telefon kötü amaçlı yazılımları kopyalanan adresleri değiştirir.",
     "clipboard-swap-ack": "Yapıştırılan adresin tamamını alıcıyla doğruladım",
     "why-clipboard-swap-attack": "Zingo bir dakikadan kısa süre önce bir adres kopyaladı ve yapıştırılan adres farklı. Telefondaki kötü amaçlı yazılım panoyu izleyip kopyalanan adresi ilk bakışta benzeyen kendi adresiyle değiştirebilir.",

@@ -759,6 +759,8 @@
     "why-qr-lookalike-todo": "Ask the recipient for their name or address in plain Latin letters, outside this app.",
     "qr-label-ack": "I checked with the recipient that this address is theirs",
     "zns-nym-ack": "I checked with the recipient which address is theirs",
+    "contact-twin-title": "Not your contact",
+    "contact-twin": "Looks like your contact {known} but is a different name.",
     "clipboard-swap": "The address you pasted is not the one you copied a moment ago. Some phone malware swaps copied addresses.",
     "clipboard-swap-ack": "I checked the whole pasted address with the recipient",
     "why-clipboard-swap-attack": "Zingo copied an address less than a minute ago, and the address you pasted is a different one. Malware on a phone can watch the clipboard and replace a copied address with its own, which looks alike at a glance.",

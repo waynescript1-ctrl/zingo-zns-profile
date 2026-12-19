@@ -759,6 +759,8 @@
     "why-qr-lookalike-todo": "Peça ao destinatário o nome ou o endereço em letras latinas, fora deste app.",
     "qr-label-ack": "Confirmei com o destinatário que este endereço é dele",
     "zns-nym-ack": "Confirmei com o destinatário qual endereço é dele",
+    "contact-twin-title": "Não é seu contato",
+    "contact-twin": "Parece seu contato {known}, mas é outro nome.",
     "clipboard-swap": "O endereço que você colou não é o que copiou há pouco. Alguns malwares de celular trocam endereços copiados.",
     "clipboard-swap-ack": "Conferi com o destinatário o endereço colado inteiro",
     "why-clipboard-swap-attack": "O Zingo copiou um endereço há menos de um minuto, e o endereço colado é outro. Um malware no celular pode vigiar a área de transferência e trocar um endereço copiado pelo seu, parecido à primeira vista.",

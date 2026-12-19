@@ -759,6 +759,8 @@
     "why-qr-lookalike-todo": "Pida al destinatario su nombre o dirección en letras latinas, fuera de esta app.",
     "qr-label-ack": "Comprobé con el destinatario que esta dirección es suya",
     "zns-nym-ack": "Comprobé con el destinatario cuál dirección es la suya",
+    "contact-twin-title": "No es su contacto",
+    "contact-twin": "Se parece a su contacto {known}, pero es otro nombre.",
     "clipboard-swap": "La dirección que pegó no es la que copió hace un momento. Algunos programas maliciosos del teléfono cambian las direcciones copiadas.",
     "clipboard-swap-ack": "Comprobé con el destinatario toda la dirección pegada",
     "why-clipboard-swap-attack": "Zingo copió una dirección hace menos de un minuto y la dirección pegada es otra. Un programa malicioso en el teléfono puede vigilar el portapapeles y cambiar una dirección copiada por la suya, parecida a simple vista.",

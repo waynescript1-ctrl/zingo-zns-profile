@@ -469,6 +469,57 @@ describe('Send hint for a pasted address of a named contact', () => {
   });
 });
 
+describe('Send look-alikes of a saved contact name', () => {
+  const aaron = new AddressBookFileClass(
+    'Aaron',
+    'u1aaron0000000000000000000000000000000000',
+    '#e35f36',
+    false,
+    ChainNameEnum.mainChainName,
+    'ZEC',
+    'aaron.zec',
+  );
+  const paste = async (text: string) => {
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('send.addressplaceholder'), text);
+    });
+    advance(700);
+    await settle();
+  };
+
+  test('Tests that a typed name with a Cyrillic letter names the saved contact it is drawn like', async () => {
+    render(sendUi({ addressBook: [aaron] }));
+    await settle();
+    await paste('\u0430aron.zec');
+    expect(screen.getByTestId('send.result.name-lookalike')).toHaveTextContent(
+      'send.contact-twin',
+      { exact: false },
+    );
+    expect(mockResolve).not.toHaveBeenCalled();
+  });
+
+  test('Tests that a request label drawn like a saved contact shows the yellow row even when the name service agrees', async () => {
+    mockResolve.mockResolvedValue({ ok: true, address: MARIA });
+    render(sendUi({ addressBook: [aaron], privateLookups: true }));
+    await settle();
+    await paste(`zcash:${MARIA}?amount=0.1&label=aar0n.zec`);
+    expect(screen.getByTestId('send.qr-label-match')).toBeTruthy();
+    expect(screen.getByTestId('send.contact-twin')).toBeTruthy();
+    expect(screen.getByTestId('send.button')).toBeEnabled();
+  });
+
+  test('Tests that a request label equal to the saved name or unlike any shows no yellow row', async () => {
+    mockResolve.mockResolvedValue({ ok: true, address: MARIA });
+    render(sendUi({ addressBook: [aaron], privateLookups: true }));
+    await settle();
+    await paste(`zcash:${MARIA}?amount=0.1&label=aaron.zec`);
+    expect(screen.queryByTestId('send.contact-twin')).toBeNull();
+    await paste('');
+    await paste(`zcash:${MARIA}?amount=0.1&label=bob.zec`);
+    expect(screen.queryByTestId('send.contact-twin')).toBeNull();
+  });
+});
+
 describe('Send receivers of a pasted unified address', () => {
   const paste = async (text: string) => {
     await act(async () => {

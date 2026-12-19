@@ -76,7 +76,7 @@ import {
 import QrLabelNote from './components/QrLabelNote';
 import { recheckZnsContact, ZnsCheck } from '@app/uris/recheckZnsContact';
 import { parseTypedName, znsName } from '@app/uris/znsName';
-import { confusableWith, knownNames } from '@app/uris/confusable';
+import { confusableWith, contactTwin, knownNames } from '@app/uris/confusable';
 import {
   freshCheckFor,
   minutesSince,
@@ -98,6 +98,7 @@ import {
   readCheckedOnly,
 } from '@app/services/CheckedOnlyImpl';
 import ClipboardSwapNote from './components/ClipboardSwapNote';
+import ContactTwinNote from './components/ContactTwinNote';
 import { swappedPaste } from '@app/utils/copyWatch';
 import CheckedOnlyNote from './components/CheckedOnlyNote';
 import { currentLookupRoute } from '@app/uris/lookupRoute';
@@ -796,7 +797,10 @@ const Send: React.FunctionComponent<SendProps> = () => {
   useEffect(() => {
     if (lookalike) {
       setValidAddress(0);
-      setNameLookup({ kind: 'lookalike' });
+      setNameLookup({
+        kind: 'lookalike',
+        known: contactTwin(addressText, knownNames(addressBook, paidNames)),
+      });
       return;
     }
     if (twinName) {
@@ -1488,6 +1492,15 @@ const Send: React.FunctionComponent<SendProps> = () => {
             entry.swapChain === GlobalConst.zecSwapChain,
         )
       : undefined;
+  /** The saved or paid name the label of the request in To is drawn like without being it. */
+  const labelTwin =
+    qrLabel && qrLabel.address === addressText
+      ? qrLabel.claim.kind === 'name'
+        ? contactTwin(qrLabel.claim.alias, knownNames(addressBook, paidNames))
+        : qrLabel.claim.kind === 'lookalike'
+          ? contactTwin(qrLabel.claim.label, knownNames(addressBook, paidNames))
+          : undefined
+      : undefined;
   /** The red row shows while To still holds the address of a swapped paste. */
   const swapShown =
     !!pasteSwap && validAddress === 1 && addressText.trim() === pasteSwap;
@@ -1688,6 +1701,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
                   acknowledged={labelAck}
                   onAcknowledge={setLabelAck}
                 />
+                {!!labelTwin && <ContactTwinNote known={labelTwin} />}
                 {swapShown && (
                   <ClipboardSwapNote
                     acknowledged={pasteSwapAck}

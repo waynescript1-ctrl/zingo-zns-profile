@@ -114,6 +114,7 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 75 | Send leaves out a memo the user asked for when the recipient is transparent, and the review shows it. | Recipient, network observer | `__tests__/Send.typedName.unit.tsx` › Tests that Send leaves the memo out and tells the review when the user asked for their address in the memo of a transparent payment (new). `__tests__/Confirm.leaks.unit.tsx` › Tests that the review lists the dropped memo when Send left a memo out for a transparent recipient (new) |
 | 76 | The route Send passes to the review is the route of each lookup: the name's and the Zcash.me profile's. | Network observer | `__tests__/Send.typedName.unit.tsx` › Tests that the review gets a clearnet name lookup and no profile lookup when the name resolved over clearnet and Zcash.me checks are off (new), › Tests that the review gets a Nym name lookup when the name resolved over the mixnet (new), and › Tests that the review gets a clearnet profile lookup when Zcash.me answered over clearnet (new) |
 | 93 | A name whose ZNS address is transparent says on its Send row and on the review that payments to it are public on the chain. The note does not hold the payment, and a pasted transparent address with no name gets no such line. | Chain reader | `__tests__/Send.typedName.unit.tsx` › Tests that the found name says its payments are public when its address is transparent, `__tests__/Confirm.cachedAnswer.unit.tsx` › Tests that the review says payments to the name are public and keeps the send button enabled when the name points at a transparent address, › Tests that the review has no public name note when a pasted transparent address has no name |
+| 110 | The What was checked table on the review reads No answer when the resolver gave none, and Not asked when no lookup ran. It is built from what Send already had and sends no request. | ZNS indexer, network observer | `__tests__/checkedSummary.unit.test.ts` › Tests that a name lookup without an answer never reads as answered when the resolver did not answer |
 
 ### Private lookups over Nym
 
@@ -163,7 +164,7 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 58 | The "via Nym" mark on a History name means both of its lookups came over the mixnet. | Network observer | `__tests__/History.znsNames.unit.tsx` › Tests that the row and the detail carry via Nym when both lookups came over the mixnet. `__tests__/reverseZns.unit.test.ts` › Tests that a name shows when its forward lookup returns the paid address. The SDK asks for at most five names. |
 | 59 | History names live in memory, and a change of either switch forgets them. | Device storage | Not covered by tests. The cache is a module-level `Map` in `app/uris/reverseZns.ts`, and `LoadedApp` calls `clearHistoryNames` in both setters |
 
-109 statements, 103 of them checked by a Jest test. Rows 13, 44, 45, 46, 50 and 59 are not covered by tests. A row keeps its number when later rows join its section, so numbers within a section are not always in order.
+110 statements, 104 of them checked by a Jest test. Rows 13, 44, 45, 46, 50 and 59 are not covered by tests. A row keeps its number when later rows join its section, so numbers within a section are not always in order.
 
 ## What is not protected
 

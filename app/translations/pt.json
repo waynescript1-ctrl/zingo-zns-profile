@@ -712,6 +712,8 @@
     "zcashme-unverified": "O perfil do Zcash.me com este nome tem o endereço para o qual você está pagando. O Zcash.me ainda não o verificou.",
     "zcashme-other-address-title": "Zcash.me: {who} indica outro endereço",
     "zcashme-other-address": "Zcash.me e ZNS são dois registros de nomes, e este nome pode pertencer a duas pessoas. O pagamento vai para o endereço ZNS acima. Pergunte ao destinatário se você queria o perfil do Zcash.me.",
+    "zcashme-other-address-addresses": "Você paga {address}. O perfil indica {other}.",
+    "zcashme-other-address-ack": "Confirmei com o destinatário e pago o endereço do ZNS",
     "zcashme-unchecked": "O Zcash.me não respondeu a tempo para {name}.",
     "zcashme-mixnet": "Não foi possível alcançar a mixnet para {name}. Tente de novo ou desligue as pesquisas privadas nas Configurações.",
     "zcashme-ask": "Verificar @{name} no Zcash.me",

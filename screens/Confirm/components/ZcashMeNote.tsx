@@ -1,13 +1,23 @@
 import React, { useContext } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Text from '@ui/primitives/Text';
+import Checkbox from '@ui/primitives/Checkbox';
 import Banner from '@ui/widgets/Banner';
 import Tag from '@ui/widgets/Tag';
-import { space16 } from '@app/theme';
+import { space16, space8 } from '@app/theme';
 import { ContextAppLoaded } from '@app/context';
+import Utils from '@app/utils';
 import type { ZcashMeCheck, ZcashMeProfile } from '@app/uris/zcashMeProfile';
 
-type Props = { check: ZcashMeCheck };
+type Props = {
+  check: ZcashMeCheck;
+  /** The address this payment goes to. */
+  address?: string;
+  /** Shows the tick box of another address when no other note on the review shows one. */
+  withAck?: boolean;
+  acknowledged?: boolean;
+  onAcknowledge?: (acknowledged: boolean) => void;
+};
 
 const who = (profile: ZcashMeProfile) =>
   profile.displayName
@@ -18,7 +28,13 @@ const linksLine = (profile: ZcashMeProfile) =>
   profile.links.map(link => `${link.platform}: ${link.label}`).join(' · ');
 
 /** The Zcash.me profile of the recipient's ZNS name, as the review shows it. */
-const ZcashMeNote = ({ check }: Props) => {
+const ZcashMeNote = ({
+  check,
+  address = '',
+  withAck = false,
+  acknowledged = false,
+  onAcknowledge,
+}: Props) => {
   const { translate } = useContext(ContextAppLoaded);
   const t = (key: string) => translate(key) as string;
 
@@ -79,12 +95,33 @@ const ZcashMeNote = ({ check }: Props) => {
       >
         {body}
       </Banner>
+      {check.kind === 'other-address' && (
+        <Text
+          testID="send.confirm.zcashme-addresses"
+          variant="caption"
+          tone="muted"
+          style={styles.addresses}
+        >
+          {t('send.zcashme-other-address-addresses')
+            .replace('{address}', Utils.trimToSmall(address, 6))
+            .replace('{other}', Utils.trimToSmall(profile.address, 6))}
+        </Text>
+      )}
+      {check.kind === 'other-address' && withAck && onAcknowledge && (
+        <Checkbox
+          testID="send.confirm.zcashme-ack"
+          label={t('send.zcashme-other-address-ack')}
+          checked={acknowledged}
+          onChange={onAcknowledge}
+        />
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   unchecked: { marginTop: space16, textAlign: 'center' },
+  addresses: { marginTop: space8 },
 });
 
 export default ZcashMeNote;

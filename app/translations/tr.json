@@ -712,6 +712,8 @@
     "zcashme-unverified": "Bu addaki Zcash.me profili, ödeme yaptığınız adresi gösteriyor. Zcash.me bu adresi henüz doğrulamadı.",
     "zcashme-other-address-title": "Zcash.me: {who} başka bir adres gösteriyor",
     "zcashme-other-address": "Zcash.me ve ZNS iki ayrı ad kaydıdır ve bu ad iki farklı kişiye ait olabilir. Ödeme yukarıdaki ZNS adresine gider. Zcash.me profilini kastettiyseniz alıcıya sorun.",
+    "zcashme-other-address-addresses": "{address} adresine ödüyorsunuz. Profilde {other} yazıyor.",
+    "zcashme-other-address-ack": "Alıcıyla kontrol ettim ve ZNS adresine ödüyorum",
     "zcashme-unchecked": "Zcash.me, {name} için zamanında yanıt vermedi.",
     "zcashme-mixnet": "{name} için mixnet'e ulaşılamadı. Yeniden deneyin veya Ayarlar'da gizli aramaları kapatın.",
     "zcashme-ask": "@{name} adını Zcash.me'de kontrol et",

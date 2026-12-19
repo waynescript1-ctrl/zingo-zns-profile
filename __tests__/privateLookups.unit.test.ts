@@ -132,6 +132,40 @@ describe('ZNS resolution over the mixnet', () => {
     expect(clearnetSpy.send).not.toHaveBeenCalled();
   });
 
+  test('Tests that a mixnet request that times out reads as a failure, is not cached, and the SDK sends nothing in the open.', async () => {
+    const sdk = jest.spyOn(ZNS.prototype, 'resolveName');
+    const nymTimesOut: LookupTransport = {
+      route: 'nym',
+      send: jest.fn(async () => {
+        throw new Error('timed out');
+      }),
+    };
+    setPrivateLookups(true);
+    setLookupTransports({ nym: nymTimesOut, clearnet: clearnetSpy });
+    const first = await resolveZnsName(
+      'zooko.zcash',
+      ChainNameEnum.mainChainName,
+    );
+    expect(first.ok).toBe(false);
+    await resolveZnsName('zooko.zcash', ChainNameEnum.mainChainName);
+    expect(nymTimesOut.send).toHaveBeenCalledTimes(2);
+    expect(sdk).not.toHaveBeenCalled();
+    expect(clearnetSpy.send).not.toHaveBeenCalled();
+  });
+
+  test('Tests that a phone with no mixnet module fails the private lookup and the SDK sends nothing in the open.', async () => {
+    const sdk = jest.spyOn(ZNS.prototype, 'resolveName');
+    setPrivateLookups(true);
+    setLookupTransports({ clearnet: clearnetSpy });
+    const found = await resolveZnsName(
+      'zooko.zcash',
+      ChainNameEnum.mainChainName,
+    );
+    expect(found.ok).toBe(false);
+    expect(sdk).not.toHaveBeenCalled();
+    expect(clearnetSpy.send).not.toHaveBeenCalled();
+  });
+
   test('Tests that the SDK resolves the name when private lookups are off.', async () => {
     const sdk = jest
       .spyOn(ZNS.prototype, 'resolveName')

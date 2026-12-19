@@ -36,6 +36,13 @@ import { SheetFooter } from '@ui/primitives/AppSheetModal';
 
 const ZEC = 'ZEC';
 const NAME_MAX = 32;
+/**
+ * Characters that draw nothing or turn the text around: a name holding one
+ * can pass for another contact. The joiners some scripts and emoji need stay
+ * allowed.
+ */
+const HIDDEN_IN_NAME =
+  /[\u00ad\u061c\u115f\u1160\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\u3164\ufeff\uffa0]/;
 const CHECK_AT = 250;
 const ZNS_AT = 500;
 
@@ -282,15 +289,22 @@ const ContactSheet: React.FunctionComponent<ContactSheetProps> = ({
     : undefined;
   const sameContact = sameAddress ?? sameName;
   const dupAddress = !!sameContact;
+  const hiddenName = HIDDEN_IN_NAME.test(trimmedName);
   const ready =
-    trimmedName.length > 0 && !dupName && check.kind === 'valid' && !dupAddress;
+    trimmedName.length > 0 &&
+    !hiddenName &&
+    !dupName &&
+    check.kind === 'valid' &&
+    !dupAddress;
 
-  const nameError = dupName
-    ? (translate('addressbook.dup-name') as string).replace(
-        '{name}',
-        trimmedName,
-      )
-    : '';
+  const nameError = hiddenName
+    ? (translate('addressbook.name-hidden') as string)
+    : dupName
+      ? (translate('addressbook.dup-name') as string).replace(
+          '{name}',
+          trimmedName,
+        )
+      : '';
   const addressError =
     zns.kind === 'missing'
       ? (translate('send.znsnamenotfound') as string)

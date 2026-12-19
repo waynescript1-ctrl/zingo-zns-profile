@@ -121,6 +121,7 @@
     "updated": "Contact updated",
     "added": "{name} added to your address book",
     "dup-name": "You already have a contact called {name}.",
+    "name-hidden": "A name cannot hold invisible characters or characters that change the text direction.",
     "dup-address": "You already have a contact called {name} with this address.",
     "own-address": "This address belongs to this wallet.",
     "no-sapling": "Sapling addresses can't be saved. Ask for an Ironwood address.",

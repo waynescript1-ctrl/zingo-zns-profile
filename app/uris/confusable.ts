@@ -2,6 +2,8 @@ import { AddressBookFileClass, GlobalConst } from '@app/AppState';
 import { znsName } from './znsName';
 
 const BARE_NAME = /^[a-z0-9]{1,62}$/;
+/** Characters that draw nothing on their own: format and control characters and combining marks. */
+const INVISIBLE = /[\p{Cf}\p{Cc}\p{Mn}\p{Me}]/gu;
 
 /** Letter groups that read alike in a ZNS name, each with the letter it stands for. */
 const LOOKALIKES: [RegExp, string][] = [
@@ -36,7 +38,8 @@ export const knownNames = (
     if (entry.own || entry.swapChain !== GlobalConst.zecSwapChain) {
       continue;
     }
-    const label = entry.label.trim().toLowerCase();
+    // A saved name reads as it does without its hidden characters.
+    const label = entry.label.replace(INVISIBLE, '').trim().toLowerCase();
     if (BARE_NAME.test(label)) {
       names.add(label);
     }

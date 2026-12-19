@@ -121,6 +121,7 @@
     "updated": "Contato atualizado",
     "added": "{name} adicionado à sua lista de endereços",
     "dup-name": "Você já tem um contato chamado {name}.",
+    "name-hidden": "Um nome não pode conter caracteres invisíveis nem caracteres que mudem a direção do texto.",
     "dup-address": "Você já tem um contato chamado {name} com este endereço.",
     "own-address": "Este endereço pertence a esta carteira.",
     "no-sapling": "Não é possível salvar endereços Sapling. Peça um endereço Ironwood.",

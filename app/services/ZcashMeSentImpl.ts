@@ -77,9 +77,14 @@ export async function recordSentZcashMe(
   const key = ZCASHME_SENT_KEY_PREFIX + walletId;
   await queued(key, async () => {
     const records = recordsIn(await AsyncStorage.getItem(key));
+    // Only the outcome and the username are written, whatever else the caller passed.
+    const fields: SentZcashMe = {
+      kind: record.kind,
+      username: record.username,
+    };
     for (const txid of txids) {
       delete records[txid];
-      records[txid] = record;
+      records[txid] = fields;
     }
     const kept = Object.entries(records).slice(-MAX_RECORDS);
     await AsyncStorage.setItem(key, JSON.stringify(Object.fromEntries(kept)));

@@ -127,6 +127,7 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 50 | The AQ1 parser runs on the device and sends nothing. | Network observer | Not covered by tests. `app/utils/aq1Memo.ts` imports no network module |
 | 77 | A received memo whose slug ends in a line break gets no tag. | Recipient | `__tests__/aq1Memo.unit.test.ts` › Tests that a memo reads as foreign when its slug ends in a line break. The fund ledger accepts AQ1\|fund\\n\|… and the wallet shows no tag for it. (new) |
 | 78 | The donor code of a pasted `zcash:` request never reads as the user's own, in any catalog. | Recipient | `__tests__/aq1UriCopy.unit.test.ts` › Tests that the %s donor code of a pasted request never reads as the user’s own when Send shows it. The code comes from whoever made the request. (new) |
+| 91 | A `zcash:` request whose memo holds a bidi embedding, override or isolate, a zero-width space, a word joiner or a byte order mark is refused before Send shows it. An emoji joined by a zero-width joiner passes. | Recipient (the request's author) | `__tests__/parseZcashURI.test.ts` › Tests that the parser rejects the URI when the memo holds %s. (new), › Tests that the parser keeps a memo with an emoji joined by a zero-width joiner. (new) |
 
 ### Names in History
 

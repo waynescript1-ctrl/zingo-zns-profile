@@ -2,6 +2,7 @@ import {
   clearZcashMeCache,
   lookupZcashMe,
   parseZcashMeProfile,
+  peekZcashMe,
   zcashMeCacheSize,
   zcashMeCheckFor,
   ZcashMeLookup,
@@ -469,4 +470,87 @@ describe('lookupZcashMe hostile answers', () => {
     expect(profile.displayName).toBe('A'.repeat(64));
     expect(profile.username).toBe('zcash');
   });
+});
+
+describe('lookupZcashMe status and field edges', () => {
+  test.each([301, 403, 410, 429])(
+    'Tests that a %i answer reads as network when Zcash.me answers with neither 200 nor 404',
+    async status => {
+      await expect(
+        lookupZcashMe('zcash', { fetchImpl: answer(status, zcash) }),
+      ).resolves.toEqual({ kind: 'network' });
+    },
+  );
+
+  test('Tests that a link of 300 characters is kept and one of 301 is dropped when the profile lists both', () => {
+    const at = (length: number) =>
+      `https://p.example/${'a'.repeat(length - 'https://p.example/'.length)}`;
+    const profile = profileOf(
+      parseZcashMeProfile(
+        {
+          ...zcash,
+          links: [
+            { platform: 'Long', url: at(301) },
+            { platform: 'Edge', url: at(300) },
+          ],
+        },
+        'zcash',
+      ),
+    );
+    expect(profile.links.map(l => l.platform)).toEqual(['Edge']);
+    expect(profile.links[0].url).toHaveLength(300);
+  });
+
+  test('Tests that the display name, the platform and the label lose their edge spaces when the answer pads them', () => {
+    const profile = profileOf(
+      parseZcashMeProfile(
+        {
+          ...zcash,
+          display_name: '  Alice  ',
+          links: [
+            { platform: ' X ', label: ' alice ', url: 'https://x.com/a' },
+          ],
+        },
+        'zcash',
+      ),
+    );
+    expect(profile.displayName).toBe('Alice');
+    expect(profile.links[0]).toEqual({
+      platform: 'X',
+      label: 'alice',
+      url: 'https://x.com/a',
+    });
+  });
+
+  test('Tests that a display name of spaces and control characters reads as absent when nothing else is left', () => {
+    const profile = profileOf(
+      parseZcashMeProfile(
+        { ...zcash, display_name: ' \u202e\u0007 ' },
+        'zcash',
+      ),
+    );
+    expect(profile.displayName).toBeUndefined();
+  });
+
+  test('Tests that a link whose url is not text is dropped when the profile lists it', () => {
+    const profile = profileOf(
+      parseZcashMeProfile(
+        { ...zcash, links: [{ platform: 'X', url: 42 }] },
+        'zcash',
+      ),
+    );
+    expect(profile.links).toEqual([]);
+  });
+
+  test.each([[null], ['u1pay'], [7], [true]])(
+    'Tests that the answer %j reads as network when it is not a JSON object',
+    body => {
+      expect(parseZcashMeProfile(body, 'zcash')).toEqual({ kind: 'network' });
+    },
+  );
+});
+
+test('Tests that the cache read gives nothing and asks no one when the name is one zcash.me cannot hold', () => {
+  expect(peekZcashMe('a/b')).toBeUndefined();
+  expect(peekZcashMe('')).toBeUndefined();
 });

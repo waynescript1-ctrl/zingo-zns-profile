@@ -1,0 +1,76 @@
+const mockWalletId = jest.fn(async (): Promise<string> => 'w1');
+jest.mock('@app/walletBackend/utils/walletStore', () => ({
+  readOpenWalletId: () => mockWalletId(),
+}));
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { readZnsSent, recordZnsSent } from '@app/services/ZnsSentImpl';
+
+const storage = AsyncStorage as unknown as Record<string, jest.Mock>;
+const disk = new Map<string, string>();
+const TX1 = 'a'.repeat(64);
+const TX2 = 'b'.repeat(64);
+const RECORD = {
+  name: 'aaron.zec',
+  route: 'nym' as const,
+  at: 1_800_000_000_000,
+};
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  disk.clear();
+  mockWalletId.mockResolvedValue('w1');
+  storage.getItem.mockImplementation(async (k: string) => disk.get(k) ?? null);
+  storage.setItem.mockImplementation(async (k: string, v: string) => {
+    disk.set(k, v);
+  });
+});
+
+describe('sent name store', () => {
+  test('Tests that a sent payment keeps the name, route and time under each txid and no address', async () => {
+    await recordZnsSent([TX1, TX2], RECORD);
+    expect(await readZnsSent(TX1)).toEqual(RECORD);
+    expect(await readZnsSent(TX2)).toEqual(RECORD);
+    expect(JSON.parse(disk.get('zns:sent:w1') ?? '{}')[TX1]).toEqual({
+      name: 'aaron.zec',
+      route: 'nym',
+      at: RECORD.at,
+    });
+    expect(disk.get('zns:sent:w1')).not.toMatch(/u1|zs1|t1[0-9a-z]{20}/);
+  });
+
+  test('Tests that the records of one wallet stay out of another', async () => {
+    await recordZnsSent([TX1], RECORD);
+    mockWalletId.mockResolvedValue('w2');
+    expect(await readZnsSent(TX1)).toBeUndefined();
+  });
+
+  test('Tests that a malformed record, name or txid is never stored or read', async () => {
+    await recordZnsSent([TX1], { ...RECORD, name: 'u1someaddress' });
+    await recordZnsSent(['not-a-txid'], RECORD);
+    expect(disk.size).toBe(0);
+    disk.set(
+      'zns:sent:w1',
+      JSON.stringify({
+        [TX1]: { name: 'aaron.zec', route: 'tor', at: 1 },
+        [TX2]: { name: '\u0430aron.zec', route: 'nym', at: 1 },
+      }),
+    );
+    expect(await readZnsSent(TX1)).toBeUndefined();
+    expect(await readZnsSent(TX2)).toBeUndefined();
+    disk.set('zns:sent:w1', 'not json');
+    expect(await readZnsSent(TX1)).toBeUndefined();
+  });
+
+  test('Tests that the store keeps the newest 200 payments', async () => {
+    for (let i = 0; i < 205; i += 1) {
+      await recordZnsSent([i.toString(16).padStart(64, '0')], RECORD);
+    }
+    const kept = Object.keys(JSON.parse(disk.get('zns:sent:w1') ?? '{}'));
+    expect(kept).toHaveLength(200);
+    expect(await readZnsSent('0'.repeat(64))).toBeUndefined();
+    expect(await readZnsSent((204).toString(16).padStart(64, '0'))).toEqual(
+      RECORD,
+    );
+  });
+});

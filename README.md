@@ -1,5 +1,9 @@
 # Zingo: Zcash.me profile check before you pay
 
+<img src="docs/img/zns-name-lookup-4x.gif" width="270" alt="aaron.zec typed on Send and looked up over Nym, on an Android emulator">
+
+Android emulator, mainnet, 4× speed: aaron.zec looked up over Nym
+
 > **What is hidden:** the amount and the memo never reach the name servers, and a paid address reaches the ZNS indexer only with Show names in history on. With Private lookups (Nym) on, the servers see a Nym exit in place of your IP address.\
 > **What anyone can check:** where ZNS says a name points, what the Zcash.me profile with the same name says about that address, and whether the name moved to another address since your last payment.\
 > **Why both:** [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
@@ -25,7 +29,7 @@ The APK is a release build of `da5fc83` (`assembleProdRelease`, arm64-v8a). Buil
 
 ## Check it in 5 minutes (no phone needed)
 
-Three screens from emulator runs: [`aaron.zec` over Nym on mainnet](docs/img/rc3-mainnet-aaron-lookup.png), [the testnet payment confirmed in 3 blocks](docs/img/testnet-b5-zingo-sent.png) and [History labelling the paid invoice](docs/img/rc3-history-invoice-tag.png). There is no 30-second clip. The earlier [76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) shows the review.
+Three screens from emulator runs: [`aaron.zec` over Nym on mainnet](docs/img/rc3-mainnet-aaron-lookup.png), [the testnet payment confirmed in 3 blocks](docs/img/testnet-b5-zingo-sent.png) and [History labelling the paid invoice](docs/img/rc3-history-invoice-tag.png). The earlier [76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) shows the review.
 
 In a clone after `yarn install`:
 

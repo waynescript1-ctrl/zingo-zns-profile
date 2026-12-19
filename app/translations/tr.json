@@ -1439,6 +1439,7 @@
     "tx-memo": "Not",
     "memo-name": "Bu not {name} adını anıyor. Notlar serbest metindir: ad kontrol edilmedi.",
     "memo-name-lookalike": "Bu not {name} adını anıyor; adda gizli karakterler veya başka bir alfabeden harfler var. Notlar serbest metindir: ad kontrol edilmedi.",
+    "replyto-hidden": "Bu yanıt adresinde gizli karakterler var. Aşağıda açıkça gösterilir ve adres kopyalanamaz.",
     "tx-op-return": "OP_RETURN",
     "send-more": "Daha fazla gönder",
     "op-return-copied": "OP_RETURN panoya kopyalandı",

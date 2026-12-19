@@ -24,6 +24,11 @@ import {
   lookupZcashMe,
   peekZcashMe,
 } from '@app/uris/zcashMeProfile';
+import {
+  clearRegistry,
+  loadRegistry,
+  setLocalRegistry,
+} from '@app/uris/znsRegistry';
 
 const PAID = 'u1qpzry9x8gf2tvdw0s3jn54khce6mua7lqqqqqqqqqqqqqqqqqqqqqqqqq';
 const main = ChainNameEnum.mainChainName;
@@ -48,6 +53,8 @@ beforeEach(() => {
   clearZnsCache();
   clearZcashMeCache();
   clearHistoryNames();
+  setLocalRegistry(false);
+  clearRegistry();
   setLookupTransports();
   setPrivateLookups(true);
   sdkName = jest.spyOn(ZNS.prototype, 'resolveName');
@@ -56,6 +63,7 @@ beforeEach(() => {
 
 afterEach(() => {
   setPrivateLookups(false);
+  setLocalRegistry(false);
   jest.useRealTimers();
 });
 
@@ -121,6 +129,39 @@ const callers: [string, () => Promise<unknown>, unknown[]][] = [
         return { kind: check.kind, tick: qrLabelNeedsTick(check) };
       }),
     [{ kind: 'unreachable', tick: true }],
+  ],
+  [
+    'the registry download of Match names locally',
+    () => {
+      setLocalRegistry(true);
+      return loadRegistry('mainnet', 'nym');
+    },
+    [
+      { kind: 'failed', reason: 'mixnet' },
+      { kind: 'failed', reason: 'network' },
+    ],
+  ],
+  [
+    'the ZNS forward lookup with Match names locally on',
+    () => {
+      setLocalRegistry(true);
+      return resolveZnsName('zooko.zcash', main, { fresh: true });
+    },
+    [
+      { ok: false, reason: 'mixnet' },
+      { ok: false, reason: 'network' },
+    ],
+  ],
+  [
+    'the reverse lookup of History with Match names locally on',
+    () => {
+      setLocalRegistry(true);
+      return reverseZnsName(PAID, main);
+    },
+    [
+      { kind: 'failed', reason: 'mixnet' },
+      { kind: 'failed', reason: 'network' },
+    ],
   ],
   [
     'the contact re-check before the review',

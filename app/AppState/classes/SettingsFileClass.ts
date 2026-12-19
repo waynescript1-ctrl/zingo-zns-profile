@@ -30,6 +30,8 @@ export default class SettingsFileClass {
   privateLookups: boolean = false;
   // History shows the ZNS name of an address the user paid.
   historyNames: boolean = false;
+  // ZNS names are matched against the registry downloaded to memory.
+  localRegistry: boolean = false;
 
   constructor(
     server: ServerType,

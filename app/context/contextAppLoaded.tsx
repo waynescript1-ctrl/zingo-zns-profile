@@ -52,6 +52,7 @@ export const defaultAppContextLoaded: AppContextLoaded = {
   zcashMeCheck: false,
   privateLookups: false,
   historyNames: false,
+  localRegistry: false,
   readOnly: false,
   translate: () => '',
   backgroundSyncInfo: {
@@ -115,6 +116,7 @@ export const defaultAppContextLoaded: AppContextLoaded = {
   setZcashMeCheckOption: async () => {},
   setPrivateLookupsOption: async () => {},
   setHistoryNamesOption: async () => {},
+  setLocalRegistryOption: async () => {},
   seedBackedUp: true,
   seedBackedUpAt: 0,
   setSeedBackedUp: async () => {},

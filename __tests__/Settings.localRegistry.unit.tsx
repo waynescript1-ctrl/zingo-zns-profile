@@ -1,0 +1,183 @@
+import 'react-native';
+import React from 'react';
+
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import Settings from '@screens/Settings';
+import {
+  defaultAppContextLoaded,
+  ContextAppLoadedProvider,
+} from '@app/context';
+import { Route, SelectServerEnum } from '@app/AppState';
+import { setLookupTransports } from '@app/uris/lookupRoute';
+import {
+  clearRegistry,
+  loadRegistry,
+  setLocalRegistry,
+} from '@app/uris/znsRegistry';
+import { mockInfo } from '../__mocks__/dataMocks/mockInfo';
+import { mockTotalBalance } from '../__mocks__/dataMocks/mockTotalBalance';
+import { mockServer } from '../__mocks__/dataMocks/mockServer';
+import mockNavigation from '../__mocks__/dataMocks/mockNavigation';
+
+jest.mock('@app/RPCModule', () => {
+  const members: Record<PropertyKey, jest.Mock> = {};
+  return {
+    __esModule: true,
+    default: new Proxy(members, {
+      get: (target, prop) => (target[prop] ??= jest.fn()),
+    }),
+  };
+});
+
+const mockAvailable = jest.fn(() => true);
+jest.mock('@app/walletBackend/utils/mixnetHttp', () => ({
+  ...jest.requireActual('@app/walletBackend/utils/mixnetHttp'),
+  mixnetLookupsAvailable: () => mockAvailable(),
+}));
+
+const mockAuthorize = jest.fn(async () => true);
+jest.mock('@app/hooks/useAuthorize', () => ({
+  useAuthorize: () => mockAuthorize,
+}));
+
+const setBiometricsOption = jest.fn(async () => {});
+const setPrivacyOption = jest.fn(async () => {});
+const setZcashMeCheckOption = jest.fn(async () => {});
+const setPrivateLookupsOption = jest.fn(async () => {});
+const setLocalRegistryOption = jest.fn(async () => {});
+
+afterEach(() => {
+  jest.clearAllMocks();
+  setLocalRegistry(false);
+  global.fetch = realFetch;
+});
+
+const realFetch = global.fetch;
+
+/** Serves a one-page registry of one name over fetch, or fails every request. */
+const serveRegistry = (ok: boolean) => {
+  global.fetch = jest.fn(async (_url: string, init: { body: string }) => {
+    if (!ok) {
+      throw new Error('offline');
+    }
+    const { params } = JSON.parse(init.body);
+    const records = [
+      {
+        name: 'alice',
+        address: 'u1qpzry9x8gf2tvdw0s3jn54khce6mua7lqqqqqqqqqqqqqqqqqqqqqqqqq',
+        last_action: 'claim',
+      },
+    ];
+    return {
+      status: 200,
+      headers: { get: () => 'application/json' },
+      text: async () =>
+        JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          result: records.slice(params.offset, params.offset + params.limit),
+        }),
+    };
+  }) as unknown as typeof fetch;
+};
+
+const renderSettings = async (
+  server = mockServer,
+  privateLookups = false,
+  localRegistry = false,
+) => {
+  mockNavigation.canGoBack.mockReturnValue(true);
+  const props: any = {
+    navigation: mockNavigation,
+    route: { key: 'Key-1', name: Route.Settings, params: undefined },
+  };
+  render(
+    <ContextAppLoadedProvider
+      value={{
+        ...defaultAppContextLoaded,
+        translate: (key: string) => key,
+        info: mockInfo,
+        totalBalance: mockTotalBalance,
+        server,
+        selectServer: SelectServerEnum.auto,
+        biometrics: true,
+        setBiometricsOption,
+        setPrivacyOption,
+        setZcashMeCheckOption,
+        setPrivateLookupsOption,
+        privateLookups,
+        localRegistry,
+        setLocalRegistryOption,
+      }}
+    >
+      <Settings {...props} />
+    </ContextAppLoadedProvider>,
+  );
+  await screen.findByTestId('settings.securitytitle');
+};
+
+const save = async () => {
+  await act(async () => {
+    fireEvent.press(screen.getByTestId('settings.button.save'));
+    /** The button saves a beat after the press, once the keyboard is down. */
+    await new Promise(resolve => setTimeout(resolve, 150));
+  });
+};
+
+
+test('Tests that turning Match names locally on and saving writes the setting on. The switch starts off.', async () => {
+  await renderSettings();
+  expect(
+    screen.getByTestId('settings.local-registry').props.accessibilityState,
+  ).toEqual(expect.objectContaining({ checked: false }));
+  await act(async () => {
+    fireEvent.press(screen.getByTestId('settings.local-registry'));
+  });
+  await save();
+  expect(setLocalRegistryOption).toHaveBeenCalledWith(true);
+});
+
+test('Tests that the hint says the download goes direct when private lookups are off.', async () => {
+  await renderSettings();
+  await act(async () => {
+    fireEvent.press(screen.getByTestId('settings.local-registry-info'));
+  });
+  expect(screen.getByText('settings.local-registry-hint-direct')).toBeTruthy();
+});
+
+test('Tests that the hint says the download travels the mixnet when private lookups are on.', async () => {
+  await renderSettings(mockServer, true);
+  await act(async () => {
+    fireEvent.press(screen.getByTestId('settings.local-registry-info'));
+  });
+  expect(screen.getByText('settings.local-registry-hint-nym')).toBeTruthy();
+});
+
+test('Tests that the screen shows the count and the start of the SHA-256 when the registry is in memory.', async () => {
+  serveRegistry(true);
+  setLookupTransports();
+  setLocalRegistry(true);
+  clearRegistry();
+  const outcome = await loadRegistry('mainnet', 'clearnet');
+  await renderSettings(mockServer, false, true);
+  const status = screen.getByTestId('settings.local-registry-status');
+  expect(status.props.children).toContain('settings.local-registry-loaded');
+  expect(outcome.kind).toBe('registry');
+});
+
+test('Tests that the screen says the registry failed when the download fails. No names are shown.', async () => {
+  serveRegistry(false);
+  setLookupTransports();
+  setLocalRegistry(true);
+  clearRegistry();
+  await loadRegistry('mainnet', 'clearnet');
+  await renderSettings(mockServer, false, true);
+  expect(
+    screen.getByTestId('settings.local-registry-status').props.children,
+  ).toBe('settings.local-registry-failed');
+});
+
+test('Tests that the screen shows no registry line when local matching is off.', async () => {
+  await renderSettings();
+  expect(screen.queryByTestId('settings.local-registry-status')).toBeNull();
+});

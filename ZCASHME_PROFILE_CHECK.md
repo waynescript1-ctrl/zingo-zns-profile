@@ -161,7 +161,7 @@ Settings → Privacy & Security → Private lookups (Nym), off by default, shown
 
 With Private lookups (Nym) off, the ZNS indexer request depends on the chain alone. It goes over clearnet on mainnet and testnet, whatever the mixnet state. A bare word that starts like an address goes to neither server (see [Name normalization](#name-normalization)). The Zcash.me lookup follows the same rule on mainnet and adds its own switch.
 
-Branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) is not merged into this branch and is not in the APK. It started from this branch and resolves ZNS names against the whole registry downloaded from the indexer. The indexer receives requests for pages of the full list, and the typed name remains on the device. The download goes over clearnet, outside Nym, and the indexer sees the IP address. On that branch the typed name reaches one server, zcash.me, and Check names on Zcash.me turns that request off.
+Settings → Match names locally (off by default, not in the `rc3` APK) resolves ZNS names against the whole registry downloaded to memory. The indexer receives requests for pages of the full list, and the typed name remains on the device. The download goes over Nym when Private lookups is on and direct when it is off. In that mode the typed name reaches one server, zcash.me, and Check names on Zcash.me turns that request off. [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md#match-names-locally-a-third-mode).
 
 ## AQ1 fund memos
 

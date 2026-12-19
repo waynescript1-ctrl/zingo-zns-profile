@@ -3,6 +3,7 @@ import { ChainNameEnum } from '@app/AppState';
 import { currentLookupRoute, lookup } from './lookupRoute';
 import { clientFor, networkOf, resolveZnsName } from './resolveZnsName';
 import { znsName } from './znsName';
+import { loadRegistry, localRegistryOn } from './znsRegistry';
 import {
   REVERSE_LIMIT,
   ZnsNetwork,
@@ -70,6 +71,24 @@ const askClearnet = async (
   }
 };
 
+/** The names the downloaded registry maps `address` to, with no request that carries the address. */
+const askRegistry = async (
+  network: ZnsNetwork,
+  address: string,
+): Promise<ZnsReverseAnswer> => {
+  const outcome = await loadRegistry(network, currentLookupRoute());
+  return outcome.kind === 'failed'
+    ? {
+        kind: 'failed',
+        reason: outcome.reason === 'mixnet' ? 'mixnet' : 'network',
+      }
+    : {
+        kind: 'names',
+        names: outcome.registry.byAddress.get(address) ?? [],
+        via: outcome.registry.route,
+      };
+};
+
 /**
  * The one name the indexer maps `address` to whose forward lookup returns
  * `address` again, `several` when more than one does or the indexer lists
@@ -83,8 +102,9 @@ export const reverseZnsName = async (
   if (!network || !reverseLookupable(network, address)) {
     return { kind: 'unnamed' };
   }
-  const answer =
-    currentLookupRoute() === 'nym'
+  const answer = localRegistryOn()
+    ? await askRegistry(network, address)
+    : currentLookupRoute() === 'nym'
       ? await askZnsReverse(network, address, lookup)
       : await askClearnet(network, address);
   if (answer.kind === 'failed') {

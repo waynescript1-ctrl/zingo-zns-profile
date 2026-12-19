@@ -10,6 +10,7 @@ export enum SettingsNameEnum {
   zcashMeCheck = 'zcashMeCheck',
   privateLookups = 'privateLookups',
   historyNames = 'historyNames',
+  localRegistry = 'localRegistry',
   fiatCurrency = 'fiatCurrency',
 
   // internal management

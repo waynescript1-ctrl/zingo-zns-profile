@@ -37,11 +37,25 @@ With Settings → Private lookups (Nym) on, every lookup above goes through `loo
 | Nym exit | The destination host and port, and the timing and size of the TLS stream. TLS to the server hides the request | The same |
 | The phone's network | Traffic to a Nym entry gateway. No DNS query for the lookup host: OkHttp hands the hostname to the SOCKS5 proxy unresolved (`docs/nym/README.md`) | The same |
 
-The mixnet hides who asks, not what is asked. The name and the paid addresses still reach the indexer.
+The mixnet hides who asks, not what is asked. The name and the paid addresses still reach the indexer, unless Match names locally is on.
 
-## Local registry mode
+## Match names locally (a third mode)
 
-This branch has no local registry mode. Every forward lookup sends the name. The unmerged branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) downloads the whole registry and matches the name on the phone, over clearnet only. It is not in the APK.
+Settings → Match names locally (download the registry) is off by default (`localRegistry = false` in `app/AppState/classes/SettingsFileClass.ts`). With it on, the wallet downloads every registered name with JSON-RPC `resolve` and an empty `query`, 100 names a page and at most 40 pages (`app/uris/znsRegistry.ts`). It keeps the names in memory and answers the forward lookup, the reverse lookup of History, the address book re-check and Check my name from them. No request carries a name or an address you look up (`__tests__/localRegistry.lookups.unit.test.ts`). The download goes through `lookupOn` with the route of Private lookups: over Nym only when that is on, direct when it is off (`__tests__/znsRegistry.unit.test.ts`, `__tests__/privateLookups.everyCaller.unit.test.ts`).
+
+| Party | Private lookups off | Private lookups on (Nym) |
+| --- | --- | --- |
+| Wallet server (lightwalletd) | Nothing | Nothing |
+| ZNS indexer (`light.zcash.me`) | That the phone downloaded the registry, how often, the phone's IP address | That someone downloaded the registry, how often, a Nym exit's IP address |
+| `zcash.me` | The name, when the profile check runs, with the phone's IP address. This mode does not change it | The name and a Nym exit's IP address |
+| Nym entry gateway and exit | Nothing | As in the Nym table above, for the registry pages |
+| The phone's network | DNS and TLS to `light.zcash.me` for the pages | Traffic to a Nym entry gateway |
+
+Each page is about 32 KB for 100 names by the 140 KB for 439 names measured on 2026-12-18, under the 64 KB answer limit of the mixnet request (`MIXNET_HTTP_MAX_BODY` in `MixnetHttp.kt`). A cut answer fails to parse, and the lookup fails. Zingo downloads the registry again when it is older than five minutes, and before a payment when it is older than a minute. A failed download shows no name and is tried again after 30 s, or at once before a payment. With more than 4000 names the download fails as too large. The registry is gone when the setting goes off, Private lookups change, the wallet switches or closes, and when the app restarts (`__tests__/localRegistry.memoryOnly.unit.tsx`).
+
+A name whose last action was `update`, `list` or `delist` comes with no registration in the registry page. Zingo sends no `events` request for it in this mode and shows it as a registration it could not read, the same line as when `events` fails. A name whose last action handed it to a holder (`claim`, `register`, `buy`, `sale` or `auction`) carries its txid and height in the page, and Zingo reads its registration from there.
+
+The time to download the registry over Nym was not measured. The address book re-check before a payment gives up after 33 s over the mixnet, and a slower download reports the name as unchecked.
 
 ## What this page does not show
 

@@ -24,7 +24,7 @@ Storybook renders of the Send and review screens with private lookups on (the we
 | Nym mix nodes | Nothing | Sphinx packets. Each node knows only the hop before and the hop after |
 | Nym exit node | Nothing | The destination (hostname or IP) and port, and the timing and size of the TLS stream. The request itself stays inside TLS to the server |
 
-The name still reaches the server in both modes. The mixnet hides who asked, not what was asked. The [private lookup branch](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) hides the name from the ZNS indexer by downloading the whole registry. Both can be combined later.
+The name still reaches the server in both modes. The mixnet hides who asked, not what was asked. Settings → Match names locally hides the name from the ZNS indexer by downloading the whole registry, over Nym when private lookups are on ([WHO_LEARNS_WHAT.md](../WHO_LEARNS_WHAT.md#match-names-locally-a-third-mode)).
 
 The amount and the memo stay on the phone in both modes. A paid address stays there too, unless Show names in history is on. Then each unified address the wallet paid goes to the ZNS indexer as a reverse lookup, followed by a forward lookup of the name it returned. With Private lookups (Nym) on, both travel the mixnet, the indexer sees a Nym exit, and a name looked up this way carries "via Nym" in History.
 

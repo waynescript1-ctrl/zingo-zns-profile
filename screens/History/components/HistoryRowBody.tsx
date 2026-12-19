@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { space12, space20, useTheme, iconSizeSm } from '@app/theme';
 import Text from '@ui/primitives/Text';
 import { MessagesIcon } from '@ui/primitives/Icons/MessagesIcon';
@@ -108,7 +108,7 @@ export default function HistoryRowBody({
               <Text
                 testID="history.name-match"
                 variant="bodyStrong"
-                style={{ color: colors.fgAccent, fontWeight: '700' }}
+                style={[styles.match, { color: colors.fgAccent }]}
               >
                 {title.slice(text.titleMatch.start, text.titleMatch.end)}
               </Text>
@@ -171,3 +171,7 @@ export default function HistoryRowBody({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  match: { fontWeight: '700' },
+});

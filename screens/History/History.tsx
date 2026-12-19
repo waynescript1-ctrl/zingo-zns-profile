@@ -1180,7 +1180,10 @@ const History: React.FunctionComponent<HistoryProps> = () => {
                         layoutProvider={layoutProvider}
                         dataProvider={dataProvider}
                         rowRenderer={rowRenderer}
-                        extendedState={{ freshRows, activeNameQuery }}
+                        extendedState={{
+                          freshRows,
+                          ...(activeNameQuery ? { activeNameQuery } : {}),
+                        }}
                         onEndReached={onEndReached}
                         onEndReachedThreshold={0.5}
                         renderFooter={() =>

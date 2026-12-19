@@ -357,16 +357,43 @@ describe('Send review of a fresh name', () => {
       address: MARIA,
       registration: recent,
     });
-    const params = await reviewTypedName({ latestBlock: 0 });
+    render(sendUi({ latestBlock: 0 }));
+    await settle();
+    fireEvent.changeText(
+      screen.getByTestId('send.addressplaceholder'),
+      'maria.zec',
+    );
+    advance(700);
+    await settle();
     expect(screen.getByText(/send\.name-age-unknown/)).toBeTruthy();
     expect(screen.queryByText(/send\.name-fresh/)).toBeNull();
-    expect(params.znsFresh).toEqual({ kind: 'age-unknown', name: 'maria' });
+    fireEvent.press(screen.getByTestId('send.result.name'));
+    await settle();
+    fireEvent.press(screen.getByTestId('send.button'));
+    await settle();
+    expect(reviewParams().znsFresh).toEqual({
+      kind: 'age-unknown',
+      name: 'maria',
+    });
   });
 
   test('Tests that the found name says nothing of its age and the review gets no line when the chain tip is unknown and the name carries no registration.', async () => {
     mockResolve.mockResolvedValue({ ok: true, address: MARIA });
-    const params = await reviewTypedName({ latestBlock: 0 });
+    render(sendUi({ latestBlock: 0 }));
+    await settle();
+    fireEvent.changeText(
+      screen.getByTestId('send.addressplaceholder'),
+      'maria.zec',
+    );
+    advance(700);
+    await settle();
+    expect(screen.getByTestId('send.result.name')).toBeTruthy();
     expect(screen.queryByText(/send\.name-age-unknown/)).toBeNull();
+    fireEvent.press(screen.getByTestId('send.result.name'));
+    await settle();
+    fireEvent.press(screen.getByTestId('send.button'));
+    await settle();
+    const params = reviewParams();
     expect(params.znsFresh).toEqual({ kind: 'none' });
   });
 });

@@ -14,7 +14,7 @@ python3 scripts/nym-pcap-report.py --self-test
 
 It builds small captures in memory (a DNS query, a DNS answer and a ClientHello split over two segments, in pcap and pcapng, IPv4 and IPv6) and checks the parser, the classes and the exit codes.
 
-The app build must be the current branch, installed on the AVD `wl_demo`. The package is `org.ZingoLabs.Zingo`.
+The app build must be the current branch, installed on an Android 14 AVD (`scripts/emulator_create.sh` makes one). The commands below call it `wl_demo`, change `-avd` to its name. The package is `org.ZingoLabs.Zingo`.
 
 ## Steps
 

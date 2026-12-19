@@ -37,7 +37,7 @@ The voice is English, at most 2.3 words a second, 1,100 characters in all. The l
 | `docs/img/live-local-registry-send.png`, `docs/img/live-local-registry-settings.png` | stills, 405×900 | Unpublished APK of `5882a85`, mainnet, Match names locally and Nym on: the Send row, the 439 line with the counters after the second download. `live-local-registry-cleared.png` shows the registry cleared after the lock screen | In the repository |
 | `docs/img/rc3-mainnet-aaron-lookup.png` | still | `rc3`, mainnet: `aaron.zec` via Nym, Review disabled at 0.0 ZEC | In the repository. A fallback for 0:30 |
 
-The two clips and `A1`, `B6` sit in the session scratchpad `/private/tmp/claude-501/s/884174938128/scratchpad/shots/`, which a reboot clears. Copy them to the video project before editing.
+The two clips and `A1`, `B6` are kept outside the repository with the video project.
 
 ## Not recorded
 
@@ -50,5 +50,5 @@ The two clips and `A1`, `B6` sit in the session scratchpad `/private/tmp/claude-
 ## Numbers on screen
 
 - `7001c619…b959cde7`: [docs/RUN-TESTNET-2026-12-19.md](docs/RUN-TESTNET-2026-12-19.md).
-- 439 suites and 3723 tests at `5882a85`: the coordinator's full run. Its log is not kept here.
+- 439 suites and 3723 tests at `5882a85`: a local `npx jest --maxWorkers=1` run on 19 Dec 2026. Its log is not kept here, and `scripts/verify-from-clone.sh` reruns it.
 - The own/upstream split: run `bash scripts/count-own-tests.sh` at `5882a85` and copy its lines. At `6843cf7` it printed 103 of 439 test files added after upstream, and 773 call sites in them plus 48 net in upstream files, of 2893.

@@ -1,6 +1,6 @@
 # Zcash.me profile check before a payment to a ZNS name
 
-Branch `zcashme-profile-check` of [zingolabs/zingo-mobile](https://github.com/zingolabs/zingo-mobile), based on `dev` at `93dc58a`.
+Branch `zcashme-profile-check` of [waynescript1-ctrl/zingo-zns-profile](https://github.com/waynescript1-ctrl/zingo-zns-profile), a fork of [zingolabs/zingo-mobile](https://github.com/zingolabs/zingo-mobile) based on `dev` at `93dc58a`.
 
 A ZNS name maps to an address, and a person is known by a profile. Zingo resolves `alice.zcash` or `alice.zec` through the Zcash Name Service. Right before the review screen it resolves the name of a saved contact again. A typed name keeps the answer of the lookup the user picked it from, at most 5 minutes old. Zcash.me keeps a second registry of usernames, each with an address and a verification flag, and one name can belong to two people across the two registries. The ZNS indexer runs on `light.zcash.me`, and the two registries count as one operator: the check catches a mix-up between two people and gives no second opinion against that operator. On mainnet, before the user confirms a payment to a ZNS name, this branch looks up the Zcash.me profile with the same username and shows on the review whether the profile holds the payment address and whether Zcash.me verified it. The payment goes to the address the ZNS recheck returned, whatever Zcash.me says. The note helps a person notice that `alice.zcash` might belong to someone other than the Alice they know from Zcash.me.
 
@@ -199,7 +199,7 @@ A donation whose note is `#<order> <amount> KZT`, the memo the Unstoppable fork'
 ## Tests
 
 ```
-npx jest                       # whole suite: 431 suites, 3660 tests at 6d37688, 95 test files ours
+npx jest                       # whole suite: 439 suites, 3723 tests at 5882a85, 103 test files ours
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors, 14 warnings in upstream files
 ```

@@ -38,8 +38,8 @@ Status values:
 | Match names locally on the emulator: two downloads of 439 names in 5 pages over Nym with the same SHA-256 `1b9efb1b6f9ba737`, `aaron.zec` via Nym, counters ZNS 10 over Nym 10, zcash.me 0, the registry cleared after the lock screen | `docs/img/live-local-registry-send.png`, `docs/img/live-local-registry-cleared.png`, `docs/img/live-local-registry-settings.png` (the 439 line and the counters). The clearing follows from `componentWillUnmount` in `app/LoadedApp/LoadedApp.tsx` | emulator (one run, unpublished APK of `5882a85`, SHA-256 `16f79c30…97885352`) |
 | The emulator traffic capture of 19 Dec 2026 | Its report held no wallet traffic, not even the `zec.global` sync | not evidence: its PASS is used nowhere as proof (`scripts/e2e-nym-capture.md`) |
 | Match names locally is off by default and changes nothing when off | `__tests__/SettingsFileImpl.localRegistry.ts`, `__tests__/localRegistry.lookups.unit.test.ts` (local matching off) | test |
-| 431 suites and 3660 tests pass at `6d37688` | One full local run. Its log is not in the repository | stated only: README now says the log is not kept and that `scripts/verify-from-clone.sh` reruns it |
-| 95 of 431 test files and 778 of 2850 call sites were added after `93dc58a` | `scripts/count-own-tests.sh` | code |
+| 439 suites and 3723 tests pass at `5882a85` | One full local run. Its log is not in the repository | stated only: README now says the log is not kept and that `scripts/verify-from-clone.sh` reruns it |
+| 103 of 439 test files, 773 call sites in them and 48 in upstream files, of 2893, were added after `93dc58a` (at `5882a85`) | `scripts/count-own-tests.sh` | code |
 | `npx eslint .` gives 0 errors and 14 warnings in upstream files | Rerun on 19 Dec 2026: 14 warnings in 4 files that this fork did not change | code |
 | Nine upstream defects, each with a test that fails on upstream | `__tests__/upstreamBugs.unit.test.ts`, the run steps in `docs/UPSTREAM_BUGS.md` (16 failed on upstream) | test |
 | The video is 76 seconds | The file's duration (`mdls`) | code |

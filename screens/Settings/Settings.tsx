@@ -79,6 +79,16 @@ import { closeOptionsPanel } from '@app/context/optionsPanel';
 import { useStartInitialTour } from '@app/context/spotlightTour';
 import { mixnetLookupsAvailable } from '@app/walletBackend/utils/mixnetHttp';
 import { requestCounts } from '@app/uris/requestCounter';
+import {
+  PLAIN,
+  PUBLIC_WIFI,
+  isPublicWifi,
+  type LookupSettings,
+} from '@app/uris/publicWifi';
+import {
+  readPublicWifiKept,
+  writePublicWifiKept,
+} from '@app/services/PublicWifiImpl';
 
 type Options = {
   value: string;
@@ -93,6 +103,7 @@ type SettingName =
   | 'zcashme'
   | 'private-lookups'
   | 'history-names'
+  | 'public-wifi'
   | 'biometrics'
   | 'blockexplorer';
 
@@ -173,6 +184,19 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
   /** The app can send a lookup over the mixnet on this platform. */
   const [lookupsOverMixnet] = useState<boolean>(() => mixnetLookupsAvailable());
   const [sessionRequests] = useState(requestCounts);
+  /** The two values Public Wi-Fi mode replaced, put back when it is turned off. */
+  const [wifiKept, setWifiKept] = useState<LookupSettings | undefined>();
+  useEffect(() => {
+    let live = true;
+    readPublicWifiKept().then(kept => {
+      if (live) {
+        setWifiKept(kept);
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
   const [privateLookups, setPrivateLookups] = useState<boolean>(
     privateLookupsContext,
   );
@@ -423,6 +447,9 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       if (historyNamesContext !== historyNames) {
         await setHistoryNamesOption(historyNames);
       }
+      await writePublicWifiKept(
+        isPublicWifi({ privateLookups, zcashMeCheck }) ? wifiKept : undefined,
+      );
       if (biometricsContext !== biometrics) {
         await setBiometricsOption(biometrics);
       }
@@ -793,6 +820,73 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
                         translate('settings.private-lookups-title') as string
                       }
                     />
+                  </View>
+                )}
+
+              {server.chainName === ChainNameEnum.mainChainName &&
+                (lookupsOverMixnet || privateLookupsContext) && (
+                  <View
+                    style={[
+                      rowStyle(false),
+                      { flexDirection: 'column', alignItems: 'stretch' },
+                    ]}
+                  >
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <InfoTooltip
+                          testID="settings.public-wifi-info"
+                          label={
+                            translate('settings.public-wifi-title') as string
+                          }
+                          text={
+                            translate('settings.public-wifi-hint') as string
+                          }
+                          open={openInfoSection === 'public-wifi'}
+                          onToggle={open =>
+                            setOpenInfoSection(open ? 'public-wifi' : null)
+                          }
+                          alignStart
+                        >
+                          <Text variant="bodyStrong">
+                            {translate('settings.public-wifi-title') as string}
+                          </Text>
+                        </InfoTooltip>
+                      </View>
+                      <Switch
+                        testID="settings.public-wifi"
+                        value={isPublicWifi({ privateLookups, zcashMeCheck })}
+                        disabled={disabled}
+                        onValueChange={next => {
+                          const now = { privateLookups, zcashMeCheck };
+                          const back = next
+                            ? PUBLIC_WIFI
+                            : wifiKept && !isPublicWifi(wifiKept)
+                              ? wifiKept
+                              : PLAIN;
+                          setWifiKept(next ? now : undefined);
+                          setPrivateLookups(back.privateLookups);
+                          setZcashMeCheck(back.zcashMeCheck);
+                        }}
+                        accessibilityLabel={
+                          translate('settings.public-wifi-title') as string
+                        }
+                      />
+                    </View>
+                    {isPublicWifi({ privateLookups, zcashMeCheck }) && (
+                      <Text
+                        testID="settings.public-wifi-changed"
+                        variant="caption"
+                        tone="muted"
+                      >
+                        {translate('settings.public-wifi-changed') as string}
+                      </Text>
+                    )}
                   </View>
                 )}
 

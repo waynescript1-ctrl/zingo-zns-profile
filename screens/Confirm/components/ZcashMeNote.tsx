@@ -69,44 +69,50 @@ const ZcashMeNote = ({
   const body = links
     ? `${t(`send.zcashme-${check.kind}`)}\n${links}`
     : t(`send.zcashme-${check.kind}`);
+  const pair =
+    check.kind === 'other-address'
+      ? t('send.zcashme-other-address-addresses')
+          .replace('{address}', Utils.trimToSmall(address, 6))
+          .replace('{other}', Utils.trimToSmall(profile.address, 6))
+      : '';
+  const spoken = `${title}. ${body}${pair ? ` ${pair}` : ''}${
+    profile.via === 'nym' ? `. ${t('send.via-nym')}` : ''
+  }`;
   return (
     <View
       testID={`send.confirm.zcashme-${check.kind}`}
-      accessible
-      accessibilityRole={check.kind === 'other-address' ? 'alert' : 'summary'}
-      accessibilityLabel={
-        profile.via === 'nym'
-          ? `${title}. ${body}. ${t('send.via-nym')}`
-          : `${title}. ${body}`
-      }
       style={{ marginTop: space16 }}
     >
-      <Banner
-        tone={check.kind === 'other-address' ? 'warning' : 'info'}
-        plain={check.kind !== 'other-address'}
-        title={title}
-        tag={
-          profile.via === 'nym' && (
-            <Tag tone="accent" testID="send.confirm.zcashme-via-nym">
-              {t('send.via-nym')}
-            </Tag>
-          )
-        }
+      <View
+        accessible
+        accessibilityRole={check.kind === 'other-address' ? 'alert' : 'summary'}
+        accessibilityLabel={spoken}
       >
-        {body}
-      </Banner>
-      {check.kind === 'other-address' && (
-        <Text
-          testID="send.confirm.zcashme-addresses"
-          variant="caption"
-          tone="muted"
-          style={styles.addresses}
+        <Banner
+          tone={check.kind === 'other-address' ? 'warning' : 'info'}
+          plain={check.kind !== 'other-address'}
+          title={title}
+          tag={
+            profile.via === 'nym' && (
+              <Tag tone="accent" testID="send.confirm.zcashme-via-nym">
+                {t('send.via-nym')}
+              </Tag>
+            )
+          }
         >
-          {t('send.zcashme-other-address-addresses')
-            .replace('{address}', Utils.trimToSmall(address, 6))
-            .replace('{other}', Utils.trimToSmall(profile.address, 6))}
-        </Text>
-      )}
+          {body}
+        </Banner>
+        {pair ? (
+          <Text
+            testID="send.confirm.zcashme-addresses"
+            variant="caption"
+            tone="muted"
+            style={styles.addresses}
+          >
+            {pair}
+          </Text>
+        ) : undefined}
+      </View>
       {check.kind === 'other-address' && withAck && onAcknowledge && (
         <Checkbox
           testID="send.confirm.zcashme-ack"

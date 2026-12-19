@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import {
   ChainNameEnum,
+  GlobalConst,
   Route,
   ValueTransferKindEnum,
   remoteServer,
@@ -57,6 +58,16 @@ export const ReceivedDonation: Story = {
     vt(
       ValueTransferKindEnum.Received,
       'AQ1|baspana-almaty|7KQ2M9XD|for the roof',
+    ),
+  ),
+};
+
+export const ReplyToHidden: Story = {
+  tags: ['static'],
+  args: opened(
+    vt(
+      ValueTransferKindEnum.Received,
+      `thanks${GlobalConst.replyTo}u1reply8k2q7m4x9d\u202e3r6t0w5y\u200b1n8c2v7b4z9f`,
     ),
   ),
 };

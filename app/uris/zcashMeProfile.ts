@@ -12,11 +12,12 @@
 import {
   LookupOutcome,
   LookupRequest,
+  LookupRoute,
   LookupTransport,
   fetchTransport,
   sendLookup,
 } from './lookupTransport';
-import { lookup as routedLookup } from './lookupRoute';
+import { currentLookupRoute, lookup as routedLookup } from './lookupRoute';
 
 const LOOKUP_URL = 'https://zcash.me/api/lookup/';
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -184,7 +185,11 @@ type Entry = {
   waiters: number;
 };
 
-/** Profiles and missing names of up to 200 usernames for ten minutes, held in memory. */
+/**
+ * Profiles and missing names of up to 200 usernames for ten minutes, held in
+ * memory by the route that asked and the username. An answer fetched in the
+ * open is never served to a lookup made with private lookups on.
+ */
 const cache: Map<string, Entry> = new Map();
 
 /** Forgets every cached lookup. */
@@ -209,19 +214,19 @@ const prune = (now: number) => {
 };
 
 /** Cancels the request of an entry in flight once its last waiter leaves. */
-const leave = (name: string, entry: Entry) => {
+const leave = (key: string, entry: Entry) => {
   entry.waiters -= 1;
   if (entry.waiters === 0 && entry.until === Infinity) {
     entry.stop.abort();
-    if (cache.get(name) === entry) {
-      cache.delete(name);
+    if (cache.get(key) === entry) {
+      cache.delete(key);
     }
   }
 };
 
 /** The answer of `entry`, or `aborted` when `signal` fires first. */
 const join = (
-  name: string,
+  key: string,
   entry: Entry,
   signal?: AbortSignal,
 ): Promise<ZcashMeLookup> => {
@@ -232,7 +237,7 @@ const join = (
   return new Promise(resolve => {
     const onAbort = () => {
       signal.removeEventListener('abort', onAbort);
-      leave(name, entry);
+      leave(key, entry);
       resolve({ kind: 'aborted' });
     };
     signal.addEventListener('abort', onAbort);
@@ -248,6 +253,13 @@ type LookupOptions = {
   transport?: LookupTransport;
   signal?: AbortSignal;
 };
+
+/** The route a lookup takes: the given transport's or fetch's, else the setting's. */
+const routeOf = ({ fetchImpl, transport }: LookupOptions): LookupRoute =>
+  transport?.route ?? (fetchImpl ? 'clearnet' : currentLookupRoute());
+
+/** The cache key of `name` asked on `route`. */
+const keyOf = (route: LookupRoute, name: string): string => `${route}:${name}`;
 
 /** The sender for a lookup: the given transport or fetch, else the route the setting picks. */
 const senderFor = ({ fetchImpl, transport }: LookupOptions): Send => {
@@ -276,9 +288,10 @@ export const lookupZcashMe = (
   if (signal?.aborted) {
     return Promise.resolve({ kind: 'aborted' });
   }
-  const hit = cache.get(name);
+  const key = keyOf(routeOf(options), name);
+  const hit = cache.get(key);
   if (hit && hit.until > Date.now()) {
-    return join(name, hit, signal);
+    return join(key, hit, signal);
   }
   prune(Date.now());
   const stop = new AbortController();
@@ -288,24 +301,24 @@ export const lookupZcashMe = (
     stop,
     waiters: 0,
   };
-  cache.set(name, entry);
+  cache.set(key, entry);
   entry.lookup.then(lookup => {
     entry.answer = lookup;
     entry.until = Date.now() + CACHE_TTL_MS;
     if (
-      cache.get(name) === entry &&
+      cache.get(key) === entry &&
       (lookup.kind === 'network' || lookup.kind === 'mixnet')
     ) {
-      cache.delete(name);
+      cache.delete(key);
     }
   });
-  return join(name, entry, signal);
+  return join(key, entry, signal);
 };
 
-/** The settled, unexpired answer the cache holds for `username`, without a request. */
+/** The settled, unexpired answer the cache holds for `username` on the current route, without a request. */
 export const peekZcashMe = (username: string): ZcashMeLookup | undefined => {
   const name = zcashMeUsername(username);
-  const hit = name ? cache.get(name) : undefined;
+  const hit = name ? cache.get(keyOf(currentLookupRoute(), name)) : undefined;
   return hit && hit.until > Date.now() ? hit.answer : undefined;
 };
 

@@ -72,7 +72,12 @@ const ADDRESS_ON: Record<ZnsNetwork, RegExp> = {
   testnet: /^(utest1|ztestsapling1|tm|t2|textest1)[0-9a-z]+$/i,
 };
 
-/** Found names and names nobody holds, by chain and name, for five minutes. */
+/**
+ * Found names and names nobody holds, by route, chain and name, for five
+ * minutes. The route is part of the key: an answer fetched in the open is
+ * never handed back as a private one after private lookups are turned on, and
+ * a lookup over Nym asks the mixnet again instead.
+ */
 const cache: Map<string, { found: ZnsResolution; until: number }> = new Map();
 
 /** Forgets every cached answer. */
@@ -105,13 +110,14 @@ export const resolveZnsName = async (
   if (!network) {
     return { ok: false, reason: 'unsupported-chain' };
   }
-  const key = `${chainName}:${name}`;
+  const route = currentLookupRoute();
+  const key = `${route}:${chainName}:${name}`;
   const cached = cache.get(key);
   if (!fresh && cached && cached.until > Date.now()) {
     return cached.found;
   }
   const asked =
-    currentLookupRoute() === 'nym'
+    route === 'nym'
       ? await askPrivately(network, name)
       : await ask(clientFor(network), name);
   const found: ZnsResolution =

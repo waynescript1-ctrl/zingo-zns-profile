@@ -127,6 +127,20 @@ describe('the registry download', () => {
     });
   });
 
+  test('Tests that a page over 64 KB fails the download as too large when the mixnet cuts the answer at its limit', async () => {
+    setPrivateLookups(true);
+    mixnetServes(() => body([record('alice', A1)]).padEnd(64 * 1024 + 1, ' '));
+    expect(await loadRegistry('mainnet', 'nym')).toEqual({
+      kind: 'failed',
+      reason: 'too-large',
+    });
+    expect(registryStatus('mainnet', 'nym')).toEqual({
+      kind: 'failed',
+      reason: 'too-large',
+    });
+    setPrivateLookups(false);
+  });
+
   test('Tests that an answer that is not a JSON-RPC list fails the download when the indexer sends one. Nothing is kept.', async () => {
     fetchServes(() => 'not json');
     expect(await loadRegistry('mainnet', 'clearnet')).toEqual({

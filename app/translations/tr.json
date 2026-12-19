@@ -702,6 +702,7 @@
     "confirm-nym-all": "En yüksek tutarı NYM üzerinden gönder",
     "zns-checking": "Ad kontrol ediliyor…",
     "zns-gone": "{name} artık hiçbir adrese yönlenmiyor, bu yüzden hiçbir şey gönderilmedi. Sahibinden adresini isteyin.",
+    "zns-moved": "{name} artık başka bir adrese yönleniyor ve hiçbir şey gönderilmedi. Yeni adres alıcı alanında: kontrol edin ve yeniden Gözden geçir'e basın.",
     "zns-changed-title": "{name} yeni bir adrese yönleniyor",
     "zns-changed": "Kaydettiğiniz adres ({previous}) artık geçerli değil. Ödeme yeni adrese gider ve kişi kaydı da güncellenir. Bunu beklemiyorsanız önce kişiyle teyit edin.",
     "zns-unchecked": "{name} şu anda kontrol edilemedi, bu yüzden ödeme gösterilen adrese gider.",

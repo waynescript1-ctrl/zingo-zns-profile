@@ -702,6 +702,7 @@
     "confirm-nym-all": "Enviar el máximo a través de NYM",
     "zns-checking": "Comprobando el nombre…",
     "zns-gone": "{name} ya no apunta a ninguna dirección, así que no se ha enviado nada. Pide su dirección al dueño.",
+    "zns-moved": "{name} apunta ahora a otra dirección y no se ha enviado nada. La nueva dirección está en el campo del destinatario: revísala y vuelve a pulsar Revisar.",
     "zns-changed-title": "{name} apunta a una dirección nueva",
     "zns-changed": "Ya no es la que guardaste ({previous}). El pago va a la nueva y el contacto la seguirá. Si no lo esperabas, confírmalo antes con esa persona.",
     "zns-unchecked": "No se ha podido comprobar {name} ahora, así que se paga a la dirección que ves.",

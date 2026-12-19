@@ -702,6 +702,7 @@
     "confirm-nym-all": "Send max through NYM",
     "zns-checking": "Checking the name…",
     "zns-gone": "{name} no longer points to any address, so nothing was sent. Ask the owner for their address.",
+    "zns-moved": "{name} points to another address now, and nothing was sent. The new address is in the recipient field: check it, then press Review again.",
     "zns-changed-title": "{name} points to a new address",
     "zns-changed": "It is no longer the one you saved ({previous}). The payment goes to the new one, and the contact will follow it. If you did not expect this, check with them first.",
     "zns-unchecked": "Could not check {name} right now, so this pays the address shown.",

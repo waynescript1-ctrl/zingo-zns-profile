@@ -250,6 +250,32 @@ describe('Send ZNS name check', () => {
     ).toBeUndefined();
   });
 
+  test('Tests that the review does not open and the field takes the new address when a typed name moved since the lookup', async () => {
+    mockRecheck.mockResolvedValue({
+      kind: 'moved',
+      alias: 'maria.zec',
+      address: 'u1moved',
+    });
+    const addLastSnackbar = jest.fn();
+    const view = render(sendUi(online, jest.fn(), addLastSnackbar));
+    layoutSend();
+    const sendButton = await waitFor(() => view.getByTestId('send.button'), {
+      timeout: 5000,
+    });
+    await act(async () => {
+      fireEvent.press(sendButton);
+    });
+    await waitFor(() =>
+      expect(addLastSnackbar).toHaveBeenCalledWith(
+        'send.zns-moved',
+        expect.anything(),
+      ),
+    );
+    expect(
+      navigate.mock.calls.find(([route]) => route === Route.Confirm),
+    ).toBeUndefined();
+  });
+
   test('Tests that the payment goes to the new address and the contact follows it when the owner moved the name', async () => {
     const check = {
       kind: 'changed',

@@ -1364,6 +1364,22 @@ const Send: React.FunctionComponent<SendProps> = () => {
       );
       return;
     }
+    if (check.kind === 'moved') {
+      end();
+      setZns({
+        alias: check.alias,
+        address: check.address,
+        via: check.via,
+        registration: check.registration,
+        registrationUnread: check.registrationUnread,
+      });
+      setAddressText(check.address);
+      addLastSnackbar(
+        (translate('send.zns-moved') as string).replace('{name}', check.alias),
+        SnackbarDurationEnum.longer,
+      );
+      return;
+    }
     if (
       (check.kind === 'changed' || check.kind === 'current') &&
       check.address !== shown.toaddr.to

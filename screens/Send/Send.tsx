@@ -295,6 +295,8 @@ const Send: React.FunctionComponent<SendProps> = () => {
   const lookalike = fieldName.kind === 'lookalike';
   /** The bare names of past ZNS payments of this wallet. */
   const [paidNames, setPaidNames] = useState<string[]>([]);
+  /** The phone reports no network: names are matched against saved contacts only and nothing is looked up. */
+  const offline = netInfo.isConnected === false;
   /** A known name that the typed name reads like: the field flags it and asks no one. */
   const typedBare = bareName(nameQuery) ?? '';
   const twin = confusableWith(typedBare, knownNames(addressBook, paidNames));
@@ -785,6 +787,12 @@ const Send: React.FunctionComponent<SendProps> = () => {
       return;
     }
     setValidAddress(0);
+    // Offline nothing is sent and nothing waits to be sent: the user types
+    // again or taps the row once the phone is back online.
+    if (offline) {
+      setNameLookup({ kind: 'offline', name: nameQuery });
+      return;
+    }
     setNameLookup({ kind: 'loading', name: nameQuery });
     let cancelled = false;
     const timerId = setTimeout(async () => {
@@ -1460,7 +1468,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
         )
       : undefined;
   useEffect(() => {
-    if (!prefetchName) {
+    if (!prefetchName || offline) {
       return;
     }
     const stop = new AbortController();
@@ -1472,6 +1480,8 @@ const Send: React.FunctionComponent<SendProps> = () => {
       clearTimeout(timerId);
       stop.abort();
     };
+    // The prefetch for a name picked while offline is skipped, not kept for later.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefetchName]);
   /** Contacts whose name starts with what is typed, while it is not an address. */
   const contactMatches = (() => {

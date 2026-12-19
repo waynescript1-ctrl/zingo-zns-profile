@@ -113,7 +113,10 @@ const sendUi = ({
   chain = ChainNameEnum.mainChainName,
   addressBook = [],
   link,
+  offline = false,
 }: {
+  /** The phone reports no network. */
+  offline?: boolean;
   addressBook?: AddressBookFileClass[];
   /** The Send state a zcash: link fills before Send opens. */
   link?: { to: string; label: string };
@@ -138,7 +141,9 @@ const sendUi = ({
   state.totalBalance = mockTotalBalance;
   state.sendPageState = sendPageState;
   state.server = remoteServer(mockInfo.serverUri, chain);
-  state.netInfo = mockOnline.netInfo;
+  state.netInfo = offline
+    ? { ...mockOnline.netInfo, isConnected: false }
+    : mockOnline.netInfo;
   state.mixnetView = mockOnline.mixnetView;
   state.sendPermitNow = () => sendPermit(mockOnline);
   state.addressBook = addressBook;
@@ -444,6 +449,57 @@ describe('Send hint for a pasted address of a named contact', () => {
     expect(screen.getByTestId('send.address.contact-name')).toBeTruthy();
     expect(mockResolve).not.toHaveBeenCalled();
     expect(mockLookup).not.toHaveBeenCalled();
+  });
+});
+
+describe('Send name search with no network', () => {
+  const maria = new AddressBookFileClass(
+    'Maria',
+    MARIA,
+    '#e35f36',
+    false,
+    ChainNameEnum.mainChainName,
+    'ZEC',
+    'maria.zec',
+  );
+
+  test('Tests that a typed name shows the no connection row, lists only saved contacts and sends nothing when the phone is offline', async () => {
+    render(sendUi({ addressBook: [maria], offline: true, zcashMeCheck: true }));
+    await settle();
+    fireEvent.changeText(screen.getByTestId('send.addressplaceholder'), 'mar');
+    advance(700);
+    await settle();
+    expect(screen.getByTestId('send.result.name-offline')).toHaveTextContent(
+      'send.name-offline',
+      { exact: false },
+    );
+    expect(screen.getByTestId('send.result.contact.Maria')).toBeTruthy();
+    advance(60_000);
+    await settle();
+    expect(mockResolve).not.toHaveBeenCalled();
+    expect(mockLookup).not.toHaveBeenCalled();
+    expect(mockReadPins).not.toHaveBeenCalled();
+  });
+
+  test('Tests that nothing is sent later when the network comes back, and a tap on the row looks the name up', async () => {
+    const view = render(sendUi({ offline: true }));
+    await settle();
+    fireEvent.changeText(
+      screen.getByTestId('send.addressplaceholder'),
+      'maria.zec',
+    );
+    advance(700);
+    await settle();
+    expect(screen.getByTestId('send.result.name-offline')).toBeTruthy();
+    view.rerender(sendUi({}));
+    advance(60_000);
+    await settle();
+    expect(mockResolve).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByTestId('send.result.name-offline'));
+    advance(700);
+    await settle();
+    expect(mockResolve).toHaveBeenCalledWith('maria.zec', expect.anything());
+    expect(screen.getByTestId('send.result.name')).toBeTruthy();
   });
 });
 

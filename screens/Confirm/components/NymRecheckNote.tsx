@@ -1,4 +1,5 @@
 import React, { useContext } from 'react';
+import WhyNote from '@screens/Send/components/WhyNote';
 import { StyleSheet, View } from 'react-native';
 import Banner from '@ui/widgets/Banner';
 import Button from '@ui/primitives/Button';
@@ -78,6 +79,7 @@ const NymRecheckNote = ({
           .replaceAll('{address}', Utils.trimToSmall(address, 6))
           .replace('{other}', Utils.trimToSmall(check.address, 6))}
       </Banner>
+      <WhyNote topic="changed" />
       {withAck && (
         <Checkbox
           testID="send.confirm.zns-nym-ack"

@@ -48,6 +48,7 @@ import { transferIcon } from '@screens/History/transferIcon';
 import { aq1BadgeOf, aq1Words } from '@screens/History/historyRowText';
 import Avatar, { avatarCategoryOf } from '@ui/widgets/Avatar';
 import { poolTitleKey } from '@screens/Pools/poolTitleKey';
+import { useHistoryName } from '@app/hooks/useHistoryName';
 import {
   readSentZcashMe,
   type SentZcashMe,
@@ -101,6 +102,8 @@ const ValueTransferDetail: React.FunctionComponent<
   const ownAddress = (address: string) =>
     !!addresses?.some(entry => entry.address === address);
   const aq1 = aq1BadgeOf(vt);
+  const zns = useHistoryName(sent && !contact ? vt.address : undefined);
+  const znsAlias = zns ? `${zns.name}.zcash` : '';
 
   /** What Zcash.me said about the recipient of a sent payment, by its txid. */
   const [record, setRecord] = useState<
@@ -155,7 +158,12 @@ const ValueTransferDetail: React.FunctionComponent<
               '{name}',
               amounts.hidden ? maskName(contact.label) : contact.label,
             )
-          : t('history.sent');
+          : znsAlias
+            ? t('history.sent-to').replace(
+                '{name}',
+                amounts.hidden ? maskName(znsAlias) : znsAlias,
+              )
+            : t('history.sent');
     }
   })();
 
@@ -207,6 +215,17 @@ const ValueTransferDetail: React.FunctionComponent<
                 size="md"
               />
             ) : undefined,
+          },
+        ]
+      : []),
+    ...(zns
+      ? [
+          {
+            label: t('history.tx-zns'),
+            value: amounts.hidden ? maskName(znsAlias) : znsAlias,
+            tip: t('history.tx-zns-tip'),
+            badge: zns.via === 'nym' ? t('send.via-nym') : undefined,
+            testID: 'valuetransferdetail.zns',
           },
         ]
       : []),

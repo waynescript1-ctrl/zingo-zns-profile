@@ -145,8 +145,10 @@ function transferRowTextOf(args: {
   t: Translate;
   /** The contact the address belongs to, which names the row instead of the address. */
   contactName?: string;
+  /** The checked ZNS name of the address, which names a row without a contact. */
+  zns?: { name: string; via?: 'nym' };
 }): RowText {
-  const { vt, when, currency, usd, t, contactName } = args;
+  const { vt, when, currency, usd, t, contactName, zns } = args;
   const failed = vt.status === RPCValueTransfersStatusEnum.failed;
   const amount = `${formatAmount(vt.amount)} ${currency}`;
   const base = { bottom: usd, titleMono: false };
@@ -157,20 +159,26 @@ function transferRowTextOf(args: {
       ? ''
       : `${t(`history.aq1-${aq1.kind}`)} · ${aq1.slug} · `;
   switch (vt.kind) {
-    case ValueTransferKindEnum.Sent:
+    case ValueTransferKindEnum.Sent: {
+      const named = contactName ?? (zns ? `${zns.name}.zcash` : undefined);
+      const via =
+        !contactName && zns?.via === 'nym' ? `${t('send.via-nym')} · ` : '';
       return {
         ...base,
-        title: contactName
-          ? contactName
+        title: named
+          ? named
           : vt.address
             ? shortAddress(vt.address)
             : t('history.sent'),
-        titleMono: !contactName && !!vt.address,
-        titleHides: contactName ? 'name' : vt.address ? 'address' : undefined,
-        line: fund ? `${fund}${when}` : `${t('history.sent')} · ${when}`,
+        titleMono: !named && !!vt.address,
+        titleHides: named ? 'name' : vt.address ? 'address' : undefined,
+        line: fund
+          ? `${fund}${via}${when}`
+          : `${t('history.sent')} · ${via}${when}`,
         top: `−${amount}`,
         topTone: failed ? 'muted' : 'default',
       };
+    }
     case ValueTransferKindEnum.Received:
       return {
         ...base,

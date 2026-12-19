@@ -22,6 +22,13 @@ appId: org.ZingoLabs.Zingo
 - assertVisible:
     id: "settings.currency"
 
+# Show names in history sits under Privacy & Security, off by default
+- scrollUntilVisible:
+    element:
+      id: "settings.history-names"
+- assertVisible:
+    id: "settings.history-names"
+
 # Scroll to bottom to verify the full Settings screen loaded
 - scrollUntilVisible:
     element:

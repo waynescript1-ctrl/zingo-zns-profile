@@ -12,6 +12,7 @@ import {
   ToAddrClass,
   Route,
   GlobalConst,
+  ValueTransferKindEnum,
 } from '@app/AppState';
 import { ContextAppLoaded } from '@app/context';
 import Utils from '@app/utils';
@@ -23,6 +24,7 @@ import { PlaneIcon } from '@ui/primitives/Icons/PlaneIcon';
 import { shortWhen, transferRowText } from '@screens/History/historyRowText';
 import { transferIcon } from '@screens/History/transferIcon';
 import { useNowMs } from '@app/hooks/useNowMs';
+import { useHistoryName } from '@app/hooks/useHistoryName';
 import HistoryAvatar from './HistoryAvatar';
 import Avatar, { avatarCategoryOf } from '@ui/widgets/Avatar';
 import HistoryRowBody from './HistoryRowBody';
@@ -106,6 +108,9 @@ const ValueTransferLine: React.FunctionComponent<ValueTransferLineProps> = ({
           entry.swapChain === GlobalConst.zecSwapChain,
       )
     : undefined;
+  const zns = useHistoryName(
+    vt.kind === ValueTransferKindEnum.Sent && !contact ? vt.address : undefined,
+  );
   const text = transferRowText({
     vt,
     when: shortWhen(vt.time * 1000, nowMs, t, ms =>
@@ -115,6 +120,7 @@ const ValueTransferLine: React.FunctionComponent<ValueTransferLineProps> = ({
     usd: usdText(vt.amount, price),
     t,
     contactName: contact?.label,
+    zns,
   });
   const { icon: KindIcon, danger } = transferIcon(vt);
   const haveMemo = !!vt.memos && vt.memos.length > 0 && !!vt.memos.join('');

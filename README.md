@@ -221,6 +221,7 @@ All limitations and known issues: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 ## Challenge
 
 - Submitted to the **Zingo × Zcash Name Service Challenge**, category **II Identity**. It is one of five separate projects by the same author ([docs/PIPELINE.md](docs/PIPELINE.md)), each submitted on its own.
+- Each idea, resource and criterion on the event pages for this challenge and category, with its status and proof: [docs/EVENT_PAGE_CHECK.md](docs/EVENT_PAGE_CHECK.md).
 
 ## Existing work and AI assistance
 

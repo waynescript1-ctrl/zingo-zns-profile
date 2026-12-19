@@ -8,6 +8,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
 import { setLookupTransports, setPrivateLookups } from '@app/uris/lookupRoute';
 import {
+  REGISTRY_MAX_PAGE_BYTES,
   REGISTRY_MAX_PAGES,
   REGISTRY_PAGE,
   clearRegistry,
@@ -40,11 +41,13 @@ const fetchMock = jest.fn();
 const realFetch = global.fetch;
 
 const fetchServes = (serve: (requestBody: string) => string) =>
-  fetchMock.mockImplementation(async (_url: string, init: { body: string }) => ({
-    status: 200,
-    headers: { get: () => 'application/json' },
-    text: async () => serve(init.body),
-  }));
+  fetchMock.mockImplementation(
+    async (_url: string, init: { body: string }) => ({
+      status: 200,
+      headers: { get: () => 'application/json' },
+      text: async () => serve(init.body),
+    }),
+  );
 
 const mixnetServes = (serve: (requestBody: string) => string) =>
   mockMixnetHttp.mockImplementation(async (request: { body: string }) => ({
@@ -141,6 +144,75 @@ describe('the registry download', () => {
     setPrivateLookups(false);
   });
 
+  test('Tests that the download keeps every name when the last allowed page is short. 40 pages hold 3,999 names.', async () => {
+    const records = Array.from(
+      { length: REGISTRY_MAX_PAGES * REGISTRY_PAGE - 1 },
+      (_, i) => record(`name${i}`, A2),
+    );
+    fetchServes(pagesOf(records));
+    const outcome = await loadRegistry('mainnet', 'clearnet');
+    expect(fetchMock).toHaveBeenCalledTimes(REGISTRY_MAX_PAGES);
+    expect(outcome.kind).toBe('registry');
+    if (outcome.kind === 'registry') {
+      expect(outcome.registry.count).toBe(3999);
+    }
+  });
+
+  test('Tests that the download fails as too large and asks no 41st page when the registry holds 4,000 names. A full last page cannot show the end.', async () => {
+    const records = Array.from(
+      { length: REGISTRY_MAX_PAGES * REGISTRY_PAGE },
+      (_, i) => record(`name${i}`, A2),
+    );
+    fetchServes(pagesOf(records));
+    expect(await loadRegistry('mainnet', 'clearnet')).toEqual({
+      kind: 'failed',
+      reason: 'too-large',
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(REGISTRY_MAX_PAGES);
+    const offsets = fetchMock.mock.calls.map(
+      ([, init]) => JSON.parse(init.body).params.offset,
+    );
+    expect(Math.max(...offsets)).toBe((REGISTRY_MAX_PAGES - 1) * REGISTRY_PAGE);
+  });
+
+  test('Tests that a page of exactly 64 KB is read when the indexer pads its answer to the limit', async () => {
+    fetchServes(() =>
+      body([record('alice', A1)]).padEnd(REGISTRY_MAX_PAGE_BYTES, ' '),
+    );
+    const outcome = await loadRegistry('mainnet', 'clearnet');
+    expect(outcome.kind).toBe('registry');
+    if (outcome.kind === 'registry') {
+      expect(outcome.registry.byName.get('alice')?.address).toBe(A1);
+    }
+  });
+
+  test('Tests that a page one byte over 64 KB fails the download as too large when it comes over clearnet. Nothing is kept.', async () => {
+    fetchServes(() =>
+      body([record('alice', A1)]).padEnd(REGISTRY_MAX_PAGE_BYTES + 1, ' '),
+    );
+    expect(await loadRegistry('mainnet', 'clearnet')).toEqual({
+      kind: 'failed',
+      reason: 'too-large',
+    });
+    expect(registryStatus('mainnet', 'clearnet')).toEqual({
+      kind: 'failed',
+      reason: 'too-large',
+    });
+  });
+
+  test('Tests that a page of 64 K characters fails as too large when one of them takes two bytes. The cap counts bytes.', async () => {
+    const page = `${body([record('alice', A1)]).padEnd(
+      REGISTRY_MAX_PAGE_BYTES - 1,
+      ' ',
+    )}\u00e9`;
+    expect(page.length).toBe(REGISTRY_MAX_PAGE_BYTES);
+    fetchServes(() => page);
+    expect(await loadRegistry('mainnet', 'clearnet')).toEqual({
+      kind: 'failed',
+      reason: 'too-large',
+    });
+  });
+
   test('Tests that an answer that is not a JSON-RPC list fails the download when the indexer sends one. Nothing is kept.', async () => {
     fetchServes(() => 'not json');
     expect(await loadRegistry('mainnet', 'clearnet')).toEqual({
@@ -151,7 +223,10 @@ describe('the registry download', () => {
   });
 
   test('Tests that a registry younger than five minutes serves the next lookup when one is asked again. A fresh lookup downloads it again after a minute.', async () => {
-    jest.useFakeTimers({ now: 1_000_000, doNotFake: ['nextTick', 'setImmediate'] });
+    jest.useFakeTimers({
+      now: 1_000_000,
+      doNotFake: ['nextTick', 'setImmediate'],
+    });
     fetchServes(pagesOf([record('alice', A1)]));
     await loadRegistry('mainnet', 'clearnet');
     await loadRegistry('mainnet', 'clearnet');
@@ -165,7 +240,10 @@ describe('the registry download', () => {
   });
 
   test('Tests that a failed download is not tried again for 30 s when History asks name after name. A fresh lookup before a payment tries again at once.', async () => {
-    jest.useFakeTimers({ now: 1_000_000, doNotFake: ['nextTick', 'setImmediate'] });
+    jest.useFakeTimers({
+      now: 1_000_000,
+      doNotFake: ['nextTick', 'setImmediate'],
+    });
     fetchServes(() => 'not json');
     await loadRegistry('mainnet', 'clearnet');
     await loadRegistry('mainnet', 'clearnet');
@@ -207,14 +285,16 @@ describe('the registry download', () => {
     const served = new Promise<void>(resolve => {
       pageServed = resolve;
     });
-    fetchMock.mockImplementation(async (_url: string, init: { body: string }) => {
-      pageServed();
-      return {
-        status: 200,
-        headers: { get: () => 'application/json' },
-        text: async () => pagesOf(records)(init.body),
-      };
-    });
+    fetchMock.mockImplementation(
+      async (_url: string, init: { body: string }) => {
+        pageServed();
+        return {
+          status: 200,
+          headers: { get: () => 'application/json' },
+          text: async () => pagesOf(records)(init.body),
+        };
+      },
+    );
     const asked = loadRegistry('mainnet', 'clearnet');
     await served;
     clearRegistry();

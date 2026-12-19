@@ -193,10 +193,9 @@ git log --since=2026-12-19T06:00:00Z --format='%H %cI %s'
 
 Times are git commit times.
 
-## Category and challenge
+## Challenge
 
-- **Category:** Identity, Access & Communication
-- **Challenge:** Zingo × Zcash Name Service Challenge
+- Submitted to the **Zingo × Zcash Name Service Challenge** only (no category). The author's main project, Ashyq Qor, is a separate submission.
 
 ## Use of AI
 

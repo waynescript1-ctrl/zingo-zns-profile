@@ -271,6 +271,26 @@ describe('Send entries of a payment request', () => {
     }
   });
 
+  test('Tests that a payment link to a Sapling address shows the Sapling refusal and still shows the label row when the link carries a name label. The emulator run of 19 Dec 2026 showed both on a testnet wallet.', async () => {
+    mount();
+    jest.spyOn(Utils, 'isValidAddress').mockResolvedValue({
+      isValid: true,
+      shieldedOnlyUA: '',
+      reach: 'saplingPoolClosed',
+    });
+    await act(async () => {
+      deliver(
+        'send.address',
+        'zcash:zs17xwek7t788enw3zc88d5e54s4tz006uv5yclzet8c3z6j423ymfu98c5u0thd6zp4e6p2jumnna?amount=0.0001&label=pepe.zec',
+      );
+    });
+    await waitFor(() =>
+      expect(screen.getByText('send.to-sapling')).toBeTruthy(),
+    );
+    expect(screen.getByTestId('send.qr-label-unchecked')).toBeTruthy();
+    expect(mockLookup).not.toHaveBeenCalled();
+  });
+
   test('Tests that a scanned request sends no name lookup before the user asks', async () => {
     mount();
     await act(async () => {

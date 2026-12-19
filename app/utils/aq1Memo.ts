@@ -13,7 +13,7 @@ const PREFIX = 'AQ1';
 const SEP = '|';
 export const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 export const CHECK_SYMBOLS = `${CROCKFORD}*~$=U`;
-const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?\n?$/;
+const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/;
 const CODE = /^[0-9A-HJKMNP-TV-Z]{8}$/;
 const PROPOSAL = /^[Pp]?([1-9][0-9]{0,8})$/;
 const SPEND_REF = /^[Pp]([1-9][0-9]{0,8})[ \t]*\|[ \t]*([\s\S]*)$/;

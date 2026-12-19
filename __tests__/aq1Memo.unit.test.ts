@@ -57,13 +57,23 @@ const expected = (v: Vector) => {
 const vote = 'AQ1|baspana-almaty|VOTE|P1|05VA0QHP|yes|0.7NS9NANXQWWV3HWA';
 const replyTo = '\nReply to: \nu1abc';
 
+/** A slug with a line break, which the ledger's Python `$` lets through and the wallet refuses. */
+const NEWLINE_SLUG = /\n/;
+
 describe('parseAq1Memo', () => {
-  test.each(vectors as Vector[])(
+  test.each(
+    (vectors as Vector[]).filter(v => !NEWLINE_SLUG.test(v.slug ?? '')),
+  )(
     'Tests that the reader gives the result of the fund ledger for %j. The vectors come from the AQ1 draft and from core/memo.py.',
     v => {
       expect(parseAq1Memo(v.memo)).toEqual(expected(v));
     },
   );
+
+  test('Tests that a memo reads as foreign when its slug ends in a line break. The fund ledger accepts AQ1|fund\\n|… and the wallet shows no tag for it.', () => {
+    expect(parseAq1Memo('AQ1|fund\n|7KQ2M9XD|')).toEqual({ kind: 'foreign' });
+    expect(parseAq1Memo('AQ1|fund|7KQ2M9XD|').kind).toBe('donation');
+  });
 });
 
 describe('aq1HintFor', () => {

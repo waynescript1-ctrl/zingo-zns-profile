@@ -166,7 +166,7 @@ After a send whose memo is a donation or a vote, the sending screen shows the do
 ## Tests
 
 ```
-npx jest                       # 372 suites, 2910 tests, all pass
+npx jest                       # 373 suites, 2912 tests, all pass
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -223,6 +223,7 @@ AQ1 fund memos
 - `__tests__/History.aq1Row.unit.test.ts`, `__tests__/ValueTransferDetail.aq1.unit.tsx`: the entry in each direction, the row line, the tag in the payment detail, and the plain memo in the wrong direction.
 - `__tests__/History.fundFilter.unit.tsx`, `__tests__/History.filters.unit.tsx`, `__tests__/Send.aq1Uri.unit.tsx`: the own donation tag, the Fund memos chip and the list it leaves, the URI line for a donation and a vote, and the line leaving after an edit.
 - `__tests__/donorCodeSearch.unit.test.ts`: the 46 donor search vectors that the Android fork checks too (the receipt form, case, Unicode dashes, I, L and O, queries of 3, 4, 8 and 9 characters, words of nine letters), the receipt form of each AQ1 vector code, and the tag match.
+- `__tests__/sharedVectorFiles.unit.test.ts`: the count and SHA-256 of both shared vector files, pinned to the same values as in the Android fork.
 - `__tests__/History.donorSearch.unit.tsx`: the field under the Fund memos chip, the donations and votes it keeps, the check symbol line, and an empty field after Clear.
 - `__tests__/sendSubject.donor.unit.test.ts`, `__tests__/Computing.donor.unit.tsx`: the donor code from the memo on chain, the vote that the reply-to address breaks, the code with its copy action after the send, and no code before it or after a failure.
 

@@ -477,6 +477,42 @@ describe('Send check of the ZNS name in a request label', () => {
     expect(screen.getByTestId('send.button')).toBeEnabled();
   });
 
+  test.each([
+    ['a trailing space', `${MARIA} `],
+    ['the same address pasted again', MARIA],
+  ])(
+    'Tests that the red row and the hold stay when an edit leaves the same address in To: %s',
+    async (_case, text) => {
+      mockResolve.mockResolvedValue({ ok: true, address: 'u1someoneelse' });
+      await pasteRequest('maria.zec', { privateLookups: true });
+      expect(screen.getByTestId('send.qr-label-mismatch')).toBeTruthy();
+      await act(async () => {
+        fireEvent.changeText(
+          screen.getByTestId('send.addressplaceholder'),
+          text,
+        );
+      });
+      advance(700);
+      await settle();
+      expect(screen.getByTestId('send.qr-label-mismatch')).toBeTruthy();
+      expect(screen.getByTestId('send.button')).toBeDisabled();
+    },
+  );
+
+  test('Tests that the row leaves once To holds another address', async () => {
+    mockResolve.mockResolvedValue({ ok: true, address: 'u1someoneelse' });
+    await pasteRequest('maria.zec', { privateLookups: true });
+    await act(async () => {
+      fireEvent.changeText(
+        screen.getByTestId('send.addressplaceholder'),
+        'u1other00000000000000000000000000000000000',
+      );
+    });
+    advance(700);
+    await settle();
+    expect(screen.queryByTestId(/send\.qr-label/)).toBeNull();
+  });
+
   test('Tests that a name service that cannot be reached shows the yellow row and holds the review until the tick', async () => {
     mockResolve.mockResolvedValue({ ok: false, reason: 'mixnet' });
     await pasteRequest('maria.zec', { privateLookups: true });

@@ -667,7 +667,9 @@ const Send: React.FunctionComponent<SendProps> = () => {
           });
         }
       } else {
-        setQrLabel(undefined);
+        // The label check stays with the request: the effect below drops it
+        // once To holds another address, so an edit that keeps the address
+        // cannot clear a warning.
         setAddressText(addressPar.replace(/[ \t\n\r]+/g, '')); // Remove spaces
       }
     }

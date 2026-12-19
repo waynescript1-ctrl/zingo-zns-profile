@@ -81,6 +81,7 @@ import { useStartInitialTour } from '@app/context/spotlightTour';
 import { mixnetLookupsAvailable } from '@app/walletBackend/utils/mixnetHttp';
 import { requestCounts } from '@app/uris/requestCounter';
 import NetworkMap from './components/NetworkMap';
+import RegistryStatus from './components/RegistryStatus';
 import {
   PUBLIC_WIFI,
   isPublicWifi,
@@ -104,6 +105,7 @@ type SettingName =
   | 'zcashme'
   | 'private-lookups'
   | 'history-names'
+  | 'local-registry'
   | 'checked-only'
   | 'public-wifi'
   | 'biometrics'
@@ -145,6 +147,8 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
     setPrivateLookupsOption,
     historyNames: historyNamesContext,
     setHistoryNamesOption,
+    localRegistry: localRegistryContext,
+    setLocalRegistryOption,
     server,
     setBackgroundError,
     zingolibVersion,
@@ -207,6 +211,8 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
   );
   const [historyNames, setHistoryNames] =
     useState<boolean>(historyNamesContext);
+  const [localRegistry, setLocalRegistry] =
+    useState<boolean>(localRegistryContext);
   /** Only checked recipients as stored for this wallet, undefined until read. */
   const [checkedOnlyStored, setCheckedOnlyStored] = useState<boolean>();
   const [checkedOnly, setCheckedOnlyLocal] = useState<boolean>(false);
@@ -337,6 +343,7 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       zcashMeCheckContext === zcashMeCheck &&
       privateLookupsContext === privateLookups &&
       historyNamesContext === historyNames &&
+      localRegistryContext === localRegistry &&
       !checkedOnlyChanged &&
       biometricsContext === biometrics &&
       blockExplorerContext === blockExplorer
@@ -360,6 +367,8 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
     privateLookupsContext,
     historyNames,
     historyNamesContext,
+    localRegistry,
+    localRegistryContext,
     checkedOnlyChanged,
     blockExplorer,
     blockExplorerContext,
@@ -387,6 +396,7 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       ['zcashme', zcashMeCheckContext !== zcashMeCheck],
       ['private-lookups', privateLookupsContext !== privateLookups],
       ['history-names', historyNamesContext !== historyNames],
+      ['local-registry', localRegistryContext !== localRegistry],
       ['checked-only', checkedOnlyChanged],
       ['biometrics', biometricsContext !== biometrics],
       ['blockexplorer', blockExplorerContext !== blockExplorer],
@@ -476,6 +486,9 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       }
       if (historyNamesContext !== historyNames) {
         await setHistoryNamesOption(historyNames);
+      }
+      if (localRegistryContext !== localRegistry) {
+        await setLocalRegistryOption(localRegistry);
       }
       if (checkedOnlyChanged) {
         await setCheckedOnly(checkedOnly);
@@ -951,6 +964,51 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
                     onValueChange={next => setHistoryNames(next)}
                     accessibilityLabel={
                       translate('settings.history-names-title') as string
+                    }
+                  />
+                </View>
+              )}
+
+              {(server.chainName === ChainNameEnum.mainChainName ||
+                server.chainName === ChainNameEnum.testChainName) && (
+                <View style={rowStyle(false)}>
+                  <View style={{ flex: 1 }}>
+                    <InfoTooltip
+                      testID="settings.local-registry-info"
+                      label={
+                        translate('settings.local-registry-title') as string
+                      }
+                      text={
+                        translate(
+                          privateLookups
+                            ? 'settings.local-registry-hint-nym'
+                            : 'settings.local-registry-hint-direct',
+                        ) as string
+                      }
+                      open={openInfoSection === 'local-registry'}
+                      onToggle={open =>
+                        setOpenInfoSection(open ? 'local-registry' : null)
+                      }
+                      alignStart
+                    >
+                      <Text variant="bodyStrong">
+                        {translate('settings.local-registry-title') as string}
+                      </Text>
+                    </InfoTooltip>
+                    {localRegistryContext && localRegistry && (
+                      <RegistryStatus
+                        chain={server.chainName}
+                        testID="settings.local-registry-status"
+                      />
+                    )}
+                  </View>
+                  <Switch
+                    testID="settings.local-registry"
+                    value={localRegistry}
+                    disabled={disabled}
+                    onValueChange={next => setLocalRegistry(next)}
+                    accessibilityLabel={
+                      translate('settings.local-registry-title') as string
                     }
                   />
                 </View>

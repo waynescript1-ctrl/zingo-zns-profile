@@ -35,6 +35,7 @@ Protections around the check:
 - **Check my name** on Receive: the owner of a name sees where ZNS and Zcash.me send payments for it, and whether that is this wallet.
 - **Address book:** each contact with a ZNS name shows the last known Zcash.me outcome. Opening the book sends no request. Check now asks again.
 - **Switch:** Settings → Privacy & Security → Check names on Zcash.me (on by default, mainnet).
+- **Private lookups (Nym):** Settings → Privacy & Security → Private lookups (Nym), off by default, mainnet. With it on, the ZNS `resolve` POST and the Zcash.me GET travel the Nym mixnet, and the two servers see a Nym exit address in place of the phone's. A lookup the mixnet cannot carry fails with "Couldn't reach the mixnet" and is never retried over clearnet. A profile that came over the mixnet carries a "via Nym" tag. This adds POST support next to zingolib's GET-only `mixnetFetch`, the first idea of the challenge. Details and the trust model: [docs/nym/README.md](docs/nym/README.md). Two runs of the lookup code over the real mixnet: [docs/nym/RUN-2026-12-19.md](docs/nym/RUN-2026-12-19.md).
 - **Private lookup variant:** branch [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) resolves ZNS names against the whole registry downloaded to the phone. The typed name never reaches the ZNS indexer (see section 3).
 
 [![Zingo · Zcash.me profile check](docs/zcashme-check/video/poster.jpg)](docs/zcashme-check/video/zingo-zcashme-check.mp4)
@@ -61,13 +62,15 @@ The wallet, the transaction and the review screen are upstream Zingo. This fork 
 
 | Server | What it receives | When |
 | --- | --- | --- |
-| ZNS indexer (`light.zcash.me/zns-mainnet` or `/zns-testnet`) | The name, and the IP address of the phone | When the recipient field settles on a name, when a contact sheet resolves a name, again right before the review, and in Check my name. Mainnet and testnet. This is upstream Zingo behaviour |
-| `zcash.me` | The bare username in lower case (`alice` for `alice.zcash`), and the IP address of the phone | Mainnet only: 400 ms after the recipient field settles on a ZNS name, at the review (served from the same cached request), when the owner presses Check in Check my name, and when the user presses Check now in the address book. Never with the switch off |
+| ZNS indexer (`light.zcash.me/zns-mainnet` or `/zns-testnet`) | The name, and the IP address of the phone. With Private lookups (Nym) on, the IP address of a Nym exit node | When the recipient field settles on a name, when a contact sheet resolves a name, again right before the review, and in Check my name. Mainnet and testnet. This is upstream Zingo behaviour |
+| `zcash.me` | The bare username in lower case (`alice` for `alice.zcash`), and the IP address of the phone. With Private lookups (Nym) on, the IP address of a Nym exit node | Mainnet only: 400 ms after the recipient field settles on a ZNS name, at the review (served from the same cached request), when the owner presses Check in Check my name, and when the user presses Check now in the address book. Never with the switch off |
 | lightwalletd and the Nym mixnet, through zingolib | Upstream Zingo traffic: wallet sync, and every payment over the mixnet | Unchanged by this fork |
 
 **What remains on the phone:** the payment address, the amount and the memo are never sent to zcash.me or to the ZNS indexer. A name with a non-ASCII letter, or outside `^[A-Za-z0-9_-]{1,62}$`, reaches no server. A bare word that starts like an address (`t1`, `u1`, `zs`…) is never looked up as a name. The address pins (`zns:pins:<wallet id>`, fingerprints only) and the Zcash.me outcome kept per sent payment (`zcashme:sent:<wallet id>`, newest 200, no address) live in the app's key-value store and are deleted with the wallet.
 
-**Who can see what:** both lookups go over clearnet HTTPS, outside the mixnet, as upstream Zingo already does for ZNS. The operator of the ZNS indexer and the operator of zcash.me can see the IP address together with the name looked up. They do not see the amount, the memo or whether a payment was sent. The payment itself is a Zcash transaction sent by zingolib over the Nym mixnet, as in upstream Zingo.
+**Who can see what:** by default both lookups go over clearnet HTTPS, outside the mixnet, as upstream Zingo already does for ZNS. The operator of the ZNS indexer and the operator of zcash.me can see the IP address together with the name looked up. With Private lookups (Nym) on, both requests go through the Nym proxy that zingolib already runs in the app for Mixnet Mode, and the servers see the name with a Nym exit address. The entry gateway sees the phone's address and no destination. The full table is in [docs/nym/README.md](docs/nym/README.md#who-sees-what). They do not see the amount, the memo or whether a payment was sent. The payment itself is a Zcash transaction sent by zingolib over the Nym mixnet, as in upstream Zingo.
+
+**Lookups over the Nym mixnet.** [`app/uris/lookupTransport.ts`](app/uris/lookupTransport.ts) picks the route from the setting and sends each request on that route's transport only. The Nym transport calls a new native method, `NymTransportModule.mixnetHttpRequest` ([Kotlin](android/app/src/main/java/org/ZingoLabs/Zingo/MixnetHttp.kt)), which sends an `https` GET or POST through the SOCKS5 endpoint of the zingolib Nym proxy shim. zingolib's own `mixnetFetch` is GET-only and cannot carry the ZNS JSON-RPC call. Over the mixnet the ZNS call is built in [`app/uris/znsRpc.ts`](app/uris/znsRpc.ts), the same `resolve` method the SDK sends. The deadline is 30 s.
 
 **Private lookup branch.** On [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) the resolver no longer sends the typed name. It downloads the whole registry with `listAllRegistrations` (pages of 500 names, at most 40 pages), builds a name → address map in memory and looks the name up on the phone. The indexer learns that this IP downloaded the list, and when, but not which name. The download happens on the first lookup, after the 5-minute cache runs out, and before a payment to a saved name or a Check my name when the registry is 60 s old or older. A registry above the 40-page cap resolves as a network error: there is no fallback that sends the name. On that branch the only name that leaves the phone goes to zcash.me, and the Settings switch turns that request off.
 
@@ -136,7 +139,19 @@ Only the tests for this entry:
 
 ```sh
 npx jest zcashMe ZcashMe znsPin znsName nameSelfCheck CheckName contactZcashMe Send.nameInput Send.znsCheck
+npx jest lookupTransport znsRpc privateLookups Settings.privateLookups   # Private lookups (Nym)
 ```
+
+The mixnet run from a Mac uses the same lookup code with Nym's `mixFetch` as the transport. Node 22 or later:
+
+```sh
+mkdir /tmp/nymproof && (cd /tmp/nymproof && npm init -y && npm i @nymproject/mix-fetch@3.1.2 tsx@4)
+MIX_FETCH=/tmp/nymproof/node_modules/@nymproject/mix-fetch/dist/index.js \
+  /tmp/nymproof/node_modules/.bin/tsx --tsconfig scripts/nym-proof/tsconfig.json \
+  scripts/nym-proof/run.ts zooko aarnott
+```
+
+It prints one table row per request. The recorded runs are in [docs/nym/RUN-2026-12-19.md](docs/nym/RUN-2026-12-19.md).
 
 What each test file covers is listed in [ZCASHME_PROFILE_CHECK.md → Tests](ZCASHME_PROFILE_CHECK.md#tests).
 
@@ -145,6 +160,8 @@ What each test file covers is listed in [ZCASHME_PROFILE_CHECK.md → Tests](ZCA
 | Story | What you should see |
 | --- | --- |
 | Send / Zcash.me note → Verified, Unverified, OtherAddress, Unchecked | The four review notes |
+| Send / Zcash.me note → VerifiedViaNym, MixnetUnreachable | The "via Nym" tag over a verified note, and the mixnet failure caption |
+| Send / Recipient field → NameViaNym, MixnetUnreachable | A found name with "via Nym" in its row, and the "Couldn't reach the mixnet" row |
 | Send / ZNS pin note → Changed | The pin warning with "Forget this name's saved address" |
 | Send / Recipient field → Lookalike | The "Letters from another alphabet" row |
 | AddressBook / Zcash.me line → Contacts | Four contacts: verified, another address at send time, unverified at send time, no check yet |
@@ -158,7 +175,8 @@ The Storybook toolbar has a Locale switch. `kk` renders the stories in Kazakh.
 2. **Settings switch.** Settings → Privacy & Security → Check names on Zcash.me off. Expected: no Zcash.me note on the review, only the ZNS line in Check my name, no Check now in the address book.
 3. **Lookalike letters.** Paste `аlice.zec` where the first letter is Cyrillic `а` (U+0430). Expected: the "Letters from another alphabet" row under the field and no lookup. This also works on testnet.
 4. **Pin change.** Pay a name once, then have the name's owner point it to another address in ZNS, and start a new payment to the same name. Expected: the warning "… pointed to a different address when you last paid it" with "Forget this name's saved address". A tap on it hides the banner and shows a snackbar. This step needs a name whose address changes. The Storybook story and `__tests__/Confirm.znsPin.unit.tsx` show the same state without one.
-5. **Check my name.** Receive → Check my name under the address card, type a name. Expected: one line for ZNS and one for Zcash.me, accent with a check mark when the name points to this wallet, danger with a cross when it points elsewhere. No funds needed.
+5. **Private lookups (Nym).** Settings → Privacy & Security → Private lookups (Nym) on, save, then type a ZNS name on Send. Expected: the name row shows "via Nym" after up to 30 s, and the review's Zcash.me note carries the "via Nym" tag. With the network off, expected: "Couldn't reach the mixnet. Tap to retry, or turn off private lookups in Settings." This step was not run for this entry (see section 7).
+6. **Check my name.** Receive → Check my name under the address card, type a name. Expected: one line for ZNS and one for Zcash.me, accent with a check mark when the name points to this wallet, danger with a cross when it points elsewhere. No funds needed.
 
 ## 7. Project Limitations
 
@@ -173,7 +191,8 @@ The Storybook toolbar has a Locale switch. `kk` renders the stories in Kazakh.
 
 - The checks of this entry ran as Jest tests with a mocked network, one live call to the Zcash.me API from a shell, and the web Storybook. The screenshots in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md) and the video are Storybook renders with sample data. The repository does not record a run of this fork on an Android emulator, an Android device or iOS.
 - iOS is not covered by this entry: nothing in it was built or tried on iOS.
-- Both lookups go over clearnet, outside the Nym mixnet: the ZNS indexer (on the main branch) and zcash.me see the IP address with the name. The private lookup branch removes the name from the indexer request. zcash.me receives it while the switch is on.
+- By default both lookups go over clearnet, outside the Nym mixnet: the ZNS indexer (on the main branch) and zcash.me see the IP address with the name. Private lookups (Nym) changes that and is off by default.
+- Private lookups (Nym): the lookup code ran over the real mixnet from a Mac with Nym's `mixFetch` ([docs/nym/RUN-2026-12-19.md](docs/nym/RUN-2026-12-19.md)). The Android native path (`mixnetHttpRequest` through the zingolib proxy shim) compiles against react-android 0.81.6 and the pinned Binding Layer classes, ran on a desktop JVM through a local SOCKS5 relay (not Nym), and was not run on an emulator or a device. iOS has no native method yet, and a private lookup there fails with the mixnet message. Check my name and the address book's Check now show their usual "did not answer" text on a mixnet failure. A first request over the mixnet took 5 to 13 s in the Mac runs. The private lookup branch removes the name from the indexer request. zcash.me receives it while the switch is on.
 - The private lookup branch downloads the whole registry (439 names, about 140 KB on mainnet on 2026-12-18, per [ZNS_PRIVATE_LOOKUP.md](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md)). Above 20 000 names it stops resolving rather than sending the name.
 - Building the app needs network access to `ghcr.io` for the prebuilt zingolib bundle.
 

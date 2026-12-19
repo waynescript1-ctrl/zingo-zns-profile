@@ -1,0 +1,54 @@
+# Private lookups over the Nym mixnet
+
+Before a payment to a ZNS name, Zingo makes two lookups: a JSON-RPC `resolve` POST to the ZNS indexer (`light.zcash.me/zns-mainnet`) and a GET to `zcash.me/api/lookup/<name>`. Each one tells its server which name this phone is about to pay. With Settings → Private lookups (Nym) on, both requests travel the Nym mixnet, and the servers see a Nym exit address in place of the phone's.
+
+The switch is off by default. The Android native path compiles and ran on a desktop JVM through a local SOCKS5 relay, but has not run on an emulator or a device (see [What ran where](#what-ran-where)).
+
+## Who sees what
+
+| Party | Private lookups off | Private lookups on |
+| --- | --- | --- |
+| ZNS indexer (`light.zcash.me`) | The name and the phone's IP address | The name and the IP address of a Nym exit node |
+| `zcash.me` | The username and the phone's IP address | The username and the IP address of a Nym exit |
+| The phone's network (ISP, Wi-Fi operator) | A TLS connection to `light.zcash.me` and to `zcash.me`, and the DNS queries for both names | Traffic to a Nym entry gateway. No connection to either server |
+| Nym entry gateway | Nothing | The phone's IP address. Sphinx packets it cannot read or link to a destination |
+| Nym mix nodes | Nothing | Sphinx packets. Each node knows only the hop before and the hop after |
+| Nym exit node | Nothing | The destination (hostname or IP) and port, and the timing and size of the TLS stream. The request itself stays inside TLS to the server |
+
+The name still reaches the server in both modes. The mixnet hides who asked, not what was asked. The [private lookup branch](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) hides the name from the ZNS indexer by downloading the whole registry. Both can be combined later.
+
+The address, the amount and the memo stay on the phone in both modes.
+
+## No silent fallback
+
+With the switch on, a lookup that the mixnet cannot carry fails. It is never sent again over clearnet. The recipient field shows "Couldn't reach the mixnet. Tap to retry, or turn off private lookups in Settings." and the review shows the same for the Zcash.me note. The rule lives in `sendLookup` ([app/uris/lookupTransport.ts](../../app/uris/lookupTransport.ts)): it sends a request on the transport of the chosen route only, and a transport that answers for another route counts as a failure. [`__tests__/lookupTransport.unit.test.ts`](../../__tests__/lookupTransport.unit.test.ts) and [`__tests__/privateLookups.unit.test.ts`](../../__tests__/privateLookups.unit.test.ts) cover it.
+
+A mixnet lookup has a 30 s deadline. A clearnet lookup keeps its 5 s deadline. Mixnet failures are not cached, and the next keystroke or tap asks again.
+
+## How the request travels
+
+```
+lookupZcashMe / resolveZnsName
+  → lookup()                      app/uris/lookupRoute.ts (route from the setting)
+  → sendLookup('nym', …)          app/uris/lookupTransport.ts
+  → mixnetHttp()                  app/walletBackend/utils/mixnetHttp.ts
+  → NymTransportModule.mixnetHttpRequest   android/…/NymTransportModule.kt
+  → OkHttp over SOCKS5 → the zingolib Nym proxy in the app process → mixnet → exit → server
+```
+
+zingolib's existing `mixnetFetch` sends GET only. The challenge asked for POST support, which the ZNS indexer needs. This fork adds it in the app's native layer: `mixnetHttpRequest` opens an `https` GET or POST through the SOCKS5 endpoint of the Nym proxy shim (`uniffi.zingo_nym_proxy_ffi`) that the app already hosts for Mixnet Mode. When the wallet runs its proxy, the lookup uses it. When it runs none, the module starts a proxy for lookups and stops it when the wallet starts its own or goes offline. No Rust code changed, and the Binding Layer pin is unchanged.
+
+OkHttp hands the hostname to the proxy unresolved (a SOCKS5 domain address), and the phone makes no DNS query for it. The first version used `HttpsURLConnection`, and on a desktop JVM that resolved the name locally first. The relay run below caught it. The lookup then depends on the proxy shim resolving names on the far side, which was not tested on a device.
+
+With the switch on, ZNS resolution uses the JSON-RPC call in [app/uris/znsRpc.ts](../../app/uris/znsRpc.ts) instead of zcashname-sdk, because the SDK calls the global `fetch`. The call is the SDK's own `resolve` method with the same parameters.
+
+## What ran where
+
+| Part | Status |
+| --- | --- |
+| The routing, the no-fallback rule, the request and answer parsing | Jest tests |
+| The lookup code over the real mixnet | Two runs from a Mac with Nym's `mixFetch` as the transport: [RUN-2026-12-19.md](RUN-2026-12-19.md) |
+| `mixnetHttpRequest` in Kotlin | `NymTransportModule.kt`, `MixnetHttp.kt` and `FfiOutcome.kt` compiled with Kotlin 2.1.20 against react-android 0.81.6 and the pinned Binding Layer classes, outside Gradle. A full Gradle build was not run. `mixnetHttp` ran on a desktop JVM (OkHttp 4.12.0) through a local SOCKS5 relay to clearnet: a ZNS `resolve` POST for `aarnott` came back with its address, a Zcash.me GET came back 404, an `http://` URL was refused, and the relay logged `CONNECT atyp=domain light.zcash.me:443` and `zcash.me:443`. Not run on an emulator or a device, and not through the zingolib proxy |
+| iOS | Not built. iOS has no `mixnetHttpRequest`, and a private lookup there fails with the mixnet message |
+
+The Mac proof and the app use different Nym clients. The proof shows that the app's lookup code, request format and parsing work over the mixnet and that the indexer accepts the POST from a Nym exit. It does not show the Android native path.

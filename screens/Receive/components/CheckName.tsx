@@ -42,8 +42,13 @@ const MIXNET_KEY = 'send.zcashme-mixnet';
 const lineKind = (answer: ZnsAnswer | ZcashMeAnswer): Line['kind'] =>
   answer.kind === 'here' || answer.kind === 'elsewhere' ? answer.kind : 'muted';
 
+type Props = {
+  /** Gets each check that finishes while the sheet is open. */
+  onChecked?: (check: NameSelfCheck) => void;
+};
+
 /** The sheet where the user checks where ZNS and Zcash.me send payments for their own name. */
-const CheckName = () => {
+const CheckName = ({ onChecked }: Props) => {
   const { translate, zcashMeCheck, info } = useContext(ContextAppLoaded);
   const { colors } = useTheme();
   const t = (key: string) => translate(key) as string;
@@ -71,6 +76,7 @@ const CheckName = () => {
       zcashMe: zcashMeCheck,
     });
     if (id === asked.current) {
+      onChecked?.(found);
       setCheck(found);
       setCheckedTip(tip);
       setBusy(false);

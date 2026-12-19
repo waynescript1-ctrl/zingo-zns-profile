@@ -110,6 +110,8 @@ type AddressCardProps = {
   onAddTag: () => void;
   /** Opens the check of the user's own ZNS and Zcash.me name, on mainnet. */
   onCheckName?: () => void;
+  /** Opens the request with the user's ZNS name, when Check my name found it on this address. */
+  onNameRequest?: () => void;
 };
 
 /**
@@ -128,6 +130,7 @@ export default function AddressCard({
   onVerify,
   onAddTag,
   onCheckName,
+  onNameRequest,
 }: AddressCardProps) {
   const { translate } = useContext(ContextAppLoaded);
   const { colors } = useTheme();
@@ -264,6 +267,14 @@ export default function AddressCard({
           variant="quiet"
           title={t('receive.checkname')}
           onPress={onCheckName}
+        />
+      )}
+      {onNameRequest && (
+        <Button
+          testID="receive.name-request-open"
+          variant="quiet"
+          title={t('receive.name-request')}
+          onPress={onNameRequest}
         />
       )}
       {transparent && (

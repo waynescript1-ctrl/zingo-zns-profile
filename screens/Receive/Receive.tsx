@@ -27,6 +27,8 @@ import NewAddress from './components/NewAddress';
 import VerifyAddress from './components/VerifyAddress';
 import CheckName from './components/CheckName';
 import AddressCard from './components/AddressCard';
+import NameRequest from './components/NameRequest';
+import { ownAliasFor, ownNameOf, type OwnName } from '@app/uris/nameRequest';
 import NewAddressTag, {
   newAddressTagTitleKey,
 } from '@ui/widgets/NewAddressTag';
@@ -47,7 +49,7 @@ import { useCompact } from '@app/hooks/useCompact';
 
 type ReceiveProps = HomeTabScreenProps<'Receive'>;
 
-type SheetType = 'NA' | 'VA' | 'NAT' | 'CN';
+type SheetType = 'NA' | 'VA' | 'NAT' | 'CN' | 'RQ';
 
 /**
  * Receive: one of the wallet's addresses on a card with its QR. It opens on
@@ -73,6 +75,7 @@ const Receive: React.FunctionComponent<ReceiveProps> = () => {
   const t = (key: string) => translate(key) as string;
 
   const [sheetType, setSheetType] = useState<SheetType | null>(null);
+  const [ownName, setOwnName] = useState<OwnName>({ kind: 'none' });
 
   const [containerH, setContainerH] = useState<number>(0);
 
@@ -109,6 +112,7 @@ const Receive: React.FunctionComponent<ReceiveProps> = () => {
   useResult('receive.pick', setSelected);
 
   const current = all.find(a => a.address === selected) ?? all[0];
+  const ownAlias = current ? ownAliasFor(ownName, current.address) : undefined;
   const tag =
     current && addressBook.some(e => e.own && e.address === current.address)
       ? addressName(addressBook, current.address)
@@ -153,7 +157,9 @@ const Receive: React.FunctionComponent<ReceiveProps> = () => {
           ? t(newAddressTagTitleKey())
           : sheetType === 'CN'
             ? t('receive.checkname')
-            : '';
+            : sheetType === 'RQ'
+              ? t('receive.name-request')
+              : '';
 
   const xHeader = (
     <TitleBar
@@ -246,6 +252,7 @@ const Receive: React.FunctionComponent<ReceiveProps> = () => {
                       ? () => show('CN')
                       : undefined
                   }
+                  onNameRequest={ownAlias ? () => show('RQ') : undefined}
                 />
               ) : (
                 <Text
@@ -272,7 +279,12 @@ const Receive: React.FunctionComponent<ReceiveProps> = () => {
           <NewAddressTag address={current?.address ?? ''} closeSheet={hide} />
         )}
         {sheetType === 'VA' && <VerifyAddress />}
-        {sheetType === 'CN' && <CheckName />}
+        {sheetType === 'CN' && (
+          <CheckName onChecked={check => setOwnName(ownNameOf(check))} />
+        )}
+        {sheetType === 'RQ' && current && ownAlias && (
+          <NameRequest address={current.address} alias={ownAlias} />
+        )}
       </AppSheetModal>
     </View>
   );

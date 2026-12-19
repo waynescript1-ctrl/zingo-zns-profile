@@ -14,15 +14,16 @@ const ContactTwinNote = ({ known }: Props) => {
   const { translate } = useContext(ContextAppLoaded);
   const t = (key: string) => translate(key) as string;
   const text = t('send.contact-twin').replace('{known}', known);
+  const title = t('send.contact-twin-title');
   return (
     <View
       testID="send.contact-twin"
       accessible
       accessibilityRole="alert"
-      accessibilityLabel={text}
+      accessibilityLabel={`${title}. ${text}`}
       style={styles.box}
     >
-      <Banner tone="warning" title={t('send.contact-twin-title')}>
+      <Banner tone="warning" title={title}>
         {text}
       </Banner>
     </View>

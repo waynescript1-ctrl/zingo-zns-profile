@@ -88,7 +88,7 @@ Each row below is one privacy or security statement from [README.md section 3](.
 | 43 | The "via Nym" tag marks only an answer that came over the mixnet. | Network observer | `__tests__/privateLookups.unit.test.ts` › Tests that a profile fetched over the mixnet is marked via Nym when private lookups are on. `__tests__/privateLookups.ui.unit.tsx` › Tests that the note has no via Nym tag when the profile came over clearnet. |
 | 44 | The ZNS indexer and zcash.me see a Nym exit address in place of the phone's. | ZNS indexer, Zcash.me server | Not covered by tests. Two runs of the lookup code with Nym's `mixFetch` from a Mac: [nym/RUN-2026-12-19.md](nym/RUN-2026-12-19.md) |
 | 45 | The phone makes no DNS query for either server, because OkHttp hands the hostname to the SOCKS5 proxy. | Network observer | Not covered by tests. A desktop JVM run through a local SOCKS5 relay logged `atyp=domain` ([nym/README.md](nym/README.md#what-ran-where)) |
-| 46 | `mixnetHttpRequest` sends the request through the zingolib Nym proxy on Android. | Network observer | Not covered by tests. The Kotlin compiled outside Gradle and never ran on an emulator or a device |
+| 46 | `mixnetHttpRequest` sends the request through the zingolib Nym proxy on Android. | Network observer | Not covered by tests. Ran once on an Android 14 emulator: [RUN-ANDROID-2026-12-19.md](nym/RUN-ANDROID-2026-12-19.md) |
 
 ### AQ1 memos
 
@@ -120,7 +120,7 @@ Each row below is one privacy or security statement from [README.md section 3](.
 - With private lookups off, zcash.me sees each username asked together with the phone's IP address, over clearnet. The ZNS indexer sees each name the same way. Upstream Zingo already sent ZNS lookups this way.
 - With private lookups on, both servers still see the name. The mixnet hides the IP address. The [`zns-private-lookup`](https://github.com/waynescript1-ctrl/zingo-zns-profile/blob/zns-private-lookup/ZNS_PRIVATE_LOOKUP.md) branch removes the name from the ZNS request. That branch has its own tests and sits outside this file.
 - The Nym entry gateway sees the phone's IP address. The Nym exit sees the host, the port, and the timing and size of each TLS stream.
-- The native Nym path (`mixnetHttpRequest` through the zingolib proxy shim) has never run on an Android emulator or a device. Rows 44 to 46 rest on the Mac runs and the desktop JVM run.
+- The native Nym path (`mixnetHttpRequest` through the zingolib proxy shim) ran once on an Android emulator and never on a physical device. Rows 44 and 45 rest on the Mac runs and the desktop JVM run.
 - iOS has no Nym transport. A user on iOS has clearnet lookups or no lookups.
 - The Zcash.me warning informs, and the send button keeps its state. The pin warning holds the payment until the user ticks the box, and a user who ticks it pays the repointed name. "Forget this name's saved address" removes the pin and the box with it. The first payment to a name has no pin to compare with.
 - The address book warning ("… points to a new address") keeps its own button, "Send to the new address", with no tick box.

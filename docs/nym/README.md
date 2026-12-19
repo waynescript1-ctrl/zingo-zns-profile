@@ -2,7 +2,7 @@
 
 Before a payment to a ZNS name, Zingo makes two lookups: a JSON-RPC `resolve` POST to the ZNS indexer (`light.zcash.me/zns-mainnet`) and a GET to `zcash.me/api/lookup/<name>`. Each one tells its server which name this phone is about to pay. With Settings → Private lookups (Nym) on, both requests travel the Nym mixnet, and the servers see a Nym exit address in place of the phone's.
 
-The switch is off by default. The Android native path compiles and ran on a desktop JVM through a local SOCKS5 relay, but has not run on an emulator or a device (see [What ran where](#what-ran-where)).
+The switch is off by default. The Android native path compiles and ran on a desktop JVM through a local SOCKS5 relay, and ran once on an Android 14 emulator through the zingolib Nym proxy (see [What ran where](#what-ran-where)).
 
 ## Screens
 
@@ -57,7 +57,7 @@ With the switch on, ZNS resolution uses the JSON-RPC call in [app/uris/znsRpc.ts
 | --- | --- |
 | The routing, the no-fallback rule, the request and answer parsing | Jest tests |
 | The lookup code over the real mixnet | Two runs from a Mac with Nym's `mixFetch` as the transport: [RUN-2026-12-19.md](RUN-2026-12-19.md) |
-| `mixnetHttpRequest` in Kotlin | `NymTransportModule.kt`, `MixnetHttp.kt` and `FfiOutcome.kt` compiled with Kotlin 2.1.20 against react-android 0.81.6 and the pinned Binding Layer classes, outside Gradle. A full Gradle build was not run. `mixnetHttp` ran on a desktop JVM (OkHttp 4.12.0) through a local SOCKS5 relay to clearnet: a ZNS `resolve` POST for `aarnott` came back with its address, a Zcash.me GET came back 404, an `http://` URL was refused, and the relay logged `CONNECT atyp=domain light.zcash.me:443` and `zcash.me:443`. Not run on an emulator or a device, and not through the zingolib proxy |
+| `mixnetHttpRequest` in Kotlin | `NymTransportModule.kt`, `MixnetHttp.kt` and `FfiOutcome.kt` compiled with Kotlin 2.1.20 against react-android 0.81.6 and the pinned Binding Layer classes, outside Gradle. A full Gradle build was not run. `mixnetHttp` ran on a desktop JVM (OkHttp 4.12.0) through a local SOCKS5 relay to clearnet: a ZNS `resolve` POST for `aarnott` came back with its address, a Zcash.me GET came back 404, an `http://` URL was refused, and the relay logged `CONNECT atyp=domain light.zcash.me:443` and `zcash.me:443`. On 19 December 2026 the full app ran on an Android 14 emulator with the switch on and resolved `abraham.zec` through the zingolib proxy: [RUN-ANDROID-2026-12-19.md](RUN-ANDROID-2026-12-19.md). Not run on a physical device |
 | iOS | Not built. iOS has no `mixnetHttpRequest`, and Settings hides the switch there. A setting that is already on fails closed with the mixnet message |
 
-The Mac proof and the app use different Nym clients. The proof shows that the app's lookup code, request format and parsing work over the mixnet and that the indexer accepts the POST from a Nym exit. It does not show the Android native path.
+The Mac proof and the app use different Nym clients. The proof shows that the app's lookup code, request format and parsing work over the mixnet and that the indexer accepts the POST from a Nym exit. The Android native path is covered by the emulator run.

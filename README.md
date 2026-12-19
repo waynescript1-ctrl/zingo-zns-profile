@@ -38,7 +38,7 @@ bash scripts/verify-no-clearnet.sh
 # a PASS/FAIL table of 10 suites and the pcap reader self-test, ending in: RESULT: PASS
 
 bash scripts/count-own-tests.sh
-# at fb518d8: Test files now 443, added after upstream 107, it/test call sites now 2936
+# at 1b0e351: Test files now 449, added after upstream 113, it/test call sites now 2976
 
 npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.unit.tsx __tests__/Confirm.znsPin.unit.tsx __tests__/znsRegistry.unit.test.ts __tests__/localRegistry.lookups.unit.test.ts
 # Test Suites: 5 passed, 5 total
@@ -46,9 +46,9 @@ npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.un
 
 | Command | What you see | Recorded |
 | --- | --- | --- |
-| `bash scripts/verify-no-clearnet.sh` | A PASS/FAIL line for each of 10 Jest suites and the pcap reader self-test, then `RESULT: PASS` | at `fb518d8` |
-| `bash scripts/count-own-tests.sh` | `Test files now: 443`, `Test files added after upstream: 107`, `it/test call sites now: 2936` | at `fb518d8` |
-| `npx jest` with the five suites | `Test Suites: 5 passed, 5 total` | in the full run at `fb518d8`, which held these five suites |
+| `bash scripts/verify-no-clearnet.sh` | A PASS/FAIL line for each of 10 Jest suites and the pcap reader self-test, then `RESULT: PASS` | at `1b0e351` |
+| `bash scripts/count-own-tests.sh` | `Test files now: 449`, `Test files added after upstream: 113`, `it/test call sites now: 2976` | at `1b0e351` |
+| `npx jest` with the five suites | `Test Suites: 5 passed, 5 total` | in the full run at `1b0e351`, which held these five suites |
 
 The first command runs the lookup code with a mocked network. The second counts from git and runs no test. The third covers look-alike names, what Zcash.me receives, the moved-name warning and Match names locally. What these show and what they leave open: [What is proven, what is not](#what-is-proven-what-is-not), [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md), [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
 
@@ -128,7 +128,7 @@ FUZZ_SEED=12345 npx jest __tests__/nameParsers.fuzz.unit.test.ts __tests__/Send.
 
 Each factual statement of the entry documents, with the test, run log or screenshot that shows it, or "stated only": [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
 
-The latest full run on this branch: 443 suites and 3768 tests pass at `fb518d8` (`npx jest` on 19 Dec 2026, a local run whose log is not kept here, `scripts/verify-from-clone.sh` reruns it). 107 of the 443 test files were added after upstream `93dc58a`, with 810 of the 2936 `it`/`test` call sites, and 54 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `fb518d8`, `.each` tables counted once).
+The latest full run on this branch: 449 suites and 3852 tests pass at `1b0e351` (`npx jest` on 20 Dec 2026, a local run whose log is not kept here, `scripts/verify-from-clone.sh` reruns it). 113 of the 449 test files were added after upstream `93dc58a`, with 850 of the 2976 `it`/`test` call sites, and 54 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `1b0e351`, `.each` tables counted once).
 
 ## This fork and Zeno
 
@@ -220,7 +220,7 @@ yarn storybook:web            # http://localhost:6006, no wallet needed
 ## 6. Testing
 
 ```sh
-npx jest                      # 443 suites, 3768 tests pass at fb518d8 (107 test files ours)
+npx jest                      # 449 suites, 3852 tests pass at 1b0e351 (113 test files ours)
 npx tsc --noEmit
 npx eslint .                  # 0 errors, 14 warnings in upstream files
 ```

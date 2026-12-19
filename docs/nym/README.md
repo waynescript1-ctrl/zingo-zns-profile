@@ -21,9 +21,9 @@ The address, the amount and the memo stay on the phone in both modes.
 
 ## No silent fallback
 
-With the switch on, a lookup that the mixnet cannot carry fails. It is never sent again over clearnet. The recipient field shows "Couldn't reach the mixnet. Tap to retry, or turn off private lookups in Settings." and the review shows the same for the Zcash.me note. The rule lives in `sendLookup` ([app/uris/lookupTransport.ts](../../app/uris/lookupTransport.ts)): it sends a request on the transport of the chosen route only, and a transport that answers for another route counts as a failure. [`__tests__/lookupTransport.unit.test.ts`](../../__tests__/lookupTransport.unit.test.ts) and [`__tests__/privateLookups.unit.test.ts`](../../__tests__/privateLookups.unit.test.ts) cover it.
+With the switch on, a lookup that the mixnet cannot carry fails. It is never sent again over clearnet. The recipient field shows "Couldn't reach the mixnet. Tap to retry, or turn off private lookups in Settings." and the review, Check my name and the address book's Check now show the same message. The rule lives in `sendLookup` ([app/uris/lookupTransport.ts](../../app/uris/lookupTransport.ts)): it sends a request on the transport of the chosen route only, and a transport that answers for another route counts as a failure. [`__tests__/lookupTransport.unit.test.ts`](../../__tests__/lookupTransport.unit.test.ts) and [`__tests__/privateLookups.unit.test.ts`](../../__tests__/privateLookups.unit.test.ts) cover it. [`__tests__/lookupRoute.unit.test.ts`](../../__tests__/lookupRoute.unit.test.ts) runs the default wiring against a stand-in native module.
 
-A mixnet lookup has a 30 s deadline. A clearnet lookup keeps its 5 s deadline. Mixnet failures are not cached, and the next keystroke or tap asks again.
+A mixnet lookup has a 30 s deadline. A clearnet lookup keeps its 5 s deadline. The name check right before the review waits 33 s over the mixnet and 8 s over clearnet. Mixnet failures are not cached, and the next keystroke or tap asks again.
 
 ## How the request travels
 
@@ -49,6 +49,6 @@ With the switch on, ZNS resolution uses the JSON-RPC call in [app/uris/znsRpc.ts
 | The routing, the no-fallback rule, the request and answer parsing | Jest tests |
 | The lookup code over the real mixnet | Two runs from a Mac with Nym's `mixFetch` as the transport: [RUN-2026-12-19.md](RUN-2026-12-19.md) |
 | `mixnetHttpRequest` in Kotlin | `NymTransportModule.kt`, `MixnetHttp.kt` and `FfiOutcome.kt` compiled with Kotlin 2.1.20 against react-android 0.81.6 and the pinned Binding Layer classes, outside Gradle. A full Gradle build was not run. `mixnetHttp` ran on a desktop JVM (OkHttp 4.12.0) through a local SOCKS5 relay to clearnet: a ZNS `resolve` POST for `aarnott` came back with its address, a Zcash.me GET came back 404, an `http://` URL was refused, and the relay logged `CONNECT atyp=domain light.zcash.me:443` and `zcash.me:443`. Not run on an emulator or a device, and not through the zingolib proxy |
-| iOS | Not built. iOS has no `mixnetHttpRequest`, and a private lookup there fails with the mixnet message |
+| iOS | Not built. iOS has no `mixnetHttpRequest`, and Settings hides the switch there. A setting that is already on fails closed with the mixnet message |
 
 The Mac proof and the app use different Nym clients. The proof shows that the app's lookup code, request format and parsing work over the mixnet and that the indexer accepts the POST from a Nym exit. It does not show the Android native path.

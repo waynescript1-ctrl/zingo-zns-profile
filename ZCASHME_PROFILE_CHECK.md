@@ -128,7 +128,7 @@ Settings → Privacy & Security holds Check names on Zcash.me, on by default and
 
 The check runs on mainnet only. Zcash.me profiles hold mainnet addresses, and on testnet the comparison would always say "another address".
 
-Settings → Privacy & Security → Private lookups (Nym), off by default and shown on mainnet, sends the Zcash.me GET and the ZNS `resolve` POST through the Nym proxy that zingolib runs in the app. zcash.me and the indexer then see a Nym exit address. A request the mixnet cannot carry fails. The recipient field shows "Couldn't reach the mixnet. Tap to retry, or turn off private lookups in Settings." and the review's caption names the mixnet. Zingo never resends it over clearnet. A profile that came over the mixnet carries a "via Nym" tag on the review. The trust model and the runs over the real mixnet are in [docs/nym/README.md](docs/nym/README.md) and [docs/nym/RUN-2026-12-19.md](docs/nym/RUN-2026-12-19.md).
+Settings → Privacy & Security → Private lookups (Nym), off by default and shown on mainnet, sends the Zcash.me GET and the ZNS `resolve` POST through the Nym proxy that zingolib runs in the app. zcash.me and the indexer then see a Nym exit address. A request the mixnet cannot carry fails. The recipient field shows "Couldn't reach the mixnet. Tap to retry, or turn off private lookups in Settings." and the review's caption, Check my name and the address book's Check now name the mixnet. The name check right before the review waits 33 s over the mixnet. The switch appears where the app can send a lookup over the mixnet (Android, not iOS), and remains visible while the setting is on. Zingo never resends it over clearnet. A profile that came over the mixnet carries a "via Nym" tag on the review. The trust model and the runs over the real mixnet are in [docs/nym/README.md](docs/nym/README.md) and [docs/nym/RUN-2026-12-19.md](docs/nym/RUN-2026-12-19.md).
 
 With Private lookups (Nym) off, the ZNS indexer request depends on the chain alone. It goes over clearnet on mainnet and testnet, whatever the mixnet state. A bare word that starts like an address goes to neither server (see [Name normalization](#name-normalization)). The Zcash.me lookup follows the same rule on mainnet and adds its own switch.
 
@@ -168,7 +168,7 @@ After a send whose memo is a donation or a vote, the sending screen shows the do
 ## Tests
 
 ```
-npx jest                       # 378 suites, 2953 tests, all pass
+npx jest                       # 379 suites, 2971 tests, all pass
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -216,9 +216,12 @@ Settings switch
 Private lookups (Nym)
 
 - `__tests__/lookupTransport.unit.test.ts`: the route for the setting, the deadline of each route, a mixnet failure, a thrown transport, a missing mixnet transport and a clearnet transport in the mixnet slot that never reach clearnet, an answer that reports another route, the deadline that aborts the fetch, the method, headers and body of a POST.
+- `__tests__/lookupRoute.unit.test.ts`: the default wiring against a stand-in native module. A private lookup goes to `mixnetHttpRequest` with the 30 s deadline, a clearnet one to fetch, a missing method fails as unsupported, and a rejected, malformed or silent native call fails as mixnet. None of them reaches fetch.
+- `__tests__/zns.recheckContact.unit.test.ts`: the name check before the review waits for a mixnet answer past 8 s.
+- `__tests__/nameSelfCheck.unit.test.ts`, `__tests__/CheckName.unit.tsx`, `__tests__/contactZcashMe.unit.test.ts`, `__tests__/AddressBook.zcashMe.unit.tsx`: the mixnet message in Check my name and after Check now.
 - `__tests__/znsRpc.unit.test.ts`: the `resolve` request, an address, a missing name, a non-200 status, an RPC error, a result without an address and a body that is not JSON.
 - `__tests__/privateLookups.unit.test.ts`: the setting, a Zcash.me profile and a ZNS address over the mixnet, mixnet failures that stay out of the cache and never reach clearnet or the SDK, the SDK path with the setting off, and the arguments and failures of the native `mixnetHttpRequest` call.
-- `__tests__/privateLookups.ui.unit.tsx`, `__tests__/Settings.privateLookups.unit.tsx`: the "via Nym" tag, the mixnet caption on the review, the retry row in the recipient field, and the Settings switch.
+- `__tests__/privateLookups.ui.unit.tsx`, `__tests__/Settings.privateLookups.unit.tsx`: the "via Nym" tag, the mixnet caption on the review, the retry row in the recipient field, the Settings switch, and the switch hidden where the native module has no mixnet request.
 
 Stored records
 

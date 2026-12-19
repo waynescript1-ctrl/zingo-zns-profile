@@ -282,3 +282,45 @@ describe('Send name lookup and the lookup route', () => {
     expect(screen.getByText(/send\.via-nym/)).toBeTruthy();
   });
 });
+
+describe('Send review of a fresh name', () => {
+  const recent = { txid: 'd'.repeat(64), height: mockInfo.latestBlock - 5 };
+
+  test('Tests that the found name is marked as registered in the last day and the review gets the caution when its registration is five blocks below the tip', async () => {
+    mockResolve.mockResolvedValue({
+      ok: true,
+      address: MARIA,
+      registration: recent,
+    });
+    render(sendUi());
+    await settle();
+    fireEvent.changeText(
+      screen.getByTestId('send.addressplaceholder'),
+      'maria.zec',
+    );
+    advance(700);
+    await settle();
+    expect(screen.getByText(/send\.name-fresh/)).toBeTruthy();
+    fireEvent.press(screen.getByTestId('send.result.name'));
+    await settle();
+    fireEvent.press(screen.getByTestId('send.button'));
+    await settle();
+    expect(reviewParams().znsFresh).toEqual({ kind: 'fresh', name: 'maria' });
+  });
+
+  test('Tests that the review gets no caution when the registration is older than a day', async () => {
+    const params = await reviewTypedName();
+    expect(params.znsFresh).toEqual({ kind: 'none' });
+    expect(screen.queryByText(/send\.name-fresh/)).toBeNull();
+  });
+
+  test('Tests that the review gets no caution when the chain tip is unknown', async () => {
+    mockResolve.mockResolvedValue({
+      ok: true,
+      address: MARIA,
+      registration: recent,
+    });
+    const params = await reviewTypedName({ latestBlock: 0 });
+    expect(params.znsFresh).toEqual({ kind: 'none' });
+  });
+});

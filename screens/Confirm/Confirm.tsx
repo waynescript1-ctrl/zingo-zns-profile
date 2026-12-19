@@ -26,6 +26,7 @@ import { sendPermit } from '@app/walletBackend/transforms/sendPermit';
 import { isSameZnsAlias } from '@app/uris/znsName';
 import ZcashMeNote from '@screens/Confirm/components/ZcashMeNote';
 import ZnsPinNote from '@screens/Confirm/components/ZnsPinNote';
+import ZnsFreshNote from '@screens/Confirm/components/ZnsFreshNote';
 import Checkbox from '@ui/primitives/Checkbox';
 import Aq1MemoHint from '@screens/Confirm/components/Aq1MemoHint';
 import PaymentLeaksNote from '@screens/Confirm/components/PaymentLeaksNote';
@@ -89,6 +90,7 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
     znsCheck = { kind: 'none' },
     zcashMe = { kind: 'none' },
     znsPin = { kind: 'unpinned' },
+    znsFresh = { kind: 'none' },
     lookups = {},
     memoDropped = false,
   } = route.params;
@@ -100,8 +102,11 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
   const pinNote =
     (znsPin.kind === 'changed' && znsCheck.kind !== 'changed') ||
     znsPin.kind === 'reregistered';
-  /** The payment waits for the tick while the review warns of a new address or a new registration. */
-  const ackNeeded = pinNote || znsCheck.kind === 'changed';
+  /** The payment waits for the tick while the review warns of a new address, a new registration or a fresh look-alike name. */
+  const ackNeeded =
+    pinNote ||
+    znsCheck.kind === 'changed' ||
+    znsFresh.kind === 'fresh-lookalike';
 
   const forgetPin = (name: string) =>
     forgetZnsPin(name)
@@ -334,6 +339,13 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
           onAcknowledge={setAcknowledged}
         />
       )}
+      <ZnsFreshNote
+        check={znsFresh}
+        alias={to.znsAlias}
+        withAck={!pinNote && znsCheck.kind !== 'changed'}
+        acknowledged={acknowledged}
+        onAcknowledge={setAcknowledged}
+      />
       {znsCheck.kind === 'unchecked' && (
         <Text
           testID="send.confirm.zns-unchecked"

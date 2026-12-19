@@ -26,6 +26,7 @@ import type { SwapReview } from '@screens/Swap/useSwapForm';
 import type { ZnsCheck } from '@app/uris/recheckZnsContact';
 import type { ZcashMeCheck } from '@app/uris/zcashMeProfile';
 import type { ZnsPinCheck } from '@app/uris/znsPin';
+import type { ZnsFreshCheck } from '@app/uris/znsAge';
 import type { ReviewLookups } from '@app/uris/paymentLeaks';
 import type { SwapDirectionEnum } from '@app/swap/enums/SwapDirectionEnum';
 
@@ -220,6 +221,8 @@ export type ConfirmNavigationState = {
   zcashMe?: ZcashMeCheck;
   /** The address the recipient's name had at the last payment to it. */
   znsPin?: ZnsPinCheck;
+  /** The recipient's name was registered in the last day. */
+  znsFresh?: ZnsFreshCheck;
   /** The route each lookup behind the review took. */
   lookups?: ReviewLookups;
   /** Send left out a memo the user wrote for a transparent recipient. */

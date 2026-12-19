@@ -25,7 +25,14 @@ import { SearchIcon } from '@ui/primitives/Icons/SearchIcon';
 export type NameLookup =
   | { kind: 'none' }
   | { kind: 'loading'; name: string }
-  | { kind: 'found'; name: string; address: string; via?: 'nym' }
+  | {
+      kind: 'found';
+      name: string;
+      address: string;
+      via?: 'nym';
+      /** The name was registered in the last day. */
+      fresh?: boolean;
+    }
   | { kind: 'missing'; name: string }
   | { kind: 'failed'; name: string }
   | { kind: 'mixnet'; name: string }
@@ -317,7 +324,7 @@ export default function RecipientField({
               : t('send.name-not-contact')
           } · ${Utils.trimToSmall(lookup.address, 6)}${
             lookup.via === 'nym' ? ` · ${t('send.via-nym')}` : ''
-          }`}
+          }${lookup.fresh ? ` · ${t('send.name-fresh')}` : ''}`}
           onPress={() =>
             saved
               ? onPickContact(saved)

@@ -64,6 +64,11 @@ import { recheckZnsContact, ZnsCheck } from '@app/uris/recheckZnsContact';
 import { parseTypedName, znsName } from '@app/uris/znsName';
 import { confusableWith, knownNames } from '@app/uris/confusable';
 import {
+  freshCheckFor,
+  registrationAge,
+  type ZnsFreshCheck,
+} from '@app/uris/znsAge';
+import {
   lookupZcashMe,
   zcashMeCheckFor,
   type ZcashMeCheck,
@@ -779,6 +784,9 @@ const Send: React.FunctionComponent<SendProps> = () => {
               name: nameQuery,
               address: resolution.address,
               via: resolution.via,
+              fresh:
+                registrationAge(resolution.registration, info.latestBlock)
+                  .kind === 'fresh',
             }
           : resolution.reason === 'mixnet'
             ? { kind: 'mixnet', name: nameQuery }
@@ -1257,6 +1265,22 @@ const Send: React.FunctionComponent<SendProps> = () => {
       profileName && pins
         ? pinCheckFor(await pins, profileName, shown.toaddr.to, registration)
         : undefined;
+    const freshName = bareName(
+      check.kind === 'none' ? shown.toaddr.znsAlias : check.alias,
+    );
+    const age = registrationAge(registration, info.latestBlock);
+    const known =
+      freshName && age.kind === 'fresh'
+        ? knownNames(
+            addressBook,
+            Object.keys(
+              await (pins ?? readZnsPins().catch((): ZnsPins => ({}))),
+            ),
+          )
+        : [];
+    const znsFresh: ZnsFreshCheck = freshName
+      ? freshCheckFor(freshName, age, confusableWith(freshName, known))
+      : { kind: 'none' };
     if (signal.aborted) {
       end();
       return;
@@ -1281,6 +1305,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
       znsCheck: check,
       zcashMe,
       znsPin,
+      znsFresh,
       lookups,
       memoDropped,
     });

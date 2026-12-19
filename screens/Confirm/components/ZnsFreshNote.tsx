@@ -1,0 +1,69 @@
+import React, { useContext } from 'react';
+import { View } from 'react-native';
+import Banner from '@ui/widgets/Banner';
+import Checkbox from '@ui/primitives/Checkbox';
+import { space16 } from '@app/theme';
+import { ContextAppLoaded } from '@app/context';
+import type { ZnsFreshCheck } from '@app/uris/znsAge';
+
+type Props = {
+  check: ZnsFreshCheck;
+  alias: string;
+  /** Shows the tick box of a fresh look-alike name. */
+  withAck: boolean;
+  acknowledged: boolean;
+  onAcknowledge: (acknowledged: boolean) => void;
+};
+
+/** The caution for a ZNS name registered in the last day, with a tick box when it also reads like a known name. */
+const ZnsFreshNote = ({
+  check,
+  alias,
+  withAck,
+  acknowledged,
+  onAcknowledge,
+}: Props) => {
+  const { translate } = useContext(ContextAppLoaded);
+  const t = (key: string) => translate(key) as string;
+  if (check.kind === 'none') {
+    return undefined;
+  }
+  const name = alias || check.name;
+  const lookalike = check.kind === 'fresh-lookalike';
+  const title = t('send.zns-fresh-title').replace('{name}', name);
+  const body = lookalike
+    ? t('send.zns-fresh-lookalike')
+        .replace('{name}', name)
+        .replaceAll('{known}', check.known)
+    : t('send.zns-fresh');
+  return (
+    <View
+      testID={
+        lookalike
+          ? 'send.confirm.zns-fresh-lookalike'
+          : 'send.confirm.zns-fresh'
+      }
+      style={{ marginTop: space16 }}
+    >
+      <View
+        accessible
+        accessibilityRole={lookalike ? 'alert' : 'text'}
+        accessibilityLabel={`${title}. ${body}`}
+      >
+        <Banner tone="warning" title={title}>
+          {body}
+        </Banner>
+      </View>
+      {lookalike && withAck && (
+        <Checkbox
+          testID="send.confirm.zns-fresh-ack"
+          label={t('send.zns-pin-ack-owner')}
+          checked={acknowledged}
+          onChange={onAcknowledge}
+        />
+      )}
+    </View>
+  );
+};
+
+export default ZnsFreshNote;

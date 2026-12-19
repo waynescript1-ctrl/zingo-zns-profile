@@ -152,7 +152,7 @@ When the typed memo starts with `AQ1|`, the review parses the memo that goes on 
 
 History reads each memo of a transfer with the same parser. A received donation or vote and a sent spend or anchor get a tag in the payment detail with the entry (Donation, Vote, Spend, Anchor), the campaign slug, and then the donor code or the proposal. The History row names the entry and the slug before the date, for example "Donation · baspana-almaty · Dec 3". The direction follows the ledger. The fund counts donations and votes when they arrive and spends and anchors when they leave. A spend or an anchor that the wallet sends to itself counts as leaving, the way the fund sends its anchors. A received spend or anchor keeps its plain memo and gets no tag. A donation or a vote that this wallet sent gets its own tag, Your donation or Your vote, in the neutral tone with the slug and the donor code. The counted entries keep the accent tone. The History filters sheet has a Fund memos chip that keeps the transfers with any of these tags.
 
-With the Fund memos chip on, a field over the list finds a donor code from a receipt. It keeps the donations and votes, received or sent, whose donor code holds the typed code. The field reads the code with the rules of the memo journal in the Android fork. It ignores case, spaces and dashes, reads I and L as 1 and O as 0. One group of four characters is enough, and the check symbol is optional. A code with a check symbol counts only when the symbol matches. A wrong check symbol adds one line, Check symbol does not match, for a query with a digit or in the receipt form `XXXX-XXXX-X`. A word of nine letters gets no line. The rules live in `app/utils/donorCodeSearch.ts`.
+With the Fund memos chip on, a field over the list finds a donor code from a receipt. It keeps the donations and votes, received or sent, whose donor code holds the typed code. The field reads the code with the rules of the memo journal in the Android fork. It ignores case, spaces and dashes, reads I and L as 1 and O as 0. One group of four characters is enough, and the check symbol is optional. A code with a check symbol counts only when the symbol matches. A wrong check symbol adds one line, Check symbol does not match, for a query with a digit or in the receipt form `XXXX-XXXX-X`. A word of nine letters gets no line. The rules live in `app/utils/donorCodeSearch.ts`. Both forks check the same 46 donor search vectors from `__mocks__/dataMocks/donorSearchVectors.json`.
 
 A `zcash:` payment URI (ZIP-321) whose memo is a donation or a vote adds one muted line under the memo field on Send, for example "Donation to baspana-almaty · your donor code 7KQ2M9XD". The line reads the memo that goes on chain and leaves once the memo changes.
 
@@ -161,7 +161,7 @@ After a send whose memo is a donation or a vote, the sending screen shows the do
 ## Tests
 
 ```
-npx jest                       # 367 suites, 2833 tests, all pass
+npx jest                       # 367 suites, 2821 tests, all pass
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors (14 warnings, all in files this branch does not touch)
 ```
@@ -216,7 +216,7 @@ AQ1 fund memos
 - `__tests__/Confirm.aq1Hint.unit.tsx`: the review shows each AQ1 hint, shows none for a well-formed or plain memo, and keeps the send button enabled.
 - `__tests__/History.aq1Row.unit.test.ts`, `__tests__/ValueTransferDetail.aq1.unit.tsx`: the entry in each direction, the row line, the tag in the payment detail, and the plain memo in the wrong direction.
 - `__tests__/History.fundFilter.unit.tsx`, `__tests__/History.filters.unit.tsx`, `__tests__/Send.aq1Uri.unit.tsx`: the own donation tag, the Fund memos chip and the list it leaves, the URI line for a donation and a vote, and the line leaving after an edit.
-- `__tests__/donorCodeSearch.unit.test.ts`: a table of typed and pasted codes (the receipt form, case, Unicode dashes, I, L and O, groups of four, the codes of the AQ1 vectors), the check symbol line and the words that get none.
+- `__tests__/donorCodeSearch.unit.test.ts`: the 46 donor search vectors that the Android fork checks too (the receipt form, case, Unicode dashes, I, L and O, queries of 3, 4, 8 and 9 characters, words of nine letters), the receipt form of each AQ1 vector code, and the tag match.
 - `__tests__/History.donorSearch.unit.tsx`: the field under the Fund memos chip, the donations and votes it keeps, the check symbol line, and an empty field after Clear.
 - `__tests__/sendSubject.donor.unit.test.ts`, `__tests__/Computing.donor.unit.tsx`: the donor code from the memo on chain, the vote that the reply-to address breaks, the code with its copy action after the send, and no code before it or after a failure.
 

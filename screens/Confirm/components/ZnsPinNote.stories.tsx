@@ -18,5 +18,11 @@ export const Changed: Story = {
     check: { kind: 'changed', name: 'alice' },
     alias: 'alice.zcash',
     onForget: () => {},
+    acknowledged: false,
+    onAcknowledge: () => {},
   },
+};
+
+export const Acknowledged: Story = {
+  args: { ...Changed.args, acknowledged: true },
 };

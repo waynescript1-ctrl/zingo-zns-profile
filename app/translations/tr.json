@@ -654,6 +654,7 @@
     "zns-pin-changed-title": "{name}, son ödemenizde başka bir adresi gösteriyordu",
     "zns-pin-changed": "Zingo bu adın adresini son ödemenizde kaydetti. ZNS şimdi başka bir adres veriyor. Ödeme yukarıdaki ZNS adresine gider. Adın sahibinin değişip değişmediğini alıcıya sorun.",
     "zns-pin-forget": "Bu adın kayıtlı adresini unut",
+    "zns-pin-ack": "Yeni adresi alıcıyla doğruladım",
     "zns-pin-forgot": "Zingo, {name} için kaydedilen adresi unuttu.",
     "confirm-nym-new": "Yeni adrese gönder",
     "review-transparent": "Bu şeffaf bir adrese gidiyor, bu yüzden tutar ve adres herkese açık.",

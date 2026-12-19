@@ -654,6 +654,7 @@
     "zns-pin-changed-title": "{name} apuntaba a otra dirección la última vez que le pagaste",
     "zns-pin-changed": "Zingo guardó la dirección de este nombre la última vez que le pagaste. Ahora ZNS da otra dirección. El pago va a la dirección ZNS de arriba. Pregunta al destinatario si el nombre cambió de dueño.",
     "zns-pin-forget": "Olvidar la dirección guardada de este nombre",
+    "zns-pin-ack": "Comprobé la nueva dirección con el destinatario",
     "zns-pin-forgot": "Zingo olvidó la dirección guardada de {name}.",
     "confirm-nym-new": "Enviar a la dirección nueva",
     "review-transparent": "Va a una dirección transparente, así que la cantidad y la dirección son públicas.",

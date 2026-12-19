@@ -110,11 +110,52 @@ describe('Confirm ZNS pin', () => {
     expect(getByTestId('send.confirm.zns-pin-changed')).toBeTruthy();
   });
 
-  test('Tests that the send button stays enabled when the pin warning shows', () => {
+  test('Tests that the send button is disabled when the pin warning shows and the user has not ticked the acknowledgement', () => {
     const { getByTestId } = render(
       confirmUi({ kind: 'changed', name: 'pepe' }),
     );
     expect(getByTestId('send.confirm.zns-pin-changed')).toBeTruthy();
+    expect(getByTestId('send.confirm.button')).toBeDisabled();
+  });
+
+  test('Tests that the payment leaves when the user ticks the acknowledgement and presses send. A second tick clears it and disables the button again.', async () => {
+    const { getByTestId } = render(
+      confirmUi({ kind: 'changed', name: 'pepe' }),
+    );
+    fireEvent.press(getByTestId('send.confirm.zns-pin-ack'));
+    expect(getByTestId('send.confirm.button')).toBeEnabled();
+    fireEvent.press(getByTestId('send.confirm.zns-pin-ack'));
+    expect(getByTestId('send.confirm.button')).toBeDisabled();
+    fireEvent.press(getByTestId('send.confirm.zns-pin-ack'));
+    await act(async () => {
+      fireEvent.press(getByTestId('send.confirm.button'));
+    });
+    expect(mockAuthorize).toHaveBeenCalledTimes(1);
+    expect(mockNavigation.replace).toHaveBeenCalledWith(
+      Route.Computing,
+      expect.anything(),
+    );
+  });
+
+  test('Tests that the send button is enabled with no acknowledgement when the review has no pin warning', () => {
+    for (const pin of [undefined, { kind: 'unpinned' }, { kind: 'same' }] as (
+      ZnsPinCheck | undefined
+    )[]) {
+      const { getByTestId, queryByTestId, unmount } = render(confirmUi(pin));
+      expect(queryByTestId('send.confirm.zns-pin-ack')).toBeNull();
+      expect(getByTestId('send.confirm.button')).toBeEnabled();
+      unmount();
+    }
+  });
+
+  test('Tests that the send button is enabled when the user forgets the saved address of the name. The review then reads as a first payment.', async () => {
+    const { getByTestId, queryByTestId } = render(
+      confirmUi({ kind: 'changed', name: 'pepe' }),
+    );
+    await act(async () => {
+      fireEvent.press(getByTestId('send.confirm.zns-pin-forget'));
+    });
+    expect(queryByTestId('send.confirm.zns-pin-ack')).toBeNull();
     expect(getByTestId('send.confirm.button')).toBeEnabled();
   });
 

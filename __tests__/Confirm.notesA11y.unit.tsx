@@ -17,6 +17,7 @@ const words: Record<string, string> = {
   'send.zcashme-other-address': 'Two registries.',
   'send.zns-pin-changed-title': '{name} pointed to another address',
   'send.zns-pin-changed': 'ZNS now gives another address.',
+  'send.zns-pin-ack': 'I checked the new address with the recipient',
   'send.aq1-malformed': 'The fund will not count this memo.',
 };
 
@@ -61,7 +62,12 @@ describe('Review notes for screen readers', () => {
 
   test('Tests that a screen reader reads the pin warning as an alert with its title and body', () => {
     ui(
-      <ZnsPinNote check={{ kind: 'changed', name: 'pepe' }} alias="pepe.zec" />,
+      <ZnsPinNote
+        check={{ kind: 'changed', name: 'pepe' }}
+        alias="pepe.zec"
+        acknowledged={false}
+        onAcknowledge={jest.fn()}
+      />,
     );
     expect(
       screen.getByLabelText(
@@ -69,6 +75,44 @@ describe('Review notes for screen readers', () => {
       ),
     ).toBeTruthy();
     expect(screen.getByRole('alert')).toBeTruthy();
+  });
+
+  test('Tests that a screen reader reads the pin acknowledgement as a checkbox with its words and state when the pin warning shows', () => {
+    const view = ui(
+      <ZnsPinNote
+        check={{ kind: 'changed', name: 'pepe' }}
+        alias="pepe.zec"
+        acknowledged={false}
+        onAcknowledge={jest.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole('checkbox', {
+        name: 'I checked the new address with the recipient',
+        checked: false,
+      }),
+    ).toBeTruthy();
+    view.rerender(
+      <ContextAppLoadedProvider
+        value={{
+          ...defaultAppContextLoaded,
+          translate: (key: string): TranslateType => words[key] ?? key,
+        }}
+      >
+        <ZnsPinNote
+          check={{ kind: 'changed', name: 'pepe' }}
+          alias="pepe.zec"
+          acknowledged
+          onAcknowledge={jest.fn()}
+        />
+      </ContextAppLoadedProvider>,
+    );
+    expect(
+      screen.getByRole('checkbox', {
+        name: 'I checked the new address with the recipient',
+        checked: true,
+      }),
+    ).toBeTruthy();
   });
 
   test('Tests that a screen reader reads the malformed AQ1 hint as an alert', () => {

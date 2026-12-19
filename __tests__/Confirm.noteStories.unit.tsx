@@ -12,7 +12,10 @@ import {
   Malformed,
   ReplyTo,
 } from '@screens/Confirm/components/Aq1MemoHint.stories';
-import { Changed } from '@screens/Confirm/components/ZnsPinNote.stories';
+import {
+  Acknowledged,
+  Changed,
+} from '@screens/Confirm/components/ZnsPinNote.stories';
 
 const withContext = (node: React.ReactNode) => (
   <ContextAppLoadedProvider
@@ -46,6 +49,8 @@ describe('Confirm note stories', () => {
           check={check}
           alias={Changed.args?.alias ?? ''}
           onForget={Changed.args?.onForget}
+          acknowledged={Changed.args?.acknowledged ?? true}
+          onAcknowledge={jest.fn()}
         />,
       ),
     );
@@ -55,9 +60,39 @@ describe('Confirm note stories', () => {
     expect(getByText('moved alice.zcash')).toBeTruthy();
   });
 
+  test('Tests that the acknowledgement box is clear in the pin story and ticked in the acknowledged story', () => {
+    for (const [story, checked] of [
+      [Changed, false],
+      [Acknowledged, true],
+    ] as const) {
+      const { getByTestId, unmount } = render(
+        withContext(
+          <ZnsPinNote
+            check={story.args?.check ?? { kind: 'unpinned' }}
+            alias={story.args?.alias ?? ''}
+            acknowledged={story.args?.acknowledged ?? !checked}
+            onAcknowledge={jest.fn()}
+          />,
+        ),
+      );
+      expect(getByTestId('send.confirm.zns-pin-ack')).toHaveProp(
+        'accessibilityState',
+        { checked, disabled: false },
+      );
+      unmount();
+    }
+  });
+
   test('Tests that the pin note renders nothing when the pin holds the payment address', () => {
     const { queryByTestId } = render(
-      withContext(<ZnsPinNote check={{ kind: 'same' }} alias="alice.zcash" />),
+      withContext(
+        <ZnsPinNote
+          check={{ kind: 'same' }}
+          alias="alice.zcash"
+          acknowledged={false}
+          onAcknowledge={jest.fn()}
+        />,
+      ),
     );
     expect(queryByTestId('send.confirm.zns-pin-changed')).toBeNull();
   });

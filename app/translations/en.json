@@ -654,6 +654,7 @@
     "zns-pin-changed-title": "{name} pointed to a different address when you last paid it",
     "zns-pin-changed": "Zingo saved the address of this name when you last paid it. ZNS now gives another address. The payment goes to the ZNS address above. Ask the recipient if the name changed hands.",
     "zns-pin-forget": "Forget this name's saved address",
+    "zns-pin-ack": "I checked the new address with the recipient",
     "zns-pin-forgot": "Zingo forgot the saved address of {name}.",
     "confirm-nym-new": "Send to the new address",
     "review-transparent": "This goes to a transparent address, so the amount and address are public.",

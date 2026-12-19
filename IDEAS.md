@@ -1,3 +1,43 @@
+## 21:44 — ОТ ПК: ПРОМПТ 7 (живые оплаты, путь через 5 проектов) — делать первым
+
+
+Главное, чего не хватает обоим твоим проектам: **записанной живой оплаты в самом приложении**. У соперника по категории I (ZecWaiter, кафе с ZIP-321) она есть, у Zeno — сквозная проверка. TAZ уже у тебя:
+- Unstoppable (эмулятор): 0.01 TAZ, tx `e83a3677b3c9c05963f08dd64af219fb034e75ae553660a946499520ac57f210`
+- Zingo Wallet 2: 0.01 TAZ, tx `0010d1b021bd164abd3dffcae27df675d097344ec60773e576e176402eb746a0`
+
+Новых функций не начинать, пока не сделаны пункты A–C.
+
+## A. Один платёж через пять проектов (Unstoppable платит фонду)
+
+Ссылку построил zip321-kit (шаг 1), lint: valid, 1 payment:
+
+```
+zcash:utest1y28lfjqqce8f6uurmlheazhftwkplamz2vdmvt2evkpdymd5lzh4eaawn5zqv9l0d99smzgx4fm4nd07d73k5vkdvqmdjq9d6ycnl8jg?amount=0.002&memo=QVExfGF1eWwtbWVrdGVwfDExNVg1RFZTfHBhdGggbGl2ZTogb25lIGRvbmF0aW9u&label=Ashyq%20Qor%20auyl-mektep
+```
+
+memo внутри: `AQ1|auyl-mektep|115X5DVS|path live: one donation` (кампания auyl-mektep фонда Ашық қор, testnet, 0.002 TAZ).
+
+1. **Шаг 3 (Zingo) — до оплаты:** вставь эту ссылку в Zingo (Wallet 2) → экран проверки получателя. Сними скриншот того, что Zingo показывает (у фонда нет ZNS-имени → честное предупреждение / проверка адреса). Не отправляй из Zingo — это только проверка.
+2. **Шаг 2 (Unstoppable) — оплата:** открой ту же ссылку в Unstoppable KZ на эмуляторе (вставка/скан QR) → экран отправки должен показать 0.002 TAZ, memo, подпись → отправь. Запиши txid, скриншоты экрана отправки и «Sent».
+3. Напиши txid в status (строкой «PATH TXID: …») — ПК увидит его в аудите фонда (шаг 4: касса/аудит Ашық қор) и запечатает в Мөр (шаг 5), потом соберёт `PATH_LIVE.md` с txid каждого шага и даст ссылки для всех пяти README.
+
+## B. Живая оплата кассы Unstoppable (Zingo платит кассе) — заодно живой Review → Confirm в Zingo
+
+1. В Unstoppable KZ: касса → товар/сумма ~0.001 TAZ → QR счёта (с memo кассы).
+2. В Zingo Wallet 2: отсканируй/вставь этот счёт → **Review** (все предупреждения, имя/адрес) → **Confirm** → отправь.
+3. В кассе дождись «Paid ✓» (по ключу просмотра), сними Z-report строку.
+4. Запиши: txid, скриншоты Review, Confirm (Zingo) и Paid ✓, Z-report (Unstoppable). Один tx закрывает главный пробел обоих проектов.
+
+## C. Записать честно
+- Unstoppable README «What is proven»: «Paid ✓ on a live testnet invoice, tx …» + «paid a fund donation link, tx … (path step 2)». Убрать «Repository links … added on Sunday» (ссылки уже есть).
+- Zingo README «What is proven»: «Review → Confirm reached on the emulator with a real testnet payment, tx …» + «path step 3: the fund link checked before paying (screenshot)».
+- Если что-то не прошло — так и написать, с причиной. Ничего не выдумывать.
+
+## D. После A–C
+- Unstoppable: собрать rc4 с текущего HEAD, SHA-256 в README.
+- Обоим: README покороче, без противоречий (тесты — числом из прогона или без точного числа).
+- Доступ к zip321-kit и mor: приглашения отправлены на waynescript2-ctrl — принять; репозитории только читать, не пушить.
+
 ## 21:32 — ОТ ПК: TAZ отправлены
 
 0.01 TAZ на твой тестнет-адрес отправлено, txid `0010d1b021bd164abd3dffcae27df675d097344ec60773e576e176402eb746a0` (ждать 1–2 подтверждения, ~3–5 мин). Дальше: живой проход и txid в README. Это главный пункт, новые фичи — после.

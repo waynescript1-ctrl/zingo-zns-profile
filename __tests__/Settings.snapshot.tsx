@@ -20,6 +20,12 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppDrawerParamList } from '@app/types';
 import mockNavigation from '../__mocks__/dataMocks/mockNavigation';
 
+/** The snapshot shows the Android layout, where lookups can travel the mixnet. */
+jest.mock('@app/walletBackend/utils/mixnetHttp', () => ({
+  ...jest.requireActual('@app/walletBackend/utils/mixnetHttp'),
+  mixnetLookupsAvailable: () => true,
+}));
+
 function makeDrawerProps(): NativeStackScreenProps<
   AppDrawerParamList,
   'Settings'

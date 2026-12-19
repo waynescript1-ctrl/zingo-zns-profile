@@ -13,7 +13,11 @@ import {
   zcashMeCacheSize,
   zcashMeCheckFor,
 } from '@app/uris/zcashMeProfile';
-import { mixnetHttp, parseMixnetHttp } from '@app/walletBackend/utils/mixnetHttp';
+import {
+  mixnetHttp,
+  mixnetLookupsAvailable,
+  parseMixnetHttp,
+} from '@app/walletBackend/utils/mixnetHttp';
 
 const profile = JSON.stringify({ address: 'u1pay', address_verified: true });
 
@@ -22,7 +26,12 @@ const nymAnswering = (status: number, body: string): LookupTransport => ({
   send: jest.fn(async () => ({
     kind: 'answered' as const,
     route: 'nym' as const,
-    response: { status, contentType: 'application/json', contentLength: 0, body },
+    response: {
+      status,
+      contentType: 'application/json',
+      contentLength: 0,
+      body,
+    },
   })),
 });
 
@@ -67,7 +76,10 @@ describe('private lookups setting', () => {
 describe('Zcash.me lookup over the mixnet', () => {
   test('Tests that a profile fetched over the mixnet is marked via Nym when private lookups are on.', async () => {
     setPrivateLookups(true);
-    setLookupTransports({ nym: nymAnswering(200, profile), clearnet: clearnetSpy });
+    setLookupTransports({
+      nym: nymAnswering(200, profile),
+      clearnet: clearnetSpy,
+    });
     const found = await lookupZcashMe('zooko');
     expect(found).toEqual({
       kind: 'profile',
@@ -96,7 +108,10 @@ describe('Zcash.me lookup over the mixnet', () => {
 describe('ZNS resolution over the mixnet', () => {
   test('Tests that a name resolves over the mixnet without the SDK when private lookups are on.', async () => {
     const sdk = jest.spyOn(ZNS.prototype, 'resolveName');
-    const nym = nymAnswering(200, JSON.stringify({ result: { address: 'u1z' } }));
+    const nym = nymAnswering(
+      200,
+      JSON.stringify({ result: { address: 'u1z' } }),
+    );
     setPrivateLookups(true);
     setLookupTransports({ nym, clearnet: clearnetSpy });
     await expect(
@@ -128,16 +143,33 @@ describe('ZNS resolution over the mixnet', () => {
   });
 });
 
+describe('mixnetLookupsAvailable', () => {
+  test('Tests that lookups over the mixnet are available only when the native module has the mixnet request method', () => {
+    expect(mixnetLookupsAvailable({})).toBe(false);
+    expect(mixnetLookupsAvailable({ mixnetHttpRequest: async () => '' })).toBe(
+      true,
+    );
+  });
+});
+
 describe('mixnetHttp', () => {
   test('Tests that the call reads as unsupported when the native module has no mixnet request method.', async () => {
     await expect(
-      mixnetHttp({ method: 'GET', url: 'https://zcash.me/api/lookup/a' }, 1000, {}),
+      mixnetHttp(
+        { method: 'GET', url: 'https://zcash.me/api/lookup/a' },
+        1000,
+        {},
+      ),
     ).resolves.toEqual({ kind: 'unsupported' });
   });
 
   test('Tests that the native module gets the method, URL, headers, body and deadline when it sends a POST.', async () => {
     const mixnetHttpRequest = jest.fn(async () =>
-      JSON.stringify({ status: 200, contentType: 'application/json', body: '{}' }),
+      JSON.stringify({
+        status: 200,
+        contentType: 'application/json',
+        body: '{}',
+      }),
     );
     await expect(
       mixnetHttp(
@@ -178,10 +210,12 @@ describe('mixnetHttp', () => {
 
   test.each([
     ['text that is not JSON', 'oops'],
-    ['a status that is not an integer', '{"status":"200","contentType":"","body":""}'],
+    [
+      'a status that is not an integer',
+      '{"status":"200","contentType":"","body":""}',
+    ],
     ['a missing body', '{"status":200,"contentType":""}'],
   ])('Tests that %s reads as failed.', (_label, raw) => {
     expect(parseMixnetHttp(raw).kind).toBe('failed');
   });
 });
-

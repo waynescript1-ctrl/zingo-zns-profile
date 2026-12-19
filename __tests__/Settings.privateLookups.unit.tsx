@@ -28,6 +28,12 @@ jest.mock('@app/RPCModule', () => {
   };
 });
 
+const mockAvailable = jest.fn(() => true);
+jest.mock('@app/walletBackend/utils/mixnetHttp', () => ({
+  ...jest.requireActual('@app/walletBackend/utils/mixnetHttp'),
+  mixnetLookupsAvailable: () => mockAvailable(),
+}));
+
 const mockAuthorize = jest.fn(async () => true);
 jest.mock('@app/hooks/useAuthorize', () => ({
   useAuthorize: () => mockAuthorize,
@@ -42,7 +48,7 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
-const renderSettings = async (server = mockServer) => {
+const renderSettings = async (server = mockServer, privateLookups = false) => {
   mockNavigation.canGoBack.mockReturnValue(true);
   const props: any = {
     navigation: mockNavigation,
@@ -62,6 +68,7 @@ const renderSettings = async (server = mockServer) => {
         setPrivacyOption,
         setZcashMeCheckOption,
         setPrivateLookupsOption,
+        privateLookups,
       }}
     >
       <Settings {...props} />
@@ -94,4 +101,22 @@ test('Tests that the private lookups switch is hidden off mainnet', async () => 
     remoteServer('https://testnet.example:9067', ChainNameEnum.testChainName),
   );
   expect(screen.queryByTestId('settings.private-lookups')).toBeNull();
+});
+
+test('Tests that the private lookups switch is hidden when the app cannot send a lookup over the mixnet. The iOS module has no mixnet request.', async () => {
+  mockAvailable.mockReturnValue(false);
+  await renderSettings();
+  expect(screen.queryByTestId('settings.private-lookups')).toBeNull();
+  mockAvailable.mockReturnValue(true);
+});
+
+test('Tests that the user can turn private lookups off when the setting is on and the app cannot send over the mixnet', async () => {
+  mockAvailable.mockReturnValue(false);
+  await renderSettings(mockServer, true);
+  await act(async () => {
+    fireEvent.press(screen.getByTestId('settings.private-lookups'));
+  });
+  await save();
+  expect(setPrivateLookupsOption).toHaveBeenCalledWith(false);
+  mockAvailable.mockReturnValue(true);
 });

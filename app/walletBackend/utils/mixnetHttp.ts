@@ -45,6 +45,13 @@ export function parseMixnetHttp(raw: string): MixnetHttpOutcome {
   }
 }
 
+/** True when the native module can send a lookup over the mixnet. */
+export function mixnetLookupsAvailable(
+  module: MixnetHttpModule = NativeModules.NymTransportModule ?? {},
+): boolean {
+  return typeof module.mixnetHttpRequest === 'function';
+}
+
 /** Sends one https GET or POST over the Nym proxy the native module hosts. */
 export async function mixnetHttp(
   request: MixnetHttpRequest,

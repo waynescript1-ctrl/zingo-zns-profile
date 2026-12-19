@@ -77,6 +77,7 @@ import { useScrollEdges } from '@ui/widgets/ScrollEdges';
 import { useCompact } from '@app/hooks/useCompact';
 import { closeOptionsPanel } from '@app/context/optionsPanel';
 import { useStartInitialTour } from '@app/context/spotlightTour';
+import { mixnetLookupsAvailable } from '@app/walletBackend/utils/mixnetHttp';
 
 type Options = {
   value: string;
@@ -165,6 +166,8 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
   const [flipToHide, setFlipToHide] = useState<boolean>(flipToHideContext);
   const [zcashMeCheck, setZcashMeCheck] =
     useState<boolean>(zcashMeCheckContext);
+  /** The app can send a lookup over the mixnet on this platform. */
+  const [lookupsOverMixnet] = useState<boolean>(() => mixnetLookupsAvailable());
   const [privateLookups, setPrivateLookups] = useState<boolean>(
     privateLookupsContext,
   );
@@ -740,35 +743,44 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
                 </View>
               )}
 
-              {server.chainName === ChainNameEnum.mainChainName && (
-                <View style={rowStyle(false)}>
-                  <View style={{ flex: 1 }}>
-                    <InfoTooltip
-                      testID="settings.private-lookups-info"
-                      label={translate('settings.private-lookups-title') as string}
-                      text={translate('settings.private-lookups-hint') as string}
-                      open={openInfoSection === 'private-lookups'}
-                      onToggle={open =>
-                        setOpenInfoSection(open ? 'private-lookups' : null)
+              {server.chainName === ChainNameEnum.mainChainName &&
+                (lookupsOverMixnet || privateLookupsContext) && (
+                  <View style={rowStyle(false)}>
+                    <View style={{ flex: 1 }}>
+                      <InfoTooltip
+                        testID="settings.private-lookups-info"
+                        label={
+                          translate('settings.private-lookups-title') as string
+                        }
+                        text={
+                          translate('settings.private-lookups-hint') as string
+                        }
+                        open={openInfoSection === 'private-lookups'}
+                        onToggle={open =>
+                          setOpenInfoSection(open ? 'private-lookups' : null)
+                        }
+                        alignStart
+                      >
+                        <Text variant="bodyStrong">
+                          {
+                            translate(
+                              'settings.private-lookups-title',
+                            ) as string
+                          }
+                        </Text>
+                      </InfoTooltip>
+                    </View>
+                    <Switch
+                      testID="settings.private-lookups"
+                      value={privateLookups}
+                      disabled={disabled}
+                      onValueChange={next => setPrivateLookups(next)}
+                      accessibilityLabel={
+                        translate('settings.private-lookups-title') as string
                       }
-                      alignStart
-                    >
-                      <Text variant="bodyStrong">
-                        {translate('settings.private-lookups-title') as string}
-                      </Text>
-                    </InfoTooltip>
+                    />
                   </View>
-                  <Switch
-                    testID="settings.private-lookups"
-                    value={privateLookups}
-                    disabled={disabled}
-                    onValueChange={next => setPrivateLookups(next)}
-                    accessibilityLabel={
-                      translate('settings.private-lookups-title') as string
-                    }
-                  />
-                </View>
-              )}
+                )}
 
               <View
                 style={[

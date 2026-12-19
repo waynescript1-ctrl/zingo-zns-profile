@@ -44,6 +44,18 @@ jest.mock('@app/services/ZnsPinImpl', () => ({
   pinZnsAddress: jest.fn(),
 }));
 
+const mockCheckedOnly = jest.fn();
+let mockCheckedOnlyListener: ((on: boolean) => void) | undefined;
+jest.mock('@app/services/CheckedOnlyImpl', () => ({
+  readCheckedOnly: () => mockCheckedOnly(),
+  onCheckedOnlyChange: (listener: (on: boolean) => void) => {
+    mockCheckedOnlyListener = listener;
+    return () => {
+      mockCheckedOnlyListener = undefined;
+    };
+  },
+}));
+
 const mockRecheck = jest.fn();
 jest.mock('@app/uris/recheckZnsContact', () => ({
   recheckZnsContact: (...args: unknown[]) => mockRecheck(...args),
@@ -114,7 +126,9 @@ const sendUi = ({
   addressBook = [],
   link,
   offline = false,
+  launchAddTagModal = jest.fn(),
 }: {
+  launchAddTagModal?: jest.Mock;
   /** The phone reports no network. */
   offline?: boolean;
   addressBook?: AddressBookFileClass[];
@@ -149,6 +163,7 @@ const sendUi = ({
   state.addressBook = addressBook;
   state.zcashMeCheck = zcashMeCheck;
   state.privateLookups = privateLookups;
+  state.launchAddTagModal = launchAddTagModal;
   return (
     <ContextAppLoadedProvider value={state}>
       <Send {...props} />
@@ -200,6 +215,7 @@ beforeEach(() => {
   mockLookup.mockResolvedValue({ kind: 'not-found' });
   mockReadPins.mockResolvedValue({});
   mockRecheck.mockResolvedValue({ kind: 'none' });
+  mockCheckedOnly.mockResolvedValue(false);
   mockResolve.mockResolvedValue({
     ok: true,
     address: MARIA,
@@ -449,6 +465,90 @@ describe('Send hint for a pasted address of a named contact', () => {
     expect(screen.getByTestId('send.address.contact-name')).toBeTruthy();
     expect(mockResolve).not.toHaveBeenCalled();
     expect(mockLookup).not.toHaveBeenCalled();
+  });
+});
+
+describe('Send with only checked recipients', () => {
+  const maria = new AddressBookFileClass(
+    'Maria',
+    MARIA,
+    '#e35f36',
+    false,
+    ChainNameEnum.mainChainName,
+    'ZEC',
+  );
+  const paste = async (text: string) => {
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('send.addressplaceholder'), text);
+    });
+    advance(700);
+    await settle();
+  };
+
+  test('Tests that a pasted address leaves the review as it was when the setting is off', async () => {
+    render(sendUi());
+    await settle();
+    await paste(MARIA);
+    expect(screen.queryByTestId('send.checked-only')).toBeNull();
+    expect(screen.getByTestId('send.button')).toBeEnabled();
+  });
+
+  test('Tests that a pasted address nothing vouches for holds the review and offers to save it when the setting is on', async () => {
+    mockCheckedOnly.mockResolvedValue(true);
+    const launchAddTagModal = jest.fn();
+    render(sendUi({ launchAddTagModal }));
+    await settle();
+    await paste(MARIA);
+    expect(screen.getByTestId('send.checked-only')).toBeTruthy();
+    expect(screen.queryByTestId('send.checked-only-check')).toBeNull();
+    expect(screen.getByTestId('send.button')).toBeDisabled();
+    fireEvent.press(screen.getByTestId('send.checked-only-save'));
+    expect(launchAddTagModal).toHaveBeenCalledWith(MARIA, undefined, undefined);
+    fireEvent.press(screen.getByTestId('send.button'));
+    await settle();
+    expect(navigate).not.toHaveBeenCalledWith(Route.Confirm, expect.anything());
+  });
+
+  test('Tests that a saved contact and a name answered this session pass when the setting is on', async () => {
+    mockCheckedOnly.mockResolvedValue(true);
+    const view = render(sendUi({ addressBook: [maria] }));
+    await settle();
+    await paste(MARIA);
+    expect(screen.queryByTestId('send.checked-only')).toBeNull();
+    expect(screen.getByTestId('send.button')).toBeEnabled();
+    view.unmount();
+    const params = await reviewTypedName();
+    expect(screen.queryByTestId('send.checked-only')).toBeNull();
+    expect(params.sendPageState.toaddr.to).toBe(MARIA);
+  });
+
+  test('Tests that a request label passes once its name matches, after Check on the row', async () => {
+    mockCheckedOnly.mockResolvedValue(true);
+    mockResolve.mockResolvedValue({ ok: true, address: MARIA });
+    render(sendUi());
+    await settle();
+    await paste(`zcash:${MARIA}?amount=0.1&label=maria.zec`);
+    expect(screen.getByTestId('send.checked-only')).toBeTruthy();
+    expect(mockResolve).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('send.checked-only-check'));
+    });
+    await settle();
+    expect(screen.getByTestId('send.qr-label-match')).toBeTruthy();
+    expect(screen.queryByTestId('send.checked-only')).toBeNull();
+    expect(screen.getByTestId('send.button')).toBeEnabled();
+  });
+
+  test('Tests that turning the setting on in Settings holds an open Send at once', async () => {
+    render(sendUi());
+    await settle();
+    await paste(MARIA);
+    expect(screen.getByTestId('send.button')).toBeEnabled();
+    await act(async () => {
+      mockCheckedOnlyListener?.(true);
+    });
+    expect(screen.getByTestId('send.checked-only')).toBeTruthy();
+    expect(screen.getByTestId('send.button')).toBeDisabled();
   });
 });
 

@@ -225,3 +225,13 @@ test('Tests that forgetting a wallet clears its ZNS check days and keeps those o
   expect(disk.has(`zns:checked:${ID_2}`)).toBe(false);
   expect(disk.has(`zns:checked:${ID_1}`)).toBe(true);
 });
+
+test('Tests that forgetting a wallet clears its only checked recipients setting and keeps that of another wallet', async () => {
+  disk.set(`send:checked-only:${ID_1}`, '1');
+  disk.set(`send:checked-only:${ID_2}`, '1');
+
+  await forgetWallet(ID_2);
+
+  expect(disk.has(`send:checked-only:${ID_2}`)).toBe(false);
+  expect(disk.has(`send:checked-only:${ID_1}`)).toBe(true);
+});

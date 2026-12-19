@@ -92,6 +92,12 @@ import {
 import { pinCheckFor, type ZnsPins } from '@app/uris/znsPin';
 import type { ZnsRegistration } from '@app/uris/znsRpc';
 import type { ReviewLabel } from '@app/uris/checkedSummary';
+import { checkedOnlyHolds, recipientProof } from '@app/uris/checkedRecipient';
+import {
+  onCheckedOnlyChange,
+  readCheckedOnly,
+} from '@app/services/CheckedOnlyImpl';
+import CheckedOnlyNote from './components/CheckedOnlyNote';
 import { currentLookupRoute } from '@app/uris/lookupRoute';
 import {
   isTransparentAddress,
@@ -274,6 +280,19 @@ const Send: React.FunctionComponent<SendProps> = () => {
   >(undefined);
   const [labelCheck, setLabelCheck] = useState<QrLabelCheck>({ kind: 'none' });
   const [labelAck, setLabelAck] = useState(false);
+  /** The wallet pays only recipients a contact, a name answer or a matching request label vouches for. */
+  const [checkedOnly, setCheckedOnlyState] = useState(false);
+  useEffect(() => {
+    let live = true;
+    readCheckedOnly()
+      .then(on => live && setCheckedOnlyState(on))
+      .catch(() => undefined);
+    const stop = onCheckedOnlyChange(setCheckedOnlyState);
+    return () => {
+      live = false;
+      stop();
+    };
+  }, []);
   /** The route and answer time of the last label lookup, for the review's summary. */
   const [labelAsked, setLabelAsked] = useState<Omit<ReviewLabel, 'check'>>({});
   const labelRun = useRef(0);
@@ -1273,7 +1292,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
   const labelHold = qrLabelNeedsTick(labelCheck) && !labelAck;
 
   const setConfirmModalShow = async () => {
-    if (labelHold) {
+    if (labelHold || checkedHold) {
       return;
     }
     const shown = buildSendState();
@@ -1458,6 +1477,17 @@ const Send: React.FunctionComponent<SendProps> = () => {
             entry.swapChain === GlobalConst.zecSwapChain,
         )
       : undefined;
+  /** Only checked recipients is on and nothing vouches for the valid address in To. */
+  const checkedHold = checkedOnlyHolds(
+    checkedOnly,
+    validAddress === 1,
+    recipientProof({
+      contact: !!recipientContact,
+      nameAddress: zns?.address ?? '',
+      labelMatched: labelCheck.kind === 'match',
+      address: addressText,
+    }),
+  );
   /** The picked ZNS name, or the name of the picked contact, whose Zcash.me profile the review will show. */
   const prefetchName =
     zcashMeCheck && server.chainName === ChainNameEnum.mainChainName
@@ -1637,6 +1667,20 @@ const Send: React.FunctionComponent<SendProps> = () => {
                   acknowledged={labelAck}
                   onAcknowledge={setLabelAck}
                 />
+                {checkedHold && (
+                  <CheckedOnlyNote
+                    onSave={() =>
+                      launchAddTagModal(addressText, undefined, undefined)
+                    }
+                    onCheck={
+                      (labelCheck.kind === 'unchecked' ||
+                        labelCheck.kind === 'unreachable') &&
+                      qrLabel
+                        ? () => checkLabel(labelCheck.alias, qrLabel.address)
+                        : undefined
+                    }
+                  />
+                )}
 
                 <AmountCard
                   value={inputZec ? amountText : amountCurrencyText}
@@ -1926,7 +1970,12 @@ const Send: React.FunctionComponent<SendProps> = () => {
                           checkingName ? 'send.zns-checking' : 'send.review',
                         ) as string
                       }
-                      disabled={!sendButtonEnabled || checkingName || labelHold}
+                      disabled={
+                        !sendButtonEnabled ||
+                        checkingName ||
+                        labelHold ||
+                        checkedHold
+                      }
                       onPress={async () => {
                         if (
                           review.current &&

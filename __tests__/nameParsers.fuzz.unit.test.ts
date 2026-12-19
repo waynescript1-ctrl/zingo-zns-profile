@@ -21,6 +21,7 @@ jest.mock('@app/utils', () => ({
 import parseZcashURI from '@app/uris/parseZcashURI';
 import { parseTypedName } from '@app/uris/znsName';
 import { qrLabelClaim } from '@app/uris/qrLabel';
+import { memoNameMentions } from '@app/uris/memoNames';
 
 const SEED = 0x5eed2026;
 const COUNT = 2000;
@@ -170,6 +171,25 @@ describe('name parser fuzz', () => {
       }
     }
     expect([...claims].sort()).toEqual(['lookalike', 'name', 'none']);
+  });
+
+  test('Tests that memoNameMentions never throws and shows every hidden character as a code point when fed random memos', () => {
+    const kinds = new Set<string>();
+    for (const text of strings) {
+      const mentions = memoNameMentions(`hi ${text} bye`);
+      expect(mentions.length).toBeLessThanOrEqual(3);
+      for (const mention of mentions) {
+        kinds.add(mention.kind);
+        if (mention.kind === 'name') {
+          expect(mention.alias).toMatch(PLAIN_ALIAS);
+        } else {
+          expect(/[\p{Cf}\p{Cc}\p{Mn}\p{Me}\p{Z}]/u.test(mention.text)).toBe(
+            false,
+          );
+        }
+      }
+    }
+    expect([...kinds].sort()).toEqual(['lookalike', 'name']);
   });
 
   test('Tests that parseZcashURI never throws and returns a documented result when fed random requests', async () => {

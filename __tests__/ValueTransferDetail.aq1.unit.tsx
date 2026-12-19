@@ -96,3 +96,28 @@ describe('ValueTransferDetail AQ1 badge', () => {
     expect(screen.queryByTestId(/valuetransferdetail\.aq1-/)).toBeNull();
   });
 });
+
+describe('ValueTransferDetail names in a memo', () => {
+  test('Tests that a memo mentioning a name says the name was not checked and asks no one', async () => {
+    await open({ ...RECEIVED, memos: ['Next time pay aaron.zec'] });
+    expect(
+      screen.getByTestId('valuetransferdetail.memo-name'),
+    ).toHaveTextContent('history.memo-name');
+    expect(
+      screen.queryByTestId('valuetransferdetail.memo-name-lookalike'),
+    ).toBeNull();
+  });
+
+  test('Tests that a name with a hidden character in a sent memo is flagged when the memo mentions it', async () => {
+    await open({ ...SENT, memos: ['for aa\u200bron.zec'] });
+    expect(
+      screen.getByTestId('valuetransferdetail.memo-name-lookalike'),
+    ).toBeTruthy();
+    expect(screen.queryByTestId('valuetransferdetail.memo-name')).toBeNull();
+  });
+
+  test('Tests that a memo with no name shows no note', async () => {
+    await open({ ...RECEIVED, memos: ['thanks for lunch'] });
+    expect(screen.queryByTestId(/valuetransferdetail\.memo-name/)).toBeNull();
+  });
+});

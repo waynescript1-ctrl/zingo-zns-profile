@@ -29,6 +29,7 @@ import {
   ValueTransferType,
 } from '@app/AppState';
 import Utils from '@app/utils';
+import { memoNameMentions } from '@app/uris/memoNames';
 import { AppDrawerParamList, WalletNavigation } from '@app/types';
 import { ContextAppLoaded } from '@app/context';
 import { RPCValueTransfersStatusEnum } from '@app/walletBackend/enums/RPCValueTransfersStatusEnum';
@@ -126,8 +127,7 @@ const ValueTransferDetail: React.FunctionComponent<
       live = false;
     };
   }, [sent, txid]);
-  const zcashMe =
-    sent && record?.txid === txid ? record.zcashMe : undefined;
+  const zcashMe = sent && record?.txid === txid ? record.zcashMe : undefined;
 
   const close = () => {
     if (navigation.canGoBack()) {
@@ -509,6 +509,30 @@ const ValueTransferDetail: React.FunctionComponent<
               </Text>
             </Pressable>
           )}
+          {!!memo &&
+            memoNameMentions(memo).map(mention =>
+              mention.kind === 'name' ? (
+                <Text
+                  key={mention.alias}
+                  testID="valuetransferdetail.memo-name"
+                  variant="caption"
+                  tone="muted"
+                >
+                  {t('history.memo-name').split('{name}').join(mention.alias)}
+                </Text>
+              ) : (
+                <Text
+                  key={mention.text}
+                  testID="valuetransferdetail.memo-name-lookalike"
+                  variant="caption"
+                  tone="muted"
+                >
+                  {t('history.memo-name-lookalike')
+                    .split('{name}')
+                    .join(mention.text)}
+                </Text>
+              ),
+            )}
           {!!memoUA && (
             <Pressable
               kind="link"

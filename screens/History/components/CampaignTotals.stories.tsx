@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-native';
 import { CurrencyNameEnum } from '@app/AppState';
 import { defaultAppContextLoaded } from '@app/context';
 import { CampaignTotals } from './CampaignTotals';
-import type { CampaignTotal } from '../campaignTotals';
+import type { CampaignTotal } from '@screens/History/campaignTotals';
 import { withAppContext } from '../../../.storybook/storyDecorators';
 
 const total = (

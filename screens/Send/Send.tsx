@@ -709,12 +709,6 @@ const Send: React.FunctionComponent<SendProps> = () => {
   // under the field; it goes into the field only when the user picks it, so
   // nothing replaces what they are still typing.
   useEffect(() => {
-    readZnsPins()
-      .then(pins => setPaidNames(Object.keys(pins)))
-      .catch(() => undefined);
-  }, []);
-
-  useEffect(() => {
     if (lookalike) {
       setValidAddress(0);
       setNameLookup({ kind: 'lookalike' });
@@ -736,6 +730,20 @@ const Send: React.FunctionComponent<SendProps> = () => {
     setNameLookup({ kind: 'loading', name: nameQuery });
     let cancelled = false;
     const timerId = setTimeout(async () => {
+      const paid = Object.keys(await readZnsPins().catch((): ZnsPins => ({})));
+      if (cancelled) {
+        return;
+      }
+      setPaidNames(paid);
+      const twinPaid = confusableWith(typedBare, knownNames(addressBook, paid));
+      if (twinPaid.kind === 'confusable') {
+        setNameLookup({
+          kind: 'confusable',
+          name: typedBare,
+          known: twinPaid.known,
+        });
+        return;
+      }
       const resolution = await resolveZnsName(nameQuery, server.chainName);
       if (cancelled) {
         return;

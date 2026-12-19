@@ -12,6 +12,13 @@ import {
   CheckedMinutesAgo,
   PublicAddress,
 } from '@screens/Confirm/components/NameFacts.stories';
+import NymRecheckNote from '@screens/Confirm/components/NymRecheckNote';
+import {
+  Differs,
+  Failed,
+  Offer,
+  Same,
+} from '@screens/Confirm/components/NymRecheckNote.stories';
 import RecipientField from '@screens/Send/components/RecipientField';
 import {
   NameCheckedMinutesAgo,
@@ -103,4 +110,28 @@ describe('Recipient field name stories', () => {
       expect(getByText(note)).toBeTruthy();
     },
   );
+});
+
+describe('Nym recheck note stories', () => {
+  test.each([
+    ['offer', Offer, 'send.confirm.zns-nym-check'],
+    ['same', Same, 'send.confirm.zns-nym-same'],
+    ['differs', Differs, 'send.confirm.zns-nym-differs'],
+    ['failed', Failed, 'send.confirm.zns-nym-failed'],
+  ])('Tests that the %s story renders its state.', (_kind, story, testID) => {
+    const { getByTestId } = render(
+      withContext(
+        <NymRecheckNote
+          check={story.args?.check ?? { kind: 'idle' }}
+          alias={story.args?.alias ?? ''}
+          address={story.args?.address ?? ''}
+          onCheck={jest.fn()}
+          withAck
+          acknowledged={false}
+          onAcknowledge={jest.fn()}
+        />,
+      ),
+    );
+    expect(getByTestId(testID)).toBeTruthy();
+  });
 });

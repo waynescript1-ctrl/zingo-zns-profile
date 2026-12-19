@@ -28,6 +28,10 @@ import ZcashMeNote from '@screens/Confirm/components/ZcashMeNote';
 import ZnsPinNote from '@screens/Confirm/components/ZnsPinNote';
 import ZnsFreshNote from '@screens/Confirm/components/ZnsFreshNote';
 import NameFacts from '@screens/Confirm/components/NameFacts';
+import NymRecheckNote from '@screens/Confirm/components/NymRecheckNote';
+import type { NymRecheck } from '@screens/Confirm/components/NymRecheckNote';
+import { resolveZnsName } from '@app/uris/resolveZnsName';
+import { mixnetLookupsAvailable } from '@app/walletBackend/utils/mixnetHttp';
 import Checkbox from '@ui/primitives/Checkbox';
 import Aq1MemoHint from '@screens/Confirm/components/Aq1MemoHint';
 import PaymentLeaksNote from '@screens/Confirm/components/PaymentLeaksNote';
@@ -45,7 +49,12 @@ import {
 import { currentLookupRoute } from '@app/uris/lookupRoute';
 import type { LookupRoute } from '@app/uris/lookupTransport';
 import { aq1HintFor } from '@app/utils/aq1Memo';
-import { Route, ProposalPoolsType, SnackbarDurationEnum } from '@app/AppState';
+import {
+  ChainNameEnum,
+  Route,
+  ProposalPoolsType,
+  SnackbarDurationEnum,
+} from '@app/AppState';
 import { forgetZnsPin } from '@app/services/ZnsPinImpl';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -114,6 +123,41 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
   /** The user dropped the saved address of the recipient's name on this review. */
   const [pinForgotten, setPinForgotten] = useState(false);
   const [acknowledged, setAcknowledged] = useState(false);
+  /** The second look at a clearnet name answer over Nym, asked on this review. */
+  const [nymCheck, setNymCheck] = useState<NymRecheck>({ kind: 'idle' });
+  const mounted = useRef(true);
+  useEffect(
+    () => () => {
+      mounted.current = false;
+    },
+    [],
+  );
+  /** Offers the Nym look when the name came over clearnet and this phone can reach the mixnet. */
+  const [nymOffered] = useState(
+    () =>
+      !!to.znsAlias &&
+      lookups.name === 'clearnet' &&
+      server.chainName === ChainNameEnum.mainChainName &&
+      mixnetLookupsAvailable(),
+  );
+  const checkOverNym = async () => {
+    setNymCheck({ kind: 'checking' });
+    const found = await resolveZnsName(to.znsAlias, server.chainName, {
+      fresh: true,
+      route: 'nym',
+    });
+    if (!mounted.current) {
+      return;
+    }
+    if (!found.ok) {
+      setNymCheck({ kind: 'failed' });
+    } else if (found.address === to.to) {
+      setNymCheck({ kind: 'same' });
+    } else {
+      setAcknowledged(false);
+      setNymCheck({ kind: 'differs', address: found.address });
+    }
+  };
   /** Shows the pin note for a repointed name the contact check missed, or for a name registered again. */
   const pinNote =
     (znsPin.kind === 'changed' && znsCheck.kind !== 'changed') ||
@@ -123,7 +167,8 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
   const ackNeeded =
     pinNote ||
     znsCheck.kind === 'changed' ||
-    znsFresh.kind === 'fresh-lookalike';
+    znsFresh.kind === 'fresh-lookalike' ||
+    nymCheck.kind === 'differs';
 
   const forgetPin = (name: string) =>
     forgetZnsPin(name)
@@ -390,6 +435,21 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
         acknowledged={acknowledged}
         onAcknowledge={setAcknowledged}
       />
+      {nymOffered && (
+        <NymRecheckNote
+          check={nymCheck}
+          alias={to.znsAlias}
+          address={to.to}
+          onCheck={checkOverNym}
+          withAck={
+            !pinNote &&
+            znsCheck.kind !== 'changed' &&
+            znsFresh.kind !== 'fresh-lookalike'
+          }
+          acknowledged={acknowledged}
+          onAcknowledge={setAcknowledged}
+        />
+      )}
       <NameFacts
         alias={to.znsAlias}
         publicAddress={isTransparentAddress(to.to)}

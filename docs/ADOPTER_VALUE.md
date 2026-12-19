@@ -1,6 +1,6 @@
 # Who can use this, and what they get
 
-This page is for a wallet team or a name service deciding whether to take the name checks of this fork. Numbers come from the repository at the commit that last edited this page. The full description is in [README.md](../README.md) and [ZCASHME_PROFILE_CHECK.md](../ZCASHME_PROFILE_CHECK.md).
+This page is for a wallet team or a name service deciding whether to take the name checks of this fork. Numbers were counted on 19 Dec 2026 at commit `8a1d1a7`. The full description is in [README.md](../README.md) and [ZCASHME_PROFILE_CHECK.md](../ZCASHME_PROFILE_CHECK.md).
 
 ## For whom
 
@@ -20,19 +20,19 @@ This page is for a wallet team or a name service deciding whether to take the na
 
 ## What to do
 
-The size of the change, counted with `git diff --stat 93dc58abb778860cd6a7ed445042fa42e44ad86f..HEAD`:
+The size of the change, counted with `git diff --stat 93dc58abb778860cd6a7ed445042fa42e44ad86f..8a1d1a7`:
 
 | Part | Files | Lines added | Lines removed |
 | --- | --- | --- | --- |
-| Whole fork | 226 | 22 424 | 510 |
-| Without `.md` files, images, snapshots and translations | 168 | 17 558 | 173 |
-| Lookup and check logic, `app/uris/` | 15 | 1 856 | 65 |
-| Review screen, `screens/Confirm/` | 11 | 706 | 11 |
-| Send screen, `screens/Send/` | 4 | 509 | 31 |
-| Receive screen (Check my name), `screens/Receive/` | 4 | 287 | 3 |
+| Whole fork | 297 | 32 013 | 544 |
+| Without `.md` files, images, snapshots and translations | 234 | 25 293 | 208 |
+| Lookup and check logic, `app/uris/` | 27 | 3 223 | 67 |
+| Review screen, `screens/Confirm/` | 17 | 1 232 | 13 |
+| Send screen, `screens/Send/` | 9 | 1 104 | 33 |
+| Receive screen (Check my name, Request with my name), `screens/Receive/` | 6 | 450 | 5 |
 | Android native mixnet request, `android/app/src/main/` | 2 | 129 | 0 |
-| Translations, `app/translations/` (Kazakh included) | 6 | 2 564 | 35 |
-| Tests, `__tests__/` | 77 | 11 602 | 12 |
+| Translations, `app/translations/` (Kazakh included) | 6 | 3 440 | 35 |
+| Tests, `__tests__/` | 106 | 16 546 | 13 |
 
 For Zingo the branch [`pr/zcashme-check`](https://github.com/waynescript1-ctrl/zingo-zns-profile/tree/pr/zcashme-check) holds the code in one commit per area. For another wallet the place to start is `app/uris/` and the tests named in the README table *Category II: what is asked and where it is*.
 

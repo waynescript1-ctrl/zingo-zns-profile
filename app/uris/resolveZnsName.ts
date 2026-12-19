@@ -3,6 +3,7 @@ import { ZNS } from 'zcashname-sdk';
 import { ChainNameEnum } from '@app/AppState';
 import { znsName } from './znsName';
 import { currentLookupRoute, lookupOn } from './lookupRoute';
+import { loadRegistry, localRegistryOn, registryAt } from './znsRegistry';
 import type { LookupRoute } from './lookupTransport';
 import {
   EVENTS_LIMIT,
@@ -93,6 +94,12 @@ export const znsAnsweredAt = (
   chainName: ChainNameEnum,
 ): number | undefined => {
   const name = znsName(alias);
+  const network = networkOf(chainName);
+  if (localRegistryOn()) {
+    return name && network
+      ? registryAt(network, currentLookupRoute())
+      : undefined;
+  }
   const hit = name
     ? cache.get(`${currentLookupRoute()}:${chainName}:${name}`)
     : undefined;
@@ -130,6 +137,9 @@ export const resolveZnsName = async (
   if (!network) {
     return { ok: false, reason: 'unsupported-chain' };
   }
+  if (localRegistryOn()) {
+    return resolveLocally(network, name, route, fresh);
+  }
   const key = `${route}:${chainName}:${name}`;
   const cached = cache.get(key);
   if (!fresh && cached && cached.until > Date.now()) {
@@ -151,6 +161,41 @@ export const resolveZnsName = async (
     cache.set(key, { found, until: Date.now() + CACHE_TTL_MS });
   }
   return found;
+};
+
+/**
+ * Looks the name up in the downloaded registry, with no request that carries
+ * the name. A record whose last action kept its holder reads as an unread
+ * registration, since its events would need a request with the name.
+ */
+const resolveLocally = async (
+  network: ZnsNetwork,
+  name: string,
+  route: LookupRoute,
+  fresh: boolean,
+): Promise<ZnsResolution> => {
+  const outcome = await loadRegistry(network, route, { fresh });
+  if (outcome.kind === 'failed') {
+    return {
+      ok: false,
+      reason: outcome.reason === 'mixnet' ? 'mixnet' : 'network',
+    };
+  }
+  const entry = outcome.registry.byName.get(name);
+  if (!entry) {
+    return { ok: false, reason: 'not-found' };
+  }
+  if (!ADDRESS_ON[network].test(entry.address)) {
+    return { ok: false, reason: 'network' };
+  }
+  return {
+    ok: true,
+    address: entry.address,
+    ...(outcome.registry.route === 'nym' ? { via: 'nym' } : {}),
+    ...(entry.hold?.kind === 'start'
+      ? { registration: entry.hold.registration }
+      : { registrationUnread: true }),
+  };
 };
 
 /** Asks the indexer over the Nym mixnet, with no clearnet retry. */

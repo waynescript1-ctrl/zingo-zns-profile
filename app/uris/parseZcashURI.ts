@@ -44,13 +44,14 @@ const paramIndex = /^[1-9]\d{0,3}$/;
 /** ZIP 321 memo text: base64url without `=` padding. */
 const base64url = /^[A-Za-z0-9_-]*$/;
 /**
- * An invisible format character (bidi controls, zero-width space, word joiner,
- * invisible operators, tag characters, BOM), a line or paragraph separator, or
- * a Hangul or Mongolian filler. The joiners and the marks at U+200C to U+200F
- * stay allowed: emoji and Persian text need them.
+ * An invisible format character (bidi controls and marks, zero-width space,
+ * word joiner, invisible operators, tag characters, BOM), a line or paragraph
+ * separator, or a Hangul or Mongolian filler. The two joiners U+200C and
+ * U+200D stay allowed, as emoji and Persian text need them, and so does the
+ * soft hyphen U+00AD that text copied from the web carries; it is kept as is.
  */
 const HIDDEN_TEXT =
-  /(?![\u200c-\u200f])[\p{Cf}\u2028\u2029\u115f\u1160\u3164\uffa0\u180e]/u;
+  /(?![\u200c\u200d\u00ad])[\p{Cf}\u2028\u2029\u115f\u1160\u3164\uffa0\u180e]/u;
 
 /**
  * The query of a URI as ordered name and value pairs, percent-decoded with

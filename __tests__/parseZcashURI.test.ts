@@ -248,6 +248,8 @@ describe('parseZcashURI memo text', () => {
     ['a Hangul filler', 'a\u3164b'],
     ['a line separator', 'a\u2028b'],
     ['a paragraph separator', 'a\u2029b'],
+    ['a right-to-left mark', 'pay 1\u200F00 ZEC'],
+    ['a left-to-right mark', 'a\u200Eb'],
   ])(
     'Tests that the parser rejects the URI when the memo holds %s.',
     async (_label, memo) => {
@@ -264,6 +266,18 @@ describe('parseZcashURI memo text', () => {
 
   test('Tests that the parser keeps a memo in Persian with a zero-width non-joiner.', async () => {
     const memo = '\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645';
+    const r = await parseZcashURI(
+      `zcash:${UA_ADDR}?amount=1&memo=${Base64.encodeURI(memo)}`,
+      mainnetServer,
+    );
+    expect(r).toMatchObject({
+      kind: 'paymentTarget',
+      target: { memoString: memo },
+    });
+  });
+
+  test('Tests that the parser keeps a memo with a soft hyphen copied from the web as it is.', async () => {
+    const memo = 'invoice for consul\u00ADting';
     const r = await parseZcashURI(
       `zcash:${UA_ADDR}?amount=1&memo=${Base64.encodeURI(memo)}`,
       mainnetServer,

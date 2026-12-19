@@ -25,7 +25,14 @@ import {
   type ZnsAnswer,
 } from '@app/uris/nameSelfCheck';
 
-type Line = { kind: 'here' | 'elsewhere' | 'muted'; text: string };
+type Line = {
+  id: 'zns' | 'zcashme';
+  kind: 'here' | 'elsewhere' | 'muted';
+  text: string;
+};
+
+/** A mixnet failure reads as it does in the Send review. */
+const MIXNET_KEY = 'send.zcashme-mixnet';
 
 const lineKind = (answer: ZnsAnswer | ZcashMeAnswer): Line['kind'] =>
   answer.kind === 'here' || answer.kind === 'elsewhere' ? answer.kind : 'muted';
@@ -65,21 +72,26 @@ const CheckName = () => {
     check?.kind === 'checked'
       ? [
           {
+            id: 'zns' as const,
             kind: lineKind(check.zns),
-            text: t(`receive.checkname-zns-${check.zns.kind}`).replace(
-              '{name}',
-              `${check.username}.zcash`,
-            ),
+            text: t(
+              check.zns.kind === 'mixnet'
+                ? MIXNET_KEY
+                : `receive.checkname-zns-${check.zns.kind}`,
+            ).replace('{name}', `${check.username}.zcash`),
           },
           ...(check.zcashMe.kind === 'off'
             ? []
             : [
                 {
+                  id: 'zcashme' as const,
                   kind: lineKind(check.zcashMe),
                   text: t(
-                    check.zcashMe.kind === 'here' && check.zcashMe.verified
-                      ? 'receive.checkname-zcashme-here-verified'
-                      : `receive.checkname-zcashme-${check.zcashMe.kind}`,
+                    check.zcashMe.kind === 'mixnet'
+                      ? MIXNET_KEY
+                      : check.zcashMe.kind === 'here' && check.zcashMe.verified
+                        ? 'receive.checkname-zcashme-here-verified'
+                        : `receive.checkname-zcashme-${check.zcashMe.kind}`,
                   ).replace('{name}', check.username),
                 },
               ]),
@@ -116,7 +128,7 @@ const CheckName = () => {
       />
       {lines.map(line => (
         <View
-          key={line.text}
+          key={line.id}
           testID={`receive.checkname-${line.kind}`}
           style={{
             flexDirection: 'row',

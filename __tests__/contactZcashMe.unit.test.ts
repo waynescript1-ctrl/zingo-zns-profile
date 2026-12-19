@@ -51,6 +51,7 @@ describe('the Zcash.me line of a contact', () => {
     [{ kind: 'not-found' } as ZcashMeLookup, 'none'],
     [{ kind: 'network' } as ZcashMeLookup, 'no-answer'],
     [{ kind: 'aborted' } as ZcashMeLookup, 'no-answer'],
+    [{ kind: 'mixnet' } as ZcashMeLookup, 'mixnet'],
   ])(
     'Tests that a fresh lookup %j shows %s for the contact address when the name was asked this session',
     (cached, kind) => {

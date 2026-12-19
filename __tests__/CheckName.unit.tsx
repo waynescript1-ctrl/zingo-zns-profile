@@ -100,6 +100,21 @@ describe('CheckName', () => {
     ).toBeTruthy();
   });
 
+  test('Tests that each registry the mixnet could not reach shows the mixnet message of the Send review, not a plain no-answer', async () => {
+    mockCheck.mockResolvedValue({
+      kind: 'checked',
+      username: 'alice',
+      zns: { kind: 'mixnet' },
+      zcashMe: { kind: 'mixnet' },
+    });
+    const view = ui();
+    await typeAndRun(view, 'alice');
+    expect(view.getAllByTestId('receive.checkname-muted')).toHaveLength(2);
+    expect(view.getByText('send.zcashme-mixnet|alice.zcash')).toBeTruthy();
+    expect(view.getByText('send.zcashme-mixnet|alice')).toBeTruthy();
+    expect(view.queryByText(/no-answer/)).toBeNull();
+  });
+
   test('Tests that an unsafe name shows the field error and no registry line', async () => {
     mockCheck.mockResolvedValue({
       kind: 'error',

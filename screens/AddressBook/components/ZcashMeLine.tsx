@@ -19,10 +19,13 @@ type Props = {
   busy: boolean;
 };
 
+/** A mixnet failure reads as it does in the Send review. */
 const keyOf = (status: Known) =>
   status.when === 'payment'
     ? `history.zcashme-${status.kind}`
-    : `addressbook.zcashme-${status.kind}`;
+    : status.kind === 'mixnet'
+      ? 'send.zcashme-mixnet'
+      : `addressbook.zcashme-${status.kind}`;
 
 /** The last known Zcash.me outcome for a contact's ZNS name, with Check now. */
 const ZcashMeLine = ({ testID, status, onCheck, busy }: Props) => {

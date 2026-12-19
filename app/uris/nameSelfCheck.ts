@@ -8,17 +8,20 @@ import { cleaned, znsName } from './znsName';
 // Each registry answers on its own, and each answer is compared with the
 // addresses of the open wallet.
 
+/** `mixnet`: private lookups are on and the request did not get through Nym. */
 export type ZnsAnswer =
   | { kind: 'here' }
   | { kind: 'elsewhere' }
   | { kind: 'not-found' }
-  | { kind: 'no-answer' };
+  | { kind: 'no-answer' }
+  | { kind: 'mixnet' };
 
 export type ZcashMeAnswer =
   | { kind: 'here'; verified: boolean }
   | { kind: 'elsewhere' }
   | { kind: 'not-found' }
   | { kind: 'no-answer' }
+  | { kind: 'mixnet' }
   | { kind: 'off' };
 
 export type NameSelfCheck =
@@ -60,7 +63,9 @@ const znsAnswer = async (
   if (!found.ok) {
     return found.reason === 'not-found'
       ? { kind: 'not-found' }
-      : { kind: 'no-answer' };
+      : found.reason === 'mixnet'
+        ? { kind: 'mixnet' }
+        : { kind: 'no-answer' };
   }
   return (await isMine(found.address))
     ? { kind: 'here' }
@@ -71,8 +76,8 @@ const zcashMeAnswer = async (
   found: ZcashMeLookup,
   isMine: Deps['isMine'],
 ): Promise<ZcashMeAnswer> => {
-  if (found.kind === 'not-found') {
-    return { kind: 'not-found' };
+  if (found.kind === 'not-found' || found.kind === 'mixnet') {
+    return { kind: found.kind };
   }
   if (found.kind !== 'profile') {
     return { kind: 'no-answer' };

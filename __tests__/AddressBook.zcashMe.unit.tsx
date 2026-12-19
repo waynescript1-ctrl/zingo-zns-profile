@@ -156,6 +156,19 @@ describe('AddressBook Zcash.me line', () => {
     expect(line()).toHaveTextContent(/addressbook\.zcashme-no-answer/);
   });
 
+  test('Tests that a Check now the mixnet could not carry shows the mixnet message of the Send review when private lookups are on', async () => {
+    mockLookup.mockResolvedValue({ kind: 'mixnet' });
+    renderBook();
+    const check = await waitFor(() =>
+      screen.getByTestId('addressbook.row.u1pepe.zcashme-check'),
+    );
+    await act(async () => {
+      fireEvent.press(check);
+    });
+    expect(line()).toHaveTextContent(/send\.zcashme-mixnet/);
+    expect(line()).not.toHaveTextContent(/no-answer/);
+  });
+
   test('Tests that the switch off hides Check now and keeps a known outcome when Zcash.me checks are off', async () => {
     mockByName.mockResolvedValue({
       pepe: { kind: 'verified', username: 'pepe' },

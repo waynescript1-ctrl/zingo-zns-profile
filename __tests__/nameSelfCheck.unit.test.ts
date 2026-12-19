@@ -142,6 +142,21 @@ describe('checkOwnName', () => {
     });
   });
 
+  test('Tests that a registry the mixnet could not reach reads as mixnet, apart from a plain no-answer, when private lookups are on', async () => {
+    const check = await checkOwnName(
+      'alice',
+      deps(
+        async () => ({ ok: false, reason: 'mixnet' }),
+        async () => ({ kind: 'mixnet' }),
+      ),
+    );
+    expect(check).toMatchObject({
+      zns: { kind: 'mixnet' },
+      zcashMe: { kind: 'mixnet' },
+    });
+    expect(mine).not.toHaveBeenCalled();
+  });
+
   test('Tests that ZNS is never asked for a Zcash.me username outside the ZNS rule', async () => {
     const resolve = jest.fn();
     const check = await checkOwnName(

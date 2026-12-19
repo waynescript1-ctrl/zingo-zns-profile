@@ -7,7 +7,13 @@ import { znsName } from './znsName';
 export type ContactZcashMe =
   | { kind: 'no-name' }
   | {
-      kind: 'verified' | 'unverified' | 'other-address' | 'none' | 'no-answer';
+      kind:
+        | 'verified'
+        | 'unverified'
+        | 'other-address'
+        | 'none'
+        | 'no-answer'
+        | 'mixnet';
       username: string;
       when: 'now';
     }
@@ -36,7 +42,12 @@ export const contactZcashMe = ({
   if (cached) {
     const check = zcashMeCheckFor(username, cached, address);
     return {
-      kind: check.kind === 'unchecked' ? 'no-answer' : check.kind,
+      kind:
+        check.kind !== 'unchecked'
+          ? check.kind
+          : check.mixnet
+            ? 'mixnet'
+            : 'no-answer',
       username,
       when: 'now',
     };

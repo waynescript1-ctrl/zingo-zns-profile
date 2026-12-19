@@ -22,7 +22,7 @@ By the master code, a CLAIM needs a signature by the registry operator's admin k
 
 ## The mint, zcashme/zns-mint at 2f78eab (19 Dec 2026)
 
-The mint README describes another protocol. A registration is a shielded payment to the mint's treasury with the memo `ZNS:claim:<term>:<name>:<address>`, where the term is `forever` or a number of years, and it needs no signature. Prices are in dollars by name length (README lines 109 to 124, `mint/src/treasury/pricing.rs` lines 216 to 219). The treasury address comes from a seed sealed inside the mint's trusted execution environment, and neither the README nor `mint/src/treasury.rs` publishes it. `mint/src/treasury.rs` (lines 80 to 82) holds the vault addresses that the mint sweeps to. The README names no mainnet or testnet deployment.
+The mint README describes another protocol. A registration is a shielded payment to the mint's treasury with the memo `ZNS:claim:<term>:<name>:<address>`, where the term is `forever` or a number of years, and it needs no signature. Prices are in dollars by name length (README lines 109 to 124, `mint/src/treasury/pricing.rs` lines 216 to 219). The treasury address comes from a seed sealed inside the mint's trusted execution environment, and neither the README nor `mint/src/treasury.rs` publishes it. `mint/src/treasury.rs` (lines 80 to 82) holds the vault addresses that the mint sweeps to. The README names no mainnet or testnet deployment. On 19 Dec 2026 the `status` method of the live indexers at `light.zcash.me/zns-testnet` and `/zns-mainnet` returned a `treasury_address` field (testnet `utest1tquw9k9q…`, mainnet `u1f68wxdxsrswj…`). That address was not cross-checked with the mint's code.
 
 ## Why the wallet does not register names
 

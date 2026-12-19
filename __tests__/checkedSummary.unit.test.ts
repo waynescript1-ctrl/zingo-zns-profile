@@ -133,6 +133,14 @@ describe('checkedSummary', () => {
     expect(summary?.name).toBe('\u0430aron.zec');
   });
 
+  test('Tests that a look-alike label writes its hidden characters as code points when it carries a direction override. The raw override would turn the Review row and the copied report around.', () => {
+    const summary = checkedSummary({
+      ...base,
+      label: { check: { kind: 'lookalike', label: 'aaron\u202Ecez.zec' } },
+    });
+    expect(summary?.name).toBe('aaron[U+202E]cez.zec');
+  });
+
   test('Tests that a name wins over a request label when the payment was resolved from a name', () => {
     expect(
       checkedSummary({

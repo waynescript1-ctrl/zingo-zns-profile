@@ -13,6 +13,8 @@ Send resolves the name again right before it opens Review. Two answers stop it w
 | Nobody holds the name of a contact or a typed name | {name} no longer points to any address, so nothing was sent. Ask the owner for their address. | `__tests__/Send.znsCheck.unit.tsx` › Tests that the review does not open when nobody holds the name of the contact any more | Jest |
 | A typed name points to another address than at the lookup | {name} points to another address now, and nothing was sent. The new address is in the recipient field: check it, then press Review again. | `__tests__/Send.znsCheck.unit.tsx` › Tests that the review does not open and the field takes the new address when a typed name moved since the lookup | Jest |
 
+A payment link to a Sapling address opens no review. Send shows "Can’t send to Sapling. Ask for an Ironwood address." under To, and the label check of the link still runs ([emulator, testnet](img/testnet-zt-qrlabel-sapling.png), `__tests__/Send.scanEntry.unit.tsx`).
+
 ## On the review
 
 | Line | Appears when | English text | Send | Test | Seen |

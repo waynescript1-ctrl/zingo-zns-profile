@@ -1,4 +1,9 @@
-import { parseTypedName, znsName } from '@app/uris/znsName';
+import {
+  isSameZnsAlias,
+  isZnsAlias,
+  parseTypedName,
+  znsName,
+} from '@app/uris/znsName';
 import { zcashMeUsername } from '@app/uris/zcashMeProfile';
 
 const T_ADDRESS = 't1Rv4exT7bqhZqi2j7xz8bUHDMxwosrjADU';
@@ -109,4 +114,31 @@ describe('the registered name inside an alias', () => {
     expect(znsName('\u212Aelvin.zec')).toBeNull();
     expect(zcashMeUsername('\u212Aelvin.zec')).toBeUndefined();
   });
+});
+
+describe('two texts that name one registration', () => {
+  test.each([
+    ['pepe.zec', 'Pepe.ZCASH', true],
+    ['pepe.zec', 'pepa.zec', false],
+    ['pepe', 'pepe', false],
+    ['', '', false],
+    ['pepe.com', 'pepe.com', false],
+  ])(
+    'Tests that %j and %j name one registration: %s when the two are compared',
+    (a, b, same) => {
+      expect(isSameZnsAlias(a, b)).toBe(same);
+    },
+  );
+
+  test.each([
+    ['alice.zcash', true],
+    ['alice.zec', true],
+    ['alice', false],
+    ['alice.com', false],
+  ])(
+    'Tests that %j reads as a ZNS alias: %s when it is checked',
+    (text, alias) => {
+      expect(isZnsAlias(text)).toBe(alias);
+    },
+  );
 });

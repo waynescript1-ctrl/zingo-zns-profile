@@ -43,8 +43,8 @@ export type ComputingSubject = {
   who: string;
   kind: 'send' | 'shield';
   pair: boolean;
-  /** The AQ1 donation or vote the memo makes, with the donor code that finds it. */
-  donor?: { kind: 'donation' | 'vote'; slug: string; code: string };
+  /** The AQ1 donation, vote or shop invoice the memo makes, with the code that finds it. */
+  donor?: { kind: 'donation' | 'vote' | 'invoice'; slug: string; code: string };
 };
 
 /** The Computing screen's parameters: its phase, and what is being sent. */

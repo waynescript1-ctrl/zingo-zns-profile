@@ -96,3 +96,17 @@ test('Tests that the badge words give the donor code of a donation and the propo
     'baspana-almaty',
   );
 });
+
+test('Tests that a shop invoice names the invoice, never a donation, when it is sent or received. The detail words give the order, the tenge amount, the shop and the invoice code.', () => {
+  const invoice = 'AQ1|dukeni-almaty|E7G2V9F5|#8 300 KZT';
+  expect(lineOf(vt(ValueTransferKindEnum.Sent, [invoice]))).toBe(
+    'history.aq1-own-invoice · dukeni-almaty · Oct 16',
+  );
+  expect(lineOf(vt(ValueTransferKindEnum.Received, [invoice]))).toBe(
+    'history.aq1-invoice · dukeni-almaty · Oct 16',
+  );
+  const badge = aq1BadgeOf(vt(ValueTransferKindEnum.Sent, [invoice]));
+  expect(badge.kind !== 'none' && aq1Words(badge)).toBe(
+    '#8 · 300 ₸ · dukeni-almaty · E7G2V9F5',
+  );
+});

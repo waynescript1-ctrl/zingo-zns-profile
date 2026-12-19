@@ -194,6 +194,8 @@ A `zcash:` payment URI (ZIP-321) whose memo is a donation or a vote adds one mut
 
 After a send whose memo is a donation or a vote, the sending screen shows the donor code with a copy action once the transaction exists. One line under it says that the fund's audit page lists the donation or the vote under this code. The code comes from the memo that went on chain, with the reply-to address. A vote that the reply-to address broke shows no code.
 
+A donation whose note is `#<order> <amount> KZT`, the memo the Unstoppable fork's cashier writes, is a shop invoice. Send names the order, the tenge amount, the shop and the invoice code. The sending screen shows the invoice code with no audit line. History tags it Invoice when it arrives and Invoice payment when this wallet sent it, and the Campaigns block leaves it out. The rule lives in `app/utils/aq1Memo.ts`.
+
 ## Tests
 
 ```

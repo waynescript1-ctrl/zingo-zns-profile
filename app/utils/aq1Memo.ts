@@ -6,6 +6,9 @@
 //   AQ1|<slug>|VOTE|P<id>|<donor code>|yes|no|<level>.<key> vote
 //   AQ1|<slug>|PROP|P<id>|<sha256 hex>                      proposal anchor
 //
+// A donation whose note is `#<order> <amount> KZT` is a shop invoice from
+// the cashier of the Unstoppable fork.
+//
 // A memo the ledger reads as `foreign` credits nobody.
 
 const MEMO_MAX_BYTES = 512;
@@ -19,6 +22,7 @@ const PROPOSAL = /^[Pp]?([1-9][0-9]{0,8})$/;
 const SPEND_REF = /^[Pp]([1-9][0-9]{0,8})[ \t]*\|[ \t]*([\s\S]*)$/;
 const VOTE_KEY = /^([0-9]{1,3})\.([0-9A-HJKMNP-TV-Z]{16})$/;
 const DIGEST = /^[0-9a-f]{64}$/;
+const INVOICE = /^#([1-9][0-9]{0,8}) ([0-9]{1,12}(?:\.[0-9]{1,2})?) KZT$/;
 const PY_SPACE =
   '\\t\\n\\v\\f\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000';
 const PY_STRIP = new RegExp(`^[${PY_SPACE}]+|[${PY_SPACE}]+$`, 'g');
@@ -205,6 +209,13 @@ export const aq1HintFor = (typed: string, sent: string): Aq1Hint => {
 
 export type Aq1Entry =
   | { kind: 'donation' | 'vote'; slug: string; code: string }
+  | {
+      kind: 'invoice';
+      slug: string;
+      code: string;
+      order: number;
+      amount: string;
+    }
   | { kind: 'spend'; slug: string; proposal?: number }
   | { kind: 'anchor'; slug: string; proposal: number };
 
@@ -212,9 +223,20 @@ export type Aq1Badge = Aq1Entry | { kind: 'none' };
 
 const entryOf = (memo: Aq1Memo): Aq1Badge => {
   switch (memo.kind) {
-    case 'donation':
+    case 'donation': {
+      const bill = INVOICE.exec(memo.note);
+      return bill
+        ? {
+            kind: 'invoice',
+            slug: memo.slug,
+            code: memo.code,
+            order: Number(bill[1]),
+            amount: bill[2],
+          }
+        : { kind: 'donation', slug: memo.slug, code: memo.code };
+    }
     case 'vote':
-      return { kind: memo.kind, slug: memo.slug, code: memo.code };
+      return { kind: 'vote', slug: memo.slug, code: memo.code };
     case 'spend':
       return memo.proposal === undefined
         ? { kind: 'spend', slug: memo.slug }
@@ -226,7 +248,11 @@ const entryOf = (memo: Aq1Memo): Aq1Badge => {
   }
 };
 
-const INCOMING: ReadonlyArray<Aq1Badge['kind']> = ['donation', 'vote'];
+const INCOMING: ReadonlyArray<Aq1Badge['kind']> = [
+  'donation',
+  'vote',
+  'invoice',
+];
 const OUTGOING: ReadonlyArray<Aq1Badge['kind']> = ['spend', 'anchor'];
 
 /**
@@ -247,18 +273,28 @@ export const aq1BadgeFor = (
   return { kind: 'none' };
 };
 
-/** The donation or vote a sent memo makes, with its donor code. */
+/** The donation, vote or shop invoice a sent memo makes, with its code. */
 export const aq1DonorOf = (
   sent: string,
 ): Extract<Aq1Badge, { code: string }> | { kind: 'none' } => {
   const entry = entryOf(parseAq1Memo(sent));
-  return entry.kind === 'donation' || entry.kind === 'vote'
+  return entry.kind === 'donation' ||
+    entry.kind === 'vote' ||
+    entry.kind === 'invoice'
     ? entry
     : { kind: 'none' };
 };
 
 export type Aq1Tag =
-  Aq1Badge | { kind: 'own-donation' | 'own-vote'; slug: string; code: string };
+  | Aq1Badge
+  | { kind: 'own-donation' | 'own-vote'; slug: string; code: string }
+  | {
+      kind: 'own-invoice';
+      slug: string;
+      code: string;
+      order: number;
+      amount: string;
+    };
 
 /**
  * The AQ1 tag of one transfer: the entry the fund counts in its direction,
@@ -274,6 +310,9 @@ export const aq1TagFor = (
   }
   for (const memo of memos) {
     const donor = aq1DonorOf(memo);
+    if (donor.kind === 'invoice') {
+      return { ...donor, kind: 'own-invoice' };
+    }
     if (donor.kind !== 'none') {
       return {
         kind: donor.kind === 'donation' ? 'own-donation' : 'own-vote',

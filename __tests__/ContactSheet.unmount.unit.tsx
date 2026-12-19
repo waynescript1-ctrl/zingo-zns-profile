@@ -60,4 +60,25 @@ describe('ContactSheet unmount', () => {
     });
     expect(lookup).not.toHaveBeenCalled();
   });
+
+  test('Tests that a pasted name with an invisible character and a wide dot is saved and shown in its clean form when it resolves.', async () => {
+    jest.spyOn(zns, 'resolveZnsName').mockResolvedValue({
+      ok: true,
+      address: 'u1pepe',
+    });
+    const screen = sheet({
+      kind: 'new',
+      preset: '\u200bPepe\uff0ezec',
+      label: '',
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(screen.getByTestId('addressbook.address.zns').props.children).toBe(
+      'ZNS: pepe.zec',
+    );
+    expect(screen.getByTestId('addressbook.name-field').props.value).toBe(
+      'pepe.zec',
+    );
+  });
 });

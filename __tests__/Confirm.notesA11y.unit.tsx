@@ -15,6 +15,8 @@ const words: Record<string, string> = {
   'send.zcashme-verified': 'The profile holds the address.',
   'send.zcashme-other-address-title': 'Zcash.me: {who} lists another address',
   'send.zcashme-other-address': 'Two registries.',
+  'send.zcashme-other-address-addresses':
+    'You pay {address}. The profile lists {other}.',
   'send.zns-pin-changed-title': '{name} pointed to another address',
   'send.zns-pin-changed': 'ZNS now gives another address.',
   'send.zns-pin-ack': 'I checked the new address with the recipient',
@@ -52,10 +54,15 @@ describe('Review notes for screen readers', () => {
   });
 
   test('Tests that a screen reader reads the other-address Zcash.me note as an alert', () => {
-    ui(<ZcashMeNote check={{ kind: 'other-address', profile }} />);
+    ui(
+      <ZcashMeNote
+        check={{ kind: 'other-address', profile }}
+        address="u1sent"
+      />,
+    );
     expect(
       screen.getByRole('alert', {
-        name: 'Zcash.me: Alice (@alice) lists another address. Two registries.',
+        name: /^Zcash\.me: Alice \(@alice\) lists another address\. Two registries\. You pay u1sent/,
       }),
     ).toBeTruthy();
   });

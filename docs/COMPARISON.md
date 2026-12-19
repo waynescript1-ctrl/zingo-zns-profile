@@ -44,8 +44,8 @@ Each row takes a capability one of the two other projects names in its README an
 
 ## Not in this fork
 
-- Zafu and ZID: this fork has no Zafu wallet or ZID integration.
-- ZecAuth: this fork offers no sign-in with a Zcash wallet.
+- Zafu and ZID: this fork has no Zafu or ZID integration.
+- ZecAuth: this fork has no ZecAuth integration.
 - Signed messages: the wallet reads no signed message and checks no signature.
 - Message signing: the wallet signs no message with its keys.
 - Zunker Post: this fork has no Zunker Post integration.

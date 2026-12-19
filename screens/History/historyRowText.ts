@@ -45,12 +45,25 @@ export type RowText = {
 
 const MINUTE_MS = 60_000;
 
+/** The tags already read, by transfer: the list, the donor field and the campaign block read them on every keystroke. */
+const tagOfTransfer = new WeakMap<ValueTransferType, Aq1Tag>();
+
 /**
  * The AQ1 tag of a transfer: an arriving donation or vote, a spend or an
  * anchor that leaves or goes to the wallet itself, or a donation or vote
  * this wallet sent.
  */
 export function aq1BadgeOf(vt: ValueTransferType): Aq1Tag {
+  const known = tagOfTransfer.get(vt);
+  if (known) {
+    return known;
+  }
+  const tag = readTag(vt);
+  tagOfTransfer.set(vt, tag);
+  return tag;
+}
+
+function readTag(vt: ValueTransferType): Aq1Tag {
   switch (vt.kind) {
     case ValueTransferKindEnum.Received:
       return aq1TagFor(vt.memos ?? [], 'in');

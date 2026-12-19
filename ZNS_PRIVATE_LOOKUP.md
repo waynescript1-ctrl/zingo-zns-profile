@@ -92,7 +92,7 @@ None of them mocked `resolveName`, and all of them pass unchanged.
 The checks on this branch, run on 2026-12-19:
 
 ```
-npx jest                       # 374 suites, 2875 tests
+npx jest                       # 375 suites, 2910 tests
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors
 ```
@@ -106,7 +106,10 @@ Every ZNS resolution on it goes through `resolveZnsName`: the Send results
 box, the recheck before a review, `ContactSheet` and Check my name. Each
 one reads the downloaded registry. Send cleans a typed name with
 `parseTypedName` before the lookup, and a name with letters from another
-alphabet reaches no server and starts no download. The address book reads
+alphabet reaches no server and starts no download. A bare word that starts
+like an address (`t1`, `t3`, `tm`, `tex`, `u1`, `utest`, `zs`,
+`ztestsapling` and the regtest forms) is never read as a name, so an
+address typed one character at a time starts no download either. The address book reads
 its Zcash.me lines from the lookup cache and the send records, and Check
 now asks zcash.me alone. The donor code search and the campaign totals in
 History read the wallet's own memos and send no request.
@@ -125,7 +128,9 @@ of a name whose registry address moved, and one download for two Check my
 name runs within 60 s. It also types a pasted name with zero-width
 characters, upper case and a closing dot, which resolves from the registry
 with no request that carries it, and a name with a Cyrillic letter, which
-starts no request at all.
+starts no request at all. A unified, transparent, Sapling and TEX address
+typed one character at a time, with pauses past the lookup delay once its
+prefix is in, downloads no registry and reaches no server.
 `__tests__/AddressBook.privateLookup.unit.tsx` opens the address book with
 a ZNS contact and checks that opening it sends nothing, that Check now
 sends the name to zcash.me alone, and that the switch off removes Check

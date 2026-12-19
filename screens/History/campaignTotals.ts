@@ -19,8 +19,23 @@ export const inCampaign = (vt: ValueTransferType, slug: string): boolean => {
   return tag.kind !== 'none' && tag.slug === slug;
 };
 
+type Side = 'received' | 'yours' | 'none';
+
+/** The sides already read, by transfer: the block is counted again on every keystroke. */
+const sideOfTransfer = new WeakMap<ValueTransferType, Side>();
+
 /** The side a donation counts on, from the tag of its first fund memo. */
-const sideOf = (vt: ValueTransferType): 'received' | 'yours' | 'none' => {
+const sideOf = (vt: ValueTransferType): Side => {
+  const known = sideOfTransfer.get(vt);
+  if (known) {
+    return known;
+  }
+  const side = readSide(vt);
+  sideOfTransfer.set(vt, side);
+  return side;
+};
+
+const readSide = (vt: ValueTransferType): Side => {
   const tag = aq1BadgeOf(vt);
   const donates = (vt.memos ?? []).some(
     memo => parseAq1Memo(memo).kind === 'donation',

@@ -48,20 +48,27 @@ const contact = (label: string, address: string, znsAlias?: string) =>
 
 const pepe = contact('Pepe', 'u1pepe', 'pepe.zcash');
 const lolo = contact('Lolo', 'u1lolo');
+const kiki = contact('Kiki', 'u1kiki', 'kiki.zec');
 
-type Setup = { zcashMeCheck?: boolean; chain?: ChainNameEnum; pick?: boolean };
+type Setup = {
+  zcashMeCheck?: boolean;
+  chain?: ChainNameEnum;
+  pick?: boolean;
+  book?: AddressBookFileClass[];
+};
 
 const renderBook = ({
   zcashMeCheck = true,
   chain = ChainNameEnum.mainChainName,
   pick = false,
+  book = [pepe, lolo],
 }: Setup = {}) =>
   render(
     <ContextAppLoadedProvider
       value={{
         ...defaultAppContextLoaded,
         translate: (key: string): TranslateType => key,
-        addressBook: [pepe, lolo],
+        addressBook: book,
         walletChainName: chain,
         server: remoteServer('https://example.test:443', chain),
         zcashMeCheck,
@@ -194,5 +201,38 @@ describe('AddressBook Zcash.me line', () => {
     renderBook({ pick: true });
     await act(async () => {});
     expect(line()).toBeNull();
+  });
+
+  test('Tests that each contact keeps its Check now busy until its own answer comes when two checks run at once', async () => {
+    const answers: Record<string, (lookup: unknown) => void> = {};
+    mockLookup.mockImplementation(
+      (name: string) =>
+        new Promise(resolve => {
+          answers[name] = resolve;
+        }),
+    );
+    renderBook({ book: [pepe, kiki] });
+    const pepeCheck = () =>
+      screen.getByTestId('addressbook.row.u1pepe.zcashme-check');
+    const kikiCheck = () =>
+      screen.getByTestId('addressbook.row.u1kiki.zcashme-check');
+    await waitFor(() => pepeCheck());
+    await act(async () => {
+      fireEvent.press(pepeCheck());
+    });
+    await act(async () => {
+      fireEvent.press(kikiCheck());
+    });
+    expect(pepeCheck().props.accessibilityState.busy).toBe(true);
+    expect(kikiCheck().props.accessibilityState.busy).toBe(true);
+    await act(async () => {
+      answers.pepe({ kind: 'not-found' });
+    });
+    expect(pepeCheck().props.accessibilityState.busy).toBe(false);
+    expect(kikiCheck().props.accessibilityState.busy).toBe(true);
+    await act(async () => {
+      answers.kiki({ kind: 'not-found' });
+    });
+    expect(kikiCheck().props.accessibilityState.busy).toBe(false);
   });
 });

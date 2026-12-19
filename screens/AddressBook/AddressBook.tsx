@@ -199,7 +199,8 @@ const AddressBook: React.FunctionComponent<AddressBookProps> = ({
   const [pins, setPins] = useState<ZnsPins>({});
   const [sentByName, setSentByName] = useState<Record<string, SentZcashMe>>({});
   const [asked, setAsked] = useState<Record<string, ZcashMeLookup>>({});
-  const [checking, setChecking] = useState('');
+  /** The Zcash.me usernames whose Check now is waiting for an answer. */
+  const [checking, setChecking] = useState<ReadonlySet<string>>(new Set());
   const pick = route.params?.pick;
   const pickChain = route.params?.chain ?? GlobalConst.zecSwapChain;
   /** Your own addresses are Zcash ones, so only a Zcash pick offers them. */
@@ -290,18 +291,23 @@ const AddressBook: React.FunctionComponent<AddressBookProps> = ({
     ) {
       return undefined;
     }
+    const { username } = status;
     const check = async () => {
-      setChecking(status.username);
-      const lookup = await lookupZcashMe(status.username);
-      setAsked(prev => ({ ...prev, [status.username]: lookup }));
-      setChecking('');
+      setChecking(prev => new Set(prev).add(username));
+      const lookup = await lookupZcashMe(username);
+      setAsked(prev => ({ ...prev, [username]: lookup }));
+      setChecking(prev => {
+        const next = new Set(prev);
+        next.delete(username);
+        return next;
+      });
     };
     return (
       <ZcashMeLine
         testID={`addressbook.row.${contact.address}.zcashme`}
         status={status}
         onCheck={zcashMeCheck ? check : undefined}
-        busy={checking === status.username}
+        busy={checking.has(username)}
       />
     );
   };

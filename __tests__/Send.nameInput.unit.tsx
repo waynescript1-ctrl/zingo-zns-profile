@@ -226,4 +226,35 @@ describe('Send recipient name input', () => {
     await settle();
     expect(mockResolve).not.toHaveBeenCalled();
   });
+
+  test.each([
+    ['a unified address', 'u1qv3nfl2t6ymzez9jwpxd6v8wk2c3r6h0yuh9g4d5xws2'],
+    ['a transparent address', 't1Rv4exT7bqhZqi2j7xz8bUHDMxwosrjADU'],
+    ['a Sapling address', 'zs1q8hzmyr9u2l0f5t8lfz4c6jwz0ac6xsj4mpnkxq0d7k'],
+    ['a TEX address', 'tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte'],
+  ])(
+    'Tests that no part of %s reaches ZNS or Zcash.me when it is typed in To one character at a time',
+    async (_kind, address) => {
+      mockResolve.mockResolvedValue({ ok: false, reason: 'not-found' });
+      jest.spyOn(Utils, 'isValidAddress').mockImplementation(async typed => ({
+        isValid: typed === address,
+        shieldedOnlyUA: '',
+        reach: 'payable',
+      }));
+      render(sendUi({}));
+      await settle();
+      for (let i = 1; i <= address.length; i += 1) {
+        await typeName(address.slice(0, i));
+      }
+      const asked = mockResolve.mock.calls.map(call =>
+        String(call[0]).replace(/\.zec$/, ''),
+      );
+      // Only a fragment shorter than the address kind (`u`, `t`, `z`, `te`)
+      // can read as a name before the prefix is complete.
+      expect(
+        asked.filter(name => !['u', 't', 'z', 'te'].includes(name)),
+      ).toEqual([]);
+      expect(mockLookup).not.toHaveBeenCalled();
+    },
+  );
 });

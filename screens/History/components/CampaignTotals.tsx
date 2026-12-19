@@ -40,7 +40,15 @@ export function CampaignTotals({
   if (campaign !== undefined) {
     return (
       <View style={styles.chipRow}>
-        <Chip testID="history.campaign-chip" selected onPress={onClear}>
+        <Chip
+          testID="history.campaign-chip"
+          accessibilityLabel={t('history.campaign-chip').replace(
+            '{slug}',
+            campaign,
+          )}
+          selected
+          onPress={onClear}
+        >
           {campaign}
         </Chip>
         <Pressable

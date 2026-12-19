@@ -113,7 +113,10 @@ test('Tests that a chosen campaign shows as a selected chip with Clear in place 
     'baspana-almaty',
   );
   expect(
-    screen.getByRole('button', { name: 'baspana-almaty', selected: true }),
+    screen.getByRole('button', {
+      name: 'Campaign baspana-almaty, tap to clear',
+      selected: true,
+    }),
   ).toBeTruthy();
   fireEvent.press(screen.getByTestId('history.campaign-chip'));
   fireEvent.press(screen.getByRole('button', { name: 'Show every campaign' }));
@@ -125,3 +128,15 @@ test('Tests that the block draws nothing when no campaign has a donation.', () =
   expect(screen.queryByTestId('history.campaigns')).toBeNull();
   expect(screen.queryByTestId('history.campaign-chip')).toBeNull();
 });
+
+test.each(['en', 'es', 'kk', 'pt', 'ru', 'tr'])(
+  'Tests that the %s catalog names the campaign chip with its slug for a screen reader.',
+  lang => {
+    const catalog = require(`@app/translations/${lang}.json`);
+    const label: string = catalog.history['campaign-chip'];
+    expect(label).toContain('{slug}');
+    if (lang !== 'en') {
+      expect(label).not.toBe(en.history['campaign-chip']);
+    }
+  },
+);

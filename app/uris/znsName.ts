@@ -24,9 +24,13 @@ const ANY_SCRIPT_ALIAS = /^[\p{L}\p{N}]{1,62}\.(?:zcash|zec)$/iu;
 const ANY_SCRIPT_BARE = /^[\p{L}\p{N}]{1,62}$/u;
 const LATIN = /[a-z]/i;
 const NON_ASCII = /[^ -~]/;
+/**
+ * The start of every Zcash address kind. A bare word that begins with one is
+ * never looked up as a name, whatever its length, so an address typed one
+ * character at a time never reaches the indexer as `<prefix>.zec`.
+ */
 const ADDRESS_PREFIX =
-  /^(u1|utest1|uregtest1|zs1|ztestsapling|zregtestsapling|t1|t3|tm|tex)/i;
-const SHORTEST_ADDRESS = 26;
+  /^(u1|utest|uregtest|zs|ztestsapling|zregtestsapling|t1|t3|tm|tex)/i;
 
 /** The text of a typed or pasted name without invisible edges, with wide dots as dots and one closing dot dropped. */
 const cleaned = (text: string): string =>
@@ -55,10 +59,7 @@ export const parseTypedName = (text: string): TypedName => {
   if (alias) {
     return { kind: 'alias', alias: typed.toLowerCase() };
   }
-  if (
-    BARE_NAME.test(typed) &&
-    !(ADDRESS_PREFIX.test(typed) && typed.length >= SHORTEST_ADDRESS)
-  ) {
+  if (BARE_NAME.test(typed) && !ADDRESS_PREFIX.test(typed)) {
     return { kind: 'alias', alias: `${typed.toLowerCase()}.zec` };
   }
   if (

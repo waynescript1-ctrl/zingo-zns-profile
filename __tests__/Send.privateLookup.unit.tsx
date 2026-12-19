@@ -269,6 +269,32 @@ describe('Send with the private ZNS lookup', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  test.each([
+    ['a unified address', 'u1qv3nfl2t6ymzez9jwpxd6v8wk2c3r6h0yuh9g4d5xws2'],
+    ['a transparent address', 't1Rv4exT7bqhZqi2j7xz8bUHDMxwosrjADU'],
+    ['a Sapling address', 'zs1q8hzmyr9u2l0f5t8lfz4c6jwz0ac6xsj4mpnkxq0d7k'],
+    ['a TEX address', 'tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte'],
+  ])(
+    'Tests that %s typed into To one character at a time downloads no registry and reaches no server, with pauses once its prefix is typed',
+    async (_kind, address) => {
+      render(sendUi(true));
+      // Longer than the 700 ms the field waits before it looks a name up.
+      const pauses = new Set([3, 4, 8, 20, address.length]);
+      for (let i = 1; i <= address.length; i += 1) {
+        await typeName(address.slice(0, i));
+        if (pauses.has(i)) {
+          await act(async () => {
+            await new Promise(done => setTimeout(done, 900));
+          });
+        }
+      }
+      expect(listing).not.toHaveBeenCalled();
+      expect(resolveOne).not.toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+    20_000,
+  );
+
   test('Tests that the review compares the pin with the address of the downloaded registry and the payment moves the pin there', async () => {
     mockReadPins.mockResolvedValue({ pepe: pinFingerprint(OLD) });
     const sendTransaction = jest

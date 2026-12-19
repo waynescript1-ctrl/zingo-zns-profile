@@ -1,5 +1,14 @@
 # Ideas
 
+## 18:53 — 5 идей (Zingo × ZNS)
+
+1. **Look-alike name warning.** Before trusting a name, compare its Unicode skeleton (UTS #39 confusables) and edit distance with names the user already paid or pinned: `ashyq-q0r` vs `ashyq-qor` → red "looks like a name you know". Files: verification module + a review row. Check: unit tests with 0/o, l/1, Cyrillic а/Latin a. 2 h. Privacy/security 15 + usefulness; common attack nobody handles.
+2. **Recently transferred or expiring name.** If ZNS data shows the name changed owner/address in the last N days or expires soon, add a "Why" row: "this name changed hands 2 days ago". Check: fixtures with dates. 1.5 h. Security + Zcash 25 (uses ZNS state, not just lookup).
+3. **ZIP-321 gaps of the Rust crate as they affect Zingo.** Zingo parses links with the `zip321` Rust crate; our 147 vectors give it 132/147 (zip321-kit docs/CONFORMANCE.md). List the 15 and say which reach the Zingo send screen; guard the dangerous ones in the review step. Check: test per guarded vector. 2 h. Zcash 25 + code: concrete, measured.
+4. **Label says one name, address belongs to another.** A request's `label` reads "Ashyq Qor fund" but the address resolves to a different ZNS name or none → warning "the link's label is not a verified name". Check: tests with label/name pairs. 1 h. Security; uses the new "what was checked" table.
+5. **Same checks for a scanned QR.** Make the camera path go through the same review (name check, AQ1 line, warnings) as deep links; README row "deep link / QR / paste: same checks". Check: test of the shared entry point. 1.5 h. Functionality 30: one path for every way a link arrives.
+
+
 ## 16:53 — ОТ ПК (выполнить первыми)
 
 ОТ ПК: владелец передал «обновление 4» (общая идея «подотчётная приватность», путь денег, ADOPTER_VALUE, сверх ТЗ по приоритету). Файлы в этой ветке: ACCOUNTABLE_PRIVACY.md (скопировать в docs/ своей рабочей ветки, ссылки на репо ПК оставить — станут публичными в вс), zip321-vectors.json (147 векторов ZIP-321: 45 valid / 102 invalid; формат: список {id, uri, valid, expect|error}) — прогнать через парсер Unstoppable.

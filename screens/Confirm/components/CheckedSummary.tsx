@@ -1,7 +1,11 @@
 import React, { useContext } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { getBuildNumber, getVersion } from 'react-native-device-info';
 import Text from '@ui/primitives/Text';
+import Button from '@ui/primitives/Button';
 import { space8, space16 } from '@app/theme';
+import { SnackbarDurationEnum } from '@app/AppState';
 import { ContextAppLoaded } from '@app/context';
 import DetailRows, { DetailRow } from '@screens/Swap/components/DetailRows';
 import type { CheckedSummary as Summary } from '@app/uris/checkedSummary';
@@ -18,8 +22,24 @@ const WARN_LABEL = new Set([
 ]);
 
 /** One compact table on the review of what was checked about the name or request label behind the payment. */
+/** A run of 26 or more letters and digits, as in every Zcash address. */
+const ADDRESS_LIKE = /[0-9A-Za-z]{26,}/;
+
+export const checkReport = (
+  title: string,
+  version: string,
+  rows: DetailRow[],
+): string =>
+  [
+    title,
+    version,
+    ...rows
+      .filter(row => !ADDRESS_LIKE.test(row.value))
+      .map(row => `${row.label}: ${row.value}`),
+  ].join('\n');
+
 const CheckedSummary = ({ summary }: Props) => {
-  const { translate } = useContext(ContextAppLoaded);
+  const { translate, addLastSnackbar } = useContext(ContextAppLoaded);
   const t = (key: string) => translate(key) as string;
   if (!summary) {
     return undefined;
@@ -80,8 +100,36 @@ const CheckedSummary = ({ summary }: Props) => {
         {t('send.checked-title')}
       </Text>
       <DetailRows rows={rows} />
+      <Button
+        testID="send.confirm.checked.copy"
+        variant="text"
+        size="small"
+        inline
+        title={t('send.checked-report-copy')}
+        onPress={() => {
+          Clipboard.setString(
+            checkReport(
+              t('send.checked-report-title'),
+              t('send.checked-report-version').replace(
+                '{version}',
+                `${getVersion()} (${getBuildNumber()})`,
+              ),
+              rows,
+            ),
+          );
+          addLastSnackbar(
+            t('send.checked-report-copied'),
+            SnackbarDurationEnum.short,
+          );
+        }}
+        style={styles.copy}
+      />
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  copy: { alignSelf: 'flex-start', marginTop: space8 },
+});
 
 export default CheckedSummary;

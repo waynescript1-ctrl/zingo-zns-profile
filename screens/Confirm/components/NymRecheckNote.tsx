@@ -71,28 +71,30 @@ const NymRecheckNote = ({
       </Text>
     );
   }
+  const title =
+    check.kind === 'differs'
+      ? t('send.zns-nym-differs-title').replace('{name}', alias)
+      : t('send.zns-nym-missing-title').replace('{name}', alias);
+  const body =
+    check.kind === 'differs'
+      ? t('send.zns-nym-differs')
+          .replaceAll('{address}', Utils.trimToSmall(address, 6))
+          .replace('{other}', Utils.trimToSmall(check.address, 6))
+      : t('send.zns-nym-missing').replaceAll(
+          '{address}',
+          Utils.trimToSmall(address, 6),
+        );
   return (
     <View testID={`send.confirm.zns-nym-${check.kind}`} style={styles.note}>
-      {check.kind === 'differs' ? (
-        <Banner
-          tone="warning"
-          title={t('send.zns-nym-differs-title').replace('{name}', alias)}
-        >
-          {t('send.zns-nym-differs')
-            .replaceAll('{address}', Utils.trimToSmall(address, 6))
-            .replace('{other}', Utils.trimToSmall(check.address, 6))}
+      <View
+        accessible
+        accessibilityRole="alert"
+        accessibilityLabel={`${title}. ${body}`}
+      >
+        <Banner tone="warning" title={title}>
+          {body}
         </Banner>
-      ) : (
-        <Banner
-          tone="warning"
-          title={t('send.zns-nym-missing-title').replace('{name}', alias)}
-        >
-          {t('send.zns-nym-missing').replaceAll(
-            '{address}',
-            Utils.trimToSmall(address, 6),
-          )}
-        </Banner>
-      )}
+      </View>
       <WhyNote topic={WARNING_KEYS['nym-differs'].why} />
       {withAck && (
         <Checkbox

@@ -105,7 +105,14 @@ const props: HomeTabScreenProps<'Send'> = {
 const sendUi = ({
   zcashMeCheck = false,
   includeUAMemo = false,
-}: { zcashMeCheck?: boolean; includeUAMemo?: boolean } = {}) => {
+  privateLookups = false,
+  latestBlock = mockInfo.latestBlock,
+}: {
+  zcashMeCheck?: boolean;
+  includeUAMemo?: boolean;
+  privateLookups?: boolean;
+  latestBlock?: number;
+} = {}) => {
   const sendPageState = new SendPageStateClass(new ToAddrClass(0));
   sendPageState.toaddr.amount = '0.1';
   sendPageState.toaddr.includeUAMemo = includeUAMemo;
@@ -113,7 +120,7 @@ const sendUi = ({
   state.valueTransfers = mockValueTransfers;
   state.addresses = mockAddresses;
   state.translate = (key: string): TranslateType => key;
-  state.info = mockInfo;
+  state.info = { ...mockInfo, latestBlock };
   state.totalBalance = mockTotalBalance;
   state.sendPageState = sendPageState;
   state.server = remoteServer(mockInfo.serverUri, ChainNameEnum.mainChainName);
@@ -122,6 +129,7 @@ const sendUi = ({
   state.sendPermitNow = () => sendPermit(mockOnline);
   state.addressBook = [];
   state.zcashMeCheck = zcashMeCheck;
+  state.privateLookups = privateLookups;
   return (
     <ContextAppLoadedProvider value={state}>
       <Send {...props} />
@@ -250,5 +258,27 @@ describe('Send review leaks', () => {
     expect(params.sendPageState.toaddr.includeUAMemo).toBe(false);
     expect(params.sendPageState.toaddr.memo).toBe('');
     expect(params.lookups).toEqual({ name: undefined, profile: undefined });
+  });
+});
+
+describe('Send name lookup and the lookup route', () => {
+  test('Tests that the found name is looked up again and tagged via Nym when private lookups are turned on while it is shown', async () => {
+    mockResolve.mockResolvedValue({ ok: true, address: MARIA });
+    const view = render(sendUi());
+    await settle();
+    fireEvent.changeText(
+      screen.getByTestId('send.addressplaceholder'),
+      'maria.zec',
+    );
+    advance(700);
+    await settle();
+    expect(screen.queryByText(/send\.via-nym/)).toBeNull();
+
+    mockResolve.mockResolvedValue({ ok: true, address: MARIA, via: 'nym' });
+    view.rerender(sendUi({ privateLookups: true }));
+    advance(700);
+    await settle();
+    expect(mockResolve).toHaveBeenCalledTimes(2);
+    expect(screen.getByText(/send\.via-nym/)).toBeTruthy();
   });
 });

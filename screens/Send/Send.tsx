@@ -185,6 +185,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
     mixnetView,
     sendPermitNow,
     zcashMeCheck,
+    privateLookups,
   } = context;
   const { colors } = useTheme();
   const showFiat = fiatEligible(server, server.chainName);
@@ -792,7 +793,14 @@ const Send: React.FunctionComponent<SendProps> = () => {
     };
     // addressText only matters through nameQuery, which it derives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nameQuery, lookalike, twinName, server.chainName, nameAttempt]);
+  }, [
+    nameQuery,
+    lookalike,
+    twinName,
+    server.chainName,
+    nameAttempt,
+    privateLookups,
+  ]);
 
   useEffect(() => {
     const getMemoEnabled = async (

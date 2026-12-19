@@ -1,3 +1,4 @@
+import { countRequest } from './requestCounter';
 import { ZNS } from 'zcashname-sdk';
 import { ChainNameEnum } from '@app/AppState';
 import { znsName } from './znsName';
@@ -212,15 +213,17 @@ const withinDeadline = async <T>(asked: Promise<T>): Promise<T> => {
 
 const ask = async (client: ZNS, name: string): Promise<ZnsResolution> => {
   try {
+    countRequest('zns', 'clearnet');
     const found = await withinDeadline(client.resolveName(name));
     if (!found?.address) {
       return { ok: false, reason: 'not-found' };
     }
-    const read = await registrationFor(holdOf(found), () =>
-      withinDeadline(client.events({ name, limit: EVENTS_LIMIT }))
+    const read = await registrationFor(holdOf(found), () => {
+      countRequest('zns', 'clearnet');
+      return withinDeadline(client.events({ name, limit: EVENTS_LIMIT }))
         .then(page => registrationInEvents(page.events))
-        .catch(() => undefined),
-    );
+        .catch(() => undefined);
+    });
     return { ok: true, address: found.address, ...read };
   } catch {
     return { ok: false, reason: 'network' };

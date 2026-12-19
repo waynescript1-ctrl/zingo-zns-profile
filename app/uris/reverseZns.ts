@@ -1,3 +1,4 @@
+import { countRequest } from './requestCounter';
 import { ChainNameEnum } from '@app/AppState';
 import { currentLookupRoute, lookup } from './lookupRoute';
 import { clientFor, networkOf, resolveZnsName } from './resolveZnsName';
@@ -46,6 +47,7 @@ const askClearnet = async (
   address: string,
 ): Promise<ZnsReverseAnswer> => {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  countRequest('zns', 'clearnet');
   try {
     const found = await Promise.race([
       clientFor(network).resolveAddress(address, REVERSE_LIMIT),

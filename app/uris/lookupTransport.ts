@@ -3,6 +3,8 @@
 // `mixnet`. The module imports nothing from React Native, and the Node proof
 // in scripts/nym-lookup-proof runs it with Nym's mixFetch.
 
+import { countRequest, serviceOfUrl } from './requestCounter';
+
 /** Which path a lookup request takes. */
 export type LookupRoute = 'nym' | 'clearnet';
 
@@ -66,6 +68,10 @@ export const sendLookup = async (
       route,
       reason: route === 'nym' ? 'unsupported' : 'network',
     };
+  }
+  const service = serviceOfUrl(request.url);
+  if (service) {
+    countRequest(service, route);
   }
   try {
     const outcome = await transport.send(request, timeoutFor(route), signal);

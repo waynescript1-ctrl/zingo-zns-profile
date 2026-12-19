@@ -60,7 +60,7 @@ The web Storybook has a Locale toolbar switch. `&globals=locale:kk` in a story U
 | --- | --- | --- |
 | <img src="docs/zcashme-check/kk/verified.png" width="260" alt="Verified note in Kazakh"> | <img src="docs/zcashme-check/kk/unverified.png" width="260" alt="Unverified note in Kazakh"> | <img src="docs/zcashme-check/kk/other-address.png" width="260" alt="Another address warning in Kazakh"> |
 | <img src="docs/zcashme-check/kk/zns-pin-changed.png" width="260" alt="Pinned name moved, in Kazakh, with the Forget action"> | <img src="docs/zcashme-check/kk/check-name-here.png" width="260" alt="Check my name in Kazakh, both registries point to this wallet"> | <img src="docs/zcashme-check/kk/donor-code.png" width="180" alt="Sending screen in Kazakh with the donor code"> |
-| <img src="docs/zcashme-check/kk/contacts.png" width="260" alt="Address book Zcash.me lines in Kazakh"> | <img src="docs/zcashme-check/kk/name-lookalike.png" width="260" alt="Letters from another alphabet row in Kazakh"> | |
+| <img src="docs/zcashme-check/kk/contacts.png" width="260" alt="Address book Zcash.me lines in Kazakh"> | <img src="docs/zcashme-check/kk/name-lookalike.png" width="260" alt="Letters from another alphabet row in Kazakh"> | <img src="docs/zcashme-check/kk/campaign-totals.png" width="260" alt="Campaigns block in Kazakh"> |
 
 ## How it works
 

@@ -1,5 +1,14 @@
 # Ideas
 
+## 15:56 — 5 ideas (Zingo, Category II focus)
+
+1. **Category II checklist**: identity check reveals only name→address binding, nothing else; table "what the check proves / does not prove" (not age, not real name). ~0.5 h.
+2. **Signed "this name is mine" challenge**: owner proves control of the name's address by a small self-payment with a nonce memo shown in the app (no new crypto). ~2 h.
+3. **Emulator clip of the whole flow** (name → verify → warning → pay) 40 s; replace any Storybook images in README. ~1 h.
+4. **Offline cache honesty**: show cache age on every verdict reached via Nym cache. ~0.5 h.
+5. **Pay a fund by name**: ZNS name for a public fund → verify → payment link with memo (ties to the team's fund project). ~1.5 h.
+
+
 ## 14:53 — 5 ideas (Zingo × ZNS)
 
 1. **Resolve a fund by name.** Register/lookup a testnet ZNS name for the Ashyq Qor fund (e.g. ashyq-qor) and show Zingo paying it with a vote memo after the Zcash.me check. ~1.5 h. Cross-project pipeline, real Zcash use.

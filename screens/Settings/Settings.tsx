@@ -79,6 +79,7 @@ import { closeOptionsPanel } from '@app/context/optionsPanel';
 import { useStartInitialTour } from '@app/context/spotlightTour';
 import { mixnetLookupsAvailable } from '@app/walletBackend/utils/mixnetHttp';
 import { requestCounts } from '@app/uris/requestCounter';
+import NetworkMap from './components/NetworkMap';
 import {
   PLAIN,
   PUBLIC_WIFI,
@@ -950,6 +951,18 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
                   </Text>
                 </View>
               )}
+
+              <View
+                style={[
+                  rowStyle(false),
+                  { flexDirection: 'column', alignItems: 'stretch' },
+                ]}
+              >
+                <NetworkMap
+                  chain={server.chainName}
+                  serverUri={server.kind === 'remote' ? server.uri : ''}
+                />
+              </View>
 
               <View
                 style={[

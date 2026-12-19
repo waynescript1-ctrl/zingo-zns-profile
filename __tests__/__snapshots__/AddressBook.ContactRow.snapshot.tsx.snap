@@ -311,6 +311,56 @@ exports[`ContactRow Tests that an open row offers Send, Copy, Edit and Delete wh
         </View>
         <View
           style={
+            {
+              "paddingBottom": 8,
+              "paddingLeft": 61,
+              "paddingRight": 16,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "gap": 4,
+              }
+            }
+            testID="addressbook.row.u1alice.words"
+          >
+            <Text
+              maxFontSizeMultiplier={2}
+              selectable={true}
+              style={
+                {
+                  "color": "#c3c3c3",
+                  "fontSize": 13,
+                  "fontWeight": "600",
+                  "lineHeight": 18,
+                  "textAlign": "left",
+                }
+              }
+              testID="addressbook.row.u1alice.words.words"
+            >
+              text translated
+            </Text>
+            <Text
+              maxFontSizeMultiplier={2}
+              style={
+                {
+                  "color": "#888888",
+                  "fontSize": 12,
+                  "fontWeight": "400",
+                  "lineHeight": 16,
+                  "textAlign": "left",
+                }
+              }
+              testID="addressbook.row.u1alice.words.note"
+            >
+              text translated
+            </Text>
+          </View>
+        </View>
+        <View
+          style={
             [
               {
                 "overflow": "hidden",

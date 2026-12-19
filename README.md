@@ -174,7 +174,7 @@ The wallet, the transaction and the review screen are upstream Zingo. This fork 
 
 ## 4. Installation
 
-**Without building (about a minute):** the pre-release [build-weekend-2026-rc1](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc1) has `zingo-zns-profile-arm64.apk` (arm64, Android 9+, JavaScript bundled, debug-signed, Zcash mainnet), built from `ce53ba0`, SHA-256 `84866b4feb62c2a5ff465b739093c69bf4afd3a8fbf4be3895d2eb9f6299b848`. Check it with `shasum -a 256`, install with `adb install`, create a new wallet without funds, open Send and type a name such as `aaron.zec`. It ran on an Android 14 emulator on 19 Dec 2026, not on a phone. Commits after `ce53ba0` (the QR label check, Public Wi-Fi mode, the Why? notes, the request counter) need a build from source.
+**Without building (about a minute):** the pre-release [build-weekend-2026-rc2](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc2) has `zingo-zns-profile-arm64.apk` (arm64, Android 9+, JavaScript bundled, debug-signed, Zcash mainnet), built from `768063e`, SHA-256 `f9a0e803a4732ed3553d3197cd5c4d6cc6e190bebb1f5d8d47284339c05c9e00`. Check it with `shasum -a 256`, install with `adb install`, create a new wallet without funds, open Send and type a name such as `aaron.zec`. It ran on an Android 14 emulator on 19 Dec 2026, not on a phone: the name resolved via Nym, and a `zcash:` link opened from another app with `label=aaron.zec` and a different address showed the red QR label row with its own Why? text and tick. Commits after `768063e` need a build from source.
 
 Prerequisites, from [docs/android_developer_quickstart.md](docs/android_developer_quickstart.md):
 
@@ -237,7 +237,7 @@ npx eslint .                  # ESLint
 
 | Check | Result on this branch |
 | --- | --- |
-| `npx jest` | 409 suites, 3349 tests, all pass (full run on 19 Dec 2026 at `44c8798`, `--maxWorkers=1`). Later commits change the totals; the CI run of a commit (`ci.yaml` calls `jest-test.yaml`) has its own |
+| `npx jest` | 412 suites, 3428 tests, all pass (full run on 19 Dec 2026 at `768063e`, `--maxWorkers=1`). Later commits change the totals; the CI run of a commit (`ci.yaml` calls `jest-test.yaml`) has its own |
 | `npx tsc --noEmit` | No errors on the commit that last edited this table |
 | `npx eslint .` | 0 errors, 14 warnings, all in upstream files (same run) |
 
@@ -356,3 +356,4 @@ Not part of the ZNS entry, listed for completeness. Details in [ZCASHME_PROFILE_
 
 - AQ1 fund memos: History tags donations, votes, spends and anchors of the Ashyq Qor fund format, with a donor code search and campaign totals.
 - Zingo in Kazakh: Settings → Language → Қазақша.
+- Address words: Receive and an open contact row show four words from the SHA-256 of the address, to read over the phone. They are 32 bits, a voice check against mistakes and casual swaps. Details in [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md#address-words) and row 116 of [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).

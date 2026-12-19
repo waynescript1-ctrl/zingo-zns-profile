@@ -143,6 +143,10 @@ With Settings → Privacy & Security → Show names in history on, a sent paymen
 
 The switch is off by default and separate from Private lookups. A reverse lookup hands the indexer the list of addresses the wallet paid, and the mixnet hides who asks, not that list. It shows on mainnet and testnet.
 
+### Address words
+
+Receive and an open contact row in the address book show four words for the address: "Check by voice: thunder · chess · ocean · galaxy". The note under them reads "Read these words to the other person over the phone. If they see the same words, the address is the same." Each word is one of the first four bytes of the SHA-256 of the address, looked up in a list of 256 nouns. The address is trimmed first, and a bech32 or unified address written in one case is lowered. English, Russian and Kazakh have their own lists. Spanish, Portuguese and Turkish use the English one. Any two words of a list differ by at least two letters, and no word holds a hidden or bidi character. The words take 32 bits. They catch a mistyped or swapped address, and an attacker who generates about 4 billion addresses can match them. The words are computed on the phone and sent nowhere. The code is in `app/uris/addressWords.ts` and `ui/widgets/AddressWords.tsx`.
+
 ## Privacy and security
 
 The Zcash.me request carries the bare username, in lower case. With the switch on it leaves the phone 400 ms after the user picks a ZNS name or a contact saved with one on Send, at the review (served from the same cached request), when the user presses the one-time check on the review, when the owner presses Check in Check my name, and when the user presses Check now in the address book. A name typed and found, but not picked, sends nothing to zcash.me. The address, the amount and the memo never reach zcash.me. By default the request goes over clearnet, the same path Zingo already takes for the ZNS indexer, and zcash.me sees the IP address with the name. The pins and the send records live in the app's key-value store on the device.
@@ -191,7 +195,7 @@ After a send whose memo is a donation or a vote, the sending screen shows the do
 ## Tests
 
 ```
-npx jest                       # whole suite: 409 suites, 3349 tests on 19 Dec 2026 at 44c8798
+npx jest                       # whole suite: 412 suites, 3428 tests on 19 Dec 2026 at 768063e
 npx tsc --noEmit               # clean
 npx eslint .                   # 0 errors, 14 warnings in upstream files
 ```
@@ -232,6 +236,11 @@ Address book
 - `__tests__/contactZcashMe.unit.test.ts`: the outcome of each cached answer, each send record, a name never checked, a contact without a name or with an unsafe one, a cache read that never starts a request, and the newest record per username.
 - `__tests__/AddressBook.zcashMe.unit.tsx`: the line from a record with no request on open, a cached answer, Check now with an answer and without one, two checks at once, the switch off, testnet, pick mode, and the Check now label for a screen reader.
 - `__tests__/ContactSheet.unmount.unit.tsx`: the contact sheet starts no address check and no ZNS lookup after it closes.
+
+Address words
+
+- `__tests__/addressWords.unit.test.ts`: fixed words for a unified and a transparent address in each language, the English fallback, case and spaces, 1000 random addresses without a shared set of words, the word lists, the imports of the module and the copy in six catalogs.
+- `__tests__/AddressWords.screens.unit.tsx`: the words on the Receive card and screen, on an open contact row, none on a closed row, and the Russian words.
 
 Recipient name input
 

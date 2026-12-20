@@ -6,6 +6,7 @@ import 'react-native';
 import React from 'react';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import Utils from '@app/utils/Utils';
+import { withTiming } from 'react-native-reanimated';
 import {
   ContextAppLoadedProvider,
   defaultAppContextLoaded,
@@ -29,9 +30,10 @@ type Handlers = {
   onCopy: jest.Mock;
   onEdit: jest.Mock;
   onDelete: jest.Mock;
+  onLeft: jest.Mock;
 };
 
-const row = (handlers: Handlers) => {
+const row = (handlers: Handlers, leaving = false) => {
   const state = {
     ...defaultAppContextLoaded,
     translate: (key: string) => key,
@@ -46,7 +48,7 @@ const row = (handlers: Handlers) => {
         swappable={false}
         editable
         flash={false}
-        leaving={false}
+        leaving={leaving}
         onToggle={() => {}}
         onSwipe={() => {}}
         onSend={() => {}}
@@ -54,7 +56,7 @@ const row = (handlers: Handlers) => {
         onCopy={handlers.onCopy}
         onEdit={handlers.onEdit}
         onDelete={handlers.onDelete}
-        onLeft={() => {}}
+        onLeft={handlers.onLeft}
       />
     </ContextAppLoadedProvider>,
   );
@@ -64,6 +66,7 @@ const handlers = (): Handlers => ({
   onCopy: jest.fn(),
   onEdit: jest.fn(),
   onDelete: jest.fn(),
+  onLeft: jest.fn(),
 });
 
 describe('ContactRow actions', () => {
@@ -112,5 +115,20 @@ describe('ContactRow actions', () => {
     });
     fireEvent.press(screen.getByTestId('addressbook.row.u1alice.delete'));
     expect(calls.onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  test('Tests that the row reports it has left when its leave animation finishes.', () => {
+    const timing = jest.mocked(withTiming);
+    timing.mockImplementation((value, _config, done) => {
+      done?.(true);
+      return value;
+    });
+    try {
+      const calls = handlers();
+      row(calls, true);
+      expect(calls.onLeft).toHaveBeenCalledTimes(1);
+    } finally {
+      timing.mockImplementation(value => value);
+    }
   });
 });

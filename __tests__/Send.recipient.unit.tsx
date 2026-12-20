@@ -203,6 +203,16 @@ describe('RecipientField', () => {
     expect(view.queryByTestId('send.add-address')).toBeNull();
   });
 
+  test.each(['TEX1QQQQQQQQQQQQQQQQQQQQ', 'T1RV4EXT7BQHZQI2J7XZ8BUHDMXWOS'])(
+    'Tests that the public warning shows when a QR code gave the transparent address in capitals. Input %s.',
+    text => {
+      const { view } = field({ text, valid: 1 });
+      expect(view.getByTestId('send.address.transparent')).toHaveTextContent(
+        'send.to-public',
+      );
+    },
+  );
+
   test('Tests that a unified address says it has only a transparent receiver and that the amount and both addresses are public when it lands there', () => {
     const { view } = field({ text: 'u1abc', valid: 1, publicReceiver: true });
     expect(view.getByTestId('send.address.transparent')).toHaveTextContent(

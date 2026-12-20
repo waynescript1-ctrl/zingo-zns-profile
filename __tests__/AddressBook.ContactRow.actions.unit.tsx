@@ -1,0 +1,94 @@
+/**
+ * @format
+ */
+
+import 'react-native';
+import React from 'react';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import Utils from '@app/utils/Utils';
+import {
+  ContextAppLoadedProvider,
+  defaultAppContextLoaded,
+} from '@app/context';
+
+import ContactRow from '@screens/AddressBook/components/ContactRow';
+import { AddressBookFileClass, ChainNameEnum } from '@app/AppState';
+import { duration } from '@app/theme/motion';
+
+const alice = new AddressBookFileClass(
+  'Alice',
+  'u1alice',
+  '#e35f36',
+  false,
+  ChainNameEnum.mainChainName,
+  'ZEC',
+);
+
+type Handlers = {
+  onCopy: jest.Mock;
+  onEdit: jest.Mock;
+  onDelete: jest.Mock;
+};
+
+const row = (handlers: Handlers) => {
+  const state = {
+    ...defaultAppContextLoaded,
+    translate: (key: string) => key,
+  };
+  return render(
+    <ContextAppLoadedProvider value={state}>
+      <ContactRow
+        contact={alice}
+        first
+        open
+        sendable
+        swappable={false}
+        editable
+        flash={false}
+        leaving={false}
+        onToggle={() => {}}
+        onSwipe={() => {}}
+        onSend={() => {}}
+        onSwap={() => {}}
+        onCopy={handlers.onCopy}
+        onEdit={handlers.onEdit}
+        onDelete={handlers.onDelete}
+        onLeft={() => {}}
+      />
+    </ContextAppLoadedProvider>,
+  );
+};
+
+const handlers = (): Handlers => ({
+  onCopy: jest.fn(),
+  onEdit: jest.fn(),
+  onDelete: jest.fn(),
+});
+
+describe('ContactRow actions', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.spyOn(Utils, 'isValidAddress').mockReturnValue(new Promise(() => {}));
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  test('Tests that Copy copies once and reads Copied until the hold ends when it is tapped. The label then returns to Copy.', () => {
+    const calls = handlers();
+    const screen = row(calls);
+    const copy = screen.getByTestId('addressbook.row.u1alice.copy');
+    fireEvent.press(copy);
+    expect(calls.onCopy).toHaveBeenCalledTimes(1);
+    act(() => {
+      jest.advanceTimersByTime(duration.fast);
+    });
+    expect(copy.props.accessibilityLabel).toBe('addressbook.copied');
+    act(() => {
+      jest.advanceTimersByTime(duration.hold);
+    });
+    expect(copy.props.accessibilityLabel).toBe('copy');
+  });
+});

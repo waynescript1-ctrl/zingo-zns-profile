@@ -6,7 +6,7 @@ A fork of the Zingo Android wallet that checks a Zcash Name Service (ZNS) name b
 
 <img src="docs/img/readme/hero.jpg" width="100%" alt="Zingo × ZNS: a typed or scanned name, the ZNS lookup over Nym, the Zcash.me check, Review, then Send or stop">
 
-[Live on testnet](#live-on-testnet) · [Try it in 2 minutes](#try-it-in-2-minutes) · [Team](#1-team) · [Description](#2-project-description) · [Zcash Integration](#3-zcash-integration) · [Installation](#4-installation) · [Running](#5-running-the-project) · [Testing](#6-testing) · [Limitations](#7-project-limitations) · [What is proven](#what-is-proven-what-is-not) · [How to verify](#how-to-verify-our-claims)
+[Live on testnet](#live-on-testnet) · [Try it in 2 minutes](#try-it-in-2-minutes) · [Team](#1-team) · [Description](#2-project-description) · [Zcash Integration](#3-zcash-integration) · [Installation](#4-installation) · [Running](#5-running-the-project) · [Testing](#6-testing) · [Limitations](#7-project-limitations) · [Demo](#8-demo) · [What is proven](#what-is-proven-what-is-not) · [How to verify](#how-to-verify-our-claims)
 
 </div>
 
@@ -18,13 +18,13 @@ A fork of the Zingo Android wallet that checks a Zcash Name Service (ZNS) name b
 
 20 Dec 2026, Android emulator. Three ZNS names were bought from the app through Receive, Get a name and Send through NYM:
 
-| Name | Height | Claim txid (indexer) | Explorer |
+| Name | Height | Claim txid (indexer) | Explorer (testnet) |
 | --- | --- | --- | --- |
-| `pavlodarzec2012.zec` | 4,765,517 | `bdf64e68cd4fb43a1cef9c72fc462bcec21fca75b0e25bf457b00f4027a38372` | [testnet explorer](https://testnet.zcashexplorer.app/transactions/bdf64e68cd4fb43a1cef9c72fc462bcec21fca75b0e25bf457b00f4027a38372) |
-| `tengecashier2012.zec` | 4,765,523 | `e857f5f28eed68a2791403e5cbf766bedc872185b2afc8ec09a0521f498d9c12` | [testnet explorer](https://testnet.zcashexplorer.app/transactions/e857f5f28eed68a2791403e5cbf766bedc872185b2afc8ec09a0521f498d9c12) |
-| `almatyshop2012.zec` | 4,765,549 | `acedc6dc043c77bb6b21beaaace3445df3cd4a1a30e3537c82bdfd4d02056d22` | [testnet explorer](https://testnet.zcashexplorer.app/transactions/acedc6dc043c77bb6b21beaaace3445df3cd4a1a30e3537c82bdfd4d02056d22) |
+| `pavlodarzec2012.zec` | 4,765,517 | `bdf64e68cd4fb43a1cef9c72fc462bcec21fca75b0e25bf457b00f4027a38372` | [CipherScan](https://testnet.cipherscan.app/tx/bdf64e68cd4fb43a1cef9c72fc462bcec21fca75b0e25bf457b00f4027a38372) |
+| `tengecashier2012.zec` | 4,765,523 | `e857f5f28eed68a2791403e5cbf766bedc872185b2afc8ec09a0521f498d9c12` | [CipherScan](https://testnet.cipherscan.app/tx/e857f5f28eed68a2791403e5cbf766bedc872185b2afc8ec09a0521f498d9c12) |
+| `almatyshop2012.zec` | 4,765,549 | `acedc6dc043c77bb6b21beaaace3445df3cd4a1a30e3537c82bdfd4d02056d22` | [CipherScan](https://testnet.cipherscan.app/tx/acedc6dc043c77bb6b21beaaace3445df3cd4a1a30e3537c82bdfd4d02056d22) |
 
-The txids and heights come from `events` of the testnet indexer. The explorer links follow the explorer's URL pattern and were not opened by us. Wallet payments: [What is proven](#what-is-proven-what-is-not), [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md).
+The txids and heights come from `events` of the testnet indexer. On 20 Dec 2026 we looked up each txid in the CipherScan testnet API (`https://api.testnet.cipherscan.app/api/tx/<txid>`): all three are mined, at exactly the heights in the table (4,765,517, 4,765,523 and 4,765,549). Wallet payments: [What is proven](#what-is-proven-what-is-not), [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md).
 
 <table>
   <tr>
@@ -57,6 +57,7 @@ To repeat these runs: [docs/HOW_TO_REPEAT.md](docs/HOW_TO_REPEAT.md).
 4. Open Send and type `aaron.zec`. After a short pause the row shows the address the name points to.
 5. Type `аaron.zec` with a Cyrillic `а`. The row says "Letters from another alphabet" and nothing is looked up.
 6. Settings → Privacy & Security → Private lookups (Nym) on, then type the name again. The row adds "via Nym". The first lookup can take about 40 s.
+7. To buy a name (rc5 can register one; needs a testnet wallet with about 0.03 TAZ): Receive → Get a name, type a free name, then Send through NYM. After a block the sheet says "<name>.zec is yours. It is saved in Contacts." This is how the three names above were bought.
 
 The rc5 APK is a prod release build of `4f7bd43` (`assembleProdRelease`, arm64-v8a, signed with the debug key). It adds the fix `709ca21` over rc4; the later fix `95082f6` is not in it. On 20 Dec 2026 it installed on the emulator with `Success`; its first screen was not captured. The [rc4](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc4) APK, a build of `3e18bb8` with Get a name and the fix `db246dd` (SHA-256 `58f42cb8df46a0b9fae3cb458e9c30b2b24daf995d1c4cdd4a01b20669444b43`), is the one checked on the emulator on 20 Dec 2026: it opens, the PIN unlock works, and Get a name lists the three testnet names as "is yours". It was not run on a real phone. The older [rc3](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc3) is a build of `da5fc83`, without Get a name. Building from source is in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
 
@@ -241,6 +242,12 @@ Check it yourself: `npm run test:scenarios` runs the 25 suites behind [docs/SCEN
 
 All limitations and known issues: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
+## 8. Demo
+
+- **Video:** _link added once the video is published_
+- **APK:** [build-weekend-2026-rc5](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc5) (arm64, debug-signed); steps in [Try it in 2 minutes](#try-it-in-2-minutes).
+- **Recorded runs:** the three names bought on testnet with their claim txids in [Live on testnet](#live-on-testnet).
+
 ## What is proven, what is not
 
 **Direct and reverse lookup, live (20 Dec 2026).** The same JSON-RPC requests the app sends (`app/uris/znsRpc.ts`: `resolve` with a name, and `resolve` with an address and `limit: 5` for the reverse index) were sent to the testnet indexer `https://light.zcash.me/zns-testnet` from a laptop over the open internet, not over Nym:
@@ -399,6 +406,8 @@ The ideas of the Zingo × Zcash Name Service Challenge, with the same status as 
 
 | Item | Status | Reason |
 | --- | --- | --- |
+| Recipient verification | Partly | The core of this fork: before Review, a ZNS name is checked against the Zcash.me profile with the same name, a name that moved to another address since your last payment is flagged, and look-alike names stop before any lookup. Jest tests (`SendConfirm.zcashMe.flow.unit.tsx`) and Storybook; on the emulator only the card of a fresh name was shown ([docs/EVENT_PAGE_CHECK.md](docs/EVENT_PAGE_CHECK.md)) |
+| Private contact directories | Partly | Match names locally: the ZNS registry downloads to memory and names match on the phone, with no lookup per name (`localRegistry.lookups.unit.test.ts`). Ran on the emulator; the direct (non-Nym) route of the registry was not run on a device |
 | Payment-based authentication, wallet authentication | Partly | A ZNS name holder logs in by paying back a challenge memo sent to the name's address. The wallet side and a reference verifier with single-use nonces, expiry and replay checks exist as logic and Jest tests. No screen calls them and no live service uses them ([docs/IDENTITY.md](docs/IDENTITY.md)) |
 | Spam prevention | Partly | A memo filter lets in a memo that paid a minimum or whose reply-to address matches a saved name. Logic and Jest tests. History does not use it yet ([docs/IDENTITY.md](docs/IDENTITY.md#memo-inbox-filter)) |
 | Membership credentials, pseudonymous reputation | Partly | Name age from the indexer's registration height, paid-before counts and Zcash.me verification, each tagged with its source, and a group rule on registration height. Logic and Jest tests. The review does not show it yet ([docs/IDENTITY.md](docs/IDENTITY.md#name-standing-and-membership)) |

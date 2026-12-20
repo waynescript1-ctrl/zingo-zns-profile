@@ -7,6 +7,8 @@
 - One send failed over Nym with a transport timeout, with no funds lost. It exposed a bug, fixed the same day (`db246dd`).
 - Mainnet: Zingo received 0.0003 ZEC through a ZIP-321 QR, transaction `1d79a2…1c3d0d`.
 
+To repeat these runs: [docs/HOW_TO_REPEAT.md](docs/HOW_TO_REPEAT.md).
+
 <img src="docs/img/zns-name-lookup-4x.gif" width="270" alt="aaron.zec typed on Send and looked up over Nym, on an Android emulator">
 
 Android emulator, mainnet, 4× speed: aaron.zec looked up over Nym

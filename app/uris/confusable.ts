@@ -26,7 +26,7 @@ export const skeleton = (name: string): string =>
 
 /**
  * The bare names the user already knows: Zcash address book labels that are ZNS
- * names, the ZNS names entries were saved from, and the names of past ZNS
+ * names with or without their suffix, the ZNS names entries were saved from, and the names of past ZNS
  * payments.
  */
 export const knownNames = (
@@ -40,8 +40,9 @@ export const knownNames = (
     }
     // A saved name reads as it does without its hidden characters.
     const label = entry.label.replace(INVISIBLE, '').trim().toLowerCase();
-    if (BARE_NAME.test(label)) {
-      names.add(label);
+    const labelled = BARE_NAME.test(label) ? label : znsName(label);
+    if (labelled) {
+      names.add(labelled);
     }
     const alias = entry.znsAlias && znsName(entry.znsAlias);
     if (alias) {

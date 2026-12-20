@@ -169,6 +169,12 @@ describe('the indexer protocol', () => {
     });
   });
 
+  test('Tests that an events answer that is not JSON reads as no registration', () => {
+    expect(
+      parseZnsEvents({ ...json({ result: { events: [] } }), body: '<html>' }),
+    ).toBeUndefined();
+  });
+
   test('Tests that an events answer that is not 200 reads as no registration', () => {
     expect(
       parseZnsEvents({ ...json({ result: { events: [] } }), status: 502 }),

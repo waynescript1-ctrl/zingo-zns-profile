@@ -54,7 +54,7 @@ Each idea, resource and criterion on the pages for Category II Identity and the 
 | Zcash Names Testnet | Done | `__tests__/resolveZnsName.unit.test.ts` › Tests that a name found on mainnet is asked again on testnet when the wallet changes network. Each network answers with its own address. [BUILD_AND_TEST.md](BUILD_AND_TEST.md) | A testnet wallet asks `light.zcash.me/zns-testnet`. On 20 Dec the emulator resolved `zingopaytest.zec` over Nym and paid it, and registered three names ([NAME_REGISTRATION.md](NAME_REGISTRATION.md)) |
 | ZNS Resolver and SDK | Done | As in the Category II table | |
 | Nym SDK | Done | As Nym × Zcash SDK above | |
-| ZNS Mint | Not done | [NAME_REGISTRATION.md](NAME_REGISTRATION.md) | Read, not used. The ZNS SDK 0.19.0 source publishes its treasury addresses, and nothing published ties them to the mint's sealed key |
+| ZNS Mint | Done on testnet | [NAME_REGISTRATION.md](NAME_REGISTRATION.md) | The three testnet names were paid to the treasury that the SDK 0.19.0 source publishes, and the indexer's `events` list the claims. Nothing published ties that treasury to the mint's sealed key |
 | Zcash.me Directory | Done | As in the Category II table | |
 | Cake Wallet example | Not applicable | [CLAIMS_AUDIT.md](CLAIMS_AUDIT.md) | No Cake endpoint was confirmed, and the reference was removed |
 

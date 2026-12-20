@@ -6,13 +6,13 @@ A fork of the Zingo Android wallet that checks a Zcash Name Service (ZNS) name b
 
 <img src="docs/img/readme/hero.jpg" width="100%" alt="Zingo × ZNS: a typed or scanned name, the ZNS lookup over Nym, the Zcash.me check, Review, then Send or stop">
 
-[Live on testnet](#live-on-testnet) · [Try it in 2 minutes](#try-it-in-2-minutes) · [Team](#1-team) · [Description](#2-project-description) · [Zcash Integration](#3-zcash-integration) · [Installation](#4-installation) · [Testing](#6-testing) · [Limitations](#7-project-limitations) · [What is proven](#what-is-proven-what-is-not) · [How to verify](#how-to-verify-our-claims)
+[Live on testnet](#live-on-testnet) · [Try it in 2 minutes](#try-it-in-2-minutes) · [Team](#1-team) · [Description](#2-project-description) · [Zcash Integration](#3-zcash-integration) · [Installation](#4-installation) · [Running](#5-running-the-project) · [Testing](#6-testing) · [Limitations](#7-project-limitations) · [What is proven](#what-is-proven-what-is-not) · [How to verify](#how-to-verify-our-claims)
 
 </div>
 
 **The problem:** Zingo resolves names such as `alice.zec` to an address. One name can belong to two different people across ZNS and Zcash.me.
 
-**What we built:** the review shows the Zcash.me profile with the same name. It warns when the name points to another address than at your last payment. It stops look-alike names before any lookup. It can send the name lookups over the Nym mixnet with no clearnet fallback.
+**What we built:** the review shows the Zcash.me profile with the same name. It warns when the name now points to a different address from the one you paid last time. It stops look-alike names before any lookup. It can send the name lookups over the Nym mixnet with no clearnet fallback.
 
 ## Live on testnet
 
@@ -51,14 +51,14 @@ To repeat these runs: [docs/HOW_TO_REPEAT.md](docs/HOW_TO_REPEAT.md).
 
 ## Try it in 2 minutes
 
-1. Download `zingo-rc5-4f7bd43-arm64.apk` from the pre-release [build-weekend-2026-rc5](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc5) (arm64, Android 9+, 90,412,251 bytes). Check it with `shasum -a 256`: `ee1ca84b0fed81ffd03a007e2863c5a1ed0843bf2e07e3eb04bf3c7a3f61d562`.
+1. Download `zingo-rc5-4f7bd43-arm64.apk` from the pre-release [build-weekend-2026-rc5](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc5) (arm64, 90,412,251 bytes). Check it with `shasum -a 256`: `ee1ca84b0fed81ffd03a007e2863c5a1ed0843bf2e07e3eb04bf3c7a3f61d562`.
 2. Install it with `adb install zingo-rc5-4f7bd43-arm64.apk` or open the file on the phone.
 3. Create a new wallet. No funds are needed.
 4. Open Send and type `aaron.zec`. After a short pause the row shows the address the name points to.
 5. Type `аaron.zec` with a Cyrillic `а`. The row says "Letters from another alphabet" and nothing is looked up.
 6. Settings → Privacy & Security → Private lookups (Nym) on, then type the name again. The row adds "via Nym". The first lookup can take about 40 s.
 
-The rc5 APK is a prod release build of `4f7bd43` (`assembleProdRelease`, arm64-v8a, signed with the debug key). It adds the fix `709ca21` over rc4. On 20 Dec 2026 it installed on the emulator with `Success`; its first screen was not captured. The [rc4](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc4) APK, a build of `3e18bb8` with Get a name and the fix `db246dd` (SHA-256 `58f42cb8df46a0b9fae3cb458e9c30b2b24daf995d1c4cdd4a01b20669444b43`), is the one checked on the emulator on 20 Dec 2026: it opens, the PIN unlock works, and Get a name lists the three testnet names as "is yours". It was not run on a real phone. The older [rc3](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc3) is a build of `da5fc83`, without Get a name. Building from source is in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
+The rc5 APK is a prod release build of `4f7bd43` (`assembleProdRelease`, arm64-v8a, signed with the debug key). It adds the fix `709ca21` over rc4; the later fix `95082f6` is not in it. On 20 Dec 2026 it installed on the emulator with `Success`; its first screen was not captured. The [rc4](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc4) APK, a build of `3e18bb8` with Get a name and the fix `db246dd` (SHA-256 `58f42cb8df46a0b9fae3cb458e9c30b2b24daf995d1c4cdd4a01b20669444b43`), is the one checked on the emulator on 20 Dec 2026: it opens, the PIN unlock works, and Get a name lists the three testnet names as "is yours". It was not run on a real phone. The older [rc3](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc3) is a build of `da5fc83`, without Get a name. Building from source is in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
 
 ## About this fork
 
@@ -130,7 +130,7 @@ Every check, with its code and tests: [docs/FEATURES.md](docs/FEATURES.md). Scre
 
 The ZNS indexer (`light.zcash.me`) receives the name, and zcash.me the bare username. Both see the phone's IP address, or a Nym exit's with Private lookups on. The amount and the memo reach neither. A paid address reaches the indexer only with Show names in history on. The wallet, the transaction and the payment over Nym are upstream Zingo. Servers, timeouts, caches and what stays on the phone: [docs/INTEGRATION.md](docs/INTEGRATION.md). Who sees what over Nym: [docs/nym/README.md](docs/nym/README.md).
 
-**One network per wallet, not per build.** The same APK opens mainnet and testnet wallets. The server's chain decides the network. With a remote server, a wallet file on another chain is not opened. Zingo shows "This wallet is on {net}" with a Switch button (`walletChainMismatch` and its use in [`app/LoadingApp/LoadingApp.tsx`](app/LoadingApp/LoadingApp.tsx), tested in `__tests__/LoadingApp.walletChain.test.tsx`). Name lookups follow that chain: `networkOf` in [`app/uris/resolveZnsName.ts`](app/uris/resolveZnsName.ts) maps mainnet to `zns-mainnet`, testnet to `zns-testnet` ([`app/uris/znsRpc.ts`](app/uris/znsRpc.ts)) and Regtest to no lookup.
+**One network per wallet, not per build.** The same APK opens mainnet and testnet wallets. The server's chain decides the network. With a remote server, a wallet file on another chain is not opened. Zingo shows "This wallet is on {net}" with a Switch button (`walletChainMismatch` and its use in [`app/LoadingApp/LoadingApp.tsx`](app/LoadingApp/LoadingApp.tsx), tested in `__tests__/LoadingApp.walletChain.test.tsx`). Name lookups follow that chain: `networkOf` in [`app/uris/resolveZnsName.ts`](app/uris/resolveZnsName.ts) maps mainnet and testnet to their ZNS networks, whose indexers are `/zns-mainnet` and `/zns-testnet` in [`app/uris/znsRpc.ts`](app/uris/znsRpc.ts), and Regtest to no lookup.
 
 <a id="who-sees-what"></a>
 
@@ -252,13 +252,12 @@ All limitations and known issues: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 In the app the direct lookup runs in Send (recorded on the emulator: typing `zingopaytest.zec` shows its address, "via Nym"). The reverse lookup feeds the names shown in History; that screen was not recorded on 20 Dec.
 
-
 Proven:
 
 - A typed ZNS name resolved to its address on Send in an Android 14 emulator, over clearnet and over Nym (commit `803cf92`, 19 Dec 2026): [docs/nym/RUN-ANDROID-2026-12-19.md](docs/nym/RUN-ANDROID-2026-12-19.md).
 - A name with a letter from another alphabet shows "Letters from another alphabet" and asks no registry: `__tests__/Send.nameInput.unit.tsx`.
-- A Zcash.me profile that holds another address than ZNS shows a warning with both short addresses and holds Send until the tick. The payment keeps the ZNS address: `__tests__/SendConfirm.zcashMe.flow.unit.tsx`.
-- A name that now points to another address than at the last payment shows the pin warning on the review: `__tests__/Send.znsCheck.unit.tsx`, `__tests__/Confirm.znsPin.unit.tsx`.
+- A Zcash.me profile that holds a different address from the ZNS one shows a warning with both short addresses and holds Send until the tick. The payment keeps the ZNS address: `__tests__/SendConfirm.zcashMe.flow.unit.tsx`.
+- A name that now points to a different address from the one paid last time shows the pin warning on the review: `__tests__/Send.znsCheck.unit.tsx`, `__tests__/Confirm.znsPin.unit.tsx`.
 - No Zcash.me request carries the payment address, the amount or the memo: `__tests__/SendConfirm.zcashMe.flow.unit.tsx`.
 - A scanned, pasted or linked payment request gets the same label check and AQ1 line, and a scan sends no name lookup before the user asks: `__tests__/Send.scanEntry.unit.tsx`.
 - A scanned or pasted request for several payments (ZIP 321 `address.1`, `address.2`) is refused whole with "This request pays several addresses". To and the amount keep what they held: `__tests__/Send.scanEntry.unit.tsx`, `__tests__/parseZcashURI.test.ts`.
@@ -296,8 +295,8 @@ Proven:
 
   An earlier try, `zingokazakh2012.zec`, failed over Nym with a transport timeout, and no funds left the wallet. The bug it exposed and its fix: [Found and fixed on 20 Dec 2026](#found-and-fixed-on-20-dec-2026). Renewal and moving a name to another address were not run.
 
-  Resources used: Zcash Names (`zcashme/zns-resolver`, SDK 0.19.0), Names Testnet (the indexer at `https://light.zcash.me/zns-testnet`, whose `events` list the three claims above) and ZNS Mint (`zcashme/zns-mint`, whose treasury all three payments went to). Details: [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md).
-- Mainnet receive: on 20 Dec 2026 the same build on the emulator (wallet 1, mainnet) received 0.0003 ZEC sent from another wallet by scanning a ZIP-321 QR of its address, transaction `1d79a2…1c3d0d` (prefix and suffix as the app shows them), confirmed. No ZEC was spent from Zingo on mainnet, and no name was registered there.
+  Resources used: Zcash Names (`zcashme/zns-resolver`: the memo formats of SDK 0.19.0; lookups use `zcashname-sdk` 0.12.0), Names Testnet (the indexer at `https://light.zcash.me/zns-testnet`, whose `events` list the three claims above) and ZNS Mint (`zcashme/zns-mint`, whose treasury all three payments went to). Details: [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md).
+- Mainnet receive: on 20 Dec 2026 the APK built from `67816f7` on the emulator (Wallet 1, mainnet) received 0.0003 ZEC sent from another wallet by scanning a ZIP-321 QR of its address, transaction `1d79a2…1c3d0d` (prefix and suffix as the app shows them), confirmed. No ZEC was spent from Zingo on mainnet, and no name was registered there.
 - History → Filters → ZNS names finds sent payments by the name their row shows and sends no request while the user types. With Show names in history off it says names are off: `__tests__/History.nameSearch.unit.tsx`. A Jest test, not run on a device.
 - Every statement in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) names the test behind it. Every line the Review screen can show, with its text and test: [docs/CONFIRM_SCREEN.md](docs/CONFIRM_SCREEN.md). The three rows that happen outside the JavaScript runtime say how they were checked instead.
 
@@ -392,7 +391,7 @@ The ideas of the Zingo × Zcash Name Service Challenge, with the same status as 
 | Nym POST support in ZingoLib | Partly | The POST over Nym lives in the app's native layer. zingolib is the upstream pin with no change |
 | Reverse lookup in History over Nym | Partly | Built with a forward check and covered by Jest tests. It was never run on a device |
 | Profile verification on Zcash.me | Partly | The review compares the profile with the ZNS address. The warnings were never reached on a device |
-| In-app name registration (4) | Done on testnet (registration); renewal and address change in Jest only | Receive, Get a name builds the ZNS SDK 0.19.0 request and opens it on Send, which refuses an edited memo. The sheet checks the registry key, blocks a second payment and follows the name until the registry records it. Covered by Jest tests on mainnet and testnet. Three names were registered on testnet from the emulator on 20 Dec 2026, claim txids `bdf64e68…a38372`, `e857f5f2…498d9c12` and `acedc6dc…02056d22` ([What is proven](#what-is-proven-what-is-not)). Renewal and an address change were not run ([docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md)) |
+| In-app name registration (4) | Done on testnet (registration); renewal and address change in Jest only | Receive, Get a name builds the request in the ZNS SDK 0.19.0 format (the wallet keeps `zcashname-sdk` 0.12.0 for lookups) and opens it on Send, which refuses an edited memo. The sheet checks the registry key, blocks a second payment and follows the name until the registry records it. Covered by Jest tests on mainnet and testnet. Three names were registered on testnet from the emulator on 20 Dec 2026, claim txids `bdf64e68…a38372`, `e857f5f2…498d9c12` and `acedc6dc…02056d22` ([What is proven](#what-is-proven-what-is-not)). Renewal and an address change were not run ([docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md)) |
 | Name-holder petitions (5) | Not done | Not built |
 | Message signing and verified memos (6) | Partly | The wallet verifies the registry operator's Ed25519 signature on a name record and on a registration memo, and the Merkle proof of a record, in Jest tests with vectors from zcashname-sdk. The live indexers send no signature yet, and the module is not on a screen. The wallet signs no message: Binding Layer 9.0.0 has no sign function ([docs/MESSAGE_SIGNING.md](docs/MESSAGE_SIGNING.md)) |
 
@@ -408,7 +407,7 @@ The ideas of the Zingo × Zcash Name Service Challenge, with the same status as 
 ## Existing work and AI assistance
 
 - **Upstream (not ours):** Zingo Mobile (Zingo Labs): the whole wallet, ZNS resolution in Send included; see License and credits.
-- **Ours:** every commit on this branch after upstream `dev` at `93dc58a`. The first 153 of them, up to `f6a41ee`, were made before the start on 19 Dec 2026 at 11:00 UTC+5, as were the 14 commits of the `zns-private-lookup` branch: the Zcash.me check, the review notes, the pins, the look-alike rule, Check my name, the tests and the video. Everything after that commit was made during the event. Commit by commit: [docs/TIMELINE.md](docs/TIMELINE.md).
+- **Ours:** every commit on this branch after upstream `dev` at `93dc58a`. The first 153 of them, up to `f6a41ee`, were made before the start on 19 Dec 2026 at 11:00 UTC+5, as were the 14 commits of the `zns-private-lookup` branch. Together they hold the Zcash.me check, the review notes, the pins, the look-alike rule, Check my name, their tests and the video. Everything after that commit was made during the event. Commit by commit: [docs/TIMELINE.md](docs/TIMELINE.md).
 - **Reused:** the path-of-money picture from the Ashyq Qor repository (MIT), and the zcashname-sdk and Zcash.me services listed under License and credits.
 - **AI:** The code, the tests and the documentation, this README included, were written with Claude Code (Anthropic) under the direction of the project's single author.
 

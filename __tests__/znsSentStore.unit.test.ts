@@ -79,6 +79,18 @@ describe('sent name store', () => {
     },
   );
 
+  test('Tests that an entry with a missing field or no object reads as no record. A full entry next to it reads back.', async () => {
+    disk.set(
+      'zns:sent:w1',
+      JSON.stringify({
+        [TX1]: { name: 'aaron', route: 'nym' },
+        [TX2]: null,
+        ['c'.repeat(64)]: RECORD,
+      }),
+    );
+    expect(await readAllZnsSent()).toEqual({ ['c'.repeat(64)]: RECORD });
+  });
+
   test('Tests that the store keeps the newest 200 payments', async () => {
     for (let i = 0; i < 205; i += 1) {
       await recordZnsSent([i.toString(16).padStart(64, '0')], RECORD);

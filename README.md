@@ -1,5 +1,11 @@
 # Zingo: Zcash.me profile check before you pay
 
+A fork of the Zingo Android wallet that checks a Zcash Name Service (ZNS) name before you pay it.
+
+**The problem:** Zingo resolves names such as `alice.zec` to an address. One name can belong to two different people across ZNS and Zcash.me.
+
+**What we built:** the review shows the Zcash.me profile with the same name. It warns when the name points to another address than at your last payment. It stops look-alike names before any lookup. It can send the name lookups over the Nym mixnet with no clearnet fallback.
+
 **Live on testnet, 20 Dec 2026** (Android emulator):
 
 - Three ZNS names bought from the app through Receive, Get a name and Send through NYM: `pavlodarzec2012.zec` (height 4,765,517, claim `bdf64e68…a38372`), `tengecashier2012.zec` (4,765,523, `e857f5f2…498d9c12`) and `almatyshop2012.zec` (4,765,549, `acedc6dc…02056d22`). Full txids and wallet payments: [What is proven](#what-is-proven-what-is-not), [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md).
@@ -9,25 +15,7 @@
 
 To repeat these runs: [docs/HOW_TO_REPEAT.md](docs/HOW_TO_REPEAT.md).
 
-<img src="docs/img/zns-name-lookup-4x.gif" width="270" alt="aaron.zec typed on Send and looked up over Nym, on an Android emulator">
-
-Android emulator, mainnet, 4× speed: aaron.zec looked up over Nym
-
-<img src="docs/img/zcashme-review-notes.gif" width="360" alt="The four Zcash.me notes of the review screen: verified, listed, another address, no answer">
-
-The four Zcash.me notes of the review screen, rendered in Storybook (web), from the [76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) at 0:28.6–0:48.0
-
-> **What is hidden:** the amount and the memo never reach the name servers, and a paid address reaches the ZNS indexer only with Show names in history on. With Private lookups (Nym) on, the servers see a Nym exit in place of your IP address.\
-> **What anyone can check:** where ZNS says a name points, what the Zcash.me profile with the same name says about that address, and whether the name moved to another address since your last payment.\
-> **Why both:** [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
-
-**Before you pay a Zcash Name Service name, this Zingo fork checks it.** Zingo resolves names such as `alice.zec` to an address, and one name can belong to two different people across ZNS and Zcash.me. The fork brings the Zcash.me profile with the same name to the review, warns when the name points to another address than at your last payment, stops look-alike names before any lookup, and can send the name lookups over the Nym mixnet with no clearnet fallback.
-
-A fork of [zingolabs/zingo-mobile](https://github.com/zingolabs/zingo-mobile) for Zcash Build Weekend ([buildz.cash](https://buildz.cash)), challenge "Integrating Zcash Names into Zingo". The README of the original app is kept in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
-
-![The path of one donation in five steps; step 3 is Zingo × ZNS](docs/path-of-money.svg)
-
-Step 3 of the path of one donation: a payer is sure the name leads to the real recipient. The other steps are separate submissions ([docs/PIPELINE.md](docs/PIPELINE.md)). The picture is copied from the Ashyq Qor repository (`docs/path-of-money.svg` at `1c78994`, MIT) and holds no addresses.
+**Not proven:** nothing ran on a physical phone, iOS was not built, and no capture of device traffic backs the Nym route. Most review warnings ran only in Jest tests. Full list: [What is proven, what is not](#what-is-proven-what-is-not).
 
 ## Try it in 2 minutes
 
@@ -39,6 +27,26 @@ Step 3 of the path of one donation: a payer is sure the name leads to the real r
 6. Settings → Privacy & Security → Private lookups (Nym) on, then type the name again. The row adds "via Nym". The first lookup can take about 40 s.
 
 The rc4 APK is a prod release build of `3e18bb8` (`assembleProdRelease`, arm64-v8a, signed with the debug key). It has Get a name, the merged branches and the fix `db246dd`. On 20 Dec 2026 it was installed on the emulator: it opens, the PIN unlock works, and Get a name lists the three testnet names as "is yours". It was not run on a real phone. The older [rc3](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc3) is a build of `da5fc83`, without Get a name. Building from source is in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
+
+## About this fork
+
+A fork of [zingolabs/zingo-mobile](https://github.com/zingolabs/zingo-mobile) for Zcash Build Weekend ([buildz.cash](https://buildz.cash)), challenge "Integrating Zcash Names into Zingo". The README of the original app is kept in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
+
+> **What is hidden:** the amount and the memo never reach the name servers, and a paid address reaches the ZNS indexer only with Show names in history on. With Private lookups (Nym) on, the servers see a Nym exit in place of your IP address.\
+> **What anyone can check:** where ZNS says a name points, what the Zcash.me profile with the same name says about that address, and whether the name moved to another address since your last payment.\
+> **Why both:** [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
+
+![The path of one donation in five steps; step 3 is Zingo × ZNS](docs/path-of-money.svg)
+
+Step 3 of the path of one donation: a payer is sure the name leads to the real recipient. The other steps are separate submissions ([docs/PIPELINE.md](docs/PIPELINE.md)). The picture is copied from the Ashyq Qor repository (`docs/path-of-money.svg` at `1c78994`, MIT) and holds no addresses.
+
+<img src="docs/img/zns-name-lookup-4x.gif" width="270" alt="aaron.zec typed on Send and looked up over Nym, on an Android emulator">
+
+Android emulator, mainnet, 4× speed: aaron.zec looked up over Nym
+
+<img src="docs/img/zcashme-review-notes.gif" width="360" alt="The four Zcash.me notes of the review screen: verified, listed, another address, no answer">
+
+The four Zcash.me notes of the review screen, rendered in Storybook (web), from the [76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) at 0:28.6–0:48.0
 
 ## Check it in 5 minutes (no phone needed)
 

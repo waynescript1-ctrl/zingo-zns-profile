@@ -461,3 +461,54 @@ describe('A pasted address that a contact holds', () => {
     expect(screen.queryByTestId('send.address.contact-name')).toBeNull();
   });
 });
+
+describe('Two Send screens in a row', () => {
+  const BOB = 'u1bob00000000000000000000000000000000000000';
+
+  test('Tests that the answer of a lookup started on a closed Send screen never fills the next one when it arrives late. The next screen shows only the answer for its own name.', async () => {
+    const answers = new Map<
+      string,
+      (found: { ok: true; address: string }) => void
+    >();
+    mockResolve.mockImplementation(
+      (alias: string) =>
+        new Promise(done => {
+          answers.set(alias, done);
+        }),
+    );
+    const first = render(sendUi());
+    await settle();
+    await paste('maria.zec');
+    expect(answers.has('maria.zec')).toBe(true);
+    first.unmount();
+
+    render(sendUi());
+    await settle();
+    await paste('bob.zec');
+    expect(answers.has('bob.zec')).toBe(true);
+
+    await act(async () => {
+      answers.get('maria.zec')?.({ ok: true, address: MARIA });
+    });
+    await settle();
+    const waiting = screen.getByTestId('send.result.name');
+    expect(waiting).toHaveTextContent('bob.zec', { exact: false });
+    expect(waiting).toHaveTextContent('send.name-looking', { exact: false });
+    expect(screen.queryByText(/maria\.zec/)).toBeNull();
+    expect(JSON.stringify(screen.toJSON())).not.toContain(
+      Utils.trimToSmall(MARIA, 6),
+    );
+
+    await act(async () => {
+      answers.get('bob.zec')?.({ ok: true, address: BOB });
+    });
+    await settle();
+    expect(screen.getByTestId('send.result.name')).toHaveTextContent(
+      'bob.zec',
+      { exact: false },
+    );
+    expect(JSON.stringify(screen.toJSON())).not.toContain(
+      Utils.trimToSmall(MARIA, 6),
+    );
+  });
+});

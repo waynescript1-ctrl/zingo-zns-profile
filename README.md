@@ -72,13 +72,16 @@ A fork of [zingolabs/zingo-mobile](https://github.com/zingolabs/zingo-mobile) fo
 
 Step 3 of the path of one donation: a payer is sure the name leads to the real recipient. The other steps are separate submissions ([docs/PIPELINE.md](docs/PIPELINE.md)). The picture is copied from the Ashyq Qor repository (`docs/path-of-money.svg` at `1c78994`, MIT) and holds no addresses.
 
-<img src="docs/img/zns-name-lookup-4x.gif" width="270" alt="aaron.zec typed on Send and looked up over Nym, on an Android emulator">
-
-Android emulator, mainnet, 4× speed: aaron.zec looked up over Nym
-
-<img src="docs/img/zcashme-review-notes.gif" width="360" alt="The four Zcash.me notes of the review screen: verified, listed, another address, no answer">
-
-The four Zcash.me notes of the review screen, rendered in Storybook (web), from the [76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) at 0:28.6–0:48.0
+<table>
+  <tr>
+    <td align="center" valign="top" width="45%"><img src="docs/img/zns-name-lookup-4x.gif" width="270" alt="aaron.zec typed on Send and looked up over Nym, on an Android emulator"></td>
+    <td align="center" valign="top" width="55%"><img src="docs/img/zcashme-review-notes.gif" width="360" alt="The four Zcash.me notes of the review screen: verified, listed, another address, no answer"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Android emulator, mainnet, 4× speed: aaron.zec looked up over Nym</sub></td>
+    <td align="center"><sub>The four Zcash.me notes of the review screen, rendered in Storybook (web), from the <a href="docs/zcashme-check/video/zingo-zcashme-check.mp4">76-second video</a> at 0:28.6–0:48.0</sub></td>
+  </tr>
+</table>
 
 ## Check it in 5 minutes (no phone needed)
 
@@ -109,11 +112,16 @@ Check it yourself: `npm run test:scenarios` runs the 25 suites behind [docs/SCEN
 
 ### If it does not run
 
+<details>
+<summary>Node, Yarn and Android build requirements</summary>
+
 - Node must match `.nvmrc` (24.22.0). `package.json` requires `>=22.13.0`. Run `nvm install` in the clone.
 - Use Yarn 1 (`yarn@1.22.22` in `packageManager`). `yarn` also writes the placeholder `app/swap/swapKitSecrets.ts`. If that file is missing, run `node scripts/generate-swapkit-secrets.js`.
 - The three commands need only Node and Yarn. An Android build also needs OpenJDK 18, Platform API 36, Build-Tools 35.0.0, NDK 28.2.13676358, CMake, `ccache` on `PATH`, `ANDROID_HOME` and `JAVA_HOME`.
 - Gradle starts with `-Xmx4g` (`android/gradle.properties`). The emulator needs an AVD with API 30 or higher for the CPU: `arm64-v8a` on Apple Silicon, `x86_64` elsewhere.
 - The full list is in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
+
+</details>
 
 ## What is proven, what is not
 

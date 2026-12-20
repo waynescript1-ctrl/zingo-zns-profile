@@ -56,7 +56,7 @@ npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.un
 
 The first command runs the lookup code with a mocked network. The second counts from git and runs no test. The third covers look-alike names, what Zcash.me receives, the moved-name warning and Match names locally. What these show and what they leave open: [What is proven, what is not](#what-is-proven-what-is-not), [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md), [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
 
-Check it yourself: `npm run test:scenarios` runs the 16 suites behind [docs/SCENARIOS.md](docs/SCENARIOS.md), a table of hard cases (a moved name, an indexer that lies, Nym turned off, a request for several payments) with what Zingo does in each. On 20 Dec 2026 it printed `Test Suites: 16 passed, 16 total` and `Tests: 362 passed, 362 total`.
+Check it yourself: `npm run test:scenarios` runs the 25 suites behind [docs/SCENARIOS.md](docs/SCENARIOS.md), a table of hard cases (a moved name, an indexer that lies, Nym turned off, a request for several payments, a name or an address in capitals) with what Zingo does in each. On 20 Dec 2026 it printed `Test Suites: 25 passed, 25 total` and `Tests: 500 passed, 500 total`.
 
 ### If it does not run
 

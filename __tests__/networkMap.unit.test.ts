@@ -145,3 +145,18 @@ describe('networkMap Nym column', () => {
     expect(mixnetFetch).not.toHaveBeenCalled();
   });
 });
+
+describe('hostOf', () => {
+  test.each([
+    ['https://Light.Zcash.me/zns-mainnet', 'light.zcash.me'],
+    ['https://zcash.me:443/api/lookup/a?x=1', 'zcash.me'],
+    ['wss://nym.example#frag', 'nym.example'],
+    ['zec.rocks', 'zec.rocks'],
+    ['', ''],
+  ])(
+    'Tests that %j reads as the host %j. Text with no scheme reads as itself.',
+    (url, host) => {
+      expect(hostOf(url)).toBe(host);
+    },
+  );
+});

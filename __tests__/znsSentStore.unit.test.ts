@@ -4,7 +4,11 @@ jest.mock('@app/walletBackend/utils/walletStore', () => ({
 }));
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { readZnsSent, recordZnsSent } from '@app/services/ZnsSentImpl';
+import {
+  readAllZnsSent,
+  readZnsSent,
+  recordZnsSent,
+} from '@app/services/ZnsSentImpl';
 
 const storage = AsyncStorage as unknown as Record<string, jest.Mock>;
 const disk = new Map<string, string>();
@@ -72,5 +76,17 @@ describe('sent name store', () => {
     expect(await readZnsSent((204).toString(16).padStart(64, '0'))).toEqual(
       RECORD,
     );
+  });
+
+  test('Tests that all records of the open wallet are read at once and a malformed one is left out', async () => {
+    await recordZnsSent([TX1], RECORD);
+    const stored = JSON.parse(disk.get('zns:sent:w1') ?? '{}');
+    disk.set(
+      'zns:sent:w1',
+      JSON.stringify({ ...stored, [TX2]: { name: 'x', route: 'tor', at: 1 } }),
+    );
+    expect(await readAllZnsSent()).toEqual({ [TX1]: RECORD });
+    mockWalletId.mockResolvedValue('w2');
+    expect(await readAllZnsSent()).toEqual({});
   });
 });

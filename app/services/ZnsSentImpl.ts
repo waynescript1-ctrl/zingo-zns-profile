@@ -110,3 +110,12 @@ export async function readZnsSent(txid: string): Promise<ZnsSent | undefined> {
     ? records[txid]
     : undefined;
 }
+
+/** Every well-formed name record of the loaded wallet, by txid. */
+export async function readAllZnsSent(): Promise<Record<string, ZnsSent>> {
+  const walletId = await readOpenWalletId();
+  if (!walletId) {
+    return {};
+  }
+  return recordsIn(await AsyncStorage.getItem(ZNS_SENT_KEY_PREFIX + walletId));
+}

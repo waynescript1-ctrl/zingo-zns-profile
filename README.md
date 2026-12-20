@@ -197,6 +197,8 @@ Every check, with its code and tests: [docs/FEATURES.md](docs/FEATURES.md). Scre
 
 The ZNS indexer (`light.zcash.me`) receives the name, and zcash.me the bare username. Both see the phone's IP address, or a Nym exit's with Private lookups on. The amount and the memo reach neither, and a paid address reaches the indexer only with Show names in history on. The wallet, the transaction and the payment over Nym are upstream Zingo. Servers, timeouts, caches and what stays on the phone: [docs/INTEGRATION.md](docs/INTEGRATION.md). Who sees what over Nym: [docs/nym/README.md](docs/nym/README.md).
 
+**One network per wallet, not per build.** The same APK opens mainnet and testnet wallets. The server's chain decides the network, and with a remote server a wallet file on another chain is not opened: Zingo shows "This wallet is on {net}" with a Switch button (`walletChainMismatch` and its use in [`app/LoadingApp/LoadingApp.tsx`](app/LoadingApp/LoadingApp.tsx), tested in `__tests__/LoadingApp.walletChain.test.tsx`). Name lookups follow that chain: `networkOf` in [`app/uris/resolveZnsName.ts`](app/uris/resolveZnsName.ts) maps mainnet to `zns-mainnet`, testnet to `zns-testnet` ([`app/uris/znsRpc.ts`](app/uris/znsRpc.ts)) and Regtest to no lookup.
+
 ## 4. Installation
 
 The APK is in [Try it in 2 minutes](#try-it-in-2-minutes). From source, with Node from `.nvmrc` and Yarn 1:

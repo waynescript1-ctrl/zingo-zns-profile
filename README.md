@@ -95,11 +95,11 @@ Proven:
   | --- | --- | --- | --- |
   | `pavlodarzec2012.zec` | `e97a9f…b9ca18`, 12:09, 0.02774678 TAZ | `bdf64e68cd4fb43a1cef9c72fc462bcec21fca75b0e25bf457b00f4027a38372` | 4,765,517 |
   | `tengecashier2012.zec` | `b1ce78…fdab7d`, 12:13, 0.02772435 TAZ | `e857f5f28eed68a2791403e5cbf766bedc872185b2afc8ec09a0521f498d9c12` | 4,765,523 |
-  | _third name, if bought_ | _to fill_ | _to fill_ | _to fill_ |
+  | `almatyshop2012.zec` | `e16914…50cf52`, 12:25, 0.02773807 TAZ | `acedc6dc043c77bb6b21beaaace3445df3cd4a1a30e3537c82bdfd4d02056d22` | 4,765,549 |
 
   An earlier try, `zingokazakh2012.zec`, failed over Nym with a transport timeout, and no funds left the wallet. History kept that send as Failed, and the sheet then refused to buy the name again with "waiting for a block". Commit `db246dd` makes the sheet ignore failed sends, with a test in `a3f8b43`. Renewal and moving a name to another address were not run.
 
-  Resources used: Zcash Names (`zcashme/zns-resolver`, SDK 0.19.0), Names Testnet (the indexer at `https://light.zcash.me/zns-testnet`, whose `events` list the two claims above) and ZNS Mint (`zcashme/zns-mint`, whose treasury both payments went to). Details: [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md).
+  Resources used: Zcash Names (`zcashme/zns-resolver`, SDK 0.19.0), Names Testnet (the indexer at `https://light.zcash.me/zns-testnet`, whose `events` list the three claims above) and ZNS Mint (`zcashme/zns-mint`, whose treasury all three payments went to). Details: [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md).
 - History → Filters → ZNS names finds sent payments by the name their row shows and sends no request while the user types. With Show names in history off it says names are off: `__tests__/History.nameSearch.unit.tsx`. A Jest test, not run on a device.
 - Every statement in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) names the test behind it. Every line the Review screen can show, with its text and test: [docs/CONFIRM_SCREEN.md](docs/CONFIRM_SCREEN.md). The three rows that happen outside the JavaScript runtime say how they were checked instead.
 
@@ -173,7 +173,7 @@ The latest full check on this branch: 473 suites and 4193 tests pass at `67816f7
 | Lookups over Nym | Yes, off by default. The POST goes through `MixnetHttp.kt` in the app's native layer, and zingolib with its `mixnetFetch` is the upstream pin with no change | Yes, HTTPS POST over Nym in its own zingolib fork (its README) |
 | Names in History | Yes, off by default | Yes (its README) |
 | Re-check of saved contacts' names | Yes | Yes (`recheckZnsContacts.ts`) |
-| Name registration, petitions | Registration, renewal and address change from Receive. Two names registered on testnet from the emulator, renewal and address change in Jest tests only ([docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md)). No petitions | Yes (its README) |
+| Name registration, petitions | Registration, renewal and address change from Receive. Three names registered on testnet from the emulator, renewal and address change in Jest tests only ([docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md)). No petitions | Yes (its README) |
 | Names outside a to z and 0 to 9 | A row "Letters from another alphabet", no lookup | The name pattern refuses them (`zns.ts`); what the screen says: not verified |
 | The label of a payment request checked against ZNS | Yes | Not found in the files read; not verified for the whole repository |
 
@@ -286,7 +286,7 @@ The ideas of the Zingo × Zcash Name Service Challenge, with the same status as 
 | Nym POST support in ZingoLib | Partly | The POST over Nym lives in the app's native layer. zingolib is the upstream pin with no change |
 | Reverse lookup in History over Nym | Partly | Built with a forward check and covered by Jest tests. It was never run on a device |
 | Profile verification on Zcash.me | Partly | The review compares the profile with the ZNS address. The warnings were never reached on a device |
-| In-app name registration (4) | Partly | Receive, Get a name builds the ZNS SDK 0.19.0 request and opens it on Send, which refuses an edited memo. The sheet checks the registry key, blocks a second payment and follows the name until the registry records it. Covered by Jest tests on mainnet and testnet. Two names were registered on testnet from the emulator on 20 Dec 2026, claim txids `bdf64e68…a38372` and `e857f5f2…498d9c12` (*What is proven*). Renewal and an address change were not run ([docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md)) |
+| In-app name registration (4) | Partly | Receive, Get a name builds the ZNS SDK 0.19.0 request and opens it on Send, which refuses an edited memo. The sheet checks the registry key, blocks a second payment and follows the name until the registry records it. Covered by Jest tests on mainnet and testnet. Three names were registered on testnet from the emulator on 20 Dec 2026, claim txids `bdf64e68…a38372`, `e857f5f2…498d9c12` and `acedc6dc…056d22` (*What is proven*). Renewal and an address change were not run ([docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md)) |
 | Name-holder petitions (5) | Not done | Not built |
 | Message signing and verified memos (6) | Partly | The wallet verifies the registry operator's Ed25519 signature on a name record and on a registration memo, and the Merkle proof of a record, in Jest tests with vectors from zcashname-sdk. The live indexers send no signature yet, and the module is not on a screen. The wallet signs no message: Binding Layer 9.0.0 has no sign function ([docs/MESSAGE_SIGNING.md](docs/MESSAGE_SIGNING.md)) |
 

@@ -2,7 +2,7 @@
 
 Receive has a Get a name button under the address card on mainnet and testnet. It opens a sheet that buys a ZNS name for the address on the card, renews a name the wallet holds, and points a held name at another address of the wallet. Each payment opens on the normal Send screen, and the user confirms it there.
 
-The request formats and the sheet are covered by Jest tests. On 20 Dec 2026 two names were registered on testnet from the wallet on the Android emulator ([the run](#the-run-on-20-dec-2026)). No name was registered on mainnet, and renewal and moving a name were not run.
+The request formats and the sheet are covered by Jest tests. On 20 Dec 2026 three names were registered on testnet from the wallet on the Android emulator ([the run](#the-run-on-20-dec-2026)). No name was registered on mainnet, and renewal and moving a name were not run.
 
 ## Where the formats come from
 
@@ -42,7 +42,7 @@ The wallet keeps SDK 0.12 for lookups. `app/uris/znsRegister.ts` writes the 0.19
 
 | Item | State |
 | --- | --- |
-| A registration paid from this wallet | Done on testnet for two names on 20 Dec 2026 (below). Not done on mainnet |
+| A registration paid from this wallet | Done on testnet for three names on 20 Dec 2026 (below). Not done on mainnet |
 | Renew and Point it here (steps 6 and 7) | Not run on either network |
 | A challenge note in Zingo's history | The mint sends it with a value of 0 (`CHALLENGE_RELAY_VALUE`). Whether zingolib lists a zero-value note with its memo was not tested |
 | The mint's rate | The wallet's price source differs from the mint's nine exchanges. The 3% margin covers a small difference. A refund for a short payment costs 0.001 ZEC |
@@ -75,6 +75,7 @@ Testnet Wallet 2 (`utest10d82…63c578`) on the Android emulator bought names th
 | --- | --- | --- | --- |
 | `pavlodarzec2012.zec` | `e97a9f…b9ca18`, 12:09, 0.02774678 TAZ | `bdf64e68cd4fb43a1cef9c72fc462bcec21fca75b0e25bf457b00f4027a38372` | 4,765,517 |
 | `tengecashier2012.zec` | `b1ce78…fdab7d`, 12:13, 0.02772435 TAZ | `e857f5f28eed68a2791403e5cbf766bedc872185b2afc8ec09a0521f498d9c12` | 4,765,523 |
+| `almatyshop2012.zec` | `e16914…50cf52`, 12:25, 0.02773807 TAZ | `acedc6dc043c77bb6b21beaaace3445df3cd4a1a30e3537c82bdfd4d02056d22` | 4,765,549 |
 | _third name, if bought_ | _to fill_ | _to fill_ | _to fill_ |
 
-The first try, `zingokazakh2012.zec`, failed over Nym with a transport timeout, and no funds left the wallet. History kept the send as Failed, and step 5 counted it as a paid request: the sheet refused the name with "waiting for a block". Commit `db246dd` skips failed sends there, and `a3f8b43` holds its test. Steps 4 to 8 beyond these two names, the renewal and the move were not run.
+The first try, `zingokazakh2012.zec`, failed over Nym with a transport timeout, and no funds left the wallet. History kept the send as Failed, and step 5 counted it as a paid request: the sheet refused the name with "waiting for a block". Commit `db246dd` skips failed sends there, and `a3f8b43` holds its test. Steps 4 to 8 beyond these three names, the renewal and the move were not run.

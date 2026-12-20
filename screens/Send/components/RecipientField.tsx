@@ -10,6 +10,7 @@ import Pressable from '@ui/primitives/Pressable';
 import { AddressBookFileClass } from '@app/AppState';
 import { ContextAppLoaded } from '@app/context';
 import Utils from '@app/utils';
+import type { PaidHistory } from '@app/uris/paidHistory';
 import Text from '@ui/primitives/Text';
 import TextField, { FieldAction } from '@ui/primitives/TextField';
 import ListRow from '@ui/primitives/ListRow';
@@ -39,6 +40,8 @@ export type NameLookup =
       ageUnknown?: boolean;
       /** Minutes since the cached answer arrived, at least one. */
       checkedMinutes?: number;
+      /** How this wallet paid the name before, from local History only. */
+      paid?: PaidHistory;
     }
   | { kind: 'missing'; name: string }
   | { kind: 'failed'; name: string }
@@ -403,6 +406,15 @@ export default function RecipientField({
             lookup.via === 'nym' ? ` · ${t('send.via-nym')}` : ''
           }${lookup.fresh ? ` · ${t('send.name-fresh')}` : ''}${
             lookup.ageUnknown ? ` · ${t('send.name-age-unknown')}` : ''
+          }${
+            lookup.paid?.kind === 'other'
+              ? ` · ${t('send.name-paid-other')}`
+              : lookup.paid?.kind === 'same'
+                ? ` · ${t('send.name-paid-same').replace(
+                    '{n}',
+                    String(lookup.paid.count),
+                  )}`
+                : ''
           }${
             isTransparentAddress(lookup.address)
               ? ` · ${t('send.name-public')}`

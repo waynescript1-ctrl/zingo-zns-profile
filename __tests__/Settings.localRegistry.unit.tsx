@@ -206,6 +206,34 @@ test('Tests that the screen says how long ago the registry in memory was downloa
   later.mockRestore();
 });
 
+test('Tests that the screen says the next lookup downloads the registry again when the registry in memory is older than five minutes. A younger registry shows no such line.', async () => {
+  serveRegistry(true);
+  setLookupTransports();
+  setLocalRegistry(true);
+  clearRegistry();
+  const start = Date.now();
+  await loadRegistry('mainnet', 'clearnet');
+  (global.fetch as jest.Mock).mockClear();
+  const younger = jest
+    .spyOn(Date, 'now')
+    .mockReturnValue(start + 4 * 60_000 + 59_000);
+  await renderSettings(mockServer, false, true);
+  expect(
+    screen.queryByTestId('settings.local-registry-status.expired'),
+  ).toBeNull();
+  screen.unmount();
+  younger.mockReturnValue(start + 5 * 60_000);
+  await renderSettings(mockServer, false, true);
+  expect(
+    screen.getByTestId('settings.local-registry-status.expired').props.children,
+  ).toBe('settings.local-registry-expired');
+  expect(
+    screen.getByTestId('settings.local-registry-status.age').props.children,
+  ).toBe('settings.local-registry-age');
+  expect(global.fetch).not.toHaveBeenCalled();
+  younger.mockRestore();
+});
+
 test('Tests that the screen shows no download time when the registry was cleared. Nothing is asked.', async () => {
   serveRegistry(true);
   setLookupTransports();

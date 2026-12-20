@@ -410,6 +410,7 @@
     "local-registry-none": "The registry downloads at the first name lookup.",
     "local-registry-age-now": "Downloaded less than a minute ago.",
     "local-registry-age": "Downloaded {n} min ago.",
+    "local-registry-expired": "Older than five minutes. The next name lookup downloads it again.",
     "checked-only-title": "Only checked recipients",
     "checked-only-hint": "Review opens only for a saved contact, a name the name service answered in this session, or a payment request whose name matched the address. Any other address waits until you save it as a contact. Kept for this wallet only and removed with it. Off by default.",
     "requests-title": "Requests this session",

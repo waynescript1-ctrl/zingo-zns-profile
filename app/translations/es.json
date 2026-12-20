@@ -410,6 +410,7 @@
     "local-registry-none": "El registro se descarga en la primera búsqueda de un nombre.",
     "local-registry-age-now": "Descargado hace menos de un minuto.",
     "local-registry-age": "Descargado hace {n} min.",
+    "local-registry-expired": "Tiene más de cinco minutos. La próxima búsqueda de un nombre lo descarga de nuevo.",
     "checked-only-title": "Solo destinatarios comprobados",
     "checked-only-hint": "La revisión se abre solo para un contacto guardado, un nombre que el servicio de nombres respondió en esta sesión o una solicitud de pago cuyo nombre coincidió con la dirección. Cualquier otra dirección espera hasta que la guarde como contacto. Se guarda solo para esta cartera y se borra con ella. Desactivado por defecto.",
     "requests-title": "Solicitudes en esta sesión",

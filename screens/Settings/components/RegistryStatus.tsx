@@ -9,6 +9,7 @@ import { useNowMs } from '@app/hooks/useNowMs';
 import {
   REGISTRY_MAX_PAGES,
   REGISTRY_PAGE,
+  REGISTRY_TTL_MS,
   registryStatus,
   registryVersion,
   subscribeRegistry,
@@ -53,6 +54,11 @@ const RegistryStatus = ({ chain, testID }: Props) => {
             ? t('settings.local-registry-age-now')
             : fill(t('settings.local-registry-age'), { n: String(age) })}
         </Text>
+        {Date.now() - status.at >= REGISTRY_TTL_MS && (
+          <Text testID={`${testID}.expired`} variant="caption" tone="muted">
+            {t('settings.local-registry-expired')}
+          </Text>
+        )}
       </>
     );
   }

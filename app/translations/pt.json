@@ -410,6 +410,7 @@
     "local-registry-none": "O registro é baixado na primeira busca de um nome.",
     "local-registry-age-now": "Baixado há menos de um minuto.",
     "local-registry-age": "Baixado há {n} min.",
+    "local-registry-expired": "Tem mais de cinco minutos. A próxima busca de um nome o baixa de novo.",
     "checked-only-title": "Só destinatários verificados",
     "checked-only-hint": "A revisão abre só para um contato salvo, um nome que o serviço de nomes respondeu nesta sessão ou um pedido de pagamento cujo nome coincidiu com o endereço. Qualquer outro endereço espera até você salvá-lo como contato. Guardado só para esta carteira e removido com ela. Desligado por padrão.",
     "requests-title": "Pedidos nesta sessão",

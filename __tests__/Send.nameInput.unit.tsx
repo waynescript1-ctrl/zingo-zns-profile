@@ -355,6 +355,10 @@ describe('Send recipient name input', () => {
     ['a transparent address', 't1Rv4exT7bqhZqi2j7xz8bUHDMxwosrjADU'],
     ['a Sapling address', 'zs1q8hzmyr9u2l0f5t8lfz4c6jwz0ac6xsj4mpnkxq0d7k'],
     ['a TEX address', 'tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte'],
+    [
+      'a TEX address in capitals, as a QR code gives it',
+      'TEX1S2RT77GGV6Q989LR49RKGZMH5SLSKSA9KHDGTE',
+    ],
   ])(
     'Tests that no part of %s reaches ZNS or Zcash.me when it is typed in To one character at a time',
     async (_kind, address) => {

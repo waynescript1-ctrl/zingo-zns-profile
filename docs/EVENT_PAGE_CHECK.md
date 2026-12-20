@@ -38,7 +38,7 @@ Each idea, resource and criterion on the pages for Category II Identity and the 
 | Nym POST support in ZingoLib | Partly | `android/app/src/main/java/org/ZingoLabs/Zingo/MixnetHttp.kt`, [nym/README.md](nym/README.md) | The POST over Nym lives in the app's native layer. zingolib, its `mixnetFetch` included, is the upstream pin with no change |
 | Reverse lookup in History over Nym | Partly | `__tests__/History.znsNames.unit.tsx`, `__tests__/reverseZns.unit.test.ts`, [FEATURES.md](FEATURES.md) | Reverse lookup with a forward check, over Nym when private lookups are on. Jest tests only, never run on a device |
 | Profile verification on Zcash.me | Partly | `__tests__/SendConfirm.zcashMe.flow.unit.tsx`, `__tests__/Confirm.zcashMeAsk.unit.tsx` | A profile with another address holds Send until a tick. Never reached on a device |
-| In-app name registration | Not done | [NAME_REGISTRATION.md](NAME_REGISTRATION.md), `__tests__/Send.recipient.unit.tsx` › Tests that a name nobody holds names zcashnames.com as the place names are registered. The line is plain text with no press action. | The indexer accepts a registration only with the operator's signature, and the mint's treasury address is unpublished. A name nobody holds shows where names are registered |
+| In-app name registration | Not done | [NAME_REGISTRATION.md](NAME_REGISTRATION.md), `__tests__/Send.recipient.unit.tsx` › Tests that a name nobody holds names zcashnames.com as the place names are registered. The line is plain text with no press action. | The ZNS SDK 0.19.0 source publishes the memo and the treasury addresses. A payment from Send could lose money: the memo can be edited, the ZEC amount depends on the mint's rate, and nothing tracks the request or stops a second payment. A name nobody holds shows where names are registered |
 | Name-holder petitions | Not done | [COMPARISON.md](COMPARISON.md#not-in-this-fork) | Not built |
 | Message signing and verified memos | Not done | [COMPARISON.md](COMPARISON.md#not-in-this-fork) | The wallet signs no message |
 
@@ -54,7 +54,7 @@ Each idea, resource and criterion on the pages for Category II Identity and the 
 | Zcash Names Testnet | Partly | `__tests__/resolveZnsName.unit.test.ts` › Tests that a name found on mainnet is asked again on testnet when the wallet changes network. Each network answers with its own address. [BUILD_AND_TEST.md](BUILD_AND_TEST.md) | A testnet wallet asks `light.zcash.me/zns-testnet`. No testnet name was resolved on a device |
 | ZNS Resolver and SDK | Done | As in the Category II table | |
 | Nym SDK | Done | As Nym × Zcash SDK above | |
-| ZNS Mint | Not done | [NAME_REGISTRATION.md](NAME_REGISTRATION.md) | Read, not used. Its treasury address is unpublished |
+| ZNS Mint | Not done | [NAME_REGISTRATION.md](NAME_REGISTRATION.md) | Read, not used. The ZNS SDK 0.19.0 source publishes its treasury addresses, and nothing published ties them to the mint's sealed key |
 | Zcash.me Directory | Done | As in the Category II table | |
 | Cake Wallet example | Not applicable | [CLAIMS_AUDIT.md](CLAIMS_AUDIT.md) | No Cake endpoint was confirmed, and the reference was removed |
 

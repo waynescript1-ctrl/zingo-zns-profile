@@ -1,5 +1,6 @@
 import {
   askZnsIndexer,
+  askZnsRegistration,
   parseZnsResolve,
   znsResolveRequest,
 } from '@app/uris/znsRpc';
@@ -106,4 +107,22 @@ describe('askZnsIndexer', () => {
       },
     });
   });
+});
+
+describe('askZnsRegistration', () => {
+  test.each([
+    ['nym', 'mixnet'],
+    ['clearnet', 'network'],
+  ] as const)(
+    'Tests that a failed events request on %s reads as no registration.',
+    async (route, reason) => {
+      await expect(
+        askZnsRegistration('mainnet', 'zooko', async () => ({
+          kind: 'failed',
+          route,
+          reason,
+        })),
+      ).resolves.toBeUndefined();
+    },
+  );
 });

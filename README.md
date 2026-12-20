@@ -1,5 +1,12 @@
 # Zingo: Zcash.me profile check before you pay
 
+**Live on testnet, 20 Dec 2026** (Android emulator):
+
+- Three ZNS names bought from the app through Receive, Get a name and Send through NYM: `pavlodarzec2012.zec` (height 4,765,517, claim `bdf64e68…a38372`), `tengecashier2012.zec` (4,765,523, `e857f5f2…498d9c12`) and `almatyshop2012.zec` (4,765,549, `acedc6dc…02056d22`). Full txids and wallet payments: [What is proven](#what-is-proven-what-is-not), [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md).
+- A payment of 0.0001 TAZ to the name `zingopaytest.zec`, looked up and sent over Nym, confirmed in 3 blocks at about 13:00. Its wallet payment id was not recorded.
+- One send failed over Nym with a transport timeout, with no funds lost. It exposed a bug, fixed the same day (`db246dd`).
+- Mainnet: Zingo received 0.0003 ZEC through a ZIP-321 QR, transaction `1d79a2…1c3d0d`.
+
 <img src="docs/img/zns-name-lookup-4x.gif" width="270" alt="aaron.zec typed on Send and looked up over Nym, on an Android emulator">
 
 Android emulator, mainnet, 4× speed: aaron.zec looked up over Nym

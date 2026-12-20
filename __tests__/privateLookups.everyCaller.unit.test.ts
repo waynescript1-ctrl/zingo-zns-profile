@@ -274,8 +274,7 @@ describe('private lookups turned on during a lookup', () => {
       headers: {
         get: (h: string) => (h === 'content-type' ? 'application/json' : null),
       },
-      text: async () =>
-        JSON.stringify({ username: 'zooko', address: PAID }),
+      text: async () => JSON.stringify({ username: 'zooko', address: PAID }),
     });
     const found = await pending;
 
@@ -305,5 +304,62 @@ describe('private lookups turned on during a lookup', () => {
     await expect(pending).resolves.toEqual({ kind: 'named', name: 'zooko' });
     expect(mockMixnetHttp).toHaveBeenCalled();
     expect(sdkName).not.toHaveBeenCalled();
+  });
+});
+
+describe('private lookups turned off during a lookup', () => {
+  const nymAnswer = (result: unknown) =>
+    mockMixnetHttp.mockReturnValue(
+      Promise.resolve({
+        kind: 'answered',
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, result }),
+      }),
+    );
+
+  test('Tests that a ZNS lookup in flight over the mixnet is not answered and nothing goes out in the open when private lookups are turned off before it comes back. The next lookup asks in the open.', async () => {
+    const nym = deferred<unknown>();
+    mockMixnetHttp.mockReturnValue(nym.promise);
+    const pending = resolveZnsName('zooko.zcash', main);
+    setPrivateLookups(false);
+    nym.settle({
+      kind: 'answered',
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        result: { name: 'zooko', address: PAID },
+      }),
+    });
+    expect(await pending).toEqual({ ok: false, reason: 'mixnet' });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(sdkName).not.toHaveBeenCalled();
+    expect(znsAnsweredAt('zooko.zcash', main)).toBeUndefined();
+
+    sdkName.mockResolvedValue({ name: 'zooko', address: PAID });
+    await expect(resolveZnsName('zooko.zcash', main)).resolves.toEqual(
+      expect.objectContaining({ ok: true, address: PAID }),
+    );
+    expect(sdkName).toHaveBeenCalledTimes(1);
+    expect(mockMixnetHttp).toHaveBeenCalledTimes(1);
+    nymAnswer(null);
+  });
+
+  test('Tests that a Zcash.me lookup in flight over the mixnet is not answered and nothing goes out in the open when private lookups are turned off before it comes back', async () => {
+    const nym = deferred<unknown>();
+    mockMixnetHttp.mockReturnValue(nym.promise);
+    const pending = lookupZcashMe('zooko');
+    setPrivateLookups(false);
+    nym.settle({
+      kind: 'answered',
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ username: 'zooko', address: PAID }),
+    });
+    expect(await pending).toEqual({ kind: 'mixnet' });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(peekZcashMe('zooko')).toBeUndefined();
   });
 });

@@ -181,7 +181,7 @@ yarn storybook:web            # http://localhost:6006, no wallet needed
 ## 6. Testing
 
 ```sh
-npx jest                      # 473 suites, 4196 tests pass at 3f580df
+npx jest                      # 474 suites, 4198 tests pass at c9957d6
 npx tsc --noEmit
 npx eslint .                  # 0 errors, 14 warnings in upstream files
 ```
@@ -361,7 +361,7 @@ FUZZ_SEED=12345 npx jest __tests__/nameParsers.fuzz.unit.test.ts __tests__/Send.
 
 Each factual statement of the entry documents, with the test, run log or screenshot that shows it, or "stated only": [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
 
-The latest full Jest run on this branch: 473 suites and 4196 tests pass at `3f580df` (20 Dec 2026), with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings. It holds the tests `a3f8b43`, `709ca21` and `95082f6`. At `67816f7` the counts were 473 and 4193, with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings. The logs of these local runs are not kept here; `scripts/verify-from-clone.sh` reruns them. At `d17d59c`, 128 of the 464 test files were added after upstream `93dc58a`, with 969 of the 3108 `it`/`test` call sites, and 67 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `d17d59c`, `.each` tables counted once).
+The latest full Jest run on this branch: 474 suites and 4198 tests pass at `c9957d6` (20 Dec 2026), with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings. It holds the tests `a3f8b43`, `709ca21` and `95082f6`. At `67816f7` the counts were 473 and 4193, with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings. The logs of these local runs are not kept here; `scripts/verify-from-clone.sh` reruns them. At `d17d59c`, 128 of the 464 test files were added after upstream `93dc58a`, with 969 of the 3108 `it`/`test` call sites, and 67 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `d17d59c`, `.each` tables counted once).
 
 ## This fork and Zeno
 

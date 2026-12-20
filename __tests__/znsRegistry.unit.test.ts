@@ -234,6 +234,21 @@ describe('the registry download', () => {
     expect(registryStatus('mainnet', 'clearnet').kind).toBe('failed');
   });
 
+  test('Tests that a page answered with a status other than 200 fails the download. Nothing is kept even when the body holds a list.', async () => {
+    fetchMock.mockImplementation(
+      async (_url: string, init: { body: string }) => ({
+        status: 503,
+        headers: { get: () => 'application/json' },
+        text: async () => pagesOf([record('alice', A1)])(init.body),
+      }),
+    );
+    expect(await loadRegistry('mainnet', 'clearnet')).toEqual({
+      kind: 'failed',
+      reason: 'network',
+    });
+    expect(registryStatus('mainnet', 'clearnet').kind).toBe('failed');
+  });
+
   test('Tests that a registry younger than five minutes serves the next lookup when one is asked again. A fresh lookup downloads it again after a minute.', async () => {
     jest.useFakeTimers({
       now: 1_000_000,

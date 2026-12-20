@@ -88,6 +88,18 @@ describe('reverse lookup over clearnet', () => {
     expect(reverse).toHaveBeenCalledWith(PAID, 5);
   });
 
+  test('Tests that the address reads as unnamed when the SDK answers the reverse lookup with no list. No forward lookup leaves.', async () => {
+    jest
+      .spyOn(ZNS.prototype, 'resolveAddress')
+      .mockResolvedValue(null as never);
+    const forward = jest.spyOn(ZNS.prototype, 'resolveName');
+
+    await expect(reverseZnsName(PAID, main)).resolves.toEqual({
+      kind: 'unnamed',
+    });
+    expect(forward).not.toHaveBeenCalled();
+  });
+
   test('Tests that a name is dropped when its forward lookup returns another address. A malicious indexer maps the paid address to a name it does not hold.', async () => {
     jest
       .spyOn(ZNS.prototype, 'resolveAddress')

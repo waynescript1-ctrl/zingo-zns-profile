@@ -1,8 +1,21 @@
 # Передача проекта на Windows-ПК
 
-Ветка `zcashme-profile-check`. Ветка `zns-profile-verification` (по умолчанию на GitHub,
-`waynescript1-ctrl/zingo-zns-profile`) должна совпадать с ней: на 20.12.2026 обе на `67816f7`.
 Здесь только факты из репозитория и последней проверки; где не проверено, так и написано.
+
+## Ветки и хэши
+
+Репозиторий `waynescript1-ctrl/zingo-zns-profile`, состояние GitHub на 20.12.2026 около 14:00 по Киеву.
+
+| Ветка | Хэш | Что в ней |
+|---|---|---|
+| `zcashme-profile-check` | `a026816` | рабочая ветка |
+| `zns-profile-verification` | `a026816` | ветка по умолчанию на GitHub, совпадает с рабочей |
+| `status` | `75f8d4e` | статус работы ноутбука |
+| `ideas` | `a31dbd2` | только чтение, пишет ПК |
+| `handoff/wip` | `77415db` | незаконченный тест `__tests__/SendConfirm.znsPin.flow.unit.tsx`, не влит |
+| `handoff/video` | `19327aa` | набор для обоих роликов: движок, голос, тайминги, записи эмулятора, готовые ролики, внутри `README.md`. Та же ветка с тем же хэшем есть в форке кассы `waynescript1-ctrl/unstoppable-kazakhstan` |
+
+Ветки `pc/identity`, `pc/message-signing`, `pc/name-register` уже влиты (см. п. 1).
 
 ## 1. Что сделано
 
@@ -32,12 +45,15 @@
 
 ## Живые txid
 
-Mainnet (приём): 20.12 в 10:10 кошелёк 1 Zingo на эмуляторе получил 0.0003 ZEC по QR (оплата владельца из Zodl), txid `1d79a2…1c3d0d`, подтверждена. С mainnet ничего не тратили.
+Mainnet (приём): 20.12 кошелёк 1 Zingo на эмуляторе (та же сборка `67816f7`) получил 0.0003 ZEC с
+другого кошелька по QR ZIP-321, txid `1d79a2…1c3d0d` (начало и конец, как показывает приложение),
+подтверждена. С mainnet ничего не тратили, имён на mainnet не покупали.
 
 Покупка имён через Receive → Get a name → Send through NYM, testnet, эмулятор, Wallet 2
 (`utest10d82…63c578`), 20.12.2026. Платежи кошелька известны только по началу и концу id;
-claim txid и высоты — из `events` индексатора `https://light.zcash.me/zns-testnet`. Какой APK
-стоял на эмуляторе — не записано. Записано также в `README.md` и `docs/NAME_REGISTRATION.md`.
+claim txid и высоты — из `events` индексатора `https://light.zcash.me/zns-testnet`. На эмуляторе
+стоял prod release arm64 APK из `67816f7` (SHA-256 `4ee8380e…f687`, по `README.md`), без исправления
+`db246dd`. Записано также в `README.md` и `docs/NAME_REGISTRATION.md`.
 
 | Имя | Платёж кошелька | Claim txid (индексатор) | Высота |
 |---|---|---|---|
@@ -51,8 +67,7 @@ claim txid и высоты — из `events` индексатора `https://lig
 
 ## 2. Что не доделано (и следующий шаг)
 
-- На testnet куплены 3 имени (см. «Живые txid»); на mainnet — ни одного → при необходимости
-  купить третье, прогнать продление и перенос (шаги 6–7 `docs/NAME_REGISTRATION.md`).
+- На testnet куплены 3 имени (см. «Живые txid»); на mainnet — ни одного → прогнать продление и перенос (шаги 6–7 `docs/NAME_REGISTRATION.md`).
 - Проверка подписей ZNS, вход оплатой, фильтр входящих, статус имени — без экрана → подключить к
   Review / History; живые индексаторы 20.12 отдавали записи без `signature`/`proof`.
 - Предупреждения имени на Review (pin, заметка Zcash.me, метка запроса) на устройстве не
@@ -98,11 +113,12 @@ bash scripts/verify-no-clearnet.sh
 bash scripts/verify-from-clone.sh
 ```
 
-Последний полный `jest` — на `9ca145d` (добавлен тест `a3f8b43`): **473 набора, 4194 теста, все прошли**.
-Полная проверка на `67816f7`: `tsc` — 0 ошибок; `eslint` — 0 ошибок, 14 предупреждений; `jest` —
-473 набора, 4193 теста. `test:scenarios` (25 наборов, `docs/SCENARIOS.md`): 25/25, 500 тестов —
-20.12.2026, по README (на `67816f7` не перезапускалось). `verify-no-clearnet.sh`: `RESULT: PASS` на
-`d17d59c` (на `67816f7` не проверено). `.sh`-скрипты на Windows — через Git Bash или WSL, не проверено.
+Последняя полная проверка — на `9ca145d`, прошла: `jest` — 473 набора, 4194 теста; `tsc` — 0 ошибок;
+`eslint` — 0 ошибок, 14 предупреждений. Логи в репозитории не хранятся. После `9ca145d` менялась
+только документация: `git diff --stat 9ca145d HEAD -- app __tests__ android ios` пуст. На `a026816`
+повторно: `tsc` — 0, `eslint` — 0 ошибок / 14 предупреждений, `verify-no-clearnet.sh` — `RESULT: PASS`.
+`test:scenarios` (25 наборов, `docs/SCENARIOS.md`): 25/25, 500 тестов — 20.12.2026, по README (на
+`9ca145d` не перезапускалось). `.sh`-скрипты на Windows — через Git Bash или WSL, не проверено.
 
 ## 5. Testnet
 
@@ -135,8 +151,8 @@ bash scripts/verify-from-clone.sh
 
 ## 8. Для README и видео
 
-- README даёт счётчики на `9ca145d` (473 / 4194), VIDEO_SCRIPT — на `67816f7` (473 / 4193); скачивание в README — по-прежнему
-  rc3, APK `67816f7` назван только хешем → выложить новый APK (с `db246dd`) и поменять ссылку.
+- README даёт счётчики на `9ca145d` (473 / 4194), `VIDEO_SCRIPT.md` — на `67816f7` (473 / 4193).
+  Скачивание в README ведёт на rc4.
 - В README и видео сказать прямо: Buy Name купил 3 имени на testnet (продление и перенос не проверены), проверка
   подписей и identity — без экрана.
 - Не проверено на устройстве: реальный телефон, iOS, предупреждения имени на Review (кроме
@@ -158,10 +174,28 @@ bash scripts/verify-from-clone.sh
 
 ## 10. Секреты (только где лежат, без значений)
 
-- `android/app/Zingo.jks` и `android/local.zingo.jks.properties` — ключ подписи release; в
-  `.gitignore`. На ноутбуке их нет, поэтому APK подписаны debug-ключом.
+- Release-ключа в репозитории нет. rc3 и rc4 подписаны debug-ключом.
+- Для подписи release нужен файл `android/app/Zingo.jks` (в `.gitignore`) и один из двух
+  вариантов: переменные `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` либо те же ключи в
+  `android/local.zingo.jks.properties` (в `.gitignore`). Без них Gradle пишет
+  `DEBUG SIGNING APK` и подписывает debug-ключом (`android/app/build.gradle.kts`).
 - `android/app/debug.keystore` — стандартный debug-ключ, пароль в `build.gradle.kts`; не секрет.
 - `app/swap/swapKitSecrets.ts` — в `.gitignore`, создаётся `postinstall`; на ноутбуке —
   заглушка, если `SWAPKIT_API_KEY` не задан (задан ли он на ноутбуке — не проверено).
 - `android/local.properties` (`sdk.dir`) — не секрет.
 - Сид-фраза тестового кошелька Wallet 2 — только внутри эмулятора; в репозитории её нет.
+
+## 11. Что осталось владельцу (только по его слову в 22:00)
+
+- Открыть репозиторий для всех.
+- Открыть PR в апстрим `zingolabs/zingo-mobile`.
+- Отправить форму, одну на проект.
+- Удалить мусорные ветки (список добавит ноутбук).
+- Видео доделывается на ПК из ветки `handoff/video`.
+
+## 12. Известные расхождения
+
+- Node: `.nvmrc` = 24.22.0, а APK собраны с Node v22.23.3.
+- JDK: сборки шли на JDK 21, `docs/BUILD_AND_TEST.md` и README называют OpenJDK 18, CI апстрима (`.github/workflows/android-*.yaml`) ставит Java 17.
+- 10 коммитов веток `pc/*` записаны с личным адресом владельца. История не переписывалась.
+- В сообщении старого коммита `7625b57` осталось слово о шаблоне мероприятия. История не переписывалась.

@@ -45,3 +45,36 @@ describe('A contact in the old format with no network', () => {
     },
   );
 });
+
+describe('A contact saved from a name in the current format', () => {
+  const MAIN = ChainNameEnum.mainChainName;
+  const saved = (swapChain: string) =>
+    new AddressBookFileClass(
+      'Maria',
+      'u1mariaold0000000000',
+      '#e35f36',
+      false,
+      MAIN,
+      swapChain,
+      'maria.zcash',
+    );
+
+  test('Tests that the contact names the recipient by its ZNS name only when it is a Zcash contact. A contact of another swap chain with the same name names none.', () => {
+    expect(
+      recipientContactOf(
+        'u1mariaother0000000',
+        'maria.zec',
+        [saved('ZEC')],
+        MAIN,
+      )?.label,
+    ).toBe('Maria');
+    expect(
+      recipientContactOf(
+        'u1mariaother0000000',
+        'maria.zec',
+        [saved('BTC')],
+        MAIN,
+      ),
+    ).toBeUndefined();
+  });
+});

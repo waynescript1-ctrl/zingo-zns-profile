@@ -76,6 +76,7 @@ Testnet Wallet 2 (`utest10d82…63c578`) on the Android emulator bought names th
 | `pavlodarzec2012.zec` | `e97a9f…b9ca18`, 12:09, 0.02774678 TAZ | `bdf64e68cd4fb43a1cef9c72fc462bcec21fca75b0e25bf457b00f4027a38372` | 4,765,517 |
 | `tengecashier2012.zec` | `b1ce78…fdab7d`, 12:13, 0.02772435 TAZ | `e857f5f28eed68a2791403e5cbf766bedc872185b2afc8ec09a0521f498d9c12` | 4,765,523 |
 | `almatyshop2012.zec` | `e16914…50cf52`, 12:25, 0.02773807 TAZ | `acedc6dc043c77bb6b21beaaace3445df3cd4a1a30e3537c82bdfd4d02056d22` | 4,765,549 |
-| _third name, if bought_ | _to fill_ | _to fill_ | _to fill_ |
 
 The first try, `zingokazakh2012.zec`, failed over Nym with a transport timeout, and no funds left the wallet. History kept the send as Failed, and step 5 counted it as a paid request: the sheet refused the name with "waiting for a block". Commit `db246dd` skips failed sends there, and `a3f8b43` holds its test. Steps 4 to 8 beyond these three names, the renewal and the move were not run.
+
+The same day a direct `resolve` of `pavlodarzec2012` and a reverse `resolve` of `utest10d826…6g63c578` were sent to the testnet indexer from a laptop over clearnet, not over Nym. The reverse answer listed the three names above.

@@ -2,7 +2,7 @@
 
 Receive has a Get a name button under the address card on mainnet and testnet. It opens a sheet that buys a ZNS name for the address on the card, renews a name the wallet holds, and points a held name at another address of the wallet. Each payment opens on the normal Send screen, and the user confirms it there.
 
-The request formats and the sheet were checked by Jest tests only. No name has been registered from this wallet yet, on either network.
+The request formats and the sheet are covered by Jest tests. On 20 Dec 2026 two names were registered on testnet from the wallet on the Android emulator ([the run](#the-run-on-20-dec-2026)). No name was registered on mainnet, and renewal and moving a name were not run.
 
 ## Where the formats come from
 
@@ -42,7 +42,8 @@ The wallet keeps SDK 0.12 for lookups. `app/uris/znsRegister.ts` writes the 0.19
 
 | Item | State |
 | --- | --- |
-| A registration paid from this wallet | Not done on either network |
+| A registration paid from this wallet | Done on testnet for two names on 20 Dec 2026 (below). Not done on mainnet |
+| Renew and Point it here (steps 6 and 7) | Not run on either network |
 | A challenge note in Zingo's history | The mint sends it with a value of 0 (`CHALLENGE_RELAY_VALUE`). Whether zingolib lists a zero-value note with its memo was not tested |
 | The mint's rate | The wallet's price source differs from the mint's nine exchanges. The 3% margin covers a small difference. A refund for a short payment costs 0.001 ZEC |
 | The treasury key | The pinned treasury matches the SDK and the live `status`. Both come from the same operator |
@@ -65,3 +66,15 @@ TAZ needed, at a ZEC price of $669 on 20 Dec 2026: each name of 10 or more chara
 8. Check each name on Send by typing it. The second name should show the new address.
 
 Record the eight txids, the screens, and the heights from `events` at `https://light.zcash.me/zns-testnet` for each name. If step 6 shows no code within 30 minutes, the challenge note did not reach the history. Report it, and the renewal stops there.
+
+## The run on 20 Dec 2026
+
+Testnet Wallet 2 (`utest10d82…63c578`) on the Android emulator bought names through Receive, Get a name and Send through NYM, as in steps 2 and 3. After the first one the sheet said "pavlodarzec2012.zec is yours. It is saved in Contacts." The wallet payment ids were written down only by their first and last characters. The claim txids and heights come from `events` at `https://light.zcash.me/zns-testnet`. The APK the emulator ran is not recorded here.
+
+| Name | Wallet payment | Claim txid (indexer) | Height |
+| --- | --- | --- | --- |
+| `pavlodarzec2012.zec` | `e97a9f…b9ca18`, 12:09, 0.02774678 TAZ | `bdf64e68cd4fb43a1cef9c72fc462bcec21fca75b0e25bf457b00f4027a38372` | 4,765,517 |
+| `tengecashier2012.zec` | `b1ce78…fdab7d`, 12:13, 0.02772435 TAZ | `e857f5f28eed68a2791403e5cbf766bedc872185b2afc8ec09a0521f498d9c12` | 4,765,523 |
+| _third name, if bought_ | _to fill_ | _to fill_ | _to fill_ |
+
+The first try, `zingokazakh2012.zec`, failed over Nym with a transport timeout, and no funds left the wallet. History kept the send as Failed, and step 5 counted it as a paid request: the sheet refused the name with "waiting for a block". Commit `db246dd` skips failed sends there, and `a3f8b43` holds its test. Steps 4 to 8 beyond these two names, the renewal and the move were not run.

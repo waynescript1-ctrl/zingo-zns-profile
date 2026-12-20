@@ -59,6 +59,13 @@ describe('ZNS check day store', () => {
     await expect(readZnsCheckedDays()).resolves.toEqual({ pepe: 131 });
   });
 
+  test('Tests that a check of a text that is no bare name is not kept. A bare name checked with it is kept.', async () => {
+    await markZnsChecked('pepe.zec', 100);
+    await markZnsChecked('\u0440epe', 100);
+    await markZnsChecked('pepe', 101);
+    await expect(readZnsCheckedDays()).resolves.toEqual({ pepe: 101 });
+  });
+
   test('Tests that forgetting the last name removes the stored value', async () => {
     await markZnsChecked('pepe', 100);
     await forgetZnsChecked('pepe');

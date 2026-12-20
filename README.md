@@ -237,6 +237,7 @@ Check it yourself: `npm run test:scenarios` runs the 25 suites behind [docs/SCEN
 - The Latin look-alike check knows only the names on this phone.
 - The first lookup over Nym can take about 40 s, and one send over Nym failed with a transport timeout ([Found and fixed on 20 Dec 2026](#found-and-fixed-on-20-dec-2026)).
 - A checkout that symlinks `node_modules` fails the snapshot suites that record a `testUri` path.
+- Name lookups trust the indexer's answer. The check of the operator's Ed25519 signature and the Merkle proof of a record (`app/uris/znsRecordSignature.ts`) passes its Jest tests, but no lookup calls it yet. A name is what its holder registered: the wallet shows where it points now, and the Zcash.me check and the re-check before paying catch a name that moved.
 
 All limitations and known issues: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 

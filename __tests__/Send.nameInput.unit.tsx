@@ -62,6 +62,9 @@ import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useNavigation } from '@react-navigation/native';
 import Send from '@screens/Send';
+import { ZNS } from 'zcashname-sdk';
+import { setLookupTransports, setPrivateLookups } from '@app/uris/lookupRoute';
+import type { resolveZnsName as resolveZnsNameType } from '@app/uris/resolveZnsName';
 import {
   ContextAppLoadedProvider,
   defaultAppContextLoaded,
@@ -113,6 +116,7 @@ type Setup = {
   words?: Record<string, string>;
   zcashMeCheck?: boolean;
   chain?: ChainNameEnum;
+  privateLookups?: boolean;
 };
 
 const sendUi = ({
@@ -121,6 +125,7 @@ const sendUi = ({
   words = {},
   zcashMeCheck = true,
   chain = ChainNameEnum.mainChainName,
+  privateLookups = false,
 }: Setup) => {
   const sendPageState = new SendPageStateClass(new ToAddrClass(0));
   sendPageState.toaddr.to = to;
@@ -137,6 +142,7 @@ const sendUi = ({
   state.sendPermitNow = () => sendPermit(mockOnline);
   state.addressBook = book;
   state.zcashMeCheck = zcashMeCheck;
+  state.privateLookups = privateLookups;
   return (
     <ContextAppLoadedProvider value={state}>
       <Send {...props} />
@@ -372,6 +378,60 @@ describe('Send recipient name input', () => {
         asked.filter(name => !['u', 't', 'z', 'te'].includes(name)),
       ).toEqual([]);
       expect(mockLookup).not.toHaveBeenCalled();
+    },
+  );
+});
+
+describe('Private lookups when the mixnet fails at once', () => {
+  const realResolve = jest.requireActual('@app/uris/resolveZnsName')
+    .resolveZnsName as typeof resolveZnsNameType;
+
+  afterEach(() => {
+    setPrivateLookups(false);
+    setLookupTransports();
+  });
+
+  test.each([
+    ['the native module is missing', undefined],
+    [
+      'the first mixnet request fails',
+      {
+        nym: {
+          route: 'nym' as const,
+          send: async () => ({
+            kind: 'failed' as const,
+            route: 'nym' as const,
+            reason: 'mixnet' as const,
+          }),
+        },
+      },
+    ],
+  ])(
+    'Tests that a typed name shows the mixnet row and nothing goes out in the open when %s. No review button shows.',
+    async (_case, transports) => {
+      const fetchSpy = jest.fn();
+      const realFetch = global.fetch;
+      global.fetch = fetchSpy;
+      const sdkName = jest.spyOn(ZNS.prototype, 'resolveName');
+      setLookupTransports(transports);
+      setPrivateLookups(true);
+      mockResolve.mockImplementation(realResolve);
+      try {
+        render(sendUi({ privateLookups: true }));
+        await settle();
+        await typeName('maria.zec');
+        advance(31_000);
+        await settle();
+        expect(screen.getByTestId('send.result.name-mixnet')).toHaveTextContent(
+          'send.name-mixnet',
+          { exact: false },
+        );
+        expect(fetchSpy).not.toHaveBeenCalled();
+        expect(sdkName).not.toHaveBeenCalled();
+        expect(screen.queryByTestId('send.button')).toBeNull();
+      } finally {
+        global.fetch = realFetch;
+      }
     },
   );
 });

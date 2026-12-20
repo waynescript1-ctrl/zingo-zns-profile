@@ -2,7 +2,7 @@
 
 These steps repeat what ran on the Android emulator on 20 Dec 2026 ([README](../README.md#what-is-proven-what-is-not), [NAME_REGISTRATION.md](NAME_REGISTRATION.md)). The first-run screens of a new testnet wallet were not recorded here. Step 2 names the setting only.
 
-1. **Get the app.** In a clone, run `yarn`, then `yarn android:prod` with the emulator running ([BUILD_AND_TEST.md](BUILD_AND_TEST.md)). The runs of 20 Dec used a prod release arm64 APK of `67816f7`. The published `rc3` APK predates Get a name and cannot repeat steps 4 to 6.
+1. **Get the app.** In a clone, run `yarn`, then `yarn android:prod` with the emulator running ([BUILD_AND_TEST.md](BUILD_AND_TEST.md)). The runs of 20 Dec used a prod release arm64 APK of `67816f7`. The pre-release `rc4` APK (`3e18bb8`, [BUILD_AND_TEST.md](BUILD_AND_TEST.md)) has Get a name and the fix `db246dd`. The older `rc3` APK predates Get a name and cannot repeat steps 4 to 6.
 2. **Use testnet.** Settings → server: the testnet default `https://testnet.zec.rocks:443` (`app/uris/serverUris.ts`). Wait for the sync. The wallet needs an Orchard address.
 3. **Get TAZ.** Send at least 0.03 TAZ per name to the wallet's address from another testnet wallet. The repository names no faucet. One name of 10 or more characters for 1 year cost about 0.0277 TAZ on 20 Dec 2026.
 4. **Turn on Private lookups.** Settings → Privacy & Security → Private lookups (Nym) on. The first lookup over Nym can take about 40 s.

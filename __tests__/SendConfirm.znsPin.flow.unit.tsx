@@ -123,11 +123,11 @@ const PEPE = 'u1pepe000000000000000000000000000000000000';
 const navigate = mockNavigation.navigate as jest.Mock;
 const sendTransaction = jest.fn();
 
-const appState = () => {
+const appState = (alias = 'pepe.zec') => {
   const sendPageState = new SendPageStateClass(new ToAddrClass(0));
   sendPageState.toaddr.to = PEPE;
   sendPageState.toaddr.amount = '0.1';
-  sendPageState.toaddr.znsAlias = 'pepe.zec';
+  sendPageState.toaddr.znsAlias = alias;
   return {
     ...defaultAppContextLoaded,
     valueTransfers: mockValueTransfers,
@@ -147,8 +147,8 @@ const appState = () => {
 };
 
 /** Presses Send on the form and renders the review it opens above it. */
-const review = async () => {
-  const state = appState();
+const review = async (alias?: string) => {
+  const state = appState(alias);
   render(
     <ContextAppLoadedProvider value={state}>
       <Send
@@ -207,6 +207,23 @@ afterEach(() => {
 });
 
 describe('Send to review with a changed ZNS pin', () => {
+  test('Tests that a name saved in capitals reads the pin of its lower-case name and pins under it when the payment leaves', async () => {
+    mockRecheck.mockResolvedValue({
+      kind: 'current',
+      alias: 'PEPE.Zec',
+      address: PEPE,
+    });
+    const view = await review('PEPE.Zec');
+    expect(view.getByTestId('send.confirm.zns-pin-changed')).toBeTruthy();
+    fireEvent.press(view.getByTestId('send.confirm.zns-pin-ack'));
+    await act(async () => {
+      fireEvent.press(view.getByTestId('send.confirm.button'));
+    });
+    await waitFor(() =>
+      expect(mockPin).toHaveBeenCalledWith('pepe', PEPE, undefined),
+    );
+  });
+
   test('Tests that the payment leaves and the name is pinned to the new address when the user acknowledges the changed pin on the review', async () => {
     const view = await review();
     expect(view.getByTestId('send.confirm.zns-pin-changed')).toBeTruthy();

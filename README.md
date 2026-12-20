@@ -74,6 +74,7 @@ Proven:
 - A name that now points to another address than at the last payment shows the pin warning on the review: `__tests__/Send.znsCheck.unit.tsx`, `__tests__/Confirm.znsPin.unit.tsx`.
 - No Zcash.me request carries the payment address, the amount or the memo: `__tests__/SendConfirm.zcashMe.flow.unit.tsx`.
 - A scanned, pasted or linked payment request gets the same label check and AQ1 line, and a scan sends no name lookup before the user asks: `__tests__/Send.scanEntry.unit.tsx`.
+- A scanned or pasted request for several payments (ZIP 321 `address.1`, `address.2`) is refused whole with "This request pays several addresses". To and the amount keep what they held: `__tests__/Send.scanEntry.unit.tsx`, `__tests__/parseZcashURI.test.ts`.
 - A release build of `4a9245e` on an Android emulator with a testnet wallet opened the Ashyq Qor fund's donation link (path step 3): a shielded unified address, 0.002 TAZ, the line "Donation to auyl-mektep · donor code 115X5DVS", and "Check by voice" words on the review. The payment was cancelled there: [docs/RUN-TESTNET-2026-12-19.md](docs/RUN-TESTNET-2026-12-19.md).
 - The same build paid a shop invoice from the Unstoppable cashier through Review and Confirm over Nym. The first try failed with "no TAZ left your wallet" and History listed it as Failed. The second was confirmed in 3 blocks (tx `7001c619…b959cde7`), and the cashier marked the order Paid.
 

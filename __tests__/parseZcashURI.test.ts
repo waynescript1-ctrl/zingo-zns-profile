@@ -220,6 +220,14 @@ describe('parseZcashURI — requests with several payments', () => {
     expect(r).toEqual({ kind: 'error', errorKey: 'uris.multiple-payments' });
   });
 
+  test('Tests that the parser rejects the URI when every payment carries an index from 1. No payment of the request is returned.', async () => {
+    const r = await parseZcashURI(
+      `zcash:?address.1=${VALID_ADDR}&amount.1=1&address.2=${VALID_ADDR}&amount.2=2`,
+      mainnetServer,
+    );
+    expect(r).toEqual({ kind: 'error', errorKey: 'uris.multiple-payments' });
+  });
+
   test('Tests that the parser rejects the URI when a second payment has only an amount.', async () => {
     const r = await parseZcashURI(
       `zcash:${VALID_ADDR}?amount=1&amount.1=2`,

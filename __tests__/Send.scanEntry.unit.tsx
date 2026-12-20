@@ -405,3 +405,77 @@ describe('A payment request whose address is a ZNS name', () => {
     },
   );
 });
+
+describe('A payment request for several payments', () => {
+  const FIRST = 'u1payablefirst00000000000000';
+  const SECOND = 'u1payablesecond0000000000000';
+
+  beforeEach(() => {
+    jest.restoreAllMocks();
+    parseAddressMock.mockImplementation(async (address: string) =>
+      JSON.stringify(
+        address === FIRST || address === SECOND
+          ? {
+              status: 'success',
+              chain_name: 'main',
+              address_kind: 'unified',
+              receivers_available: ['orchard', 'sapling'],
+            }
+          : { status: 'Invalid address' },
+      ),
+    );
+  });
+
+  test.each([
+    [
+      'scanned with every payment indexed',
+      'scan',
+      `zcash:?address.1=${FIRST}&amount.1=1.5&address.2=${SECOND}&amount.2=2.25`,
+    ],
+    [
+      'pasted with every payment indexed',
+      'paste',
+      `zcash:?address.1=${FIRST}&amount.1=1.5&address.2=${SECOND}&amount.2=2.25`,
+    ],
+    [
+      'scanned with the first payment in the path',
+      'scan',
+      `zcash:${FIRST}?amount=1.5&address.1=${SECOND}&amount.1=2.25`,
+    ],
+    [
+      'pasted with the first payment in the path',
+      'paste',
+      `zcash:${FIRST}?amount=1.5&address.1=${SECOND}&amount.1=2.25`,
+    ],
+  ])(
+    'Tests that the whole request is refused with the several-payments message when it is %s. To and the amount keep what they held, and no payment of the request opens a review.',
+    async (_how, entry, request) => {
+      const addLastSnackbar = jest.fn();
+      mount(addLastSnackbar);
+      await act(async () => {
+        if (entry === 'scan') {
+          deliver('send.address', request);
+        } else {
+          fireEvent.changeText(field(), request);
+        }
+      });
+      await waitFor(() => expect(addLastSnackbar).toHaveBeenCalled());
+      expect(JSON.stringify(addLastSnackbar.mock.calls[0])).toContain(
+        'uris.multiple-payments',
+      );
+      await act(async () => {
+        await new Promise(resolve => setTimeout(resolve, 800));
+      });
+      expect(field().props.value).toBe(sendPageState.toaddr.to);
+      expect(field().props.value).not.toContain(FIRST);
+      expect(field().props.value).not.toContain(SECOND);
+      expect(screen.queryByDisplayValue('1.5')).toBeNull();
+      expect(screen.queryByDisplayValue('2.25')).toBeNull();
+      expect(
+        (mockNavigation.navigate as jest.Mock).mock.calls.some(
+          ([route]) => route === Route.Confirm,
+        ),
+      ).toBe(false);
+    },
+  );
+});

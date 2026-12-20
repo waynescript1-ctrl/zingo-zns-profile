@@ -146,7 +146,7 @@ describe('Receive request with my name', () => {
     expect(view.queryByTestId('receive.name-request-open')).toBeNull();
   });
 
-  test('Tests that Share my name shares a zcash: link with the shown address and the name as a .zec label when ZNS points the name to that address.', async () => {
+  test('Tests that Share my name shares a zcash: link with the shown address and the name as its label when ZNS points the name to that address.', async () => {
     const RN: typeof import('react-native') = require('react-native');
     const share = jest
       .spyOn(RN.Share, 'share')
@@ -164,7 +164,7 @@ describe('Receive request with my name', () => {
       fireEvent.press(view.getByTestId('receive.name-share'));
     });
     expect(share).toHaveBeenCalledWith({
-      message: `zcash:${OWN}?label=alice.zec`,
+      message: `zcash:${OWN}?label=alice.zcash`,
     });
   });
 

@@ -18,5 +18,5 @@ type Story = StoryObj<typeof NameRequest>;
 export const OwnName: Story = {};
 
 export const WithShare: Story = {
-  args: { shareUri: `zcash:${uAddress}?label=alice.zec` },
+  args: { shareUri: `zcash:${uAddress}?label=alice.zcash` },
 };

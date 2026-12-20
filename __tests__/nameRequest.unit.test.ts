@@ -78,15 +78,15 @@ describe('nameRequest', () => {
     },
   );
 
-  test('Tests that the shared link carries the shown address and the name as a .zec label that a payer reads as the same ZNS name', () => {
+  test('Tests that the shared link is the same request as the QR, with the shown address and the name as its label', () => {
     const own = ownNameOf(checked({ kind: 'here', address: OWN }));
     const uri = nameShareUri(own, OWN);
-    expect(uri).toBe(`zcash:${OWN}?label=alice.zec`);
+    expect(uri).toBe(`zcash:${OWN}?label=alice.zcash`);
     expect(
       qrLabelClaim(decodeURIComponent(`${uri}`.split('?label=')[1])),
     ).toEqual({
       kind: 'name',
-      alias: 'alice.zec',
+      alias: 'alice.zcash',
     });
   });
 

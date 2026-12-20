@@ -179,7 +179,7 @@ The payment always goes to the address ZNS returned. The other checks:
 - Within a minute after Zingo copied an address, a paste of a different address shows a red row, and Review waits for a tick.
 - When a name or a request label was involved, the review lists what was checked. A note lists what this payment makes public. Four words from the address can be read over the phone.
 - Check my name on Receive tells the owner of a name where ZNS and Zcash.me send payments for it.
-- When Check my name finds the name on the shown address, Receive can share a `zcash:` link with that address and the name as a `.zec` label. Without that answer the action is absent.
+- When Check my name finds the name on the shown address, Receive can share a `zcash:` link with that address and the name as its label, the same request as the QR. Without that answer the action is absent.
 
 Every check, with its code and tests: [docs/FEATURES.md](docs/FEATURES.md). Screens, request flow and design notes: [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md). Each privacy and security statement with its test: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md). Nine upstream defects in the request parser and the name path, each with a failing test, are fixed here: [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md).
 

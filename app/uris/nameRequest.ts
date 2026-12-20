@@ -32,13 +32,11 @@ export const ownAliasFor = (
 export const nameRequestUri = (address: string, alias: string): string =>
   `zcash:${address}?label=${encodeURIComponent(alias)}`;
 
-/** The zcash: link Share my name sends: `address` with the own name as a .zec label, undefined unless `own` names `address`. */
+/** The zcash: link Share my name sends, the same request as the QR, undefined unless `own` names `address`. */
 export const nameShareUri = (
   own: OwnName,
   address: string,
 ): string | undefined => {
   const alias = ownAliasFor(own, address);
-  return alias
-    ? nameRequestUri(address, alias.replace(/\.zcash$/, '.zec'))
-    : undefined;
+  return alias ? nameRequestUri(address, alias) : undefined;
 };

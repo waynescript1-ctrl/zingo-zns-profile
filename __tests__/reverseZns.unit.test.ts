@@ -372,6 +372,16 @@ describe('the History name queue', () => {
     expect(historyNameOf(main, OTHER)).toBeUndefined();
   });
 
+  test('Tests that clearing the History names tells each listener once and forgets the kept names.', () => {
+    rememberHistoryName(main, PAID, { kind: 'named', name: 'alice' });
+    const listener = jest.fn();
+    const unsubscribe = subscribeHistoryNames(listener);
+    clearHistoryNames();
+    unsubscribe();
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(historyNameOf(main, PAID)).toBeUndefined();
+  });
+
   test('Tests that at most two lookups run at once when many addresses wait.', async () => {
     let open = 0;
     let most = 0;

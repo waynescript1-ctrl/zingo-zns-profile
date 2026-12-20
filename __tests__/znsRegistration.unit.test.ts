@@ -102,6 +102,14 @@ describe('holdOf', () => {
     expect(holdOf(record('claim', CLAIM_TX, 7.5))).toBeUndefined();
     expect(holdOf({ address: 'u1now' })).toBeUndefined();
   });
+
+  test.each([
+    ['null', null],
+    ['a string', 'claim'],
+    ['a number', 7],
+  ])('Tests that a record that is %s reads as no hold', (_label, raw) => {
+    expect(holdOf(raw)).toBeUndefined();
+  });
 });
 
 describe('registrationInEvents', () => {

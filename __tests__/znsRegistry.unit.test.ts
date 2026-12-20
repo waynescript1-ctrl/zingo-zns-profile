@@ -6,13 +6,21 @@ jest.mock('@app/walletBackend/utils/mixnetHttp', () => ({
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
+import { ChainNameEnum } from '@app/AppState';
 import { setLookupTransports, setPrivateLookups } from '@app/uris/lookupRoute';
 import {
+  clearZnsCache,
+  resolveZnsName,
+  znsAnsweredAt,
+} from '@app/uris/resolveZnsName';
+import {
   REGISTRY_MAX_PAGE_BYTES,
+  REGISTRY_TTL_MS,
   REGISTRY_MAX_PAGES,
   REGISTRY_PAGE,
   clearRegistry,
   loadRegistry,
+  registryAt,
   registryStatus,
   setLocalRegistry,
 } from '@app/uris/znsRegistry';
@@ -75,6 +83,7 @@ beforeEach(() => {
   setPrivateLookups(false);
   setLocalRegistry(true);
   clearRegistry();
+  clearZnsCache();
 });
 
 describe('the registry download', () => {
@@ -364,4 +373,63 @@ describe('the download over Nym', () => {
       });
     },
   );
+});
+
+describe('A registry older than five minutes', () => {
+  const START = 1_000_000;
+  const LATER = START + REGISTRY_TTL_MS + 1_000;
+
+  beforeEach(() => {
+    jest.useFakeTimers({ now: START, doNotFake: ['nextTick', 'setImmediate'] });
+  });
+
+  test('Tests that a lookup downloads the registry again when the kept one is older than five minutes. The name resolves to the address of the new download.', async () => {
+    fetchServes(pagesOf([record('alice', A1)]));
+    expect(
+      await resolveZnsName('alice.zec', ChainNameEnum.mainChainName),
+    ).toEqual(expect.objectContaining({ ok: true, address: A1 }));
+    jest.setSystemTime(LATER);
+    fetchServes(pagesOf([record('alice', A2)]));
+    expect(
+      await resolveZnsName('alice.zec', ChainNameEnum.mainChainName),
+    ).toEqual(expect.objectContaining({ ok: true, address: A2 }));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  test('Tests that a lookup answers network and never the old address when the download after five minutes fails. The old registry is dropped.', async () => {
+    fetchServes(pagesOf([record('alice', A1)]));
+    await resolveZnsName('alice.zec', ChainNameEnum.mainChainName);
+    jest.setSystemTime(LATER);
+    fetchServes(() => 'not json');
+    expect(
+      await resolveZnsName('alice.zec', ChainNameEnum.mainChainName),
+    ).toEqual({ ok: false, reason: 'network' });
+    expect(registryStatus('mainnet', 'clearnet').kind).toBe('failed');
+  });
+
+  test('Tests that the review shows no answer time for the name when the kept registry is older than five minutes. The time returns with the next download.', async () => {
+    fetchServes(pagesOf([record('alice', A1)]));
+    await resolveZnsName('alice.zec', ChainNameEnum.mainChainName);
+    expect(znsAnsweredAt('alice.zec', ChainNameEnum.mainChainName)).toBe(START);
+    jest.setSystemTime(LATER);
+    expect(registryAt('mainnet', 'clearnet')).toBeUndefined();
+    expect(
+      znsAnsweredAt('alice.zec', ChainNameEnum.mainChainName),
+    ).toBeUndefined();
+    await resolveZnsName('alice.zec', ChainNameEnum.mainChainName);
+    expect(znsAnsweredAt('alice.zec', ChainNameEnum.mainChainName)).toBe(LATER);
+  });
+
+  test('Tests that a History name comes from a new download when the kept registry is older than five minutes. The old holder of the address is gone.', async () => {
+    fetchServes(pagesOf([record('alice', A1)]));
+    await loadRegistry('mainnet', 'clearnet');
+    jest.setSystemTime(LATER);
+    fetchServes(pagesOf([record('bob', A1)]));
+    const outcome = await loadRegistry('mainnet', 'clearnet');
+    expect(outcome.kind).toBe('registry');
+    if (outcome.kind === 'registry') {
+      expect(outcome.registry.byAddress.get(A1)).toEqual(['bob']);
+      expect(outcome.registry.byName.has('alice')).toBe(false);
+    }
+  });
 });

@@ -202,6 +202,16 @@ describe('reverse lookup over clearnet', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  test('Tests that a unified address in capitals reads as unnamed and sends no request. No History name rests on a spelling the indexer never stores.', async () => {
+    const reverse = jest.spyOn(ZNS.prototype, 'resolveAddress');
+
+    await expect(reverseZnsName(PAID.toUpperCase(), main)).resolves.toEqual({
+      kind: 'unnamed',
+    });
+    expect(reverse).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   test('Tests that the lookup fails as network when the indexer throws.', async () => {
     jest
       .spyOn(ZNS.prototype, 'resolveAddress')

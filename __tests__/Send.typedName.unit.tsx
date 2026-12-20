@@ -1083,10 +1083,10 @@ describe('Send with a found name the wallet paid before', () => {
     );
   });
 
-  test('Tests that the name row says nothing about past payments when History holds none to the name', async () => {
+  test('Tests that the name row says this is the first payment to the name when History holds none to it. The only sent payment there has no name record.', async () => {
     await typeName([paidTo('c'.repeat(64), MARIA)]);
-    expect(screen.getByTestId('send.result.name')).not.toHaveTextContent(
-      /send\.name-paid/,
-    );
+    const row = screen.getByTestId('send.result.name');
+    expect(row).toHaveTextContent('send.name-paid-first', { exact: false });
+    expect(row).not.toHaveTextContent(/send\.name-paid-(same|other)/);
   });
 });

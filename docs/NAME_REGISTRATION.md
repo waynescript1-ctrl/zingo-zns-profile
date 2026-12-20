@@ -1,51 +1,67 @@
 # Name registration
 
-The wallet does not register ZNS names. A Send row for a name nobody holds says "Names are registered at zcashnames.com." in plain text. The line has no link and sends no request. The address `zcashnames.com` is the homepage set on the `zcashme/ZNS` GitHub repository.
+Receive has a Get a name button under the address card on mainnet and testnet. It opens a sheet that buys a ZNS name for the address on the card, renews a name the wallet holds, and points a held name at another address of the wallet. Each payment opens on the normal Send screen, and the user confirms it there.
 
-The sources below were read through the GitHub API on 20 Dec 2026. Nothing from them was installed or run.
+The request formats and the sheet were checked by Jest tests only. No name has been registered from this wallet yet, on either network.
 
-## The registration format, from the ZNS sources
+## Where the formats come from
 
-`zcashme/zns-resolver` at `b5a1ccb` holds the TypeScript SDK that npm publishes as `zcashname-sdk` 0.19.0. The npm registry entry names this repository and a `zcash.me` maintainer.
+The sources were read through the GitHub API on 20 Dec 2026. Nothing from them was installed or run.
 
-- The memo of a registration is `ZNS:claim:<term>:<name>:<ua>`, with `<term>` either `forever` or a number of years such as `1y`. A protected name puts a six-digit access code in front of the term. The memo carries no signature (`sdk/typescript/src/zns.ts` lines 101 to 105, and `buildClaimMemo` in lines 265 to 282).
-- `ZNS_NETWORKS` (`sdk/typescript/src/zns.ts` lines 494 to 519) holds the registry viewing key and the treasury address of each network:
-  - testnet treasury `utest1tquw9k9qlsphhf30tau2qh758vfvf7xkvjea3rlc5mj4cjscgzfzgjeafjnl7r8tvv0akq3v2ze5q0azf4lnd4vf7kusrfensdsrr7tsgruvuqk0dv0hepnrk0pzgz3fj0mxc0lr29yf65nkwvw74gzep4792rkqa769lxl0sua09s0r`
-  - mainnet treasury `u1f68wxdxsrswjl04kcc397a9ljedg88rl8dgazrk8l9v8jx6t3gqsktvqyvmc3ypgf4pum03q4ftvy5s0fe803nrxm8kw6dgzlvnv83nv`
-- The SDK README tells a wallet to send the memo with a payment to `ZNS_NETWORKS[network].treasuryAddress` (`sdk/typescript/README.md` line 103), and builds the payment as a ZIP-321 URI with `buildZip321Uri({ address, amount, memo })` (lines 176 to 192). The `ua` needs an Orchard receiver (lines 105 to 107).
-- The SDK holds the dollar price table and leaves the ZEC amount to the caller (README lines 99 and 192). `verify()` leaves the treasury address unchecked (README line 56).
+`zcashme/zns-resolver` at `b5a1ccb` holds the TypeScript SDK that npm publishes as `zcashname-sdk` 0.19.0.
 
-`zcashme/zns-mint` at `2f78eab` describes what the mint does with the payment (`README.md`):
+- A registration memo is `ZNS:claim:<term>:<name>:<ua>`, with `<term>` either `forever` or a number of years such as `1y` (`sdk/typescript/src/zns.ts` lines 102 to 116 and `buildClaimMemo` in lines 265 to 282).
+- An update is `ZNS:update:<term or none>:<name>:<ua>`. The mint answers it with `ZNS:otp:<code>:<name>:update:<ua>` to the address the name points at now, and the wallet sends that text back to the treasury (`buildUpdateMemo` and `buildOtpMemo`, lines 284 to 370).
+- `ZNS_NETWORKS` (lines 490 to 519) holds the registry viewing key and the treasury of each network.
+- A name has 1 to 63 lower-case letters and digits. The request address is a unified address with an Orchard receiver, checked by length and bech32m checksum (lines 78 to 100).
+- `buildZip321Uri` (lines 421 to 457) writes the payment as `zcash:<treasury>?amount=<ZEC>&memo=<base64url>`.
 
-- A registration is a shielded payment to the treasury whose memo is the request (lines 22 and 36 to 46). The mint records the name when it is free and the payment covers the price (lines 70 to 80).
-- The price is in dollars by name length, from $18 a year for 10 or more characters, and forever costs four years. The mint converts it at the highest ZEC price of its last 120 price checks, at the rate in force when it first sees the payment (lines 109 to 126).
-- A payment below the price, a name already held and a protected name without its code are refunded to the memo's address less a fee of 100,000 zatoshis. A wrong access code and a payment whose memo is not a request remain in the treasury (lines 128 to 130). The README gives no rule that returns an overpayment.
+`zcashme/zns-mint` at `2f78eab` charges and records:
 
-Another wallet fork reports registrations of test names on testnet with this format and the SDK's testnet treasury. Its transaction ids were not checked here.
+- The price is in dollars by name length, from $18 a year for 10 or more characters. Forever costs four years (`README.md`, Payment).
+- The mint converts at `ceil(1e8 / price)` zatoshis per dollar, with the highest ZEC price of its last 120 checks across nine exchanges (`mint/src/treasury/pricing.rs`). The testnet mint uses the same mainnet ZEC price for TAZ.
+- An update opens with a challenge fee of 100,000 zatoshis. The challenge stays open for 1,800 seconds and allows 6 attempts (`mint/src/treasury/otp.rs` lines 22 and 24). A reply for added years pays the price of the term. For an address-only update the mint keeps up to 100,000 zatoshis of the reply and refunds the rest (`mint/src/main.rs` lines 595 to 697).
+- A registration that pays too little, or names a held name, comes back less 100,000 zatoshis. A payment whose memo is no request stays in the treasury.
 
-## What this wallet ships
+## Testnet ZNS
 
-The wallet pins `zcashname-sdk` 0.12.0. That version has a different CLAIM helper. `prepareClaim` in `dist/zns.js` (lines 436 to 451) and its `complete` build `ZNS:CLAIM:<name>:<ua>:<sig>` with an Ed25519 signature, and `NETWORKS` (lines 10 to 19) holds a registry address per network. The indexer `zcashme/ZNS` at `40808b9` (30 Jul 2026) verifies that signature against an operator admin key (`src/main.rs` lines 87 and 121 to 127). The 0.19.0 SDK source has no `prepareClaim` and no `CLAIM:` memo. The earlier reading of this page, that a registration needs the operator's signature, is out of date.
+Testnet ZNS runs. On 20 Dec 2026 `status` at `https://light.zcash.me/zns-testnet` answered with `synced: true` at height 4,765,041, the viewing key of SDK 0.19.0, and `treasury_address` equal to the SDK's testnet treasury. `events` listed 34 events, the latest a registration at height 4,764,759. `list_names` counted 27 names.
 
-The wallet uses 0.12.0 for lookups only and builds no registration from it.
+## What the wallet does
 
-## What remains unconfirmed
+The wallet keeps SDK 0.12 for lookups. `app/uris/znsRegister.ts` writes the 0.19.0 formats, with the treasuries and viewing keys copied from `ZNS_NETWORKS`. The tests compare each memo byte for byte with the vectors in the SDK's `test/memo.test.ts` and the payment request with the output of `buildZip321Uri`.
 
-| Item | What is known | What is not |
-| --- | --- | --- |
-| The treasury address | Published in the ZNS SDK source for both networks | That it belongs to the key the mint keeps in its trusted execution environment. `verify()` does not check it, and the live `status` answer was not read for this page |
-| The live indexer accepts the format | The SDK and the mint README describe it | A registration made and seen by this project. The other wallet's testnet transactions were not verified here |
-| The amount to pay | The dollar table, in the SDK and the mint README | The ZEC amount. The mint's rate is the highest of its own last 120 checks, which a wallet cannot read, and a wallet needs a margin over it |
-| Protected names | A protected name paid for without its code is refunded less the fee | How a wallet can tell a protected name before paying |
-| Refunds | 100,000 zatoshis are withheld from each refund | A refund seen by this project |
+1. The sheet reads the typed name. It drops `.zec` or `.zcash`, lower-cases it, and refuses other characters, more than 62 characters, and a name that starts like an address. Send reads names up to 62 characters, which is one less than the protocol.
+2. It asks the indexer for `status` and compares the viewing key and the treasury with the pinned ones. A different registry stops the purchase. Then it looks the name up fresh on the route Private lookups picks, as Send does before a payment. With Match names locally on, the lookup uses the downloaded registry.
+3. A free name shows its dollar price and a ZEC amount 3% over the mint's conversion at the ZEC price the wallet has. On testnet, where the wallet fetches no price, the sheet asks CoinGecko and Coinbase over Nym. Mainnet shows a warning that the payment uses real ZEC.
+4. Continue to Send fills Send with the treasury, the amount and the memo. Send names the request under the address. Send refuses the payment when the memo differs from the request, when the reply address is on, or when the treasury belongs to the other network.
+5. The sheet reads the wallet's history for payments to the treasury. A paid registration that the registry does not show yet blocks a second payment for the name. After a block, the sheet looks each paid name up. A name that points at the request address reads "is yours" and goes into Contacts as an own entry with the name.
+6. For a name the wallet holds, Renew pays the challenge fee with `ZNS:update:1y`, and Point it here pays it with the address on the card. A challenge that arrives in the last 30 minutes shows Send the code back. The reply pays the quoted price of a renewal, or 10,000 zatoshis for an address change.
 
-## Why the wallet does not build a paying flow
+## What remains unchecked
 
-A ZIP-321 request to the treasury could open in the normal Send screen. The wallet does not build one, for these reasons:
+| Item | State |
+| --- | --- |
+| A registration paid from this wallet | Not done on either network |
+| A challenge note in Zingo's history | The mint sends it with a value of 0 (`CHALLENGE_RELAY_VALUE`). Whether zingolib lists a zero-value note with its memo was not tested |
+| The mint's rate | The wallet's price source differs from the mint's nine exchanges. The 3% margin covers a small difference. A refund for a short payment costs 0.001 ZEC |
+| The treasury key | The pinned treasury matches the SDK and the live `status`. Both come from the same operator |
+| An indexer that lies about the holder | The sheet trusts the indexer for "free" and "yours". A false "free" costs the refund fee. A false "yours" saves a wrong contact |
+| Protected names | The sheet sends no access code. The mint refunds such a payment less the fee |
 
-- The memo can be edited on Send. The memo field takes typing, and the reply-address option adds the wallet's address to the end of the memo (`Utils.buildMemo` in `app/utils/Utils.ts`). By the mint README, a payment whose memo is not a request remains in the treasury.
-- Nothing in the wallet follows a payment to the treasury until the name appears in the registry, or tells a refund apart.
-- Nothing stops a second payment for the same name while the first is unanswered.
-- The fiat price is fetched only for a remote mainnet server (`app/price/fiatQuote.ts` line 46), and the mint's rate is unknown to the wallet on either network.
+## Four names on testnet from the emulator
 
-Each of these can cost the user money with no way back. A registration feature needs a request the user cannot change after review, a saved record of each request, and a state that only the registry turns into "registered".
+The steps buy four names and renew and move one of them, eight transactions from the wallet. The emulator needs an APK built from `pc/name-register` and a testnet wallet with an Orchard address.
+
+TAZ needed, at a ZEC price of $669 on 20 Dec 2026: each name of 10 or more characters for 1 year costs 18 × 149,477 = 2,690,586 zatoshis, and the wallet pays 2,771,304 (0.0277 TAZ) with its margin. Four names cost 0.111 TAZ, the renewal 0.001 + 0.0277, the move 0.001 + 0.0001, and eight fees about 0.0012. The total is about 0.142 TAZ. Send 0.25 TAZ to the wallet's Orchard address to cover a drop in the ZEC price.
+
+1. Settings, server: a testnet lightwalletd. Wait for the sync and for 0.25 TAZ to be spendable.
+2. Receive, the Orchard address card, Get a name. Type a name of 10 or more characters, such as `zingobuy` plus a date and a letter. 1 year. Check name. The card says the name is free and shows the price.
+3. Continue to Send. Send shows "Registers … with the ZNS mint." Leave the memo and the amount. Review, Confirm. Write down the txid.
+4. Repeat steps 2 and 3 for three more names. Each needs a new name. The sheet refuses a name it already paid for.
+5. After 1 to 3 blocks open Get a name again. Under Your name requests each name should read "is yours. It is saved in Contacts." Check Contacts.
+6. On the first name, Renew 1 year. Confirm on Send (0.001 TAZ). Within 30 minutes of the block, the sheet should show "The mint sent a code". Send the code back. Confirm on Send (about 0.0277 TAZ).
+7. Receive, "+", a new address. On its card open Get a name. On the second name, Point it here. Confirm on Send. Send the code back when it arrives (0.0001 TAZ).
+8. Check each name on Send by typing it. The second name should show the new address.
+
+Record the eight txids, the screens, and the heights from `events` at `https://light.zcash.me/zns-testnet` for each name. If step 6 shows no code within 30 minutes, the challenge note did not reach the history. Report it, and the renewal stops there.

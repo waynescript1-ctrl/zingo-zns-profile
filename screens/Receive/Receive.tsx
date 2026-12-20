@@ -26,6 +26,7 @@ import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import NewAddress from './components/NewAddress';
 import VerifyAddress from './components/VerifyAddress';
 import CheckName from './components/CheckName';
+import BuyName from './components/BuyName';
 import AddressCard from './components/AddressCard';
 import NameRequest from './components/NameRequest';
 import {
@@ -54,7 +55,7 @@ import { useCompact } from '@app/hooks/useCompact';
 
 type ReceiveProps = HomeTabScreenProps<'Receive'>;
 
-type SheetType = 'NA' | 'VA' | 'NAT' | 'CN' | 'RQ';
+type SheetType = 'NA' | 'VA' | 'NAT' | 'CN' | 'RQ' | 'BN';
 
 /**
  * Receive: one of the wallet's addresses on a card with its QR. It opens on
@@ -165,7 +166,9 @@ const Receive: React.FunctionComponent<ReceiveProps> = () => {
             ? t('receive.checkname')
             : sheetType === 'RQ'
               ? t('receive.name-request')
-              : '';
+              : sheetType === 'BN'
+                ? t('receive.buyname')
+                : '';
 
   const xHeader = (
     <TitleBar
@@ -259,6 +262,11 @@ const Receive: React.FunctionComponent<ReceiveProps> = () => {
                       : undefined
                   }
                   onNameRequest={ownAlias ? () => show('RQ') : undefined}
+                  onBuyName={
+                    server.chainName === ChainNameEnum.regtestChainName
+                      ? undefined
+                      : () => show('BN')
+                  }
                 />
               ) : (
                 <Text
@@ -287,6 +295,15 @@ const Receive: React.FunctionComponent<ReceiveProps> = () => {
         {sheetType === 'VA' && <VerifyAddress />}
         {sheetType === 'CN' && (
           <CheckName onChecked={check => setOwnName(ownNameOf(check))} />
+        )}
+        {sheetType === 'BN' && current && (
+          <BuyName
+            address={current.address}
+            onSend={() => {
+              hide();
+              navigation.navigate(Route.Home, { screen: Route.Send });
+            }}
+          />
         )}
         {sheetType === 'RQ' && current && ownAlias && (
           <NameRequest

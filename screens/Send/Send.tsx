@@ -61,6 +61,7 @@ import { hasUnconfirmedFunds } from '@app/wallet/classes';
 // serves (the wallet backend among them).
 import { markZnsChecked } from '@app/services/ZnsCheckedImpl';
 import { dayOf } from '@app/uris/znsRecheckDue';
+import { treasuryPayment } from '@app/uris/znsRegister';
 import {
   CACHE_TTL_MS,
   networkOf,
@@ -360,6 +361,14 @@ const Send: React.FunctionComponent<SendProps> = () => {
           ),
         )
       : ({ kind: 'none' } as const);
+  /** A payment to the ZNS treasury: Send pays it only with the request memo as the request gave it. */
+  const treasury = treasuryPayment(
+    addressText,
+    memoText,
+    uriMemo,
+    includeUAMemoBoolean,
+    networkOf(server.chainName) ?? undefined,
+  );
   const showCalcError = !!(spendableBalanceLastError || proposeSendLastError);
   // Nothing to spend or a failed read turn Available red.
   const spendableError = negativeMaxAmount || !!spendableBalanceLastError;
@@ -1045,9 +1054,11 @@ const Send: React.FunctionComponent<SendProps> = () => {
         !(
           !memoEnabled && Utils.parseStringLocaleToNumberFloat(amountText) === 0
         ) &&
+        treasury.kind !== 'refused' &&
         sendGateOpen(mixnetView),
     );
   }, [
+    treasury.kind,
     memoEnabled,
     amountText,
     validAddress,
@@ -1937,6 +1948,30 @@ const Send: React.FunctionComponent<SendProps> = () => {
                           : (translate('send.amount-over') as string)}
                     </Text>
                   </View>
+                )}
+
+                {treasury.kind !== 'none' && (
+                  <Text
+                    testID={`send.zns-${treasury.kind}`}
+                    variant="caption"
+                    tone={treasury.kind === 'refused' ? 'danger' : 'muted'}
+                    style={{ marginTop: space8 }}
+                  >
+                    {treasury.kind === 'refused'
+                      ? (translate(
+                          `send.zns-refused-${treasury.why}`,
+                        ) as string)
+                      : (
+                          translate(
+                            `send.zns-request-${treasury.request.action}`,
+                          ) as string
+                        ).replace(
+                          '{name}',
+                          treasury.request.action === 'otp'
+                            ? treasury.request.challenge.name
+                            : treasury.request.name,
+                        )}
+                  </Text>
                 )}
 
                 {memoEnabled === true &&

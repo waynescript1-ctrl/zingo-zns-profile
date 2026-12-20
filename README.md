@@ -44,8 +44,8 @@ bash scripts/verify-no-clearnet.sh
 bash scripts/count-own-tests.sh
 # at d17d59c: Test files now 464, added after upstream 128, it/test call sites now 3108
 
-npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.unit.tsx __tests__/Confirm.znsPin.unit.tsx __tests__/znsRegistry.unit.test.ts __tests__/localRegistry.lookups.unit.test.ts
-# Test Suites: 5 passed, 5 total
+npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.unit.tsx __tests__/Confirm.znsPin.unit.tsx __tests__/znsRegistry.unit.test.ts __tests__/localRegistry.lookups.unit.test.ts __tests__/znsRegister.unit.test.ts __tests__/BuyName.unit.tsx
+# Test Suites: 7 passed, 7 total
 ```
 
 | Command | What you see | Recorded |
@@ -162,7 +162,7 @@ The latest full run on this branch: 464 suites and 4075 tests pass at `d17d59c` 
 | Lookups over Nym | Yes, off by default. The POST goes through `MixnetHttp.kt` in the app's native layer, and zingolib with its `mixnetFetch` is the upstream pin with no change | Yes, HTTPS POST over Nym in its own zingolib fork (its README) |
 | Names in History | Yes, off by default | Yes (its README) |
 | Re-check of saved contacts' names | Yes | Yes (`recheckZnsContacts.ts`) |
-| Name registration, petitions | No. The sources behind that choice: [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md) | Yes (its README) |
+| Name registration, petitions | Registration, renewal and address change from Receive, Jest tests only, no name registered yet ([docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md)). No petitions | Yes (its README) |
 | Names outside a to z and 0 to 9 | A row "Letters from another alphabet", no lookup | The name pattern refuses them (`zns.ts`); what the screen says: not verified |
 | The label of a payment request checked against ZNS | Yes | Not found in the files read; not verified for the whole repository |
 
@@ -275,7 +275,7 @@ The ideas of the Zingo × Zcash Name Service Challenge, with the same status as 
 | Nym POST support in ZingoLib | Partly | The POST over Nym lives in the app's native layer. zingolib is the upstream pin with no change |
 | Reverse lookup in History over Nym | Partly | Built with a forward check and covered by Jest tests. It was never run on a device |
 | Profile verification on Zcash.me | Partly | The review compares the profile with the ZNS address. The warnings were never reached on a device |
-| In-app name registration (4) | Not done | The ZNS SDK 0.19.0 source publishes the memo and the treasury addresses. A payment from Send could lose money: the memo can be edited, the ZEC amount depends on the mint's rate, and nothing tracks the request or stops a second payment ([docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md)) |
+| In-app name registration (4) | Partly | Receive, Get a name builds the ZNS SDK 0.19.0 request and opens it on Send, which refuses an edited memo. The sheet checks the registry key, blocks a second payment and follows the name until the registry records it. Covered by Jest tests on mainnet and testnet. No name was registered from this wallet yet ([docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md)) |
 | Name-holder petitions (5) | Not done | Not built |
 | Message signing and verified memos (6) | Partly | The wallet verifies the registry operator's Ed25519 signature on a name record and on a registration memo, and the Merkle proof of a record, in Jest tests with vectors from zcashname-sdk. The live indexers send no signature yet, and the module is not on a screen. The wallet signs no message: Binding Layer 9.0.0 has no sign function ([docs/MESSAGE_SIGNING.md](docs/MESSAGE_SIGNING.md)) |
 

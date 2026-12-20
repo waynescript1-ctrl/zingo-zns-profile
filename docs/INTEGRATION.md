@@ -14,7 +14,7 @@ The wallet, the transaction and the review screen are upstream Zingo. This fork 
 
 **ZNS resolver.** [`app/uris/resolveZnsName.ts`](../app/uris/resolveZnsName.ts) calls zcashname-sdk with its default indexer for the wallet's network. In zcashname-sdk 0.12.0 these are `https://light.zcash.me/zns-mainnet` and `https://light.zcash.me/zns-testnet`. Regtest has no ZNS. Answers are cached in memory for 5 minutes per lookup route, and the recheck before the review skips the cache.
 
-**Zcash.me API.** [`app/uris/zcashMeProfile.ts`](../app/uris/zcashMeProfile.ts) calls `GET https://zcash.me/api/lookup/<username>` with a 5 s timeout over clearnet and 30 s over the Nym mixnet. It keeps only a `200` answer with an `application/json` body of at most 64 KB, strips control, bidi and zero-width characters from every shown field, keeps at most four `https://` links (shown as text, not tappable) and ignores the profile image URL. Answers are cached in memory per lookup route for 10 minutes, up to 200 usernames, and never written to disk.
+**Zcash.me API.** [`app/uris/zcashMeProfile.ts`](../app/uris/zcashMeProfile.ts) calls `GET https://zcash.me/api/lookup/<username>` with a 5 s timeout over clearnet and 30 s over the Nym mixnet. It keeps only a `200` answer with an `application/json` body of at most 64 KB, strips control, format (bidi and zero-width included) and line-separator characters and Hangul fillers from every shown field, keeps at most four `https://` links (shown as text, not tappable) and ignores the profile image URL. Answers are cached in memory per lookup route for 10 minutes, up to 200 usernames, and never written to disk.
 
 **What is sent, to which server, and when**
 

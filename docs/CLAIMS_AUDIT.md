@@ -78,7 +78,7 @@ Status values:
 | Cache 10 minutes, 200 names, memory only, one request for prefetch and review | `__tests__/zcashMeProfile.unit.test.ts`, `__tests__/SendConfirm.zcashMe.flow.unit.tsx` | test |
 | Prefetch 400 ms after the pick, nothing before it | `__tests__/Send.zcashMePrefetch.unit.tsx` | test |
 | Name normalization and the ASCII rule | `__tests__/znsName.typed.unit.test.ts`, `__tests__/zcashMeProfile.unit.test.ts` | test |
-| Response hardening (200, JSON, 64 KB, control, bidi and zero-width characters) | `__tests__/zcashMeProfile.unit.test.ts` | test |
+| Response hardening (200, JSON, 64 KB, control, format, bidi, zero-width and line-separator characters, Hangul fillers) | `__tests__/zcashMeProfile.unit.test.ts` | test |
 | Pins: 32 hex digits of SHA-256, per wallet, Forget, the tick | `__tests__/znsPin.unit.test.ts`, `__tests__/znsPinStore.unit.test.ts`, `__tests__/Confirm.znsPin.unit.tsx`, `__tests__/SendConfirm.znsPin.flow.unit.tsx` | test |
 | The registration in a pin and the action words of the live indexer | `__tests__/znsRegistration.unit.test.ts` (mocked). The action words come from one shell run | test. The live words: stated only, LIMITATIONS says the output is not kept |
 | What this payment shows | `__tests__/paymentLeaks.unit.test.ts`, `__tests__/Confirm.leaks.unit.tsx` | test |

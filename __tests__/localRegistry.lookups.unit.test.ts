@@ -167,6 +167,14 @@ describe('local matching on, private lookups off', () => {
     });
   });
 
+  test('Tests that a name typed in capitals or mixed case matches its registry record when local matching is on.', async () => {
+    expect(await resolveZnsName('ZooKO.ZCASH', main)).toMatchObject({
+      ok: true,
+      address: PAID,
+    });
+    expect(sdkName).not.toHaveBeenCalled();
+  });
+
   test('Tests that a History name comes from the registry with no request per address when local matching is on.', async () => {
     const named = await reverseZnsName(PAID, main);
     expect(named).toEqual({ kind: 'named', name: 'zooko' });

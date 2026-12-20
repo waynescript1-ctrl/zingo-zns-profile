@@ -114,7 +114,7 @@ Proven:
   | `tengecashier2012.zec` | `b1ce78…fdab7d`, 12:13, 0.02772435 TAZ | `e857f5f28eed68a2791403e5cbf766bedc872185b2afc8ec09a0521f498d9c12` | 4,765,523 |
   | `almatyshop2012.zec` | `e16914…50cf52`, 12:25, 0.02773807 TAZ | `acedc6dc043c77bb6b21beaaace3445df3cd4a1a30e3537c82bdfd4d02056d22` | 4,765,549 |
 
-  An earlier try, `zingokazakh2012.zec`, failed over Nym with a transport timeout, and no funds left the wallet. History kept that send as Failed, and the sheet then refused to buy the name again with "waiting for a block". Commit `db246dd` makes the sheet ignore failed sends, with a test in `a3f8b43`. Renewal and moving a name to another address were not run.
+  An earlier try, `zingokazakh2012.zec`, failed over Nym with a transport timeout, and no funds left the wallet. The bug it exposed and its fix: [Found and fixed on 20 Dec 2026](#found-and-fixed-on-20-dec-2026). Renewal and moving a name to another address were not run.
 
   Resources used: Zcash Names (`zcashme/zns-resolver`, SDK 0.19.0), Names Testnet (the indexer at `https://light.zcash.me/zns-testnet`, whose `events` list the three claims above) and ZNS Mint (`zcashme/zns-mint`, whose treasury all three payments went to). Details: [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md).
 - Mainnet receive: on 20 Dec 2026 the same build on the emulator (wallet 1, mainnet) received 0.0003 ZEC sent from another wallet by scanning a ZIP-321 QR of its address, transaction `1d79a2…1c3d0d` (prefix and suffix as the app shows them), confirmed. No ZEC was spent from Zingo on mainnet, and no name was registered there.
@@ -187,7 +187,7 @@ FUZZ_SEED=12345 npx jest __tests__/nameParsers.fuzz.unit.test.ts __tests__/Send.
 
 `verify-from-clone.sh` takes an optional repository URL and branch, and needs git, Node (see `.nvmrc`) and Yarn 1. It builds no app and starts no emulator. `FUZZ_SEED` adds a run with that seed to the fixed ones; any whole number works.
 
-`bash scripts/verify-no-clearnet.sh` runs the 10 suites of the no-clearnet-fallback rule and the pcap reader self-test, and prints a PASS/FAIL table. It uses a mocked network and captures no device traffic.
+`bash scripts/verify-no-clearnet.sh` is described in [Check it in 5 minutes](#check-it-in-5-minutes-no-phone-needed). It uses a mocked network and captures no device traffic.
 
 Each factual statement of the entry documents, with the test, run log or screenshot that shows it, or "stated only": [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
 

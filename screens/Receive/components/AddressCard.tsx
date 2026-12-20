@@ -112,6 +112,8 @@ type AddressCardProps = {
   onCheckName?: () => void;
   /** Opens the request with the user's ZNS name, when Check my name found it on this address. */
   onNameRequest?: () => void;
+  /** Opens the purchase of a ZNS name for this address. */
+  onBuyName?: () => void;
 };
 
 /**
@@ -131,6 +133,7 @@ export default function AddressCard({
   onAddTag,
   onCheckName,
   onNameRequest,
+  onBuyName,
 }: AddressCardProps) {
   const { translate } = useContext(ContextAppLoaded);
   const { colors } = useTheme();
@@ -275,6 +278,14 @@ export default function AddressCard({
           variant="quiet"
           title={t('receive.name-request')}
           onPress={onNameRequest}
+        />
+      )}
+      {onBuyName && (
+        <Button
+          testID="receive.buyname-open"
+          variant="quiet"
+          title={t('receive.buyname')}
+          onPress={onBuyName}
         />
       )}
       {transparent && (

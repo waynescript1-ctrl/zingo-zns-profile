@@ -15,7 +15,7 @@ This fork, [Zeno (ToxGL/zingo-pc)](https://github.com/ToxGL/zingo-pc) and [Names
 | Petitions to a name holder | No | Yes | Not stated |
 | A live payment | Testnet, through Review and Confirm, tx `7001c619…b959cde7`, to a shop invoice link without a ZNS name ([RUN-TESTNET-2026-12-19.md](RUN-TESTNET-2026-12-19.md)) | Not stated | Not stated as done. Their run steps name a testnet payment to `almatymeetup.zcash` |
 | Traffic outside Nym | Jest tests of the no-fallback rule (`scripts/verify-no-clearnet.sh`). No device traffic capture | "6 / 6 PASS, 0 clearnet calls" from their script `verify-nym-zns-e2e.js` | Not stated |
-| Tests | 461 suites and 3958 tests in the full run at `e1930c5`, upstream suites included. 125 of the 461 test files were added after upstream `93dc58a`, with 932 of the 3060 `it`/`test` call sites, and 56 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `e1930c5`, `.each` tables counted once) | 184 suites and 2268 tests, upstream suites included | Four test files listed, no totals |
+| Tests | 462 suites and 3975 tests in the full run at `7e6d7fb`, upstream suites included. 126 of the 462 test files were added after upstream `93dc58a`, with 938 of the 3068 `it`/`test` call sites, and 58 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `7e6d7fb`, `.each` tables counted once) | 184 suites and 2268 tests, upstream suites included | Four test files listed, no totals |
 
 The README section "This fork and Zeno" compares the two with Zeno's source files read through the GitHub API.
 

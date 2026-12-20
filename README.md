@@ -311,7 +311,7 @@ The ideas of the Zingo × Zcash Name Service Challenge, with the same status as 
 - The changes in this fork are released under the same MIT License.
 - Only our changes: [compare `93dc58a`…`zcashme-profile-check`](https://github.com/waynescript1-ctrl/zingo-zns-profile/compare/93dc58abb778860cd6a7ed445042fa42e44ad86f...zcashme-profile-check).
 - ZNS: [zcashname-sdk](https://www.npmjs.com/package/zcashname-sdk). Profiles: [Zcash.me](https://zcash.me).
-- This repository is an independent fork for a hackathon entry and is not endorsed by Zingo Labs.
+- This repository is an independent fork made for the Zcash Build Weekend and is not endorsed by Zingo Labs.
 - The README of the original app: [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
 
 ## Also in this fork

@@ -16,6 +16,14 @@ test('Tests that addresses, keys and hashes become labels when a report quotes t
   );
 });
 
+test('Tests that a shielded or TEX address becomes a label when a report quotes it in capitals or mixed case', () => {
+  expect(
+    redactReport(
+      'to U1QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L and Tex1qpzry9x8gf2tvdw0s3jn54khce6mua7l',
+    ),
+  ).toBe('to [address] and [address]');
+});
+
 test('Tests that IP literals and the given hosts become [host] when a public server stands beside them', () => {
   const hosts = ['https://node.alice.home:9067', 'node.alice.home'];
   const out = redactReport(

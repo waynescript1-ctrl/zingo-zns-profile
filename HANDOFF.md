@@ -1,0 +1,154 @@
+# Передача проекта на Windows-ПК
+
+Ветка `zcashme-profile-check`. Ветка `zns-profile-verification` (по умолчанию на GitHub,
+`waynescript1-ctrl/zingo-zns-profile`) должна совпадать с ней: на 20.12.2026 обе на `67816f7`.
+Здесь только факты из репозитория и последней проверки; где не проверено, так и написано.
+
+## 1. Что сделано
+
+| Функция | Где код | Документ |
+|---|---|---|
+| Проверка имени ZNS перед оплатой: профиль Zcash.me с тем же именем на экране Review (подтверждён / указан / другой адрес / нет ответа) | `app/uris/`, `screens/Send/` | `ZCASHME_PROFILE_CHECK.md`, `docs/FEATURES.md` |
+| Предупреждение, если имя теперь указывает на другой адрес, чем при прошлой оплате (pin) | `app/uris/znsPin.ts`, `screens/Send/` | `docs/SCENARIOS.md` |
+| Похожие имена (другой алфавит, `a1ice`) останавливаются до запроса | `app/uris/` | `docs/FEATURES.md` |
+| Запросы имён через Nym (Private lookups), без fallback на clearnet; локальное сопоставление (Match names locally) | `app/uris/lookupRoute.ts`, `android/.../NymTransportModule.kt`, `MixnetHttp.kt` | `docs/nym/` |
+| Имена в History, счета кассы Unstoppable (`#8 300 ₸`) | `app/uris/` | `docs/RUN-TESTNET-2026-12-19.md` |
+| С ПК, `pc/name-register`: кнопка Get a name / Buy Name на Receive (покупка, продление, перенаправление имени), новая зависимость `@noble/ed25519` | `screens/Receive/components/BuyName.tsx`, `app/uris/znsRegister.ts` | `docs/NAME_REGISTRATION.md` |
+| С ПК, `pc/message-signing`: проверка подписей и Merkle-доказательств записи ZNS — только логика, к экрану не подключено | `app/uris/znsRecordSignature.ts` | `docs/MESSAGE_SIGNING.md` |
+| С ПК, `pc/identity`: вход оплатой, фильтр входящих memo, статус имени — только логика | `app/uris/payLogin.ts`, `inboxFilter.ts`, `nameStanding.ts` | `docs/IDENTITY.md` |
+
+Ключевые коммиты: `3438016` (слияние pc/identity), `bbed3cf` (pc/message-signing), `67816f7`
+(pc/name-register, текущая HEAD), `da5fc83` (сборка rc3), `3718f94` (memo счёта показывается как
+счёт, а не пожертвование). 10 коммитов веток `pc/*` подписаны адресом `waynescript1@gmail.com`
+(остальные — `…@users.noreply.github.com`); владелец слил их по своему указанию.
+
+Транзакции, записанные в репозитории (testnet, эмулятор, 19.12.2026, `docs/RUN-TESTNET-2026-12-19.md`):
+
+- Оплата счёта кассы #8 из Zingo через Nym: `7001c6198300ff7777a1cd91093ccbc73c3b1b9e8aadaff73eeaf2f2b959cde7`
+  (первая попытка через Nym не прошла, вторая — «Confirmed in 3 blocks»).
+- Ссылку фонда Ashyq Qor Zingo открыл и отменил; ту же оплату сделал Unstoppable:
+  `37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019`.
+- Mainnet-транзакций в репозитории не записано. На mainnet: поиск `aaron.zec` / `abraham.zec` через Nym на эмуляторе, без оплаты.
+
+## Живые txid
+
+_Покупка имени через Buy Name на testnet: идёт. Txid допишет координатор._
+
+| Что | Сеть | txid | Где записано |
+|---|---|---|---|
+| Покупка имени (Buy Name) | testnet | _TODO_ | _TODO_ |
+
+## 2. Что не доделано (и следующий шаг)
+
+- Ни одно имя ещё не зарегистрировано из кошелька (`docs/NAME_REGISTRATION.md`) → закончить
+  живую покупку на testnet, записать txid выше и в `docs/NAME_REGISTRATION.md`.
+- Проверка подписей ZNS, вход оплатой, фильтр входящих, статус имени — без экрана → подключить к
+  Review / History; живые индексаторы 20.12 отдавали записи без `signature`/`proof`.
+- Предупреждения имени на Review (pin, заметка Zcash.me, метка запроса) на устройстве не
+  показывались, кроме карточки свежего имени `zingopaytest.zec` → прогнать оплату на имя ZNS.
+- Повторная регистрация имени проверена только в Jest с поддельным индексатором.
+- Ничего не запускалось на реальном телефоне и на iOS.
+- Нужна ли нулевая (0 ZEC) заметка-челлендж минта в History — не проверено (`docs/NAME_REGISTRATION.md`).
+
+## 3. Сборка с нуля на Windows
+
+Версии из репозитория: Gradle wrapper **8.14.3**; compileSdk/targetSdk 36, minSdk 26, build-tools
+35.0.0, NDK **28.2.13676358** (`android/build.gradle.kts`); React Native 0.81.6; Yarn 1.22.22.
+`.nvmrc` = 24.22.0, `package.json` требует Node `>=22.13.0`. APK `67816f7` собран на ноутбуке
+(macOS) с **Node v22.23.3** и **JDK 21** (документация называет OpenJDK 18). Нужны CMake и
+`ccache` в PATH (без него падает C++-сборка, `docs/BUILD_AND_TEST.md`) и доступ к `ghcr.io`:
+Gradle скачивает готовый zingolib Binding Layer (`binding-layer.json`,
+`org.zingolabs:zingo-binding-layer:9.0.0-1b088d2c63fb798e`). **Rust не нужен.**
+На Windows сборка не проверялась.
+
+```bat
+git clone -b zcashme-profile-check https://github.com/waynescript1-ctrl/zingo-zns-profile.git
+cd zingo-zns-profile
+yarn
+:: android\local.properties: sdk.dir=C:\\Users\\<you>\\AppData\\Local\\Android\\Sdk
+cd android
+gradlew.bat assembleProdRelease -PreactNativeArchitectures=arm64-v8a
+:: отладка: yarn start (Metro) и yarn android:prod (prodDebug на эмулятор/телефон)
+```
+
+- `yarn` запускает `postinstall`: `patch-package` и `scripts/generate-swapkit-secrets.js`. Без
+  `SWAPKIT_API_KEY` пишется заглушка, этого хватает для всего, кроме обменов (функция апстрима).
+- Сеть выбирается кошельком при создании (Mainnet/Testnet/Regtest), не сборкой.
+- Эмулятор: ARM64-образ (APK собирается только для arm64-v8a).
+
+## 4. Тесты
+
+```bat
+npx tsc --noEmit
+npx eslint .
+npx jest
+npm run test:scenarios
+bash scripts/verify-no-clearnet.sh
+bash scripts/verify-from-clone.sh
+```
+
+Полная проверка на `67816f7`: `tsc` — 0 ошибок; `eslint` — 0 ошибок, 14 предупреждений; `jest` —
+**473 набора, 4193 теста, все прошли**. `test:scenarios` (25 наборов, `docs/SCENARIOS.md`): 25/25, 500 тестов —
+20.12.2026, по README (на `67816f7` не перезапускалось). `verify-no-clearnet.sh`: `RESULT: PASS` на
+`d17d59c` (на `67816f7` не проверено). `.sh`-скрипты на Windows — через Git Bash или WSL, не проверено.
+
+## 5. Testnet
+
+- lightwalletd testnet: `https://testnet.zec.rocks:443` (`app/uris/serverUris.ts`); mainnet — список
+  `zec.rocks`, `*.zec.rocks`, `zec.global`, `lwd*.zcash-infra.com:9067` там же, плюс живой список
+  `https://hosh.zec.rocks/api/v0/zec.json` (`app/uris/fetchServerList.ts`).
+- ZNS: testnet `https://light.zcash.me/zns-testnet`, mainnet `https://light.zcash.me/zns-mainnet` (`app/uris/znsRpc.ts`).
+- TAZ: в репозитории кран не назван (`docs/testnet_fixture_wallets.md` прямо говорит, что его даёт
+  мейнтейнер). Кошелёк Wallet 2 на эмуляторе пополнялся переводом с другого кошелька.
+
+## 6. Переменные окружения (только имена)
+
+- `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` — подпись release (`android/app/build.gradle.kts`).
+- `SWAPKIT_API_KEY` — ключ обменов (`scripts/generate-swapkit-secrets.js`), необязателен.
+- `ANDROID_HOME` / `ANDROID_SDK_ROOT`, `JAVA_HOME` — сборка.
+- Для тестов и скриптов: `CI`, `TZ`, `FUZZ_SEED`, `MIX_FETCH`, `STORYBOOK_ENABLED`, `VISUAL_OUT`.
+
+## 7. APK
+
+- Релиз rc3: https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc3,
+  `zingo-zns-profile-arm64.apk` из `da5fc83`, SHA-256
+  `596470e5babaef93c24d844715f3c4452e05e777188d4781819c14d7dd6c9fe0`. Всё после `da5fc83`
+  (в т.ч. Buy Name и ветки `pc/*`) в rc3 нет.
+- Новый APK prod release arm64 из `67816f7`: SHA-256
+  `4ee8380e5083f7e56e149fa9a45cdb4c46662f691ecdf945f6fa6ab6de85f687`, 90 412 187 байт, лежит в
+  `/private/tmp/claude-501/s/884174938128/scratchpad/zingo-67816f7.apk` на ноутбуке. **Эта папка
+  стирается при перезагрузке** — скопировать или выложить в релиз до неё. В релиз ещё не выложен.
+- Пересобрать: п. 3. Хеш своей сборки будет отличаться.
+
+## 8. Для README и видео
+
+- README описывает rc3 и счётчики на `d17d59c` (464 набора, 4075 тестов); последний прогон —
+  473 / 4193 на `67816f7`.
+- В README и видео сказать прямо: Buy Name ещё не купил ни одного имени (пока нет txid), проверка
+  подписей и identity — без экрана.
+- Не проверено на устройстве: реальный телефон, iOS, предупреждения имени на Review (кроме
+  свежего имени), повторная регистрация имени, Buy Name, имена в History (только Jest и Storybook),
+  прямой (не Nym) маршрут локального реестра. Скриншоты Zcash.me в `ZCASHME_PROFILE_CHECK.md` и
+  в видео — Storybook с примерными данными.
+
+## 9. Риски и известные баги
+
+- Через Nym отменённый запрос не отменяется на телефоне: `nativeNymTransport` игнорирует
+  AbortSignal, запрос живёт до 30 с (`docs/LIMITATIONS.md`).
+- Локальный реестр: при 4000+ именах загрузка падает как слишком большая, и Zingo перестаёт
+  разрешать имена (на 18.12 было 439).
+- По умолчанию запросы имён идут по clearnet: индексатор и zcash.me видят IP с именем; Nym выключен по умолчанию.
+- Проверка похожих имён знает только имена на этом телефоне (`a1ice` без сохранённого `alice` проходит).
+- ZNS и Zcash.me обслуживает один оператор (`zcash.me`); проверка ловит путаницу людей, а не оператора.
+- Release без `Zingo.jks` подписывается debug-ключом (`android/app/build.gradle.kts`).
+- Апстрим по-прежнему отвергает `zcash:`-запрос с неизвестным параметром, хотя ZIP 321 велит его игнорировать.
+
+## 10. Секреты (только где лежат, без значений)
+
+- `android/app/Zingo.jks` и `android/local.zingo.jks.properties` — ключ подписи release; в
+  `.gitignore`. На ноутбуке их нет, поэтому APK подписаны debug-ключом.
+- `android/app/debug.keystore` — стандартный debug-ключ, пароль в `build.gradle.kts`; не секрет.
+- `app/swap/swapKitSecrets.ts` — в `.gitignore`, создаётся `postinstall`; на ноутбуке —
+  заглушка, если `SWAPKIT_API_KEY` не задан (задан ли он на ноутбуке — не проверено).
+- `android/local.properties` (`sdk.dir`) — не секрет.
+- Сид-фраза тестового кошелька Wallet 2 — только внутри эмулятора; в репозитории её нет.

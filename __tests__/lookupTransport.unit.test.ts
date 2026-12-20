@@ -79,6 +79,16 @@ describe('sendLookup', () => {
     expect(clearnet.send).not.toHaveBeenCalled();
   });
 
+  test('Tests that a clearnet lookup without a clearnet transport fails as network and never reaches the mixnet transport.', async () => {
+    const nym = transport('nym', async () => answered('nym'));
+    await expect(sendLookup('clearnet', { nym }, request)).resolves.toEqual({
+      kind: 'failed',
+      route: 'clearnet',
+      reason: 'network',
+    });
+    expect(nym.send).not.toHaveBeenCalled();
+  });
+
   test('Tests that a private lookup fails when a clearnet transport sits in the mixnet slot. The wiring mistake must not leak the request.', async () => {
     const wrong = transport('clearnet', async () => answered('clearnet'));
     await expect(sendLookup('nym', { nym: wrong }, request)).resolves.toEqual({

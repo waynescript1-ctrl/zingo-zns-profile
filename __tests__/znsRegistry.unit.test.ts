@@ -234,6 +234,17 @@ describe('the registry download', () => {
     expect(registryStatus('mainnet', 'clearnet').kind).toBe('failed');
   });
 
+  test('Tests that a JSON-RPC error in place of a page fails the download. Nothing is kept.', async () => {
+    fetchServes(() =>
+      JSON.stringify({ jsonrpc: '2.0', id: 1, error: { code: -1 } }),
+    );
+    expect(await loadRegistry('mainnet', 'clearnet')).toEqual({
+      kind: 'failed',
+      reason: 'network',
+    });
+    expect(registryStatus('mainnet', 'clearnet').kind).toBe('failed');
+  });
+
   test('Tests that a page answered with a status other than 200 fails the download. Nothing is kept even when the body holds a list.', async () => {
     fetchMock.mockImplementation(
       async (_url: string, init: { body: string }) => ({

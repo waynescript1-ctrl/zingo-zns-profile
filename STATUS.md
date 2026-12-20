@@ -1,3 +1,4 @@
+14:44 | НУЖЕН TAZ (testnet) для покупки имени через Buy Name: Zingo, эмулятор, Wallet 2, UA с Orchard: utest10d826qz9495wlpp2jjpdyjaa7j7w39mzmqlwq8008lx04c50ts62xfr79lxfefuxrq2f7qp6gfesx6f0ay4rhvt5ntvqydvx6g63c578 — прошу ~0.25 TAZ (баланс 0.009) | pc/identity, pc/message-signing, pc/name-register влиты, 4193 теста зелёные, 67816f7 запушен в обе ветки; APK собирается | ждём TAZ
 14:22 | влиты 3236bf8 (+25 тестов, регистр букв) + pc/identity, pc/message-signing, pc/name-register — прогон после кассы | HANDOFF.md, APK | недельный 84 %
 13:50 | d17d59c запушен (4075 тестов); 08784e8 (+19 тестов ZNS) в полном прогоне | агент: Send/ContactRow/Confirm, Zcash.me, Nym | ветки pc/* ждут решения владельца
 13:20 | SCENARIOS.md Zingo (15 строк, 362/362), полный прогон 4043 на 31375a0 | агент: счётчики, затем тесты непокрытых веток | ветки pc/* ждут решения владельца

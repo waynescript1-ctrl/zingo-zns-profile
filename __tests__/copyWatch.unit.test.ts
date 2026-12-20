@@ -32,6 +32,13 @@ describe('copyWatch', () => {
     expect(swappedPaste('', `zcash:${OTHER}?amount=1`, T0 + 5_000)).toBe(OTHER);
   });
 
+  test('Tests that a different pasted address within the minute is flagged when it arrives in capitals', () => {
+    noteCopy(MINE, T0);
+    expect(swappedPaste('', OTHER.toUpperCase(), T0 + 5_000)).toBe(
+      OTHER.toUpperCase(),
+    );
+  });
+
   test('Tests that pasting the same address, typing, or pasting text that is no address is never flagged', () => {
     noteCopy(MINE, T0);
     expect(swappedPaste('', MINE, T0 + 1_000)).toBeUndefined();

@@ -25,7 +25,7 @@ export const visibleForm = (text: string): string =>
 
 /** True when the text holds a control, format, combining or space character that can hide inside an address. */
 export const hasHiddenCharacters = (text: string): boolean =>
-  new RegExp(HIDDEN.source, 'u').test(text);
+  text.search(HIDDEN) !== -1;
 
 /** The ZNS names a memo mentions, at most three, read locally and never looked up. */
 export const memoNameMentions = (memo: string): MemoMention[] => {

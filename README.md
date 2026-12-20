@@ -83,7 +83,111 @@ Step 3 of the path of one donation: a payer is sure the name leads to the real r
   </tr>
 </table>
 
-## Check it in 5 minutes (no phone needed)
+## 1. Team
+
+| Name | Role |
+| --- | --- |
+| Begzat Amangeldi (Wayne) | Developer. Solo entry |
+
+Commits signed "Wayne (laptop)" come from the same author on a second computer.
+
+## 2. Project Description
+
+On mainnet, the review shows one Zcash.me note:
+
+| Situation | What the review shows |
+| --- | --- |
+| The profile holds the payment address and Zcash.me verified it | "Zcash.me: Alice (@alice) verified this address", with up to four profile links as text |
+| The profile holds the payment address, not verified | The profile lists this address, and Zcash.me has no verification for it yet |
+| The profile holds another address | A warning that the name may belong to two people. The payment goes to the ZNS address |
+| Zcash.me did not answer in time (5 s, 30 s over Nym) | A muted caption |
+| No Zcash.me profile with that name | Nothing |
+
+The payment always goes to the address ZNS returned. The other checks:
+
+- A name with a letter from another alphabet, or one that reads like a saved or paid name (`rnaria` with `maria` saved), shows a row under the field and reaches no registry.
+- After each payment to a name Zingo pins the address and the registration. When the name later points elsewhere or was registered again, the review waits for a tick.
+- The label of a scanned, pasted or linked `zcash:` request that names a ZNS name is checked against ZNS, and Review waits for a tick unless it matches.
+- Private lookups (Nym) send the ZNS and Zcash.me requests over the mixnet. A lookup the mixnet cannot carry fails and is never retried over clearnet.
+- Within a minute after Zingo copied an address, a paste of a different address shows a red row, and Review waits for a tick.
+- When a name or a request label was involved, the review lists what was checked. A note lists what this payment makes public. Four words from the address can be read over the phone.
+- Check my name on Receive tells the owner of a name where ZNS and Zcash.me send payments for it.
+- When Check my name finds the name on the shown address, Receive can share a `zcash:` link with that address and the name as its label, the same request as the QR. Without that answer the action is absent.
+
+Every check, with its code and tests: [docs/FEATURES.md](docs/FEATURES.md). Screens, request flow and design notes: [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md). Each privacy and security statement with its test: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md). Nine upstream defects in the request parser and the name path, each with a failing test, are fixed here: [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md).
+
+[![Zingo · Zcash.me profile check](docs/zcashme-check/video/poster.jpg)](docs/zcashme-check/video/zingo-zcashme-check.mp4)
+
+[76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) with subtitles in [English](docs/zcashme-check/video/zingo-zcashme-check.en.srt), [Kazakh](docs/zcashme-check/video/zingo-zcashme-check.kk.srt) and [Russian](docs/zcashme-check/video/zingo-zcashme-check.ru.srt).
+
+## 3. Zcash Integration
+
+| What | Version | Where it is set |
+| --- | --- | --- |
+| zingolib (Rust wallet and Nym proxy, as a prebuilt Binding Layer) | `org.zingolabs:zingo-binding-layer:9.0.0-1b088d2c63fb798e` | [`binding-layer.json`](binding-layer.json) |
+| zcashname-sdk (ZNS resolver) | 0.12.0 | [`package.json`](package.json) |
+| React Native | 0.81.6 | [`package.json`](package.json) |
+
+The ZNS indexer (`light.zcash.me`) receives the name, and zcash.me the bare username. Both see the phone's IP address, or a Nym exit's with Private lookups on. The amount and the memo reach neither. A paid address reaches the indexer only with Show names in history on. The wallet, the transaction and the payment over Nym are upstream Zingo. Servers, timeouts, caches and what stays on the phone: [docs/INTEGRATION.md](docs/INTEGRATION.md). Who sees what over Nym: [docs/nym/README.md](docs/nym/README.md).
+
+**One network per wallet, not per build.** The same APK opens mainnet and testnet wallets. The server's chain decides the network. With a remote server, a wallet file on another chain is not opened. Zingo shows "This wallet is on {net}" with a Switch button (`walletChainMismatch` and its use in [`app/LoadingApp/LoadingApp.tsx`](app/LoadingApp/LoadingApp.tsx), tested in `__tests__/LoadingApp.walletChain.test.tsx`). Name lookups follow that chain: `networkOf` in [`app/uris/resolveZnsName.ts`](app/uris/resolveZnsName.ts) maps mainnet to `zns-mainnet`, testnet to `zns-testnet` ([`app/uris/znsRpc.ts`](app/uris/znsRpc.ts)) and Regtest to no lookup.
+
+<a id="who-sees-what"></a>
+
+### Who learns what
+
+| Party | Private lookups off | Private lookups on (Nym) | Match names locally on (one emulator run over Nym, Jest tests) |
+| --- | --- | --- | --- |
+| ZNS indexer (`light.zcash.me`) | The name, or a paid address with Show names in history on, and the phone's IP | The same, with a Nym exit's IP | That the registry was downloaded, and the phone's IP or, with private lookups on, a Nym exit's IP. No name or address |
+| `zcash.me` | The name, when the profile check runs, and the phone's IP | The name and a Nym exit's IP | As in the other two columns |
+| Nym gateway and exit | Nothing | The gateway sees the phone's IP. The exit sees the host and the timing and size of the TLS stream | As in the column of the private lookups setting |
+| The phone's network | DNS and TLS to both hosts | Traffic to a Nym gateway | As in the column of the private lookups setting |
+| Wallet server (lightwalletd) | Nothing about names | Nothing about names | Nothing about names |
+
+The forward and reverse lookups row by row, with the code behind each row: [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md). Match names locally is the third mode there.
+
+Get a name on Receive, from [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md), `app/uris/znsRegister.ts`, `app/uris/znsRegisterLookup.ts` and `screens/Receive/components/BuyName.tsx`:
+
+| Party | What it sees when the wallet buys a name |
+| --- | --- |
+| ZNS mint (`zcashme/zns-mint`) | The memo `ZNS:claim:<term>:<name>:<ua>`, read with the registry's viewing key. The name and the wallet's address go into the public registry by design |
+| ZNS indexer (`light.zcash.me`) | The `status` request, the fresh lookup of the typed name and, after a block, the lookup of each paid name. These travel the route of the lookup table above |
+| Nym gateway and exit | With Private lookups on, the same requests as the indexer and, on testnet, the price requests to CoinGecko and Coinbase. On 20 Dec 2026 one send through NYM failed with a transport timeout and no funds lost |
+| Wallet server (lightwalletd) | The payment to the treasury as a shielded transaction. What it sees of a send through NYM: not checked |
+| `zcash.me` | No request. The three files above send none |
+
+## 4. Installation
+
+The APK is in [Try it in 2 minutes](#try-it-in-2-minutes). From source, with Node from `.nvmrc` and Yarn 1:
+
+```sh
+git clone https://github.com/waynescript1-ctrl/zingo-zns-profile.git
+cd zingo-zns-profile
+nvm install
+yarn
+```
+
+The Android prerequisites (JDK, SDK, NDK, `ccache`) and the gitignored swapKit stub are described in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
+
+## 5. Running the Project
+
+```sh
+yarn start                    # Metro bundler
+yarn android:prod             # builds prodDebug and installs it on a running emulator or device
+yarn storybook:web            # http://localhost:6006, no wallet needed
+```
+
+## 6. Testing
+
+```sh
+npx jest                      # 473 suites, 4194 tests pass at 9ca145d
+npx tsc --noEmit
+npx eslint .                  # 0 errors, 14 warnings in upstream files
+```
+
+Expected: every suite passes, `tsc` reports no errors, and `eslint` reports 0 errors. A symlinked `node_modules` breaks some snapshot suites ([Known issues](#known-issues)). The suites for this entry, the Storybook stories and the manual steps: [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
+
+### Check it in 5 minutes (no phone needed)
 
 Three screens from emulator runs: [`aaron.zec` over Nym on mainnet](docs/img/rc3-mainnet-aaron-lookup.png), [the testnet payment confirmed in 3 blocks](docs/img/testnet-b5-zingo-sent.png) and [History labelling the paid invoice](docs/img/rc3-history-invoice-tag.png). The earlier [76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) shows the review.
 
@@ -91,13 +195,8 @@ In a clone after `yarn install`:
 
 ```
 bash scripts/verify-no-clearnet.sh
-# a PASS/FAIL table of 10 suites and the pcap reader self-test, ending in: RESULT: PASS
-
 bash scripts/count-own-tests.sh
-# at d17d59c: Test files now 464, added after upstream 128, it/test call sites now 3108
-
 npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.unit.tsx __tests__/Confirm.znsPin.unit.tsx __tests__/znsRegistry.unit.test.ts __tests__/localRegistry.lookups.unit.test.ts __tests__/znsRegister.unit.test.ts __tests__/BuyName.unit.tsx
-# Test Suites: 7 passed, 7 total
 ```
 
 | Command | What you see | Recorded |
@@ -110,7 +209,7 @@ The first command runs the lookup code with a mocked network. The second counts 
 
 Check it yourself: `npm run test:scenarios` runs the 25 suites behind [docs/SCENARIOS.md](docs/SCENARIOS.md), a table of hard cases (a moved name, an indexer that lies, Nym turned off, a request for several payments, a name or an address in capitals) with what Zingo does in each. On 20 Dec 2026 it printed `Test Suites: 25 passed, 25 total` and `Tests: 500 passed, 500 total`.
 
-### If it does not run
+#### If it does not run
 
 <details>
 <summary>Node, Yarn and Android build requirements</summary>
@@ -122,6 +221,24 @@ Check it yourself: `npm run test:scenarios` runs the 25 suites behind [docs/SCEN
 - The full list is in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
 
 </details>
+
+## 7. Project Limitations
+
+### Incomplete features
+
+- Nothing ran on a physical phone, and iOS was not built. iOS has no mixnet request, and Settings hides the switch there.
+- The Zcash.me check, Check my name and the address book lines run on mainnet only.
+- A re-registration of a name never happened on mainnet during the work. Its warning ran as Jest tests with a mocked indexer.
+- Name renewal and moving a name to another address ran in Jest tests only. Name-holder petitions were not built.
+
+### Known issues
+
+- By default both lookups go over clearnet. Private lookups (Nym) is off by default.
+- The Latin look-alike check knows only the names on this phone.
+- The first lookup over Nym can take about 40 s, and one send over Nym failed with a transport timeout ([Found and fixed on 20 Dec 2026](#found-and-fixed-on-20-dec-2026)).
+- A checkout that symlinks `node_modules` fails the snapshot suites that record a `testUri` path.
+
+All limitations and known issues: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## What is proven, what is not
 
@@ -166,13 +283,15 @@ Not proven, the most important first:
 - No usable capture of a device's traffic. One emulator capture with `-tcpdump` on 19 Dec 2026 held only Android system traffic. It held none of the wallet's own, not even its sync with `zec.global`. The wallet's packets took a path the capture did not record, and the PASS of `nym-pcap-report.py` on it shows nothing about the app. The rule that a private lookup never falls back to clearnet is shown by Jest tests with a mocked network (`scripts/verify-no-clearnet.sh`).
 - Nothing ran on a physical phone, and iOS was not built.
 - Match names locally ran on one emulator, with two downloads, over Nym, from an unpublished APK. It is not in the `rc3` APK. The download time was not measured apart from navigation. The direct route, History names and a failed download were not tried on a device. With the setting off, the default, every forward lookup sends the name to the ZNS indexer, over Nym or over clearnet.
-- The pin warning, the Zcash.me note and the other name warnings on the review were not reached on a device. Only the fresh-name card and the request label check were, on testnet, with nothing sent (above). The testnet payments went to links without a ZNS name. The mainnet `aaron.zec` lookup stopped before Review because the wallet holds 0.0 ZEC.
+- The pin warning, the Zcash.me note and the other name warnings on the review were not reached on a device. Only the fresh-name card and the request label check were, on testnet, with nothing sent (the `88d1341` run under Proven). The testnet payments went to links without a ZNS name. The mainnet `aaron.zec` lookup stopped before Review because the wallet holds 0.0 ZEC.
 - The Nym lookup time (about 40 s for the first lookup) was measured once, on one emulator run.
 
 Also not proven:
 
 - The clipboard swap check, contact look-alikes, the sent name line and the other features not listed above are shown by Jest tests and Storybook only.
 - The Ashyq Qor fund's own donation request is a testnet one. A mainnet Zingo refuses it as "Was not a valid Zcash address" and fills nothing (`__tests__/Send.scanEntry.unit.tsx`). The fund has no ZNS name. A testnet Zingo opened it on the emulator.
+
+<a id="what-ran-where"></a>
 
 ### Name features: on a device or in tests
 
@@ -190,28 +309,6 @@ Also not proven:
 ## Found and fixed on 20 Dec 2026
 
 The first testnet purchase, `zingokazakh2012.zec`, failed over Nym with a transport timeout. History kept the send as Failed, and Get a name then refused to buy the name again with "waiting for a block". Commit `db246dd` makes the sheet skip failed sends when it looks for paid requests (`app/uris/znsRegister.ts`). The test in `a3f8b43` (`__tests__/znsRegister.unit.test.ts`) checks that a failed send to the treasury counts as no paid registration.
-
-## Who learns what
-
-| Party | Private lookups off | Private lookups on (Nym) | Match names locally on (one emulator run over Nym, Jest tests) |
-| --- | --- | --- | --- |
-| ZNS indexer (`light.zcash.me`) | The name, or a paid address with Show names in history on, and the phone's IP | The same, with a Nym exit's IP | That the registry was downloaded, and the phone's IP or, with private lookups on, a Nym exit's IP. No name or address |
-| `zcash.me` | The name, when the profile check runs, and the phone's IP | The name and a Nym exit's IP | As in the other two columns |
-| Nym gateway and exit | Nothing | The gateway sees the phone's IP. The exit sees the host and the timing and size of the TLS stream | As in the column of the private lookups setting |
-| The phone's network | DNS and TLS to both hosts | Traffic to a Nym gateway | As in the column of the private lookups setting |
-| Wallet server (lightwalletd) | Nothing about names | Nothing about names | Nothing about names |
-
-The forward and reverse lookups row by row, with the code behind each row: [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md). Match names locally is the third mode there.
-
-Get a name on Receive, from [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md), `app/uris/znsRegister.ts`, `app/uris/znsRegisterLookup.ts` and `screens/Receive/components/BuyName.tsx`:
-
-| Party | What it sees when the wallet buys a name |
-| --- | --- |
-| ZNS mint (`zcashme/zns-mint`) | The memo `ZNS:claim:<term>:<name>:<ua>`, read with the registry's viewing key. The name and the wallet's address go into the public registry by design |
-| ZNS indexer (`light.zcash.me`) | The `status` request, the fresh lookup of the typed name and, after a block, the lookup of each paid name. These travel the route of the lookup table above |
-| Nym gateway and exit | With Private lookups on, the same requests as the indexer and, on testnet, the price requests to CoinGecko and Coinbase. On 20 Dec 2026 one send through NYM failed with a transport timeout and no funds lost |
-| Wallet server (lightwalletd) | The payment to the treasury as a shielded transaction. What it sees of a send through NYM: not checked |
-| `zcash.me` | No request. The three files above send none |
 
 ## How to verify our claims
 
@@ -253,96 +350,6 @@ One thing this fork has that we did not find in Zeno: a scanned, pasted or linke
 
 A third fork, Names in Zingo (azaslight/zingo-pc), downloads the whole ZNS registry by its own description. The three side by side, their columns from their own statements: [docs/COMPARISON.md](docs/COMPARISON.md).
 
-## 1. Team
-
-| Name | Role |
-| --- | --- |
-| Begzat Amangeldi (Wayne) | Developer. Solo entry |
-
-Commits signed "Wayne (laptop)" come from the same author's second computer.
-
-## 2. Project Description
-
-On mainnet, the review shows one Zcash.me note:
-
-| Situation | What the review shows |
-| --- | --- |
-| The profile holds the payment address and Zcash.me verified it | "Zcash.me: Alice (@alice) verified this address", with up to four profile links as text |
-| The profile holds the payment address, not verified | The profile lists this address, and Zcash.me has no verification for it yet |
-| The profile holds another address | A warning that the name may belong to two people. The payment goes to the ZNS address |
-| Zcash.me did not answer in time (5 s, 30 s over Nym) | A muted caption |
-| No Zcash.me profile with that name | Nothing |
-
-The payment always goes to the address ZNS returned. The other checks:
-
-- A name with a letter from another alphabet, or one that reads like a saved or paid name (`rnaria` with `maria` saved), shows a row under the field and reaches no registry.
-- After each payment to a name Zingo pins the address and the registration. When the name later points elsewhere or was registered again, the review waits for a tick.
-- The label of a scanned, pasted or linked `zcash:` request that names a ZNS name is checked against ZNS, and Review waits for a tick unless it matches.
-- Private lookups (Nym) send the ZNS and Zcash.me requests over the mixnet. A lookup the mixnet cannot carry fails and is never retried over clearnet.
-- Within a minute after Zingo copied an address, a paste of a different address shows a red row, and Review waits for a tick.
-- When a name or a request label was involved, the review lists what was checked. A note lists what this payment makes public. Four words from the address can be read over the phone.
-- Check my name on Receive tells the owner of a name where ZNS and Zcash.me send payments for it.
-- When Check my name finds the name on the shown address, Receive can share a `zcash:` link with that address and the name as its label, the same request as the QR. Without that answer the action is absent.
-
-Every check, with its code and tests: [docs/FEATURES.md](docs/FEATURES.md). Screens, request flow and design notes: [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md). Each privacy and security statement with its test: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md). Nine upstream defects in the request parser and the name path, each with a failing test, are fixed here: [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md).
-
-[![Zingo · Zcash.me profile check](docs/zcashme-check/video/poster.jpg)](docs/zcashme-check/video/zingo-zcashme-check.mp4)
-
-[76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) with subtitles in [English](docs/zcashme-check/video/zingo-zcashme-check.en.srt), [Kazakh](docs/zcashme-check/video/zingo-zcashme-check.kk.srt) and [Russian](docs/zcashme-check/video/zingo-zcashme-check.ru.srt).
-
-## 3. Zcash Integration
-
-| What | Version | Where it is set |
-| --- | --- | --- |
-| zingolib (Rust wallet and Nym proxy, as a prebuilt Binding Layer) | `org.zingolabs:zingo-binding-layer:9.0.0-1b088d2c63fb798e` | [`binding-layer.json`](binding-layer.json) |
-| zcashname-sdk (ZNS resolver) | 0.12.0 | [`package.json`](package.json) |
-| React Native | 0.81.6 | [`package.json`](package.json) |
-
-The ZNS indexer (`light.zcash.me`) receives the name, and zcash.me the bare username. Both see the phone's IP address, or a Nym exit's with Private lookups on. The amount and the memo reach neither. A paid address reaches the indexer only with Show names in history on. The wallet, the transaction and the payment over Nym are upstream Zingo. Servers, timeouts, caches and what stays on the phone: [docs/INTEGRATION.md](docs/INTEGRATION.md). Who sees what over Nym: [docs/nym/README.md](docs/nym/README.md).
-
-**One network per wallet, not per build.** The same APK opens mainnet and testnet wallets. The server's chain decides the network. With a remote server, a wallet file on another chain is not opened. Zingo shows "This wallet is on {net}" with a Switch button (`walletChainMismatch` and its use in [`app/LoadingApp/LoadingApp.tsx`](app/LoadingApp/LoadingApp.tsx), tested in `__tests__/LoadingApp.walletChain.test.tsx`). Name lookups follow that chain: `networkOf` in [`app/uris/resolveZnsName.ts`](app/uris/resolveZnsName.ts) maps mainnet to `zns-mainnet`, testnet to `zns-testnet` ([`app/uris/znsRpc.ts`](app/uris/znsRpc.ts)) and Regtest to no lookup.
-
-## 4. Installation
-
-The APK is in [Try it in 2 minutes](#try-it-in-2-minutes). From source, with Node from `.nvmrc` and Yarn 1:
-
-```sh
-git clone https://github.com/waynescript1-ctrl/zingo-zns-profile.git
-cd zingo-zns-profile
-nvm install
-yarn
-```
-
-The Android prerequisites (JDK, SDK, NDK, `ccache`) and the gitignored swapKit stub are described in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
-
-## 5. Running the Project
-
-```sh
-yarn start                    # Metro bundler
-yarn android:prod             # builds prodDebug and installs it on a running emulator or device
-yarn storybook:web            # http://localhost:6006, no wallet needed
-```
-
-## 6. Testing
-
-```sh
-npx jest                      # 473 suites, 4194 tests pass at 9ca145d
-npx tsc --noEmit
-npx eslint .                  # 0 errors, 14 warnings in upstream files
-```
-
-A checkout that symlinks `node_modules` fails the snapshot suites that record a `testUri` path. The suites for this entry, the Storybook stories and the manual steps: [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
-
-## 7. Project Limitations
-
-- Nothing ran on a physical phone, and iOS was not built. iOS has no mixnet request, and Settings hides the switch there.
-- The Zcash.me check, Check my name and the address book lines run on mainnet only.
-- By default both lookups go over clearnet. Private lookups (Nym) is off by default.
-- The Latin look-alike check knows only the names on this phone.
-- A re-registration of a name never happened on mainnet during the work. Its warning ran as Jest tests with a mocked indexer.
-
-All limitations and known issues: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
-
 ## Challenge
 
 - Submitted to the **Zingo × Zcash Name Service Challenge**, category **II Identity**. It is one of five separate projects by the same author ([docs/PIPELINE.md](docs/PIPELINE.md)), each submitted on its own.
@@ -374,7 +381,8 @@ The ideas of the Zingo × Zcash Name Service Challenge, with the same status as 
 ## Existing work and AI assistance
 
 - **Upstream (not ours):** Zingo Mobile (Zingo Labs): the whole wallet, ZNS resolution in Send included; see License and credits.
-- **Ours:** every commit on this branch after upstream `dev` at `93dc58a`. What was made before and during the event: [docs/TIMELINE.md](docs/TIMELINE.md).
+- **Ours:** every commit on this branch after upstream `dev` at `93dc58a`. The first 153 of them, up to `f6a41ee`, were made before the start on 19 Dec 2026 at 11:00 UTC+5, as were the 14 commits of the `zns-private-lookup` branch: the Zcash.me check, the review notes, the pins, the look-alike rule, Check my name, the tests and the video. Everything after that commit was made during the event. Commit by commit: [docs/TIMELINE.md](docs/TIMELINE.md).
+- **Reused:** the path-of-money picture from the Ashyq Qor repository (MIT), and the zcashname-sdk and Zcash.me services listed under License and credits.
 - **AI:** The code, the tests and the documentation, this README included, were written with Claude Code (Anthropic) under the direction of the project's single author.
 
 ## License and credits

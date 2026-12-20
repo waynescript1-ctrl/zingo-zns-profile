@@ -175,3 +175,15 @@ export const NamePaidOther: Story = {
     },
   },
 };
+
+export const NamePaidFirst: Story = {
+  args: {
+    text: 'alice.zcash',
+    lookup: {
+      kind: 'found',
+      name: 'alice.zcash',
+      address: 'u1ttvp37uy9xq4h2kq0e6rwlm6t9k',
+      paid: { kind: 'never' },
+    },
+  },
+};

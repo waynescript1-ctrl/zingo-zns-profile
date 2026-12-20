@@ -414,7 +414,9 @@ export default function RecipientField({
                     '{n}',
                     String(lookup.paid.count),
                   )}`
-                : ''
+                : lookup.paid?.kind === 'never'
+                  ? ` · ${t('send.name-paid-first')}`
+                  : ''
           }${
             isTransparentAddress(lookup.address)
               ? ` · ${t('send.name-public')}`

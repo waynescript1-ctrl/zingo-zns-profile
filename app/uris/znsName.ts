@@ -34,7 +34,11 @@ const ADDRESS_PREFIX =
 
 /** The text of a typed or pasted name without invisible edges, with wide dots as dots and one closing dot dropped. */
 export const cleaned = (text: string): string =>
-  text.replace(EDGES, '').replace(WIDE_DOTS, '.').replace(/\.$/, '');
+  text
+    .replace(EDGES, '')
+    .replace(WIDE_DOTS, '.')
+    .replace(/\.$/, '')
+    .replace(EDGES, '');
 
 /** The registered name inside an alias, or null when `text` is not one. */
 export const znsName = (text: string): string | null => {

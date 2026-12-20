@@ -685,6 +685,7 @@
     "name-age-unknown": "registration age not known yet",
     "name-paid-same": "paid before: {n}, always to this address",
     "name-paid-other": "paid before to a different address",
+    "name-paid-first": "first payment to this name",
     "name-public": "payments are public on the chain",
     "checked-ago": "checked {n} min ago",
     "name-your-contact": "Your contact {name}",

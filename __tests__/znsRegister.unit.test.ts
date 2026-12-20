@@ -271,6 +271,27 @@ describe('Send and the treasury', () => {
       kind: 'none',
     });
   });
+
+  test('Tests that Send reads the treasury address in upper case as the treasury, and refuses a typed memo to it.', () => {
+    expect(
+      treasuryPayment(
+        ZNS_TREASURY.testnet.toUpperCase(),
+        'hi',
+        '',
+        false,
+        'testnet',
+      ),
+    ).toEqual({ kind: 'refused', why: 'memo' });
+    expect(
+      treasuryPayment(
+        ZNS_TREASURY.mainnet.toUpperCase(),
+        'hi',
+        '',
+        false,
+        'testnet',
+      ),
+    ).toEqual({ kind: 'refused', why: 'network' });
+  });
 });
 
 describe('the indexer before a purchase', () => {

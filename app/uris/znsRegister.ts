@@ -1,3 +1,4 @@
+/* eslint-disable no-bitwise */
 // ZNS registration requests as zcashname-sdk 0.19.0 writes them
 // (zcashme/zns-resolver b5a1ccb, sdk/typescript/src/zns.ts) and the mint in
 // zcashme/zns-mint 2f78eab reads them. The wallet pins SDK 0.12 for lookups,

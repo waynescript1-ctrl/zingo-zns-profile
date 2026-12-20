@@ -100,6 +100,7 @@ Proven:
   An earlier try, `zingokazakh2012.zec`, failed over Nym with a transport timeout, and no funds left the wallet. History kept that send as Failed, and the sheet then refused to buy the name again with "waiting for a block". Commit `db246dd` makes the sheet ignore failed sends, with a test in `a3f8b43`. Renewal and moving a name to another address were not run.
 
   Resources used: Zcash Names (`zcashme/zns-resolver`, SDK 0.19.0), Names Testnet (the indexer at `https://light.zcash.me/zns-testnet`, whose `events` list the three claims above) and ZNS Mint (`zcashme/zns-mint`, whose treasury all three payments went to). Details: [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md).
+- Mainnet receive: on 20 Dec 2026 the same build on the emulator (wallet 1, mainnet) received 0.0003 ZEC sent from another wallet by scanning a ZIP-321 QR of its address, transaction `1d79a2…1c3d0d` (prefix and suffix as the app shows them), confirmed. No ZEC was spent from Zingo on mainnet, and no name was registered there.
 - History → Filters → ZNS names finds sent payments by the name their row shows and sends no request while the user types. With Show names in history off it says names are off: `__tests__/History.nameSearch.unit.tsx`. A Jest test, not run on a device.
 - Every statement in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) names the test behind it. Every line the Review screen can show, with its text and test: [docs/CONFIRM_SCREEN.md](docs/CONFIRM_SCREEN.md). The three rows that happen outside the JavaScript runtime say how they were checked instead.
 

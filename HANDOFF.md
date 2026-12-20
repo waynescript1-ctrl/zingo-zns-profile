@@ -32,6 +32,8 @@
 
 ## Живые txid
 
+Mainnet (приём): 20.12 в 10:10 кошелёк 1 Zingo на эмуляторе получил 0.0003 ZEC по QR (оплата владельца из Zodl), txid `1d79a2…1c3d0d`, подтверждена. С mainnet ничего не тратили.
+
 Покупка имён через Receive → Get a name → Send through NYM, testnet, эмулятор, Wallet 2
 (`utest10d82…63c578`), 20.12.2026. Платежи кошелька известны только по началу и концу id;
 claim txid и высоты — из `events` индексатора `https://light.zcash.me/zns-testnet`. Какой APK

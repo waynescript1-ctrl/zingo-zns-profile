@@ -180,7 +180,7 @@ yarn storybook:web            # http://localhost:6006, no wallet needed
 ## 6. Testing
 
 ```sh
-npx jest                      # 473 suites, 4195 tests pass at 977ab7c
+npx jest                      # 473 suites, 4196 tests pass at 3f580df
 npx tsc --noEmit
 npx eslint .                  # 0 errors, 14 warnings in upstream files
 ```
@@ -334,6 +334,8 @@ The first testnet purchase, `zingokazakh2012.zec`, failed over Nym with a transp
 
 A review of the ZNS code found a second bug the same day. The wallet compared the ZNS treasury address character by character. Bech32m also allows the address in capitals, as a QR code may carry it. A treasury payment written in capitals then looked like an ordinary payment and skipped the memo, reply-address and network checks of a name request. `709ca21` compares the address in lower case, with a test that failed before the fix. The rc4 APK was built before this fix; rc5 contains it.
 
+A third bug turned up in the payment check. When a typed name resolved to an address that the address book held under another name, the check before paying looked up the other name. `95082f6` checks the typed name itself, with a test that failed before the fix. The rc5 APK was built before this fix.
+
 ## How to verify our claims
 
 Five commands. The first needs the APK from [Try it in 2 minutes](#try-it-in-2-minutes); the others run in a clone of this repository after `yarn install`, and the script makes its own fresh clone.
@@ -352,7 +354,7 @@ FUZZ_SEED=12345 npx jest __tests__/nameParsers.fuzz.unit.test.ts __tests__/Send.
 
 Each factual statement of the entry documents, with the test, run log or screenshot that shows it, or "stated only": [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
 
-The latest full Jest run on this branch: 473 suites and 4195 tests pass at `977ab7c` (20 Dec 2026), with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings. It holds the tests `a3f8b43` and `709ca21`. At `67816f7` the counts were 473 and 4193, with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings. The logs of these local runs are not kept here; `scripts/verify-from-clone.sh` reruns them. At `d17d59c`, 128 of the 464 test files were added after upstream `93dc58a`, with 969 of the 3108 `it`/`test` call sites, and 67 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `d17d59c`, `.each` tables counted once).
+The latest full Jest run on this branch: 473 suites and 4196 tests pass at `3f580df` (20 Dec 2026), with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings. It holds the tests `a3f8b43`, `709ca21` and `95082f6`. At `67816f7` the counts were 473 and 4193, with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings. The logs of these local runs are not kept here; `scripts/verify-from-clone.sh` reruns them. At `d17d59c`, 128 of the 464 test files were added after upstream `93dc58a`, with 969 of the 3108 `it`/`test` call sites, and 67 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `d17d59c`, `.each` tables counted once).
 
 ## This fork and Zeno
 

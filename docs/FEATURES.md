@@ -61,7 +61,7 @@ Protections around the check:
 
 Bugs found in upstream: nine defects in the `zcash:` request parser and the ZNS name path of upstream Zingo, each with a test that fails on the upstream code, are listed in [docs/UPSTREAM_BUGS.md](UPSTREAM_BUGS.md). This fork fixes all nine.
 
-[76-second video](zcashme-check/video/zingo-zcashme-check.mp4) with subtitles in [English](zcashme-check/video/zingo-zcashme-check.en.srt), [Kazakh](zcashme-check/video/zingo-zcashme-check.kk.srt) and [Russian](zcashme-check/video/zingo-zcashme-check.ru.srt). Screens of every state, request flow and design notes: [ZCASHME_PROFILE_CHECK.md](../ZCASHME_PROFILE_CHECK.md). Who can use the checks, what they cost and what each server sees: [docs/ADOPTER_VALUE.md](ADOPTER_VALUE.md).
+[76-second video](zcashme-check/video/zingo-zcashme-check.mp4) with subtitles in [English](zcashme-check/video/zingo-zcashme-check.en.srt), [Kazakh](zcashme-check/video/zingo-zcashme-check.kk.srt) and [Russian](zcashme-check/video/zingo-zcashme-check.ru.srt). [img/zcashme-review-notes.gif](img/zcashme-review-notes.gif) is its part from 0:28.6 to 0:48.0, the review notes rendered in Storybook, cut with ffmpeg to 360 px wide at 10 fps. Screens of every state, request flow and design notes: [ZCASHME_PROFILE_CHECK.md](../ZCASHME_PROFILE_CHECK.md). Who can use the checks, what they cost and what each server sees: [docs/ADOPTER_VALUE.md](ADOPTER_VALUE.md).
 
 ## Category II: what is asked and where it is
 

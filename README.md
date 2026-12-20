@@ -4,6 +4,10 @@
 
 Android emulator, mainnet, 4× speed: aaron.zec looked up over Nym
 
+<img src="docs/img/zcashme-review-notes.gif" width="360" alt="The four Zcash.me notes of the review screen: verified, listed, another address, no answer">
+
+The four Zcash.me notes of the review screen, rendered in Storybook (web), from the [76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) at 0:28.6–0:48.0
+
 > **What is hidden:** the amount and the memo never reach the name servers, and a paid address reaches the ZNS indexer only with Show names in history on. With Private lookups (Nym) on, the servers see a Nym exit in place of your IP address.\
 > **What anyone can check:** where ZNS says a name points, what the Zcash.me profile with the same name says about that address, and whether the name moved to another address since your last payment.\
 > **Why both:** [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).

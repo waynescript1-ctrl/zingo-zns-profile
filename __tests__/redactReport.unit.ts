@@ -24,6 +24,10 @@ test('Tests that a shielded or TEX address becomes a label when a report quotes 
   ).toBe('to [address] and [address]');
 });
 
+test('Tests that a viewing key becomes a label when a report quotes it in capitals', () => {
+  expect(redactReport(`key ${UFVK.toUpperCase()}`)).toBe('key [key]');
+});
+
 test('Tests that IP literals and the given hosts become [host] when a public server stands beside them', () => {
   const hosts = ['https://node.alice.home:9067', 'node.alice.home'];
   const out = redactReport(

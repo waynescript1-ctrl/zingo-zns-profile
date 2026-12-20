@@ -973,6 +973,7 @@
     "name-request-sub": "This request carries {name} as its label. The payer's wallet can check that {name} points to this address.",
     "name-request-copy": "Copy request",
     "name-request-copied": "Request copied",
+    "name-share": "Share my name",
     "checkname-sub": "Type your ZNS or Zcash.me name. Zingo asks both registries where payments to it go.",
     "checkname-placeholder": "alice.zcash",
     "checkname-run": "Check",

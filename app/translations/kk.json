@@ -973,6 +973,7 @@
     "name-request-sub": "Бұл сұрауда {name} белгі ретінде тұр. Төлеушінің әмияны {name} осы мекенжайға апаратынын тексере алады.",
     "name-request-copy": "Сұрауды көшіру",
     "name-request-copied": "Сұрау көшірілді",
+    "name-share": "Атымды бөлісу",
     "checkname-sub": "ZNS немесе Zcash.me атауыңызды енгізіңіз. Zingo екі тізілімнен де осы атауға жіберілген төлемдер қайда баратынын сұрайды.",
     "checkname-placeholder": "alice.zcash",
     "checkname-run": "Тексеру",

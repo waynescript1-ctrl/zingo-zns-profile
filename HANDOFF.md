@@ -141,7 +141,10 @@ bash scripts/verify-from-clone.sh
   `zingo-zns-profile-arm64.apk` из `da5fc83`, SHA-256
   `596470e5babaef93c24d844715f3c4452e05e777188d4781819c14d7dd6c9fe0`. Всё после `da5fc83`
   (в т.ч. Buy Name и ветки `pc/*`) в rc3 нет.
-- **Последний APK — пре-релиз rc4:** https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc4,
+- **Последний APK — пре-релиз rc5:** https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc5,
+  `zingo-rc5-4f7bd43-arm64.apk` из `4f7bd43`, SHA-256 `ee1ca84b0fed81ffd03a007e2863c5a1ed0843bf2e07e3eb04bf3c7a3f61d562`, 90 412 251 байт. Добавляет `709ca21`.
+  На эмуляторе: установка `Success`, экран запуска не снят (эмулятор отдавал пустой скриншот). `95082f6` в rc5 нет.
+- **Пре-релиз rc4 (проверен на эмуляторе):** https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc4,
   `zingo-rc4-3e18bb8-arm64.apk` из `3e18bb8` (prod release arm64, подпись debug-ключом), SHA-256
   `58f42cb8df46a0b9fae3cb458e9c30b2b24daf995d1c4cdd4a01b20669444b43`, 90 412 239 байт. В нём Get a name, ветки `pc/*` и исправление `db246dd`.
   Проверено на эмуляторе 20.12: открывается, PIN 1111, Get a name показывает 3 имени «is yours».
@@ -150,8 +153,8 @@ bash scripts/verify-from-clone.sh
 
 ## 8. Для README и видео
 
-- README даёт счётчики на `977ab7c` (473 / 4195), `VIDEO_SCRIPT.md` — на `67816f7` (473 / 4193).
-  Скачивание в README ведёт на rc4.
+- README даёт счётчики на `977ab7c` (473 / 4195), `VIDEO_SCRIPT.md` — тоже на `977ab7c`.
+  Скачивание в README ведёт на rc5.
 - В README и видео сказать прямо: Buy Name купил 3 имени на testnet (продление и перенос не проверены), проверка
   подписей и identity — без экрана.
 - Не проверено на устройстве: реальный телефон, iOS, предупреждения имени на Review (кроме

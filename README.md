@@ -51,14 +51,14 @@ To repeat these runs: [docs/HOW_TO_REPEAT.md](docs/HOW_TO_REPEAT.md).
 
 ## Try it in 2 minutes
 
-1. Download `zingo-rc4-3e18bb8-arm64.apk` from the pre-release [build-weekend-2026-rc4](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc4) (arm64, Android 9+, 90,412,239 bytes). Check it with `shasum -a 256`: `58f42cb8df46a0b9fae3cb458e9c30b2b24daf995d1c4cdd4a01b20669444b43`.
-2. Install it with `adb install zingo-rc4-3e18bb8-arm64.apk` or open the file on the phone.
+1. Download `zingo-rc5-4f7bd43-arm64.apk` from the pre-release [build-weekend-2026-rc5](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc5) (arm64, Android 9+, 90,412,251 bytes). Check it with `shasum -a 256`: `ee1ca84b0fed81ffd03a007e2863c5a1ed0843bf2e07e3eb04bf3c7a3f61d562`.
+2. Install it with `adb install zingo-rc5-4f7bd43-arm64.apk` or open the file on the phone.
 3. Create a new wallet. No funds are needed.
 4. Open Send and type `aaron.zec`. After a short pause the row shows the address the name points to.
 5. Type `аaron.zec` with a Cyrillic `а`. The row says "Letters from another alphabet" and nothing is looked up.
 6. Settings → Privacy & Security → Private lookups (Nym) on, then type the name again. The row adds "via Nym". The first lookup can take about 40 s.
 
-The rc4 APK is a prod release build of `3e18bb8` (`assembleProdRelease`, arm64-v8a, signed with the debug key). It has Get a name, the merged branches and the fix `db246dd`. On 20 Dec 2026 it was installed on the emulator: it opens, the PIN unlock works, and Get a name lists the three testnet names as "is yours". It was not run on a real phone. The older [rc3](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc3) is a build of `da5fc83`, without Get a name. Building from source is in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
+The rc5 APK is a prod release build of `4f7bd43` (`assembleProdRelease`, arm64-v8a, signed with the debug key). It adds the fix `709ca21` over rc4. On 20 Dec 2026 it installed on the emulator with `Success`; its first screen was not captured. The [rc4](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc4) APK, a build of `3e18bb8` with Get a name and the fix `db246dd` (SHA-256 `58f42cb8df46a0b9fae3cb458e9c30b2b24daf995d1c4cdd4a01b20669444b43`), is the one checked on the emulator on 20 Dec 2026: it opens, the PIN unlock works, and Get a name lists the three testnet names as "is yours". It was not run on a real phone. The older [rc3](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc3) is a build of `da5fc83`, without Get a name. Building from source is in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
 
 ## About this fork
 
@@ -332,14 +332,14 @@ Also not proven:
 
 The first testnet purchase, `zingokazakh2012.zec`, failed over Nym with a transport timeout. History kept the send as Failed, and Get a name then refused to buy the name again with "waiting for a block". Commit `db246dd` makes the sheet skip failed sends when it looks for paid requests (`app/uris/znsRegister.ts`). The test in `a3f8b43` (`__tests__/znsRegister.unit.test.ts`) checks that a failed send to the treasury counts as no paid registration.
 
-A review of the ZNS code found a second bug the same day. The wallet compared the ZNS treasury address character by character. Bech32m also allows the address in capitals, as a QR code may carry it. A treasury payment written in capitals then looked like an ordinary payment and skipped the memo, reply-address and network checks of a name request. `709ca21` compares the address in lower case, with a test that failed before the fix. The rc4 APK was built before this fix.
+A review of the ZNS code found a second bug the same day. The wallet compared the ZNS treasury address character by character. Bech32m also allows the address in capitals, as a QR code may carry it. A treasury payment written in capitals then looked like an ordinary payment and skipped the memo, reply-address and network checks of a name request. `709ca21` compares the address in lower case, with a test that failed before the fix. The rc4 APK was built before this fix; rc5 contains it.
 
 ## How to verify our claims
 
 Five commands. The first needs the APK from [Try it in 2 minutes](#try-it-in-2-minutes); the others run in a clone of this repository after `yarn install`, and the script makes its own fresh clone.
 
 ```
-shasum -a 256 zingo-rc4-3e18bb8-arm64.apk   # 58f42cb8df46a0b9fae3cb458e9c30b2b24daf995d1c4cdd4a01b20669444b43
+shasum -a 256 zingo-rc5-4f7bd43-arm64.apk   # ee1ca84b0fed81ffd03a007e2863c5a1ed0843bf2e07e3eb04bf3c7a3f61d562
 bash scripts/verify-from-clone.sh           # fresh clone: tsc, eslint and the whole Jest suite, logs kept
 npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.unit.tsx   # look-alike names; what Zcash.me receives
 npx jest __tests__/Send.scanEntry.unit.tsx __tests__/Send.znsCheck.unit.tsx __tests__/Confirm.znsPin.unit.tsx   # scan, paste, link; moved-name warning

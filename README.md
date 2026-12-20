@@ -277,7 +277,7 @@ The ideas of the Zingo × Zcash Name Service Challenge, with the same status as 
 | Profile verification on Zcash.me | Partly | The review compares the profile with the ZNS address. The warnings were never reached on a device |
 | In-app name registration (4) | Not done | The ZNS SDK 0.19.0 source publishes the memo and the treasury addresses. A payment from Send could lose money: the memo can be edited, the ZEC amount depends on the mint's rate, and nothing tracks the request or stops a second payment ([docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md)) |
 | Name-holder petitions (5) | Not done | Not built |
-| Message signing and verified memos (6) | Not done | Binding Layer 9.0.0 exposes no sign or verify function. Adding one needs new Rust code and a native rebuild, and ZIP 304 covers only Sapling, a pool this wallet no longer pays |
+| Message signing and verified memos (6) | Partly | The wallet verifies the registry operator's Ed25519 signature on a name record and on a registration memo, and the Merkle proof of a record, in Jest tests with vectors from zcashname-sdk. The live indexers send no signature yet, and the module is not on a screen. The wallet signs no message: Binding Layer 9.0.0 has no sign function ([docs/MESSAGE_SIGNING.md](docs/MESSAGE_SIGNING.md)) |
 
 ### Category II ideas: status
 

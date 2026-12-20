@@ -21,7 +21,7 @@ Each idea, resource and criterion on the pages for Category II Identity and the 
 | --- | --- | --- | --- |
 | Zafu Wallet and ZID | Not done | [COMPARISON.md](COMPARISON.md#not-in-this-fork) | No integration |
 | ZecAuth | Not done | [COMPARISON.md](COMPARISON.md#not-in-this-fork) | No integration |
-| Signed Messages | Not done | [COMPARISON.md](COMPARISON.md#not-in-this-fork) | The wallet signs and reads no message |
+| Signed Messages | Partly | `__tests__/znsRecordSignature.unit.test.ts`, [MESSAGE_SIGNING.md](MESSAGE_SIGNING.md) | The wallet verifies Ed25519 signatures of the ZNS registry. It signs no message |
 | Zunker Post | Not done | [COMPARISON.md](COMPARISON.md#not-in-this-fork) | No integration |
 | Shielded Messaging RFI | Not done | [COMPARISON.md](COMPARISON.md#not-in-this-fork) | No messaging beyond payment memos |
 | ZNS Resolver and SDK | Done | `zcashname-sdk` 0.12.0 in `package.json`, `__tests__/resolveZnsName.unit.test.ts`, [nym/RUN-ANDROID-2026-12-19.md](nym/RUN-ANDROID-2026-12-19.md) | Names resolve on Send, on the emulator over clearnet and over Nym |
@@ -40,13 +40,13 @@ Each idea, resource and criterion on the pages for Category II Identity and the 
 | Profile verification on Zcash.me | Partly | `__tests__/SendConfirm.zcashMe.flow.unit.tsx`, `__tests__/Confirm.zcashMeAsk.unit.tsx` | A profile with another address holds Send until a tick. Never reached on a device |
 | In-app name registration | Not done | [NAME_REGISTRATION.md](NAME_REGISTRATION.md), `__tests__/Send.recipient.unit.tsx` › Tests that a name nobody holds names zcashnames.com as the place names are registered. The line is plain text with no press action. | The ZNS SDK 0.19.0 source publishes the memo and the treasury addresses. A payment from Send could lose money: the memo can be edited, the ZEC amount depends on the mint's rate, and nothing tracks the request or stops a second payment. A name nobody holds shows where names are registered |
 | Name-holder petitions | Not done | [COMPARISON.md](COMPARISON.md#not-in-this-fork) | Not built |
-| Message signing and verified memos | Not done | [COMPARISON.md](COMPARISON.md#not-in-this-fork) | The wallet signs no message |
+| Message signing and verified memos | Partly | `__tests__/znsRecordSignature.unit.test.ts`, [MESSAGE_SIGNING.md](MESSAGE_SIGNING.md) | The wallet verifies the registry operator's signature on a name record and a registration memo. The live indexers send no signature yet. The wallet signs no message |
 
 ## Zingo × Zcash Name Service Challenge: resources
 
 | Resource | Status | Proof | Why |
 | --- | --- | --- | --- |
-| Viewing Key Signatures | Not done | None | Not used |
+| Viewing Key Signatures | Not done | [MESSAGE_SIGNING.md](MESSAGE_SIGNING.md#limits) | Read, not built. It needs an `ivk` signature in zingolib |
 | Zingo PC | Not applicable | [../README.md](../README.md#this-fork-and-zeno) | This is a fork of Zingo mobile. Zeno, a Zingo PC fork, is compared there |
 | Zingo Mobile | Done | This repository | The fork's base |
 | ZingoLib | Done | `binding-layer.json`, `android/app/src/main/java/org/ZingoLabs/Zingo/NymTransportModule.kt` | Binding Layer 9.0.0 and its Nym proxy |

@@ -29,7 +29,7 @@ Step 3 of the path of one donation: a payer is sure the name leads to the real r
 5. Type `аaron.zec` with a Cyrillic `а`. The row says "Letters from another alphabet" and nothing is looked up.
 6. Settings → Privacy & Security → Private lookups (Nym) on, then type the name again. The row adds "via Nym". The first lookup can take about 40 s.
 
-The APK is a release build of `da5fc83` (`assembleProdRelease`, arm64-v8a). Building from source is in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
+The rc3 APK is a release build of `da5fc83` (`assembleProdRelease`, arm64-v8a). A newer prod release arm64 APK of `67816f7`, with Get a name and the merged branches, was built on 20 Dec 2026 (SHA-256 `4ee8380e5083f7e56e149fa9a45cdb4c46662f691ecdf945f6fa6ab6de85f687`). It is not published yet, and an APK with the fix `db246dd` follows. Building from source is in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
 
 ## Check it in 5 minutes (no phone needed)
 
@@ -159,7 +159,7 @@ FUZZ_SEED=12345 npx jest __tests__/nameParsers.fuzz.unit.test.ts __tests__/Send.
 
 Each factual statement of the entry documents, with the test, run log or screenshot that shows it, or "stated only": [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
 
-The latest full run on this branch: 464 suites and 4075 tests pass at `d17d59c` (`npx jest` on 20 Dec 2026, a local run whose log is not kept here, `scripts/verify-from-clone.sh` reruns it). 128 of the 464 test files were added after upstream `93dc58a`, with 969 of the 3108 `it`/`test` call sites, and 67 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `d17d59c`, `.each` tables counted once).
+The latest full check on this branch: 473 suites and 4193 tests pass at `67816f7`, with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings (20 Dec 2026, a local run whose log is not kept here, `scripts/verify-from-clone.sh` reruns it). At `d17d59c`, 128 of the 464 test files were added after upstream `93dc58a`, with 969 of the 3108 `it`/`test` call sites, and 67 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `d17d59c`, `.each` tables counted once).
 
 ## This fork and Zeno
 
@@ -254,7 +254,7 @@ yarn storybook:web            # http://localhost:6006, no wallet needed
 ## 6. Testing
 
 ```sh
-npx jest                      # 464 suites, 4075 tests pass at d17d59c (128 test files ours)
+npx jest                      # 473 suites, 4193 tests pass at 67816f7
 npx tsc --noEmit
 npx eslint .                  # 0 errors, 14 warnings in upstream files
 ```

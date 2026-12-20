@@ -114,11 +114,12 @@ bash scripts/verify-no-clearnet.sh
 bash scripts/verify-from-clone.sh
 ```
 
-Последний полный `jest` — на `9ca145d` (добавлен тест `a3f8b43`): **473 набора, 4194 теста, все прошли**.
-Полная проверка на `67816f7`: `tsc` — 0 ошибок; `eslint` — 0 ошибок, 14 предупреждений; `jest` —
-473 набора, 4193 теста. `test:scenarios` (25 наборов, `docs/SCENARIOS.md`): 25/25, 500 тестов —
-20.12.2026, по README (на `67816f7` не перезапускалось). `verify-no-clearnet.sh`: `RESULT: PASS` на
-`d17d59c` (на `67816f7` не проверено). `.sh`-скрипты на Windows — через Git Bash или WSL, не проверено.
+Последняя полная проверка — на `9ca145d`, прошла: `jest` — 473 набора, 4194 теста; `tsc` — 0 ошибок;
+`eslint` — 0 ошибок, 14 предупреждений. Логи в репозитории не хранятся. После `9ca145d` менялась
+только документация: `git diff --stat 9ca145d HEAD -- app __tests__ android ios` пуст. На `a026816`
+повторно: `tsc` — 0, `eslint` — 0 ошибок / 14 предупреждений, `verify-no-clearnet.sh` — `RESULT: PASS`.
+`test:scenarios` (25 наборов, `docs/SCENARIOS.md`): 25/25, 500 тестов — 20.12.2026, по README (на
+`9ca145d` не перезапускалось). `.sh`-скрипты на Windows — через Git Bash или WSL, не проверено.
 
 ## 5. Testnet
 

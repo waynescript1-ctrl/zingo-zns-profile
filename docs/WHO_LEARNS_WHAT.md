@@ -59,6 +59,26 @@ A name whose last action was `update`, `list` or `delist` comes with no registra
 
 The time to download the registry over Nym was not measured. The address book re-check before a payment gives up after 33 s over the mixnet, and a slower download reports the name as unchecked.
 
+## Each name feature, party by party
+
+One row per name feature. "Nym gateway" means the entry gateway and exit of the Nym table above, and it carries the request only with Private lookups on. With Match names locally on, each ZNS lookup in this table reads the downloaded registry instead, and the indexer sees only the registry pages (`__tests__/localRegistry.lookups.unit.test.ts`). No name feature sends a request to the wallet server: every lookup host comes from `ZNS_INDEXER` in `app/uris/znsRpc.ts` or `LOOKUP_URL` in `app/uris/zcashMeProfile.ts` (`__tests__/networkMap.unit.test.ts`).
+
+| Feature | ZNS indexer | Nym gateway | `zcash.me` | Wallet server (lightwalletd) | Nobody | Backed by |
+| --- | --- | --- | --- | --- | --- | --- |
+| A name typed on Send | The name, once the field rests for 700 ms. `MARIA.ZEC`, `Maria.Zcash` and `maria.zec` within five minutes make one request, for `maria` | With Private lookups on | Nothing | Nothing | | `__tests__/Send.nameInput.unit.tsx`, `__tests__/znsCache.letterCase.unit.test.ts`, `__tests__/privateLookups.everyCaller.unit.test.ts` |
+| The re-check of a saved name before the review | The name | With Private lookups on | Nothing | Nothing | | `__tests__/privateLookups.everyCaller.unit.test.ts` (`the contact re-check before the review`) |
+| Check now in the address book | The name, on the press only | With Private lookups on | Nothing | Nothing | | `__tests__/AddressBook.recheck.unit.tsx` |
+| Check my name on Receive, mainnet only | The name | With Private lookups on | The name, with the Zcash.me check on | Nothing | | `__tests__/CheckName.unit.tsx`, `__tests__/privateLookups.everyCaller.unit.test.ts` |
+| Names in History (off by default) | Each paid unified address missing from the address book, then the names it returned | With Private lookups on | Nothing | Nothing | Everyone, with the setting off | `__tests__/History.znsNames.unit.tsx`, `__tests__/privateLookups.everyCaller.unit.test.ts` |
+| The Zcash.me profile check, mainnet only (off by default) | Nothing | With Private lookups on | The name, never the address, the amount or the memo | Nothing | Everyone, with the setting off and no press | `__tests__/SendConfirm.zcashMe.flow.unit.tsx`, `__tests__/Settings.zcashMe.unit.tsx` |
+| The label of a `zcash:` QR code | The label name, through the forward lookup | With Private lookups on | Nothing | Nothing | | `__tests__/privateLookups.everyCaller.unit.test.ts` (the QR label check) |
+| A name with letters from another alphabet | Nothing | Nothing | Nothing | Nothing | Yes | `__tests__/Send.nameInput.unit.tsx` |
+| A `zcash:` URI whose address is a name | Nothing | Nothing | Nothing | Nothing | Yes | `__tests__/Send.nameInput.unit.tsx` |
+| Names in memos and look-alikes of saved names | Nothing | Nothing | Nothing | Nothing | Yes | `__tests__/privateLookups.everyCaller.unit.test.ts` (name checks that send nothing) |
+| A pasted address held by an address book entry | Nothing | Nothing | Nothing | Nothing | Yes | `__tests__/Send.adversarial.unit.tsx` |
+| The moved-name warning on the review | Nothing beyond the lookup above it. The saved address comes from the device | Nothing | Nothing | Nothing | | `__tests__/Confirm.znsPin.unit.tsx` |
+| The note "first payment to this name" | Nothing. It reads History and the records of past name payments on the device | Nothing | Nothing | Nothing | Yes | `__tests__/Send.typedName.unit.tsx`, `app/uris/paidHistory.ts` |
+
 ## What this page does not show
 
 - No device traffic capture backs these tables. `scripts/verify-no-clearnet.sh` runs the tests of the no-fallback rule, and `scripts/e2e-nym-capture.md` describes a capture that was not run.

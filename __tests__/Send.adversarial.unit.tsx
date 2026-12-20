@@ -512,3 +512,20 @@ describe('Two Send screens in a row', () => {
     );
   });
 });
+
+describe('A name typed in capitals', () => {
+  test.each(['MARIA.ZEC', 'Maria.Zcash'])(
+    'Tests that %s is looked up once and in lower case when typed on Send. The row shows the lower-case name.',
+    async typed => {
+      render(sendUi());
+      await settle();
+      await paste(typed);
+      expect(mockResolve).toHaveBeenCalledTimes(1);
+      expect(mockResolve.mock.calls[0][0]).toBe(typed.toLowerCase());
+      expect(screen.getByTestId('send.result.name')).toHaveTextContent(
+        typed.toLowerCase(),
+        { exact: false },
+      );
+    },
+  );
+});

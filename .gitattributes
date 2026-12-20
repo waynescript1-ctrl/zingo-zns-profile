@@ -4,3 +4,5 @@
 *.pbxproj -text
 saplingoutput binary
 saplingspend binary
+# Test vectors pinned by SHA-256 in __tests__/sharedVectorFiles.unit.test.ts: keep LF on every OS
+__mocks__/dataMocks/*.json text eol=lf

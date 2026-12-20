@@ -20,14 +20,21 @@ suites=(
   __tests__/localRegistry.lookups.unit.test.ts
 )
 
+# python3 on Linux and macOS; on Windows python3 may be the Store stub, so try python and py too.
+PY=
+for c in python3 python py; do
+  if "$c" -c '' >/dev/null 2>&1; then PY=$c; break; fi
+done
+if [ -z "$PY" ]; then echo "Python 3 not found (tried python3, python, py)" >&2; exit 1; fi
+
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 
 npx jest --maxWorkers=1 --json --outputFile="$out/jest.json" "${suites[@]}" >"$out/jest.log" 2>&1
-python3 scripts/nym-pcap-report.py --self-test >"$out/pcap.log" 2>&1
+"$PY" scripts/nym-pcap-report.py --self-test >"$out/pcap.log" 2>&1
 pcap=$?
 
-python3 scripts/verify-no-clearnet-table.py "$out/jest.json" "$pcap" "${suites[@]}"
+"$PY" scripts/verify-no-clearnet-table.py "$out/jest.json" "$pcap" "${suites[@]}"
 status=$?
 if [ "$status" -ne 0 ]; then
   tail -n 40 "$out/jest.log" "$out/pcap.log"

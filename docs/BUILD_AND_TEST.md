@@ -71,7 +71,7 @@ npx eslint .                  # ESLint
 
 | Check | Result on this branch |
 | --- | --- |
-| `npx jest` | 473 suites, 4194 tests, all pass (latest full run, at `9ca145d`, 20 Dec 2026). Earlier, 464 suites and 4075 tests at `d17d59c`. 128 of the 464 test files were added after upstream `93dc58a`, with 969 of the 3108 `it`/`test` call sites, and 67 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `d17d59c`, `.each` tables counted once). Later commits change the totals; the CI run of a commit (`ci.yaml` calls `jest-test.yaml`) has its own |
+| `npx jest` | 473 suites, 4195 tests, all pass (latest full run, at `977ab7c`, 20 Dec 2026). Earlier, 464 suites and 4075 tests at `d17d59c`. 128 of the 464 test files were added after upstream `93dc58a`, with 969 of the 3108 `it`/`test` call sites, and 67 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `d17d59c`, `.each` tables counted once). Later commits change the totals; the CI run of a commit (`ci.yaml` calls `jest-test.yaml`) has its own |
 | `npx tsc --noEmit` | No errors on the commit that last edited this table |
 | `npx eslint .` | 0 errors, 14 warnings, all in 4 upstream files this fork did not change (rerun on 19 Dec 2026) |
 

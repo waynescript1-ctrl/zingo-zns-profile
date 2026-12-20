@@ -180,7 +180,7 @@ yarn storybook:web            # http://localhost:6006, no wallet needed
 ## 6. Testing
 
 ```sh
-npx jest                      # 473 suites, 4194 tests pass at 9ca145d
+npx jest                      # 473 suites, 4195 tests pass at 977ab7c
 npx tsc --noEmit
 npx eslint .                  # 0 errors, 14 warnings in upstream files
 ```
@@ -203,7 +203,7 @@ npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.un
 | --- | --- | --- |
 | `bash scripts/verify-no-clearnet.sh` | A PASS/FAIL line for each of 10 Jest suites and the pcap reader self-test, then `RESULT: PASS` | at `d17d59c` |
 | `bash scripts/count-own-tests.sh` | `Test files now: 464`, `Test files added after upstream: 128`, `it/test call sites now: 3108` | at `d17d59c` |
-| `npx jest` with the seven suites | `Test Suites: 7 passed, 7 total` | in the full run at `9ca145d`, which held all seven |
+| `npx jest` with the seven suites | `Test Suites: 7 passed, 7 total` | in the full run at `977ab7c`, which held all seven |
 
 The first command runs the lookup code with a mocked network. The second counts from git and runs no test. The third covers look-alike names, what Zcash.me receives, the moved-name warning and Match names locally. What these show and what they leave open: [What is proven, what is not](#what-is-proven-what-is-not), [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md), [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
 
@@ -241,6 +241,16 @@ Check it yourself: `npm run test:scenarios` runs the 25 suites behind [docs/SCEN
 All limitations and known issues: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## What is proven, what is not
+
+**Direct and reverse lookup, live (20 Dec 2026).** The same JSON-RPC requests the app sends (`app/uris/znsRpc.ts`: `resolve` with a name, and `resolve` with an address and `limit: 5` for the reverse index) were sent to the testnet indexer `https://light.zcash.me/zns-testnet` from a laptop over the open internet, not over Nym:
+
+| Query | Answer |
+|---|---|
+| `pavlodarzec2012` (direct) | `utest10d826…6g63c578`, claim `bdf64e68…a38372`, height 4,765,517 |
+| `utest10d826…6g63c578` (reverse) | `almatyshop2012`, `pavlodarzec2012`, `tengecashier2012`: the three names bought from the app, each with its claim txid and height |
+
+In the app the direct lookup runs in Send (recorded on the emulator: typing `zingopaytest.zec` shows its address, "via Nym"). The reverse lookup feeds the names shown in History; that screen was not recorded on 20 Dec.
+
 
 Proven:
 
@@ -322,6 +332,8 @@ Also not proven:
 
 The first testnet purchase, `zingokazakh2012.zec`, failed over Nym with a transport timeout. History kept the send as Failed, and Get a name then refused to buy the name again with "waiting for a block". Commit `db246dd` makes the sheet skip failed sends when it looks for paid requests (`app/uris/znsRegister.ts`). The test in `a3f8b43` (`__tests__/znsRegister.unit.test.ts`) checks that a failed send to the treasury counts as no paid registration.
 
+A review of the ZNS code found a second bug the same day. The wallet compared the ZNS treasury address character by character. Bech32m also allows the address in capitals, as a QR code may carry it. A treasury payment written in capitals then looked like an ordinary payment and skipped the memo, reply-address and network checks of a name request. `709ca21` compares the address in lower case, with a test that failed before the fix. The rc4 APK was built before this fix.
+
 ## How to verify our claims
 
 Five commands. The first needs the APK from [Try it in 2 minutes](#try-it-in-2-minutes); the others run in a clone of this repository after `yarn install`, and the script makes its own fresh clone.
@@ -340,7 +352,7 @@ FUZZ_SEED=12345 npx jest __tests__/nameParsers.fuzz.unit.test.ts __tests__/Send.
 
 Each factual statement of the entry documents, with the test, run log or screenshot that shows it, or "stated only": [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
 
-The latest full Jest run on this branch: 473 suites and 4194 tests pass at `9ca145d`, which adds the test `a3f8b43` (20 Dec 2026). At `67816f7` the counts were 473 and 4193, with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings. The logs of these local runs are not kept here; `scripts/verify-from-clone.sh` reruns them. At `d17d59c`, 128 of the 464 test files were added after upstream `93dc58a`, with 969 of the 3108 `it`/`test` call sites, and 67 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `d17d59c`, `.each` tables counted once).
+The latest full Jest run on this branch: 473 suites and 4195 tests pass at `977ab7c` (20 Dec 2026), with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings. It holds the tests `a3f8b43` and `709ca21`. At `67816f7` the counts were 473 and 4193, with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings. The logs of these local runs are not kept here; `scripts/verify-from-clone.sh` reruns them. At `d17d59c`, 128 of the 464 test files were added after upstream `93dc58a`, with 969 of the 3108 `it`/`test` call sites, and 67 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `d17d59c`, `.each` tables counted once).
 
 ## This fork and Zeno
 

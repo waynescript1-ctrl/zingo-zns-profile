@@ -13,7 +13,7 @@
 | `status` | `75f8d4e` | статус работы ноутбука |
 | `ideas` | `a31dbd2` | только чтение, пишет ПК |
 | `handoff/wip` | `77415db` | незаконченный тест `__tests__/SendConfirm.znsPin.flow.unit.tsx`, не влит |
-| `handoff/video` | `19327aa` | набор для обоих роликов: движок, голос, тайминги, записи эмулятора, готовые ролики, внутри `README.md`. Та же ветка с тем же хэшем есть в форке кассы `waynescript1-ctrl/unstoppable-kazakhstan` |
+| `handoff/video` | `a3dfcb5` | набор для обоих роликов: движок, голос, тайминги, записи эмулятора, готовые ролики, внутри `README.md`. Та же ветка с тем же хэшем есть в форке кассы `waynescript1-ctrl/unstoppable-kazakhstan` |
 
 Ветки `pc/identity`, `pc/message-signing`, `pc/name-register` уже влиты (см. п. 1).
 
@@ -113,12 +113,11 @@ bash scripts/verify-no-clearnet.sh
 bash scripts/verify-from-clone.sh
 ```
 
-Последняя полная проверка — на `9ca145d`, прошла: `jest` — 473 набора, 4194 теста; `tsc` — 0 ошибок;
-`eslint` — 0 ошибок, 14 предупреждений. Логи в репозитории не хранятся. После `9ca145d` менялась
-только документация: `git diff --stat 9ca145d HEAD -- app __tests__ android ios` пуст. На `a026816`
-повторно: `tsc` — 0, `eslint` — 0 ошибок / 14 предупреждений, `verify-no-clearnet.sh` — `RESULT: PASS`.
-`test:scenarios` (25 наборов, `docs/SCENARIOS.md`): 25/25, 500 тестов — 20.12.2026, по README (на
-`9ca145d` не перезапускалось). `.sh`-скрипты на Windows — через Git Bash или WSL, не проверено.
+Последняя полная проверка — на `977ab7c`, прошла: `jest` — 473 набора, 4195 тестов; `tsc` — 0 ошибок;
+`eslint` — 0 ошибок, 14 предупреждений. В неё вошло исправление `709ca21` (адрес казны ZNS заглавными
+буквами). Логи в репозитории не хранятся. `verify-no-clearnet.sh` — `RESULT: PASS` на `a026816`.
+`test:scenarios` (25 наборов, `docs/SCENARIOS.md`): 25/25, 500 тестов — 20.12.2026, по README
+(на `977ab7c` не перезапускалось). `.sh`-скрипты на Windows — через Git Bash или WSL, не проверено.
 
 ## 5. Testnet
 
@@ -151,7 +150,7 @@ bash scripts/verify-from-clone.sh
 
 ## 8. Для README и видео
 
-- README даёт счётчики на `9ca145d` (473 / 4194), `VIDEO_SCRIPT.md` — на `67816f7` (473 / 4193).
+- README даёт счётчики на `977ab7c` (473 / 4195), `VIDEO_SCRIPT.md` — на `67816f7` (473 / 4193).
   Скачивание в README ведёт на rc4.
 - В README и видео сказать прямо: Buy Name купил 3 имени на testnet (продление и перенос не проверены), проверка
   подписей и identity — без экрана.
@@ -199,3 +198,19 @@ bash scripts/verify-from-clone.sh
 - JDK: сборки шли на JDK 21, `docs/BUILD_AND_TEST.md` и README называют OpenJDK 18, CI апстрима (`.github/workflows/android-*.yaml`) ставит Java 17.
 - 10 коммитов веток `pc/*` записаны с личным адресом владельца. История не переписывалась.
 - В сообщении старого коммита `7625b57` осталось слово о шаблоне мероприятия. История не переписывалась.
+
+## Мусорные ветки (удалять только по слову владельца)
+
+Полностью влиты в `zcashme-profile-check` — 44 ветки:
+
+- night/aq1-donor-view, night/aq1-history, night/campaign-kk, night/campaign-totals, night/cat2-and-cache, night/cat3, night/contacts-zcashme, night/doc-pass, night/doc-pass-2, night/doc-polish, night/donor-search, night/donor-vectors, night/kazakh, night/kazakh-polish, night/kk-captures, night/kk-donor, night/name-input, night/nym-lookup, night/polish, night/pr-links, night/readme-entry, night/readme-template, night/reverse-lookup, night/review-4, night/review-5, night/sheet-timer, night/test-gaps, night/threat-gaps, night/threat-model, night/upstream-bugs, night/vector-parity, night/zcashme-flow, night/zcashme-hardening, night/zcashme-pinning, night/zcashme-privacy, night/zcashme-review, night/zcashme-review-2, night/zcashme-review-3, night/zcashme-selfcheck, night/zcashme-shots, night/zcashme-shots-fix
+- pc/identity, pc/message-signing, pc/name-register
+
+В старых night/* и pc/* осталось слово про событие в README/FORK_README — уйдёт вместе с ветками. В `handoff/wip` (срезана до чистки) оно тоже есть.
+
+Сохранять: zcashme-profile-check, zns-profile-verification, zns-private-lookup, night/private-lookup-cache, night/private-lookup-sync, -sync2, -sync3, -sync4, status, ideas, handoff/video, handoff/wip, dev, pr/kazakh-locale, pr/zcashme-check.
+
+## Заметки по утечкам (проверено 20.12)
+
+- Сидов (кроме публичного тестового кошелька upstream в `docs/testnet_fixture_wallets.md`), ключей, паролей, телефонов и личных почт нет; `zingodisclosure@proton.me` — контакт upstream.
+- В первом коммите `handoff/video` (`19327aa`) были два HTML с локальным путём ноутбука; в `a3dfcb5` удалены, в истории остались (удалить ветку и выложить заново — только по слову владельца).

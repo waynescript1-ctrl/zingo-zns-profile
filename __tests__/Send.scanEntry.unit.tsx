@@ -81,6 +81,7 @@ import {
 import { deliver } from '@app/navigation/results';
 import { useNavigation } from '@react-navigation/native';
 import Send from '@screens/Send';
+import { ZNS } from 'zcashname-sdk';
 import {
   ContextAppLoadedProvider,
   defaultAppContextLoaded,
@@ -338,4 +339,74 @@ describe('Send entries of a payment request', () => {
     expect(rowsShown()).toEqual([]);
     expect(parseAddressMock).toHaveBeenCalledWith(FUND_ADDRESS);
   });
+});
+
+describe('A payment request whose address is a ZNS name', () => {
+  const MEMO = 'Hi maria';
+  const memo = Buffer.from(MEMO).toString('base64url');
+  const PAYABLE = 'u1payableaddress000000000000';
+
+  beforeEach(() => {
+    jest.restoreAllMocks();
+    parseAddressMock.mockImplementation(async (address: string) =>
+      JSON.stringify(
+        address === PAYABLE
+          ? {
+              status: 'success',
+              chain_name: 'main',
+              address_kind: 'unified',
+              receivers_available: ['orchard', 'sapling'],
+            }
+          : { status: 'Invalid address' },
+      ),
+    );
+  });
+
+  test.each([
+    ['scanned', 'scan', `zcash:maria.zec?amount=7&memo=${memo}`],
+    ['pasted', 'paste', `zcash:maria.zec?amount=7&memo=${memo}`],
+    [
+      'scanned as the first of two payments',
+      'scan',
+      `zcash:?address=maria.zec&amount=7&memo=${memo}&address.1=${PAYABLE}&amount.1=2`,
+    ],
+    [
+      'scanned as the second of two payments',
+      'scan',
+      `zcash:?address=${PAYABLE}&amount=2&address.1=maria.zec&amount.1=7&memo.1=${memo}`,
+    ],
+  ])(
+    'Tests that a request to maria.zec with an amount and a memo is refused with a message when it is %s. A scan shows the not-valid notice and a paste the not-an-address line. To, the amount and the memo keep what they held, and no name lookup leaves.',
+    async (_how, entry, request) => {
+      const sdkName = jest.spyOn(ZNS.prototype, 'resolveName');
+      const addLastSnackbar = jest.fn();
+      mount(addLastSnackbar);
+      await act(async () => {
+        if (entry === 'scan') {
+          deliver('send.address', request);
+        } else {
+          fireEvent.changeText(field(), request);
+        }
+      });
+      if (entry === 'scan') {
+        await waitFor(() => expect(addLastSnackbar).toHaveBeenCalled());
+        expect(JSON.stringify(addLastSnackbar.mock.calls[0])).toContain(
+          'uris.notvalid',
+        );
+        expect(field().props.value).toBe(sendPageState.toaddr.to);
+      }
+      await act(async () => {
+        await new Promise(resolve => setTimeout(resolve, 800));
+      });
+      if (entry === 'paste') {
+        expect(screen.getByText('send.to-invalid')).toBeTruthy();
+      }
+      expect(screen.queryByDisplayValue('7')).toBeNull();
+      expect(screen.queryByDisplayValue(MEMO)).toBeNull();
+      expect(screen.queryByText(MEMO)).toBeNull();
+      expect(screen.queryByTestId('send.button')).toBeNull();
+      expect(sdkName).not.toHaveBeenCalled();
+      expect(mockLookup).not.toHaveBeenCalled();
+    },
+  );
 });

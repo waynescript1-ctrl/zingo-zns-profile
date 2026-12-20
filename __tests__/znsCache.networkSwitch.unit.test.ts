@@ -113,6 +113,31 @@ describe.each([
     expect(sdkName).toHaveBeenCalledTimes(2);
   });
 
+  test('Tests that an answer for the first network that lands after the wallet moved to the second never answers a lookup there. The second network keeps its own address.', async () => {
+    let land: (value: never) => void = () => undefined;
+    sdkName
+      .mockImplementationOnce(
+        () =>
+          new Promise<never>(resolve => {
+            land = resolve;
+          }),
+      )
+      .mockResolvedValueOnce(sdkAnswer(addressOn(second)));
+    const late = resolveZnsName('zooko.zcash', first);
+    clearZnsCache();
+    await expect(resolveZnsName('zooko.zcash', second)).resolves.toEqual(
+      expect.objectContaining({ ok: true, address: addressOn(second) }),
+    );
+    land(sdkAnswer(addressOn(first)));
+    await expect(late).resolves.toEqual(
+      expect.objectContaining({ ok: true, address: addressOn(first) }),
+    );
+    await expect(resolveZnsName('zooko.zcash', second)).resolves.toEqual(
+      expect.objectContaining({ ok: true, address: addressOn(second) }),
+    );
+    expect(sdkName).toHaveBeenCalledTimes(2);
+  });
+
   test('Tests that the registry downloaded for the first network is not used on the second when Match names locally is on', async () => {
     setLocalRegistry(true);
     await expect(resolveZnsName('zooko.zcash', first)).resolves.toEqual(

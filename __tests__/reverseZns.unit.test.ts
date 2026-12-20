@@ -100,6 +100,25 @@ describe('reverse lookup over clearnet', () => {
     expect(forward).not.toHaveBeenCalled();
   });
 
+  test('Tests that a listed name nobody holds any more is skipped and the next one shows. The forward lookup of the first answers not found.', async () => {
+    jest
+      .spyOn(ZNS.prototype, 'resolveAddress')
+      .mockResolvedValue([
+        registration('gone', PAID),
+        registration('alice', PAID),
+      ]);
+    jest
+      .spyOn(ZNS.prototype, 'resolveName')
+      .mockImplementation(async name =>
+        name === 'alice' ? registration('alice', PAID) : (null as never),
+      );
+
+    await expect(reverseZnsName(PAID, main)).resolves.toEqual({
+      kind: 'named',
+      name: 'alice',
+    });
+  });
+
   test('Tests that a name is dropped when its forward lookup returns another address. A malicious indexer maps the paid address to a name it does not hold.', async () => {
     jest
       .spyOn(ZNS.prototype, 'resolveAddress')

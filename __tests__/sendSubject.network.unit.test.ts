@@ -48,4 +48,20 @@ describe('sendSubject recipient', () => {
       ).who,
     ).toBe('Maria');
   });
+
+  test.each([
+    'TEX1QQQQQQQQQQQQQQQQQQQQ',
+    'TEXTEST1QQQQQQQQQQQQQQQQ',
+    'Tex1qqqqqqqqqqqqqqqqqqqq',
+  ])(
+    'Tests that the sending screen counts two transactions when a QR code gave the TEX address in capitals or mixed case. Input %s.',
+    address => {
+      const to = new ToAddrClass(0);
+      to.to = address;
+      to.amount = '0.5';
+      expect(
+        sendSubject(to, [], 'u1self', ChainNameEnum.mainChainName).pair,
+      ).toBe(true);
+    },
+  );
 });

@@ -4,7 +4,7 @@
  */
 import { ZNS } from 'zcashname-sdk';
 import { ChainNameEnum } from '@app/AppState';
-import type { LookupTransport } from '@app/uris/lookupTransport';
+import { sendLookup, type LookupTransport } from '@app/uris/lookupTransport';
 import { setLookupTransports, setPrivateLookups } from '@app/uris/lookupRoute';
 import { clearZnsCache, resolveZnsName } from '@app/uris/resolveZnsName';
 import { clearZcashMeCache, lookupZcashMe } from '@app/uris/zcashMeProfile';
@@ -87,6 +87,20 @@ describe('request counter', () => {
     setLookupTransports({});
     await resolveZnsName('zooko.zcash', ChainNameEnum.mainChainName);
     await lookupZcashMe('zooko');
+    expect(requestCounts()).toEqual({
+      zns: { all: 0, nym: 0 },
+      zcashme: { all: 0, nym: 0 },
+    });
+  });
+
+  test('Tests that a request to another host leaves and counts nothing when it is sent on either route.', async () => {
+    const other = { method: 'GET' as const, url: 'https://example.com/x' };
+    const clearnet = answering('clearnet', '{}');
+    const nym = answering('nym', '{}');
+    await sendLookup('clearnet', { clearnet }, other);
+    await sendLookup('nym', { nym }, other);
+    expect(clearnet.send).toHaveBeenCalledTimes(1);
+    expect(nym.send).toHaveBeenCalledTimes(1);
     expect(requestCounts()).toEqual({
       zns: { all: 0, nym: 0 },
       zcashme: { all: 0, nym: 0 },

@@ -545,6 +545,36 @@ describe('lookupZcashMe status and field edges', () => {
     ]);
   });
 
+  test('Tests that other invisible characters leave the display name and the link text when a profile hides them between letters. Soft hyphens, invisible operators, tag characters and Hangul fillers draw nothing.', () => {
+    const profile = profileOf(
+      parseZcashMeProfile(
+        {
+          ...zcash,
+          display_name: 'Al\u00adi\u2063c\u{e0041}e\u3164\u2028',
+          links: [
+            {
+              platform: 'X\u2061',
+              label: 'al\u115fi\uffa0ce\u2029',
+              url: 'https://x.com/a',
+            },
+          ],
+        },
+        'zcash',
+      ),
+    );
+    expect(profile.displayName).toBe('Alice');
+    expect(profile.links).toEqual([
+      { platform: 'X', label: 'alice', url: 'https://x.com/a' },
+    ]);
+  });
+
+  test('Tests that accents stay in the display name when they are written as combining marks', () => {
+    const profile = profileOf(
+      parseZcashMeProfile({ ...zcash, display_name: 'Jose\u0301' }, 'zcash'),
+    );
+    expect(profile.displayName).toBe('Jose\u0301');
+  });
+
   test('Tests that a display name of spaces and control characters reads as absent when nothing else is left', () => {
     const profile = profileOf(
       parseZcashMeProfile(

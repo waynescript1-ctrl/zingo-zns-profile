@@ -33,6 +33,8 @@ export type ZnsRegistry = {
   route: LookupRoute;
   byName: Map<string, RegistryEntry>;
   byAddress: Map<string, string[]>;
+  /** Names the pages hold more than once with different addresses, left out of both maps. */
+  doubled: Set<string>;
   count: number;
   /** The SHA-256 of the downloaded pages, joined in order. */
   sha256: string;
@@ -153,23 +155,43 @@ export const buildRegistry = (
 ): ZnsRegistry => {
   const byName: Map<string, RegistryEntry> = new Map();
   const byAddress: Map<string, string[]> = new Map();
+  const doubled: Set<string> = new Set();
   for (const record of records) {
     const rawName = field(record, 'name');
     const rawAddress = field(record, 'address');
     const name =
       typeof rawName === 'string' ? znsName(`${rawName}.zcash`) : null;
     const address = typeof rawAddress === 'string' ? rawAddress.trim() : '';
-    if (!name || name !== rawName || !address || byName.has(name)) {
+    if (!name || name !== rawName || !address) {
+      continue;
+    }
+    const kept = byName.get(name);
+    if (kept) {
+      if (kept.address !== address) {
+        doubled.add(name);
+      }
       continue;
     }
     const hold = holdOf(record);
     byName.set(name, hold ? { address, hold } : { address });
     byAddress.set(address, [...(byAddress.get(address) ?? []), name]);
   }
+  for (const name of doubled) {
+    byName.delete(name);
+  }
+  for (const [address, names] of byAddress) {
+    const kept = names.filter(name => !doubled.has(name));
+    if (kept.length > 0) {
+      byAddress.set(address, kept);
+    } else {
+      byAddress.delete(address);
+    }
+  }
   return {
     route,
     byName,
     byAddress,
+    doubled,
     count: byName.size,
     sha256: bytesToHex(sha256(utf8ToBytes(bodies.join('\n')))),
     at,

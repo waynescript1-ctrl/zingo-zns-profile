@@ -237,6 +237,26 @@ Each row below is one privacy or security statement from [INTEGRATION.md](INTEGR
 
 166 statements, 163 of them checked by a Jest test. Rows 44, 45 and 46 happen outside the JavaScript runtime and cannot be checked in Jest. Each says how it was checked instead, and for rows 44 and 46 Jest checks the JavaScript side. A row keeps its number when later rows join its section, so numbers within a section are not always in order.
 
+## If the indexer lies
+
+Zingo reads each name from one ZNS indexer and checks no proof of the answer. It calls the SDK's `resolveName` in the open and sends the same `resolve` request over Nym (`app/uris/znsRpc.ts`), and no code in `app/` calls `resolveNameWithProof` or `verifyProof`.
+
+What Zingo catches:
+
+- An answer with two records for one name, a record whose address field holds two addresses, or a downloaded registry that names one name twice with different addresses. The name gets no address, the row reports no answer, and the next lookup asks again. No record wins by its order (`__tests__/znsIndexer.lies.unit.test.ts`).
+- An address of the other network, on mainnet and testnet, in the open, over Nym and in the downloaded registry (`__tests__/znsIndexer.lies.unit.test.ts`).
+- A name that points to another address than at this wallet's last payment to it. The review warns and holds the send button until the tick (`__tests__/Confirm.znsPin.unit.tsx` › Tests that the review warns when the name pointed to another address at the last payment, › Tests that the send button is disabled when the pin warning shows and the user has not ticked the acknowledgement).
+- A name this wallet paid before at another address. The row on Send says it before the review (row 160, `__tests__/Send.typedName.unit.tsx`).
+- A Zcash.me profile that holds another address than the indexer's answer, on mainnet with the check on. The review warns and holds the send button until the tick (`__tests__/SendConfirm.zcashMe.flow.unit.tsx` › Tests that the send button waits for the tick when the Zcash.me profile holds another address. The note names both short addresses and the payment keeps the ZNS address.). This helps only when one of the two servers lies.
+- With Match names locally on, no request carries the name, and the indexer cannot tell which name the phone pays (`__tests__/localRegistry.lookups.unit.test.ts` › Tests that a typed name resolves from the downloaded registry when local matching is on. No request carries the name.). A lie aimed at one name has to sit in the whole download, whose SHA-256 Settings shows for a comparison with another phone (`__tests__/znsRegistry.unit.test.ts` › Tests that the registry keeps the SHA-256 of the downloaded pages when the download ends. The settings screen shows it with the count.).
+
+What Zingo cannot catch:
+
+- A lie on the first payment to a name with no Zcash.me profile, or with the Zcash.me check off. Zingo pays the indexer's address, and the row says this is the first payment to the name (`__tests__/Send.typedName.unit.tsx` › Tests that the name row says this is the first payment to the name when History holds none to it. The only sent payment there has no name record.).
+- One operator who answers ZNS and Zcash.me the same way. Both run on `zcash.me` hosts (Observers above).
+- A lie served the same way to every phone, in each lookup and in the registry download. Two equal SHA-256 values show two equal downloads, not a registry that matches the chain.
+- A new registration that the event log hides. The registration warning reads the indexer's events (What is not protected, below).
+
 ## What is not protected
 
 - With private lookups off, zcash.me sees each username asked together with the phone's IP address, over clearnet. The ZNS indexer sees each name the same way. Upstream Zingo already sent ZNS lookups this way.

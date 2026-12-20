@@ -187,6 +187,9 @@ const resolveLocally = async (
       reason: outcome.reason === 'mixnet' ? 'mixnet' : 'network',
     };
   }
+  if (outcome.registry.doubled.has(name)) {
+    return { ok: false, reason: 'network' };
+  }
   const entry = outcome.registry.byName.get(name);
   if (!entry) {
     return { ok: false, reason: 'not-found' };
@@ -272,6 +275,9 @@ const ask = async (client: ZNS, name: string): Promise<ZnsResolution> => {
   try {
     countRequest('zns', 'clearnet');
     const found = await withinDeadline(client.resolveName(name));
+    if (Array.isArray(found)) {
+      return { ok: false, reason: 'network' };
+    }
     if (!found?.address) {
       return { ok: false, reason: 'not-found' };
     }

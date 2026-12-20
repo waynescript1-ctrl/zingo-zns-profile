@@ -7,7 +7,12 @@ import {
   ContextAppLoadedProvider,
   defaultAppContextLoaded,
 } from '@app/context';
-import { Route, ValueTransferType } from '@app/AppState';
+import {
+  AddressBookFileClass,
+  ChainNameEnum,
+  Route,
+  ValueTransferType,
+} from '@app/AppState';
 import ValueTransferLine from '@screens/History/components/ValueTransferLine';
 import MessageLine from '@screens/Messages/components/MessageLine';
 import ValueTransferDetail from '@screens/ValueTransferDetail';
@@ -55,10 +60,22 @@ const registration = (name: string, address: string) => ({
   listing: null,
 });
 
+const aaron: AddressBookFileClass = {
+  label: 'Aaron',
+  address: PAID,
+  color: '',
+  own: false,
+  chain: ChainNameEnum.mainChainName,
+  swapChain: 'ZEC',
+  znsAlias: 'aaron.zcash',
+};
+let book: AddressBookFileClass[] = [];
+
 const Provider = ({ children }: { children: React.ReactNode }) => (
   <ContextAppLoadedProvider
     value={{
       ...defaultAppContextLoaded,
+      addressBook: book,
       translate: (key: string) => key,
       info: mockInfo,
       server: mockServer,
@@ -135,6 +152,7 @@ beforeEach(() => {
   clearZnsCache();
   clearHistoryNames();
   setPrivateLookups(false);
+  book = [];
 });
 
 describe('A name a memo names as its sender', () => {
@@ -175,5 +193,58 @@ describe('A name a memo names as its sender', () => {
     expect(screen.getByText('alice.zcash')).toBeTruthy();
     expect(screen.queryByText(/bob\.(zec|zcash)/)).toBeNull();
     expect(forward).not.toHaveBeenCalledWith('bob');
+  });
+});
+
+describe('A saved contact a memo names as its sender', () => {
+  const fromAaron: ValueTransferType = {
+    ...mockValueTransfers[3],
+    memos: ['from aaron.zec'],
+  };
+
+  test('Tests that the History row of a received payment shows no contact name when its memo says it is from aaron.zec and Aaron is saved as aaron.zcash. No registry is asked.', async () => {
+    book = [aaron];
+    const { reverse, forward } = lookups();
+    row(fromAaron);
+    await settle();
+    expect(screen.queryByText('Aaron')).toBeNull();
+    expect(screen.queryByText(/aaron\.(zec|zcash)/)).toBeNull();
+    expect(reverse).not.toHaveBeenCalled();
+    expect(forward).not.toHaveBeenCalled();
+  });
+
+  test('Tests that the message line shows aaron.zec only inside the memo text and no contact name when Aaron is saved as aaron.zcash', async () => {
+    book = [aaron];
+    const { reverse, forward } = lookups();
+    message(fromAaron);
+    await settle();
+    expect(screen.getAllByText(/aaron\.zec/)).toHaveLength(1);
+    expect(screen.queryByText('Aaron')).toBeNull();
+    expect(screen.queryByText('addressbook.likely')).toBeNull();
+    expect(reverse).not.toHaveBeenCalled();
+    expect(forward).not.toHaveBeenCalled();
+  });
+
+  test('Tests that the payment detail shows no contact name and no ZNS name row when the memo says it is from aaron.zec and Aaron is saved as aaron.zcash', async () => {
+    book = [aaron];
+    const { reverse, forward } = lookups();
+    detail(fromAaron);
+    await settle();
+    expect(screen.queryByText('Aaron')).toBeNull();
+    expect(screen.queryByTestId('valuetransferdetail.zns')).toBeNull();
+    expect(screen.getByText('history.memo-name')).toBeTruthy();
+    expect(reverse).not.toHaveBeenCalled();
+    expect(forward).not.toHaveBeenCalled();
+  });
+
+  test('Tests that the History row shows the contact name when the payment address is the address saved for Aaron. The memo names someone else.', async () => {
+    book = [aaron];
+    const { reverse, forward } = lookups();
+    row({ ...sent, memos: ['from bob.zec'] });
+    await settle();
+    expect(screen.getByText('Aaron')).toBeTruthy();
+    expect(screen.queryByText(/bob\.(zec|zcash)/)).toBeNull();
+    expect(reverse).not.toHaveBeenCalled();
+    expect(forward).not.toHaveBeenCalled();
   });
 });

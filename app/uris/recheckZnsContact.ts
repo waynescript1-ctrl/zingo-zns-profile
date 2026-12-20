@@ -43,7 +43,9 @@ export type ZnsCheck =
 
 /**
  * The contact saved from a ZNS name that a payment to `to` reaches: by the
- * address the contact holds, or by the name the recipient was resolved from.
+ * name the recipient was resolved from, or, with no typed name, by the
+ * address the contact holds. A typed name never borrows the contact of
+ * another name that happens to hold the same address.
  */
 export const znsContactFor = (
   to: string,
@@ -56,8 +58,9 @@ export const znsContactFor = (
       entry.chain === chain &&
       entry.swapChain === GlobalConst.zecSwapChain &&
       !!entry.znsAlias &&
-      (entry.address === to ||
-        (!!znsAlias && isSameZnsAlias(entry.znsAlias, znsAlias))),
+      (znsAlias
+        ? isSameZnsAlias(entry.znsAlias, znsAlias)
+        : entry.address === to),
   );
 
 /**

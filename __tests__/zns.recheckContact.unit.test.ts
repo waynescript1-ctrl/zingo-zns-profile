@@ -166,6 +166,21 @@ describe('recheckZnsContact', () => {
     });
   });
 
+  test('Tests that the typed name is checked, not the name of another contact, when the typed name resolves to an address saved from another name.', async () => {
+    const resolve = jest.fn(async () => ({
+      ok: true as const,
+      address: 'u1old',
+    }));
+    await expect(
+      recheckZnsContact('u1old', 'alice.zec', [pepe], MAIN, resolve),
+    ).resolves.toEqual({
+      kind: 'current',
+      alias: 'alice.zec',
+      address: 'u1old',
+    });
+    expect(resolve).toHaveBeenCalledWith('alice.zec');
+  });
+
   test('Tests that the payment stops when nobody holds the name any more', async () => {
     await expect(
       recheckZnsContact('u1old', '', [pepe], MAIN, async () => ({

@@ -308,16 +308,6 @@ describe('private lookups turned on during a lookup', () => {
 });
 
 describe('private lookups turned off during a lookup', () => {
-  const nymAnswer = (result: unknown) =>
-    mockMixnetHttp.mockReturnValue(
-      Promise.resolve({
-        kind: 'answered',
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, result }),
-      }),
-    );
-
   test('Tests that a ZNS lookup in flight over the mixnet is not answered and nothing goes out in the open when private lookups are turned off before it comes back. The next lookup asks in the open.', async () => {
     const nym = deferred<unknown>();
     mockMixnetHttp.mockReturnValue(nym.promise);
@@ -344,7 +334,6 @@ describe('private lookups turned off during a lookup', () => {
     );
     expect(sdkName).toHaveBeenCalledTimes(1);
     expect(mockMixnetHttp).toHaveBeenCalledTimes(1);
-    nymAnswer(null);
   });
 
   test('Tests that a Zcash.me lookup in flight over the mixnet is not answered and nothing goes out in the open when private lookups are turned off before it comes back', async () => {

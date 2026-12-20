@@ -68,9 +68,17 @@ export const lookupOn =
   (request: LookupRequest, signal?: AbortSignal): Promise<LookupOutcome> =>
     sendLookup(route, transports, request, signal);
 
-/** Sends a lookup request on the route the setting picks. */
+/** A mixnet answer that came back after private lookups were turned off reads as no answer. */
+export const dropLateNym = (outcome: LookupOutcome): LookupOutcome =>
+  outcome.route === 'nym' && outcome.kind === 'answered' && !privateLookups
+    ? { kind: 'failed', route: 'nym', reason: 'mixnet' }
+    : outcome;
+
+/** Sends a lookup request on the route the setting picks, and drops a mixnet answer the setting no longer wants. */
 export const lookup = (
   request: LookupRequest,
   signal?: AbortSignal,
 ): Promise<LookupOutcome> =>
-  sendLookup(currentLookupRoute(), transports, request, signal);
+  sendLookup(currentLookupRoute(), transports, request, signal).then(
+    dropLateNym,
+  );

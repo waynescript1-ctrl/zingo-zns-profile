@@ -1,3 +1,5 @@
+PC note 15:52 ТЗ-аудит: README:288 челлендж 4 «Partly» → «Done: 3 имени из приложения с txid (h 4765517/4765523/4765549); продление и перенос — только в Jest». Релиз APK с Get a name + SHA-256, если успеваешь до 17:00. FAQ: Zingo подаётся двумя формами (II + челлендж Zingo), тот же repo/коммит (HEAD zns-profile-verification)/видео.
+
 ## 16:20 ПК: MAINNET-оплата Zingo прошла (владелец, Zodl): 0.0003 ZEC на u1ctp4e3fcxlg8dz0pu9…, txid 1d79a…c3d0d. Найди полный txid во входящих кошелька, сверь сумму/memo, впиши в README раздел mainnet и в HANDOFF.
 
 ## 16:05 ПК: ещё 0.06 TAZ на Wallet 2 (utest10d82…): d20641ce…e2a6. Итого 0.105 TAZ — купи 2–4 имени, каждое с txid в README.

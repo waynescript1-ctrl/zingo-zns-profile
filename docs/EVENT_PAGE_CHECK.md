@@ -6,14 +6,14 @@ Each idea, resource and criterion on the pages for Category II Identity and the 
 
 | Item | Status | Proof | Why |
 | --- | --- | --- | --- |
-| Wallet authentication | Not done | None | The fork adds no sign-in |
+| Wallet authentication | Partly | [IDENTITY.md](IDENTITY.md#log-in-by-payment), `__tests__/payLogin.unit.test.ts` | A name holder logs in by paying back a challenge memo. Logic and a reference verifier with tests. No screen and no live service use it |
 | Messaging interoperability | Not done | [COMPARISON.md](COMPARISON.md#not-in-this-fork) | The fork adds no messaging beyond payment memos |
 | Private contact directories | Partly | Match names locally: `__tests__/localRegistry.lookups.unit.test.ts`, `__tests__/localRegistry.memoryOnly.unit.tsx`, [img/live-local-registry-settings.png](img/live-local-registry-settings.png) | The registry downloads to memory and names match on the phone. It ran on one emulator from the unpublished APK of `5882a85`. The `rc3` APK lacks it, and a new release is pending |
 | Recipient verification | Partly | `__tests__/SendConfirm.zcashMe.flow.unit.tsx` › Tests that the send button waits for the tick when the Zcash.me profile holds another address. The note names both short addresses and the payment keeps the ZNS address. [CONFIRM_SCREEN.md](CONFIRM_SCREEN.md) | ZNS and Zcash.me are checked before Review, and a mismatch holds Send until a tick. The Zcash.me warnings were not reached on a device. A testnet Review on the emulator showed the fresh-name card, and a QR label that names another address held Send until the tick ([BUILD_AND_TEST.md](BUILD_AND_TEST.md) steps 7 and 8) |
-| Spam prevention | Not done | None | Out of scope for this fork |
-| Membership credentials | Not done | None | Out of scope for this fork |
-| Pseudonymous reputation | Not done | None | Out of scope for this fork |
-| Payment-based authentication | Not done | None | The fork adds no sign-in |
+| Spam prevention | Partly | [IDENTITY.md](IDENTITY.md#memo-inbox-filter), `__tests__/inboxFilter.unit.test.ts` | A memo filter on a minimum payment or a saved name's reply-to address. History does not use it yet |
+| Membership credentials | Partly | [IDENTITY.md](IDENTITY.md#name-standing-and-membership), `__tests__/nameStanding.unit.test.ts` | A group rule on the height of a name's current registration. No screen uses it yet |
+| Pseudonymous reputation | Partly | [IDENTITY.md](IDENTITY.md#name-standing-and-membership), `__tests__/nameStanding.unit.test.ts` | Name age, paid-before count and Zcash.me verification, each with its source. The review does not show it yet |
+| Payment-based authentication | Partly | [IDENTITY.md](IDENTITY.md#log-in-by-payment), `__tests__/payLogin.unit.test.ts` | Pay-to-enter and name-holder login by payment. Logic and a reference verifier with tests. No live service uses it |
 
 ## Category II Identity: resources
 

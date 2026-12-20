@@ -175,8 +175,11 @@ bash scripts/verify-from-clone.sh
 
 ## 10. Секреты (только где лежат, без значений)
 
-- `android/app/Zingo.jks` и `android/local.zingo.jks.properties` — ключ подписи release; в
-  `.gitignore`. На ноутбуке их нет, поэтому APK подписаны debug-ключом.
+- Release-ключа в репозитории нет. rc3 и rc4 подписаны debug-ключом.
+- Для подписи release нужен файл `android/app/Zingo.jks` (в `.gitignore`) и один из двух
+  вариантов: переменные `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` либо те же ключи в
+  `android/local.zingo.jks.properties` (в `.gitignore`). Без них Gradle пишет
+  `DEBUG SIGNING APK` и подписывает debug-ключом (`android/app/build.gradle.kts`).
 - `android/app/debug.keystore` — стандартный debug-ключ, пароль в `build.gradle.kts`; не секрет.
 - `app/swap/swapKitSecrets.ts` — в `.gitignore`, создаётся `postinstall`; на ноутбуке —
   заглушка, если `SWAPKIT_API_KEY` не задан (задан ли он на ноутбуке — не проверено).

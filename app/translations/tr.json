@@ -683,6 +683,8 @@
     "via-nym": "Nym üzerinden",
     "name-fresh": "son bir günde kaydedildi",
     "name-age-unknown": "kayıt yaşı henüz bilinmiyor",
+    "name-paid-same": "daha önce ödendi: {n}, hep bu adrese",
+    "name-paid-other": "daha önce başka bir adrese ödendi",
     "name-public": "ödemeler zincirde herkese açık",
     "checked-ago": "{n} dk önce kontrol edildi",
     "name-your-contact": "Kişiniz {name}",

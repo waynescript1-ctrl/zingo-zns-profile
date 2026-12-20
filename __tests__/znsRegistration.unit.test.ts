@@ -139,6 +139,21 @@ describe('registrationInEvents', () => {
     ).toBeUndefined();
   });
 
+  test('Tests that the event with the higher id wins when two registrations share a height. An event with no id counts as id 0.', () => {
+    expect(
+      registrationInEvents([
+        event(4, 'claim', RECLAIM_TX, 20),
+        event(5, 'buy', CLAIM_TX, 20),
+      ]),
+    ).toEqual({ txid: CLAIM_TX, height: 20 });
+    expect(
+      registrationInEvents([
+        event(1, 'claim', RECLAIM_TX, 20),
+        { name: 'zecsy', action: 'buy', txid: CLAIM_TX, height: 20 },
+      ]),
+    ).toEqual({ txid: RECLAIM_TX, height: 20 });
+  });
+
   test('Tests that a page reads as no registration when it holds updates only', () => {
     expect(
       registrationInEvents([event(3, 'update', UPDATE_TX, 30)]),

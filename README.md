@@ -139,6 +139,10 @@ Also not proven:
 | Request label that names another address | Emulator, testnet: [testnet-zt-qrlabel-send.png](docs/img/testnet-zt-qrlabel-send.png), [testnet-zt-qrlabel-review.png](docs/img/testnet-zt-qrlabel-review.png), [testnet-zt-qrlabel-sapling.png](docs/img/testnet-zt-qrlabel-sapling.png) |
 | Zcash.me profile check, pin and re-registration warnings, look-alike checks, public-name note, age of a cached answer, name service down, Check again over Nym, paid before, Sent to a name, Names in History, Check my name, Request with my name, Share my name, names in memos | Tests |
 
+## Found and fixed on 20 Dec 2026
+
+The first testnet purchase, `zingokazakh2012.zec`, failed over Nym with a transport timeout. History kept the send as Failed, and Get a name then refused to buy the name again with "waiting for a block". Commit `db246dd` makes the sheet skip failed sends when it looks for paid requests (`app/uris/znsRegister.ts`). The test in `a3f8b43` (`__tests__/znsRegister.unit.test.ts`) checks that a failed send to the treasury counts as no paid registration.
+
 ## Who learns what
 
 | Party | Private lookups off | Private lookups on (Nym) | Match names locally on (one emulator run over Nym, Jest tests) |

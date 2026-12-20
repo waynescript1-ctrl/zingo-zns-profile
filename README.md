@@ -5,7 +5,7 @@
 **Proven today**
 - **Three names registered from the app on testnet** (Android emulator, 20 Dec 2026, Receive → Get a name → Send through NYM): `pavlodarzec2012.zec` [`bdf64e68…a38372`](https://testnet.cipherscan.app/tx/bdf64e68cd4fb43a1cef9c72fc462bcec21fca75b0e25bf457b00f4027a38372) (4,765,517), `tengecashier2012.zec` [`e857f5f2…8d9c12`](https://testnet.cipherscan.app/tx/e857f5f28eed68a2791403e5cbf766bedc872185b2afc8ec09a0521f498d9c12) (4,765,523), `almatyshop2012.zec` [`acedc6dc…056d22`](https://testnet.cipherscan.app/tx/acedc6dc043c77bb6b21beaaace3445df3cd4a1a30e3537c82bdfd4d02056d22) (4,765,549).
 - **Mainnet, on the emulator:** Zingo received 0.0003 ZEC through a ZIP-321 QR, transaction `1d79a2…1c3d0d` (only the prefix and suffix the app shows were recorded, so there is no explorer link). `aaron.zec` resolved over Nym on mainnet.
-- **4198 Jest tests pass** (474 suites at `c9957d6`), `tsc` 0 errors. A test shows that with Match names locally no request carries the looked-up name or address (`__tests__/znsRegistry.noLeak.unit.test.ts`); that mode ran once on the emulator over Nym (439 names).
+- **4222 Jest tests pass** (475 suites at `214db83`), `tsc` 0 errors. A test shows that with Match names locally no request carries the looked-up name or address (`__tests__/znsRegistry.noLeak.unit.test.ts`); that mode ran once on the emulator over Nym (439 names).
 
 **Try it in 2 minutes**
 1. Download `zingo-rc5-4f7bd43-arm64.apk` from [build-weekend-2026-rc5](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc5) (arm64, Android 9+, debug-signed); `shasum -a 256` gives `ee1ca84b0fed81ffd03a007e2863c5a1ed0843bf2e07e3eb04bf3c7a3f61d562`.
@@ -16,8 +16,6 @@
 **Submitted to** Category II Identity and the Zingo × Zcash Name Service Challenge: [Challenge items](#challenge-items-status) · [Category II ideas](#category-ii-ideas-status) · [Existing work and AI assistance](#existing-work-and-ai-assistance) · [8. Demo](#8-demo)
 
 <div align="center">
-
-**Zingo: Zcash.me profile check before you pay**
 
 A fork of the Zingo Android wallet that checks a Zcash Name Service (ZNS) name before you pay it.
 
@@ -38,8 +36,9 @@ Three modes, set in Settings; the second and third are off by default, so out of
 - **Default (clearnet).** Each typed name goes to the ZNS indexer `light.zcash.me`, which sees the name and the phone's IP; the phone's network sees DNS and TLS to it. Answers are kept in memory for 5 minutes, and the lookup right before a payment always asks again (`app/uris/resolveZnsName.ts`).
 - **Private lookups (Nym).** The same requests travel the Nym mixnet through the app's native proxy (`app/uris/lookupRoute.ts`); a request the mixnet cannot carry fails and is never retried over clearnet. The indexer still sees the name, from a Nym exit's IP; the Nym gateway sees the phone's IP, the exit the host and the size and timing of the TLS stream. Shown by Jest tests with a mocked network and by emulator runs; no capture of device traffic backs it.
 - **Match names locally.** The wallet downloads the whole registry in pages of 100 into memory, never to storage, and matches typed names and History addresses on the phone (`app/uris/znsRegistry.ts`). The indexer learns that the registry was downloaded and from which IP (a Nym exit with both settings on), not which name or address was looked up (`__tests__/znsRegistry.noLeak.unit.test.ts`). The copy is fetched again after 5 minutes, and before a payment when older than 1 minute; it is cleared when the wallet screen closes. A failed download fails the lookup and never falls back to asking by name. A registry over 40 pages (4,000 names) is refused. Ran once on the emulator over Nym, 439 mainnet names, from an APK that was not published.
+- **Record signatures, in all three modes.** Every forward lookup passes the indexer's record through one gate before its address reaches Send or the review (`app/uris/znsRecordGate.ts`): a record that carries a signature must verify against the operator key pinned for its network, or the row says the signature does not verify and paying by name stops. A refused record is not cached and is not asked again on another route, and the re-check right before sending refuses it too. On 20 Dec 2026 neither indexer served signatures (no `signature` in `resolve` records, no operator key in `status`), so no key is pinned: every live record is unsigned and is still the indexer's word, and a record that does carry a signature is refused as unverifiable. Merkle proofs are not checked in lookups, since the indexers send none. Shown by Jest tests with zcashname-sdk vectors (`__tests__/znsRecordGate.unit.test.ts`), not by a live signed record.
 
-In every mode: on mainnet the Zcash.me check sends the bare username to `zcash.me` (over Nym when that is on), the amount and the memo reach no name server, and the wallet server (lightwalletd) learns nothing about names. The wallet trusts the indexer's answer: the record signature check exists in tests but no lookup calls it yet. Row by row: [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md).
+In every mode: on mainnet the Zcash.me check sends the bare username to `zcash.me` (over Nym when that is on), the amount and the memo reach no name server, and the wallet server (lightwalletd) learns nothing about names. Row by row: [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md).
 
 ## Live on testnet
 
@@ -265,7 +264,7 @@ Check it yourself: `npm run test:scenarios` runs the 25 suites behind [docs/SCEN
 - The Latin look-alike check knows only the names on this phone.
 - The first lookup over Nym can take about 40 s, and one send over Nym failed with a transport timeout ([Found and fixed on 20 Dec 2026](#found-and-fixed-on-20-dec-2026)).
 - A checkout that symlinks `node_modules` fails the snapshot suites that record a `testUri` path.
-- Name lookups trust the indexer's answer. The check of the operator's Ed25519 signature and the Merkle proof of a record (`app/uris/znsRecordSignature.ts`) passes its Jest tests, but no lookup calls it yet. A name is what its holder registered: the wallet shows where it points now, and the Zcash.me check and the re-check before paying catch a name that moved.
+- Name lookups still take the indexer's word for live records. Every lookup verifies a record's operator Ed25519 signature when the record carries one and refuses it when it does not verify (`app/uris/znsRecordGate.ts`), but the live indexers send no signatures and publish no operator key, so today's records pass unsigned. Lookups do not check Merkle proofs (`app/uris/znsRecordSignature.ts` can; the indexers send none). A name is what its holder registered: the wallet shows where it points now, and the Zcash.me check and the re-check before paying catch a name that moved.
 
 All limitations and known issues: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
@@ -427,7 +426,7 @@ The ideas of the Zingo × Zcash Name Service Challenge, with the same status as 
 | Profile verification on Zcash.me | Partly | The review compares the profile with the ZNS address. The warnings were never reached on a device |
 | In-app name registration (4) | Done on testnet (registration); renewal and address change in Jest only | Receive, Get a name builds the request in the ZNS SDK 0.19.0 format (the wallet keeps `zcashname-sdk` 0.12.0 for lookups) and opens it on Send, which refuses an edited memo. The sheet checks the registry key, blocks a second payment and follows the name until the registry records it. Covered by Jest tests on mainnet and testnet. Three names were registered on testnet from the emulator on 20 Dec 2026, claim txids `bdf64e68…a38372`, `e857f5f2…498d9c12` and `acedc6dc…02056d22` ([What is proven](#what-is-proven-what-is-not)). Renewal and an address change were not run ([docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md)) |
 | Name-holder petitions (5) | Not done | Not built |
-| Message signing and verified memos (6) | Partly | The wallet verifies the registry operator's Ed25519 signature on a name record and on a registration memo, and the Merkle proof of a record, in Jest tests with vectors from zcashname-sdk. The live indexers send no signature yet, and the module is not on a screen. The wallet signs no message: Binding Layer 9.0.0 has no sign function ([docs/MESSAGE_SIGNING.md](docs/MESSAGE_SIGNING.md)) |
+| Message signing and verified memos (6) | Partly | The wallet verifies the registry operator's Ed25519 signature on a name record and on a registration memo, and the Merkle proof of a record, in Jest tests with vectors from zcashname-sdk. Every name lookup runs the record check and refuses a signed record that does not verify; the live indexers send no signature yet, so live records pass unsigned. The wallet signs no message: Binding Layer 9.0.0 has no sign function ([docs/MESSAGE_SIGNING.md](docs/MESSAGE_SIGNING.md)) |
 
 ### Category II ideas: status
 

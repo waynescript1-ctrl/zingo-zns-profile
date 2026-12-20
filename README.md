@@ -144,6 +144,8 @@ The payment always goes to the address ZNS returned. The other checks:
 
 Every check, with its code and tests: [docs/FEATURES.md](docs/FEATURES.md). Screens, request flow and design notes: [ZCASHME_PROFILE_CHECK.md](ZCASHME_PROFILE_CHECK.md). Each privacy and security statement with its test: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md). Nine upstream defects in the request parser and the name path, each with a failing test, are fixed here: [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md).
 
+The record signature check is open upstream as [zingolabs/zingo-mobile#2053](https://github.com/zingolabs/zingo-mobile/pull/2053): `znsRecordSignature.ts` and `znsRecordGate.ts` on upstream `dev`, with the Send row, the re-check before the review and their tests.
+
 [![Zingo · Zcash.me profile check](docs/zcashme-check/video/poster.jpg)](docs/zcashme-check/video/zingo-zcashme-check.mp4)
 
 [76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) with subtitles in [English](docs/zcashme-check/video/zingo-zcashme-check.en.srt), [Kazakh](docs/zcashme-check/video/zingo-zcashme-check.kk.srt) and [Russian](docs/zcashme-check/video/zingo-zcashme-check.ru.srt).

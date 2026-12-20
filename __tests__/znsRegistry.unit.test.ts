@@ -420,6 +420,20 @@ describe('A registry older than five minutes', () => {
     expect(znsAnsweredAt('alice.zec', ChainNameEnum.mainChainName)).toBe(LATER);
   });
 
+  test('Tests that the review shows no answer time when local matching is on and the text is no name or the wallet is on regtest. A fresh registry is in memory.', async () => {
+    fetchServes(pagesOf([record('alice', A1)]));
+    await resolveZnsName('alice.zec', ChainNameEnum.mainChainName);
+    expect(
+      znsAnsweredAt('alice.zec', ChainNameEnum.mainChainName),
+    ).toBeDefined();
+    expect(
+      znsAnsweredAt('not a name', ChainNameEnum.mainChainName),
+    ).toBeUndefined();
+    expect(
+      znsAnsweredAt('alice.zec', ChainNameEnum.regtestChainName),
+    ).toBeUndefined();
+  });
+
   test('Tests that a History name comes from a new download when the kept registry is older than five minutes. The old holder of the address is gone.', async () => {
     fetchServes(pagesOf([record('alice', A1)]));
     await loadRegistry('mainnet', 'clearnet');

@@ -55,6 +55,15 @@ describe('Letter case and suffix of a typed name', () => {
     expect(znsAnsweredAt('maria.zcash', MAIN)).toBe(at);
   });
 
+  test('Tests that a text that is no name has no answer time when a name next to it was answered. No request leaves for it.', async () => {
+    sdkName.mockResolvedValue(sdkAnswer);
+    await resolveZnsName('maria.zec', MAIN);
+    expect(znsAnsweredAt('maria.zec', MAIN)).toBeDefined();
+    expect(znsAnsweredAt('maria..zec', MAIN)).toBeUndefined();
+    expect(znsAnsweredAt('', MAIN)).toBeUndefined();
+    expect(sdkName).toHaveBeenCalledTimes(1);
+  });
+
   test('Tests that a fresh check of one spelling replaces the answer for all spellings when the name moved. The next plain lookup of another spelling sends no request.', async () => {
     const MOVED = MARIA.replace(/q+$/, m => 'p'.repeat(m.length));
     sdkName

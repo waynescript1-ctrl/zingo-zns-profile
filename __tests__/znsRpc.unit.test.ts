@@ -1,6 +1,7 @@
 import {
   askZnsIndexer,
   askZnsRegistration,
+  askZnsReverse,
   parseZnsResolve,
   znsResolveRequest,
 } from '@app/uris/znsRpc';
@@ -123,6 +124,24 @@ describe('askZnsRegistration', () => {
           reason,
         })),
       ).resolves.toBeUndefined();
+    },
+  );
+});
+
+describe('askZnsReverse', () => {
+  test.each([
+    ['nym', 'mixnet'],
+    ['clearnet', 'network'],
+  ] as const)(
+    'Tests that a failed reverse request on %s comes back as %s.',
+    async (route, reason) => {
+      await expect(
+        askZnsReverse('mainnet', 'u1z', async () => ({
+          kind: 'failed',
+          route,
+          reason,
+        })),
+      ).resolves.toEqual({ kind: 'failed', reason });
     },
   );
 });

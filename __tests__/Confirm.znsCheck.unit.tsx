@@ -126,4 +126,15 @@ describe('Confirm ZNS name', () => {
     expect(getByText('send.confirm-nym-new')).toBeTruthy();
     expect(queryByText('send.confirm-nym-all')).toBeNull();
   });
+
+  test('Tests that the button reads send max when the whole balance goes out to a name that still points to its address.', () => {
+    const { getByText } = render(
+      confirmUi(
+        online,
+        { kind: 'current', alias: 'pepe.zec', address: 'u1new' },
+        true,
+      ),
+    );
+    expect(getByText('send.confirm-nym-all')).toBeTruthy();
+  });
 });

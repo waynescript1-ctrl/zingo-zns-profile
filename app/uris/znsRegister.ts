@@ -8,6 +8,7 @@
 import { Base64 } from 'js-base64';
 import type { ValueTransferType } from '@app/AppState';
 import { ValueTransferKindEnum } from '@app/AppState';
+import { RPCValueTransfersStatusEnum } from '@app/walletBackend/enums/RPCValueTransfersStatusEnum';
 import type { LookupRequest, LookupResponse } from './lookupTransport';
 import { ZNS_INDEXER, type ZnsNetwork } from './znsRpc';
 import { cleaned } from './znsName';
@@ -451,6 +452,7 @@ export const sentRequests = (
     .filter(
       vt =>
         vt.kind === ValueTransferKindEnum.Sent &&
+        vt.status !== RPCValueTransfersStatusEnum.failed &&
         vt.address === ZNS_TREASURY[network],
     )
     .flatMap(vt => {

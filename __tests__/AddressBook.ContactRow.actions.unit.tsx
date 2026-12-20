@@ -91,4 +91,13 @@ describe('ContactRow actions', () => {
     });
     expect(copy.props.accessibilityLabel).toBe('copy');
   });
+
+  test('Tests that a second tap does nothing when it comes before the first action settles. Copy then Delete runs only the copy.', () => {
+    const calls = handlers();
+    const screen = row(calls);
+    fireEvent.press(screen.getByTestId('addressbook.row.u1alice.copy'));
+    fireEvent.press(screen.getByTestId('addressbook.row.u1alice.delete'));
+    expect(calls.onCopy).toHaveBeenCalledTimes(1);
+    expect(calls.onDelete).not.toHaveBeenCalled();
+  });
 });

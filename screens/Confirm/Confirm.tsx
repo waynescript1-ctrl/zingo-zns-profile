@@ -25,6 +25,7 @@ import { fiatQuote } from '@app/price/fiatQuote';
 import { formatAmount, formatFiat } from '@app/utils/formatAmount';
 import { sendPermit } from '@app/walletBackend/transforms/sendPermit';
 import { isSameZnsAlias } from '@app/uris/znsName';
+import { recipientContactOf } from '@app/uris/recipientContact';
 import ZcashMeNote from '@screens/Confirm/components/ZcashMeNote';
 import ZnsPinNote from '@screens/Confirm/components/ZnsPinNote';
 import ZnsFreshNote from '@screens/Confirm/components/ZnsFreshNote';
@@ -207,15 +208,8 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
   const total = amount + calculatedFee;
 
   const contact = useMemo(
-    () =>
-      addressBook.find(
-        entry =>
-          entry.address === to.to ||
-          (!!to.znsAlias &&
-            !!entry.znsAlias &&
-            isSameZnsAlias(entry.znsAlias, to.znsAlias)),
-      ),
-    [addressBook, to.to, to.znsAlias],
+    () => recipientContactOf(to.to, to.znsAlias, addressBook, server.chainName),
+    [addressBook, to.to, to.znsAlias, server.chainName],
   );
   /** The one-time Zcash.me check the user asked for on this review. */
   const [asked, setAsked] = useState<
@@ -361,7 +355,12 @@ const Confirm: React.FunctionComponent<ConfirmProps> = ({
                 // The review leaves the stack: back from the sending screen
                 // never reopens a send that has gone.
                 navigation.replace(Route.Computing, {
-                  subject: sendSubject(to, addressBook, defaultUnifiedAddress),
+                  subject: sendSubject(
+                    to,
+                    addressBook,
+                    defaultUnifiedAddress,
+                    server.chainName,
+                  ),
                 });
                 deliver('send.confirm', '');
               }}

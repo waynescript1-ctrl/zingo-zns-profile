@@ -1144,6 +1144,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
       sendPageStatePar.toaddr,
       addressBook,
       defaultUnifiedAddress,
+      server.chainName,
     );
     const permit = sendPermitNow();
     if (permit.kind === 'error') {

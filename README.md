@@ -1,14 +1,46 @@
+<div align="center">
+
 # Zingo: Zcash.me profile check before you pay
 
 A fork of the Zingo Android wallet that checks a Zcash Name Service (ZNS) name before you pay it.
+
+<img src="docs/img/readme/hero.jpg" width="100%" alt="Zingo × ZNS: a typed or scanned name, the ZNS lookup over Nym, the Zcash.me check, Review, then Send or stop">
+
+[Try it in 2 minutes](#try-it-in-2-minutes) · [Live on testnet](#live-on-testnet) · [Check it in 5 minutes](#check-it-in-5-minutes-no-phone-needed) · [What is proven](#what-is-proven-what-is-not) · [Who learns what](#who-learns-what) · [How to verify](#how-to-verify-our-claims) · [Installation](#4-installation) · [Limitations](#7-project-limitations)
+
+</div>
 
 **The problem:** Zingo resolves names such as `alice.zec` to an address. One name can belong to two different people across ZNS and Zcash.me.
 
 **What we built:** the review shows the Zcash.me profile with the same name. It warns when the name points to another address than at your last payment. It stops look-alike names before any lookup. It can send the name lookups over the Nym mixnet with no clearnet fallback.
 
-**Live on testnet, 20 Dec 2026** (Android emulator):
+## Live on testnet
 
-- Three ZNS names bought from the app through Receive, Get a name and Send through NYM: `pavlodarzec2012.zec` (height 4,765,517, claim `bdf64e68…a38372`), `tengecashier2012.zec` (4,765,523, `e857f5f2…498d9c12`) and `almatyshop2012.zec` (4,765,549, `acedc6dc…02056d22`). Full txids and wallet payments: [What is proven](#what-is-proven-what-is-not), [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md).
+20 Dec 2026, Android emulator. Three ZNS names were bought from the app through Receive, Get a name and Send through NYM:
+
+| Name | Height | Claim |
+| --- | --- | --- |
+| `pavlodarzec2012.zec` | 4,765,517 | `bdf64e68…a38372` |
+| `tengecashier2012.zec` | 4,765,523 | `e857f5f2…498d9c12` |
+| `almatyshop2012.zec` | 4,765,549 | `acedc6dc…02056d22` |
+
+Full txids and wallet payments: [What is proven](#what-is-proven-what-is-not), [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md).
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/img/readme/review-via-nym.png" width="260" alt="Review of the almatyshop2012.zec registration payment on testnet: 0.02773807 TAZ, the ZNS claim memo, Send through NYM"></td>
+    <td align="center" width="33%"><img src="docs/img/readme/sent-3-blocks.png" width="260" alt="Sent: 0.02772435 TAZ to utest1...a09s0r, confirmed in 3 blocks"></td>
+    <td align="center" width="33%"><img src="docs/img/readme/get-a-name-is-yours.png" width="260" alt="Get a name on Receive: tengecashier2012.zec and pavlodarzec2012.zec are yours, zingokazakh2012.zec waiting for a block"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Review: the claim memo, sent through NYM</sub></td>
+    <td align="center"><sub>Sent, confirmed in 3 blocks</sub></td>
+    <td align="center"><sub>Get a name: "is yours"</sub></td>
+  </tr>
+</table>
+
+The other runs:
+
 - A payment of 0.0001 TAZ to the name `zingopaytest.zec`, looked up and sent over Nym, confirmed in 3 blocks at about 13:00. Its wallet payment id was not recorded.
 - One send failed over Nym with a transport timeout, with no funds lost. It exposed a bug, fixed the same day (`db246dd`).
 - Mainnet: Zingo received 0.0003 ZEC through a ZIP-321 QR, transaction `1d79a2…1c3d0d`.

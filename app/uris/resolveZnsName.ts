@@ -4,6 +4,7 @@ import { ChainNameEnum } from '@app/AppState';
 import { znsName } from './znsName';
 import { currentLookupRoute, lookupOn } from './lookupRoute';
 import { loadRegistry, localRegistryOn, registryAt } from './znsRegistry';
+import { gateRecord } from './znsRecordGate';
 import type { LookupRoute } from './lookupTransport';
 import {
   EVENTS_LIMIT,
@@ -40,10 +41,18 @@ export type ZnsResolution =
       registration?: ZnsRegistration;
       /** The record named an unknown action, or its events gave no registration. */
       registrationUnread?: true;
+      /** The record's operator signature verified; absent when the record carried none. */
+      signature?: 'verified';
     }
   | {
       ok: false;
-      reason: 'not-found' | 'network' | 'mixnet' | 'unsupported-chain';
+      /** `bad-signature`: the record carried a signature that did not verify, so its address is refused. */
+      reason:
+        | 'not-found'
+        | 'network'
+        | 'mixnet'
+        | 'unsupported-chain'
+        | 'bad-signature';
     };
 
 // The resolver runs off a debounced keystroke, so the client is kept per
@@ -151,7 +160,7 @@ export const resolveZnsName = async (
   const asked =
     route === 'nym'
       ? await askPrivately(network, name)
-      : await ask(clientFor(network), name);
+      : await ask(clientFor(network), name, network);
   if (route === 'nym' && !forcedRoute && currentLookupRoute() !== 'nym') {
     return { ok: false, reason: 'mixnet' };
   }
@@ -197,9 +206,14 @@ const resolveLocally = async (
   if (!ADDRESS_ON[network].test(entry.address)) {
     return { ok: false, reason: 'network' };
   }
+  const gate = gateRecord(entry.signed, network);
+  if (gate.kind === 'refused') {
+    return { ok: false, reason: 'bad-signature' };
+  }
   return {
     ok: true,
     address: entry.address,
+    ...(gate.kind === 'verified' ? { signature: 'verified' } : {}),
     ...(outcome.registry.route === 'nym' ? { via: 'nym' } : {}),
     ...(entry.hold?.kind === 'start'
       ? { registration: entry.hold.registration }
@@ -215,6 +229,10 @@ const askPrivately = async (
   const lookup = lookupOn('nym');
   const answer = await askZnsIndexer(network, name, lookup);
   if (answer.kind === 'address') {
+    const gate = gateRecord(answer.signed, network);
+    if (gate.kind === 'refused') {
+      return { ok: false, reason: 'bad-signature' };
+    }
     const read = await registrationFor(answer.hold, () =>
       askZnsRegistration(network, name, lookup),
     );
@@ -222,6 +240,7 @@ const askPrivately = async (
       ok: true,
       address: answer.address,
       ...(answer.via === 'nym' ? { via: 'nym' } : {}),
+      ...(gate.kind === 'verified' ? { signature: 'verified' } : {}),
       ...read,
     };
   }
@@ -271,7 +290,11 @@ const withinDeadline = async <T>(asked: Promise<T>): Promise<T> => {
   }
 };
 
-const ask = async (client: ZNS, name: string): Promise<ZnsResolution> => {
+const ask = async (
+  client: ZNS,
+  name: string,
+  network: ZnsNetwork,
+): Promise<ZnsResolution> => {
   try {
     countRequest('zns', 'clearnet');
     const found = await withinDeadline(client.resolveName(name));
@@ -281,13 +304,22 @@ const ask = async (client: ZNS, name: string): Promise<ZnsResolution> => {
     if (!found?.address) {
       return { ok: false, reason: 'not-found' };
     }
+    const gate = gateRecord(found, network);
+    if (gate.kind === 'refused') {
+      return { ok: false, reason: 'bad-signature' };
+    }
     const read = await registrationFor(holdOf(found), () => {
       countRequest('zns', 'clearnet');
       return withinDeadline(client.events({ name, limit: EVENTS_LIMIT }))
         .then(page => registrationInEvents(page.events))
         .catch(() => undefined);
     });
-    return { ok: true, address: found.address, ...read };
+    return {
+      ok: true,
+      address: found.address,
+      ...(gate.kind === 'verified' ? { signature: 'verified' } : {}),
+      ...read,
+    };
   } catch {
     return { ok: false, reason: 'network' };
   }

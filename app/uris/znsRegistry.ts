@@ -12,6 +12,7 @@ import type {
   LookupRoute,
 } from './lookupTransport';
 import { znsName } from './znsName';
+import { carriesSignature } from './znsRecordGate';
 import { ZNS_INDEXER, ZnsHold, ZnsNetwork, holdOf } from './znsRpc';
 
 /** Names per page, small enough for the 64 KB answer limit of the mixnet request. */
@@ -27,7 +28,12 @@ export const REGISTRY_TTL_MS = 5 * 60 * 1000;
 /** A failed download is tried again only after this long, unless the lookup is fresh. */
 export const REGISTRY_RETRY_MS = 30 * 1000;
 
-export type RegistryEntry = { address: string; hold?: ZnsHold };
+export type RegistryEntry = {
+  address: string;
+  hold?: ZnsHold;
+  /** The whole record, kept when it carries a signature, for the signature gate. */
+  signed?: unknown;
+};
 
 export type ZnsRegistry = {
   route: LookupRoute;
@@ -173,7 +179,11 @@ export const buildRegistry = (
       continue;
     }
     const hold = holdOf(record);
-    byName.set(name, hold ? { address, hold } : { address });
+    byName.set(name, {
+      address,
+      ...(hold ? { hold } : {}),
+      ...(carriesSignature(record) ? { signed: record } : {}),
+    });
     byAddress.set(address, [...(byAddress.get(address) ?? []), name]);
   }
   for (const name of doubled) {

@@ -7,6 +7,7 @@ import type {
   LookupRequest,
   LookupResponse,
 } from './lookupTransport';
+import { carriesSignature } from './znsRecordGate';
 
 export type ZnsNetwork = 'mainnet' | 'testnet';
 
@@ -120,7 +121,13 @@ export const registrationInEvents = (
 };
 
 export type ZnsAnswer =
-  | { kind: 'address'; address: string; hold?: ZnsHold }
+  | {
+      kind: 'address';
+      address: string;
+      hold?: ZnsHold;
+      /** The whole record, kept when it carries a signature, for the signature gate. */
+      signed?: unknown;
+    }
   | { kind: 'not-found' }
   | { kind: 'malformed' };
 
@@ -148,9 +155,12 @@ export const parseZnsResolve = (response: LookupResponse): ZnsAnswer => {
       return { kind: 'malformed' };
     }
     const hold = holdOf(found);
-    return hold
-      ? { kind: 'address', address: address.trim(), hold }
-      : { kind: 'address', address: address.trim() };
+    return {
+      kind: 'address',
+      address: address.trim(),
+      ...(hold ? { hold } : {}),
+      ...(carriesSignature(found) ? { signed: found } : {}),
+    };
   } catch {
     return { kind: 'malformed' };
   }
@@ -208,6 +218,7 @@ export type ZnsIndexerAnswer =
       address: string;
       via: LookupOutcome['route'];
       hold?: ZnsHold;
+      signed?: unknown;
     }
   | { kind: 'not-found' }
   | { kind: 'failed'; reason: 'mixnet' | 'network' };

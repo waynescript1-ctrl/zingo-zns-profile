@@ -896,7 +896,9 @@ const Send: React.FunctionComponent<SendProps> = () => {
               checkedMinutes: minutesSince(checkedAt, Date.now()),
               paid: paidBefore,
             }
-          : resolution.reason === 'mixnet'
+          : resolution.reason === 'bad-signature'
+            ? { kind: 'bad-signature', name: nameQuery }
+            : resolution.reason === 'mixnet'
             ? { kind: 'mixnet', name: nameQuery }
             : resolution.reason === 'network'
               ? { kind: 'failed', name: nameQuery }
@@ -1203,13 +1205,19 @@ const Send: React.FunctionComponent<SendProps> = () => {
         });
         setAddressText(again.address);
       }
-      if (moved || again.kind === 'gone') {
+      if (moved || again.kind === 'gone' || again.kind === 'refused') {
         navigation.navigate(Route.Computing, {
           phase: 'failed',
           failure: {
             kind: 'verbatim',
             text: (
-              translate(moved ? 'send.zns-moved' : 'send.zns-gone') as string
+              translate(
+                moved
+                  ? 'send.zns-moved'
+                  : again.kind === 'refused'
+                    ? 'send.zns-bad-signature'
+                    : 'send.zns-gone',
+              ) as string
             ).replace('{name}', again.alias),
           },
           stage: 'create',
@@ -1435,6 +1443,17 @@ const Send: React.FunctionComponent<SendProps> = () => {
       end();
       addLastSnackbar(
         (translate('send.zns-gone') as string).replace('{name}', check.alias),
+        SnackbarDurationEnum.longer,
+      );
+      return;
+    }
+    if (check.kind === 'refused') {
+      end();
+      addLastSnackbar(
+        (translate('send.zns-bad-signature') as string).replace(
+          '{name}',
+          check.alias,
+        ),
         SnackbarDurationEnum.longer,
       );
       return;

@@ -180,6 +180,33 @@ describe('fetchTransport', () => {
     );
   });
 
+  test.each([
+    ['a number', '2048', 2048],
+    ['no number', 'many', 0],
+    ['missing', undefined, 0],
+  ])(
+    'Tests that the content length reads as the header value or 0 when the header is %s.',
+    async (_label, header, length) => {
+      const fetchImpl = jest.fn(async () => ({
+        status: 200,
+        headers: {
+          get: (name: string) =>
+            name === 'content-length' ? (header ?? null) : 'application/json',
+        },
+        text: async () => '{}',
+      }));
+      const outcome = await fetchTransport('clearnet', fetchImpl).send(
+        request,
+        5000,
+      );
+      expect(outcome).toEqual(
+        expect.objectContaining({
+          response: expect.objectContaining({ contentLength: length }),
+        }),
+      );
+    },
+  );
+
   test('Tests that the fetch aborts when the caller fires its signal.', async () => {
     let signal: AbortSignal | undefined;
     const hang = jest.fn(

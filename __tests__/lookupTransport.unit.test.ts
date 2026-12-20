@@ -9,12 +9,20 @@ import {
   timeoutFor,
 } from '@app/uris/lookupTransport';
 
-const request = { method: 'GET' as const, url: 'https://zcash.me/api/lookup/zooko' };
+const request = {
+  method: 'GET' as const,
+  url: 'https://zcash.me/api/lookup/zooko',
+};
 
 const answered = (route: 'nym' | 'clearnet'): LookupOutcome => ({
   kind: 'answered',
   route,
-  response: { status: 200, contentType: 'application/json', contentLength: 0, body: '{}' },
+  response: {
+    status: 200,
+    contentType: 'application/json',
+    contentLength: 0,
+    body: '{}',
+  },
 });
 
 const transport = (
@@ -55,9 +63,9 @@ describe('sendLookup', () => {
       throw new Error('proxy died');
     });
     const clearnet = transport('clearnet', async () => answered('clearnet'));
-    await expect(sendLookup('nym', { nym, clearnet }, request)).resolves.toEqual(
-      { kind: 'failed', route: 'nym', reason: 'mixnet' },
-    );
+    await expect(
+      sendLookup('nym', { nym, clearnet }, request),
+    ).resolves.toEqual({ kind: 'failed', route: 'nym', reason: 'mixnet' });
     expect(clearnet.send).not.toHaveBeenCalled();
   });
 
@@ -183,6 +191,28 @@ describe('fetchTransport', () => {
       route: 'clearnet',
       reason: 'network',
     });
+    expect(signal?.aborted).toBe(true);
+  });
+  test('Tests that the fetch starts with an aborted signal when the caller fired its signal before the send. The lookup fails on its route.', async () => {
+    let signal: AbortSignal | undefined;
+    const fetchImpl = jest.fn(
+      async (_url: string, init: { signal: AbortSignal }) => {
+        signal = init.signal;
+        if (init.signal.aborted) {
+          throw new Error('aborted');
+        }
+        return {
+          status: 200,
+          headers: { get: () => 'application/json' },
+          text: async () => '{}',
+        };
+      },
+    );
+    const caller = new AbortController();
+    caller.abort();
+    await expect(
+      fetchTransport('nym', fetchImpl).send(request, 5000, caller.signal),
+    ).resolves.toEqual({ kind: 'failed', route: 'nym', reason: 'mixnet' });
     expect(signal?.aborted).toBe(true);
   });
 });

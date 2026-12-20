@@ -327,7 +327,9 @@ export const treasuryPayment = (
   includeReplyAddress: boolean,
   network: ZnsNetwork | undefined,
 ): TreasuryPayment => {
-  const to = address.trim();
+  // Bech32m allows an address in all capitals, as a QR code may carry it, so
+  // the treasury is matched without regard to case.
+  const to = address.trim().toLowerCase();
   const target = (Object.keys(ZNS_TREASURY) as ZnsNetwork[]).find(
     n => ZNS_TREASURY[n] === to,
   );

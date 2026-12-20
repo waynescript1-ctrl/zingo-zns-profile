@@ -93,4 +93,11 @@ describe('pinCheckFor', () => {
       pinCheckFor({ pepe: pinOf('u1pay', first) }, 'pepe', 'u1pay'),
     ).toEqual({ kind: 'same' });
   });
+
+  test('Tests that an address that differs from the pinned one only by letter case reads as changed. The review asks for a tick and never passes it as the same address.', () => {
+    expect(pinCheckFor({ pepe: pinOf('u1pay') }, 'pepe', 'U1PAY')).toEqual({
+      kind: 'changed',
+      name: 'pepe',
+    });
+  });
 });

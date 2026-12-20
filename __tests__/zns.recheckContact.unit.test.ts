@@ -100,6 +100,40 @@ describe('recheckZnsContact', () => {
     });
   });
 
+  test('Tests that the check carries the route and the registration of the answer when the name moved over Nym. The review reads them from the check.', async () => {
+    const registration = { txid: 'a'.repeat(64), height: 3_000_000 };
+    await expect(
+      recheckZnsContact('u1old', '', [pepe], MAIN, async () => ({
+        ok: true,
+        address: 'u1new',
+        via: 'nym',
+        registration,
+      })),
+    ).resolves.toEqual({
+      kind: 'changed',
+      alias: 'pepe.zec',
+      previous: 'u1old',
+      address: 'u1new',
+      via: 'nym',
+      registration,
+    });
+  });
+
+  test('Tests that the check says the registration is unread when the answer could not read it. A typed name keeps the flag on its new address.', async () => {
+    await expect(
+      recheckZnsContact('u1maria', 'maria.zec', [], MAIN, async () => ({
+        ok: true,
+        address: 'u1moved',
+        registrationUnread: true,
+      })),
+    ).resolves.toEqual({
+      kind: 'moved',
+      alias: 'maria.zec',
+      address: 'u1moved',
+      registrationUnread: true,
+    });
+  });
+
   test('Tests that the contact is found by its name when the recipient was resolved under the other suffix', async () => {
     const resolve = jest.fn(async () => ({
       ok: true as const,

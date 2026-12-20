@@ -126,10 +126,11 @@ bash scripts/verify-from-clone.sh
   `zingo-zns-profile-arm64.apk` из `da5fc83`, SHA-256
   `596470e5babaef93c24d844715f3c4452e05e777188d4781819c14d7dd6c9fe0`. Всё после `da5fc83`
   (в т.ч. Buy Name и ветки `pc/*`) в rc3 нет.
-- Новый APK prod release arm64 из `67816f7`: SHA-256
-  `4ee8380e5083f7e56e149fa9a45cdb4c46662f691ecdf945f6fa6ab6de85f687`, 90 412 187 байт, лежит в
-  `/private/tmp/claude-501/s/884174938128/scratchpad/zingo-67816f7.apk` на ноутбуке. **Эта папка
-  стирается при перезагрузке** — скопировать или выложить в релиз до неё. В релиз ещё не выложен.
+- **Последний APK — пре-релиз rc4:** https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc4,
+  `zingo-rc4-3e18bb8-arm64.apk` из `3e18bb8` (prod release arm64, подпись debug-ключом), SHA-256
+  `58f42cb8df46a0b9fae3cb458e9c30b2b24daf995d1c4cdd4a01b20669444b43`, 90 412 239 байт. В нём Get a name, ветки `pc/*` и исправление `db246dd`.
+  Проверено на эмуляторе 20.12: открывается, PIN 1111, Get a name показывает 3 имени «is yours».
+  На реальном телефоне не проверялся.
 - Пересобрать: п. 3. Хеш своей сборки будет отличаться.
 
 ## 8. Для README и видео

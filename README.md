@@ -31,14 +31,14 @@ Step 3 of the path of one donation: a payer is sure the name leads to the real r
 
 ## Try it in 2 minutes
 
-1. Download `zingo-zns-profile-arm64.apk` from the pre-release [build-weekend-2026-rc3](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc3) (arm64, Android 9+, Zcash mainnet, 90,327,115 bytes). Check it with `shasum -a 256`: `596470e5babaef93c24d844715f3c4452e05e777188d4781819c14d7dd6c9fe0`.
-2. Install it with `adb install zingo-zns-profile-arm64.apk` or open the file on the phone.
+1. Download `zingo-rc4-3e18bb8-arm64.apk` from the pre-release [build-weekend-2026-rc4](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc4) (arm64, Android 9+, 90,412,239 bytes). Check it with `shasum -a 256`: `58f42cb8df46a0b9fae3cb458e9c30b2b24daf995d1c4cdd4a01b20669444b43`.
+2. Install it with `adb install zingo-rc4-3e18bb8-arm64.apk` or open the file on the phone.
 3. Create a new wallet. No funds are needed.
 4. Open Send and type `aaron.zec`. After a short pause the row shows the address the name points to.
 5. Type `аaron.zec` with a Cyrillic `а`. The row says "Letters from another alphabet" and nothing is looked up.
 6. Settings → Privacy & Security → Private lookups (Nym) on, then type the name again. The row adds "via Nym". The first lookup can take about 40 s.
 
-The rc3 APK is a release build of `da5fc83` (`assembleProdRelease`, arm64-v8a). A newer prod release arm64 APK of `67816f7`, with Get a name and the merged branches, was built on 20 Dec 2026 (SHA-256 `4ee8380e5083f7e56e149fa9a45cdb4c46662f691ecdf945f6fa6ab6de85f687`). It is not published yet, and an APK with the fix `db246dd` follows. Building from source is in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
+The rc4 APK is a prod release build of `3e18bb8` (`assembleProdRelease`, arm64-v8a, signed with the debug key). It has Get a name, the merged branches and the fix `db246dd`. On 20 Dec 2026 it was installed on the emulator: it opens, the PIN unlock works, and Get a name lists the three testnet names as "is yours". It was not run on a real phone. The older [rc3](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc3) is a build of `da5fc83`, without Get a name. Building from source is in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
 
 ## Check it in 5 minutes (no phone needed)
 
@@ -170,7 +170,7 @@ Get a name on Receive, from [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.m
 Five commands. The first needs the APK from [Try it in 2 minutes](#try-it-in-2-minutes); the others run in a clone of this repository after `yarn install`, and the script makes its own fresh clone.
 
 ```
-shasum -a 256 zingo-zns-profile-arm64.apk   # 596470e5babaef93c24d844715f3c4452e05e777188d4781819c14d7dd6c9fe0
+shasum -a 256 zingo-rc4-3e18bb8-arm64.apk   # 58f42cb8df46a0b9fae3cb458e9c30b2b24daf995d1c4cdd4a01b20669444b43
 bash scripts/verify-from-clone.sh           # fresh clone: tsc, eslint and the whole Jest suite, logs kept
 npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.unit.tsx   # look-alike names; what Zcash.me receives
 npx jest __tests__/Send.scanEntry.unit.tsx __tests__/Send.znsCheck.unit.tsx __tests__/Confirm.znsPin.unit.tsx   # scan, paste, link; moved-name warning

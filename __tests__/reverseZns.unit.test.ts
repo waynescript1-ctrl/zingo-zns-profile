@@ -353,6 +353,25 @@ describe('the History name queue', () => {
     expect(historyNameOf(main, PAID)).toBeUndefined();
   });
 
+  test('Tests that a failed History lookup is forgotten after a minute while a found name is kept for thirty.', () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    rememberHistoryName(main, PAID, { kind: 'failed', reason: 'network' });
+    rememberHistoryName(main, OTHER, { kind: 'named', name: 'alice' });
+    now.mockReturnValue(1_000_000 + 60_000 - 1);
+    expect(historyNameOf(main, PAID)).toEqual({
+      kind: 'failed',
+      reason: 'network',
+    });
+    now.mockReturnValue(1_000_000 + 60_000 + 1);
+    expect(historyNameOf(main, PAID)).toBeUndefined();
+    expect(historyNameOf(main, OTHER)).toEqual({
+      kind: 'named',
+      name: 'alice',
+    });
+    now.mockReturnValue(1_000_000 + 30 * 60_000 + 1);
+    expect(historyNameOf(main, OTHER)).toBeUndefined();
+  });
+
   test('Tests that at most two lookups run at once when many addresses wait.', async () => {
     let open = 0;
     let most = 0;

@@ -1,4 +1,8 @@
-import { askZnsIndexer, parseZnsResolve, znsResolveRequest } from '@app/uris/znsRpc';
+import {
+  askZnsIndexer,
+  parseZnsResolve,
+  znsResolveRequest,
+} from '@app/uris/znsRpc';
 
 const json = (status: number, body: unknown) => ({
   status,
@@ -38,7 +42,10 @@ describe('parseZnsResolve', () => {
     ['a non-200 status', json(502, { result: null })],
     ['an RPC error', json(200, { error: { code: -1, message: 'x' } })],
     ['a result without an address', json(200, { result: { name: 'z' } })],
-    ['a body that is not JSON', { status: 200, contentType: '', contentLength: 0, body: '<html>' }],
+    [
+      'a body that is not JSON',
+      { status: 200, contentType: '', contentLength: 0, body: '<html>' },
+    ],
   ])('Tests that %s reads as malformed.', (_label, response) => {
     expect(parseZnsResolve(response)).toEqual({ kind: 'malformed' });
   });
@@ -53,6 +60,16 @@ describe('askZnsIndexer', () => {
         reason: 'mixnet',
       })),
     ).resolves.toEqual({ kind: 'failed', reason: 'mixnet' });
+  });
+
+  test('Tests that a failed clearnet request comes back as network.', async () => {
+    await expect(
+      askZnsIndexer('mainnet', 'zooko', async () => ({
+        kind: 'failed',
+        route: 'clearnet',
+        reason: 'network',
+      })),
+    ).resolves.toEqual({ kind: 'failed', reason: 'network' });
   });
 
   test('Tests that an address that came over the mixnet carries its route.', async () => {

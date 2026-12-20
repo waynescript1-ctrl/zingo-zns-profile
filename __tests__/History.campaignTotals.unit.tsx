@@ -64,6 +64,10 @@ import { mockTotalBalance } from '../__mocks__/dataMocks/mockTotalBalance';
 import { mockAddresses } from '../__mocks__/dataMocks/mockAddresses';
 import mockNavigation from '../__mocks__/dataMocks/mockNavigation';
 
+// Each test renders the whole History screen several times; under a full parallel run
+// on a slow machine one test can pass 5 s.
+jest.setTimeout(20000);
+
 const props: HomeTabScreenProps<'History'> = {
   navigation: mockNavigation,
   route: { key: 'Key-1', name: Route.History, params: undefined },

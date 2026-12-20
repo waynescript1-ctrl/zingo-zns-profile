@@ -279,6 +279,15 @@ The ideas of the Zingo × Zcash Name Service Challenge, with the same status as 
 | Name-holder petitions (5) | Not done | Not built |
 | Message signing and verified memos (6) | Not done | Binding Layer 9.0.0 exposes no sign or verify function. Adding one needs new Rust code and a native rebuild, and ZIP 304 covers only Sapling, a pool this wallet no longer pays |
 
+### Category II ideas: status
+
+| Item | Status | Reason |
+| --- | --- | --- |
+| Payment-based authentication, wallet authentication | Partly | A ZNS name holder logs in by paying back a challenge memo sent to the name's address. The wallet side and a reference verifier with single-use nonces, expiry and replay checks exist as logic and Jest tests. No screen calls them and no live service uses them ([docs/IDENTITY.md](docs/IDENTITY.md)) |
+| Spam prevention | Partly | A memo filter lets in a memo that paid a minimum or whose reply-to address matches a saved name. Logic and Jest tests. History does not use it yet ([docs/IDENTITY.md](docs/IDENTITY.md#memo-inbox-filter)) |
+| Membership credentials, pseudonymous reputation | Partly | Name age from the indexer's registration height, paid-before counts and Zcash.me verification, each tagged with its source, and a group rule on registration height. Logic and Jest tests. The review does not show it yet ([docs/IDENTITY.md](docs/IDENTITY.md#name-standing-and-membership)) |
+| Messaging interoperability | Not done | The fork reads payment memos only |
+
 ## Existing work and AI assistance
 
 - **Upstream (not ours):** Zingo Mobile (Zingo Labs): the whole wallet, ZNS resolution in Send included; see License and credits.

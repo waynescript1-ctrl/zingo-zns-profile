@@ -110,6 +110,8 @@
     "zcashme-no-answer": "Zcash.me did not answer for @{name}.",
     "zcashme-unchecked": "Zcash.me: no check of @{name} yet.",
     "zcashme-check": "Check now",
+    "zns-origin-mainnet": "Saved from the ZNS name {name} on mainnet.",
+    "zns-origin-testnet": "Saved from the ZNS name {name} on testnet.",
     "zns-recheck": "Check again",
     "zns-recheck-due": "{name} has not been checked in the last 30 days.",
     "zns-recheck-checking": "Checking {name}…",

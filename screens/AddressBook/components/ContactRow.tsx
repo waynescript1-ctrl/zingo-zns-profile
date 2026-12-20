@@ -14,7 +14,7 @@ import Swipeable from 'react-native-gesture-handler/Swipeable';
 
 import { space8, space16, textVariants, useTheme } from '@app/theme';
 import { duration, ease } from '@app/theme/motion';
-import { AddressBookFileClass } from '@app/AppState';
+import { AddressBookFileClass, ChainNameEnum } from '@app/AppState';
 import { ContextAppLoaded } from '@app/context';
 import Utils, { type RecipientReach } from '@app/utils/Utils';
 import Pressable from '@ui/primitives/Pressable';
@@ -361,6 +361,12 @@ const ContactRow: React.FunctionComponent<ContactRowProps> = ({
   const isLegacy =
     editable && (/^zs/i.test(contact.address) || reach === 'saplingPoolClosed');
 
+  const originKey = ORIGIN_KEY[contact.chain];
+  const origin =
+    contact.znsAlias && originKey
+      ? (translate(originKey) as string).replace('{name}', contact.znsAlias)
+      : '';
+
   return (
     <Animated.View
       testID={`addressbook.row.${contact.address}`}
@@ -424,6 +430,16 @@ const ContactRow: React.FunctionComponent<ContactRowProps> = ({
           />
           {zcashMe}
           {znsRecheck}
+          {open && origin && (
+            <Text
+              testID={`addressbook.row.${contact.address}.zns-origin`}
+              variant="caption"
+              tone="muted"
+              style={styles.origin}
+            >
+              {origin}
+            </Text>
+          )}
           {open && (
             <View style={styles.words}>
               <AddressWords
@@ -515,7 +531,18 @@ const ContactRow: React.FunctionComponent<ContactRowProps> = ({
   );
 };
 
+/** The line that names the ZNS name a contact was saved from, by the network it was saved on. */
+const ORIGIN_KEY: Partial<Record<ChainNameEnum, string>> = {
+  [ChainNameEnum.mainChainName]: 'addressbook.zns-origin-mainnet',
+  [ChainNameEnum.testChainName]: 'addressbook.zns-origin-testnet',
+};
+
 const styles = StyleSheet.create({
+  origin: {
+    paddingLeft: ROW_TEXT_INSET,
+    paddingRight: space16,
+    paddingBottom: space8,
+  },
   words: {
     paddingLeft: ROW_TEXT_INSET,
     paddingRight: space16,

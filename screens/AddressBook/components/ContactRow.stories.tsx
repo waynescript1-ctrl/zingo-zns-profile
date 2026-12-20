@@ -4,7 +4,11 @@ import { View } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react-native';
 import ContactRow from './ContactRow';
 import { withAppContext } from '../../../.storybook/storyDecorators';
-import { sampleContact, tAddress } from '../../../.storybook/storyMocks';
+import {
+  sampleContact,
+  tAddress,
+  uAddress,
+} from '../../../.storybook/storyMocks';
 import { AddressBookFileClass, ChainNameEnum } from '@app/AppState';
 
 const publicContact = new AddressBookFileClass(
@@ -14,6 +18,16 @@ const publicContact = new AddressBookFileClass(
   false,
   ChainNameEnum.mainChainName,
   'ZEC',
+);
+
+const nameContact = new AddressBookFileClass(
+  'Maria',
+  uAddress,
+  '#7DD3A8',
+  false,
+  ChainNameEnum.mainChainName,
+  'ZEC',
+  'maria.zcash',
 );
 
 const meta: Meta<typeof ContactRow> = {
@@ -66,3 +80,7 @@ export const Open: Story = { args: { open: true } };
 export const Public: Story = { args: { contact: publicContact } };
 
 export const ViewOnly: Story = { args: { open: true, sendable: false } };
+
+export const SavedFromName: Story = {
+  args: { contact: nameContact, open: true },
+};

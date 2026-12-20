@@ -110,6 +110,8 @@
     "zcashme-no-answer": "Zcash.me @{name} бойынша жауап бермеді.",
     "zcashme-unchecked": "Zcash.me: @{name} әлі тексерілмеді.",
     "zcashme-check": "Тексеру",
+    "zns-origin-mainnet": "mainnet желісіндегі {name} ZNS атауынан сақталған.",
+    "zns-origin-testnet": "testnet желісіндегі {name} ZNS атауынан сақталған.",
     "zns-recheck": "Қайта тексеру",
     "zns-recheck-due": "{name} соңғы 30 күнде тексерілмеген.",
     "zns-recheck-checking": "{name} тексерілуде…",

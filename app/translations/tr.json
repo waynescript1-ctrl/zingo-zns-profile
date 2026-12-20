@@ -110,6 +110,8 @@
     "zcashme-no-answer": "Zcash.me @{name} için yanıt vermedi.",
     "zcashme-unchecked": "Zcash.me: @{name} henüz denetlenmedi.",
     "zcashme-check": "Denetle",
+    "zns-origin-mainnet": "mainnet ağındaki {name} ZNS adından kaydedildi.",
+    "zns-origin-testnet": "testnet ağındaki {name} ZNS adından kaydedildi.",
     "zns-recheck": "Yeniden kontrol et",
     "zns-recheck-due": "{name} son 30 günde kontrol edilmedi.",
     "zns-recheck-checking": "{name} kontrol ediliyor…",

@@ -110,6 +110,8 @@
     "zcashme-no-answer": "Zcash.me не ответил на запрос о @{name}.",
     "zcashme-unchecked": "Zcash.me: @{name} ещё не проверен.",
     "zcashme-check": "Проверить",
+    "zns-origin-mainnet": "Сохранён по имени ZNS {name} в сети mainnet.",
+    "zns-origin-testnet": "Сохранён по имени ZNS {name} в сети testnet.",
     "zns-recheck": "Проверить снова",
     "zns-recheck-due": "Имя {name} не проверялось последние 30 дней.",
     "zns-recheck-checking": "Проверяем {name}…",

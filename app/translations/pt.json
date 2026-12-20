@@ -110,6 +110,8 @@
     "zcashme-no-answer": "Zcash.me não respondeu para @{name}.",
     "zcashme-unchecked": "Zcash.me: @{name} ainda sem verificação.",
     "zcashme-check": "Verificar",
+    "zns-origin-mainnet": "Salvo a partir do nome ZNS {name} na mainnet.",
+    "zns-origin-testnet": "Salvo a partir do nome ZNS {name} na testnet.",
     "zns-recheck": "Verificar de novo",
     "zns-recheck-due": "{name} não foi verificado nos últimos 30 dias.",
     "zns-recheck-checking": "Verificando {name}…",

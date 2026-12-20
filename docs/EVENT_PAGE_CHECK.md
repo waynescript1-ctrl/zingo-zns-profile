@@ -29,16 +29,16 @@ Each idea, resource and criterion on the pages for Category II Identity and the 
 | Nym × Zcash SDK | Done | [nym/RUN-ANDROID-2026-12-19.md](nym/RUN-ANDROID-2026-12-19.md), `scripts/verify-no-clearnet.sh` | `abraham.zec` resolved over Nym on an Android 14 emulator. No device traffic capture exists ([LIMITATIONS.md](LIMITATIONS.md)) |
 | ZIP-321 | Done | `__tests__/Send.scanEntry.unit.tsx`, `__tests__/qrLabel.unit.test.ts` | The label of a scanned, pasted or linked request is checked against ZNS |
 | Zcash Wallet SDKs | Not applicable | `binding-layer.json` | Zingo runs on zingolib |
-| Zcash Testnet | Done | [RUN-TESTNET-2026-12-19.md](RUN-TESTNET-2026-12-19.md) | A testnet payment, tx `7001c619…b959cde7`, confirmed in 3 blocks |
+| Zcash Testnet | Done | [RUN-TESTNET-2026-12-19.md](RUN-TESTNET-2026-12-19.md) | A testnet payment, tx `7001c619…b959cde7`, confirmed in 3 blocks (19 Dec). On 20 Dec three names registered from the app and 0.0001 TAZ paid to `zingopaytest.zec` over Nym, 3 confirmations ([NAME_REGISTRATION.md](NAME_REGISTRATION.md)) |
 
 ## Zingo × Zcash Name Service Challenge: ideas
 
 | Item | Status | Proof | Why |
 | --- | --- | --- | --- |
 | Nym POST support in ZingoLib | Partly | `android/app/src/main/java/org/ZingoLabs/Zingo/MixnetHttp.kt`, [nym/README.md](nym/README.md) | The POST over Nym lives in the app's native layer. zingolib, its `mixnetFetch` included, is the upstream pin with no change |
-| Reverse lookup in History over Nym | Partly | `__tests__/History.znsNames.unit.tsx`, `__tests__/reverseZns.unit.test.ts`, [FEATURES.md](FEATURES.md) | Reverse lookup with a forward check, over Nym when private lookups are on. Jest tests only, never run on a device |
+| Reverse lookup in History over Nym | Partly | `__tests__/History.znsNames.unit.tsx`, `__tests__/reverseZns.unit.test.ts`, [FEATURES.md](FEATURES.md) | Reverse lookup with a forward check, over Nym when private lookups are on. On 20 Dec the same `resolve` request was sent live to the testnet indexer from a laptop over clearnet: `utest10d826…6g63c578` returned the three names bought from the app. The History screen with names was not recorded on a device |
 | Profile verification on Zcash.me | Partly | `__tests__/SendConfirm.zcashMe.flow.unit.tsx`, `__tests__/Confirm.zcashMeAsk.unit.tsx` | A profile with another address holds Send until a tick. Never reached on a device |
-| In-app name registration | Not done | [NAME_REGISTRATION.md](NAME_REGISTRATION.md), `__tests__/Send.recipient.unit.tsx` › Tests that a name nobody holds names zcashnames.com as the place names are registered. The line is plain text with no press action. | The ZNS SDK 0.19.0 source publishes the memo and the treasury addresses. A payment from Send could lose money: the memo can be edited, the ZEC amount depends on the mint's rate, and nothing tracks the request or stops a second payment. A name nobody holds shows where names are registered |
+| In-app name registration | Done on testnet | [NAME_REGISTRATION.md](NAME_REGISTRATION.md), `__tests__/Send.recipient.unit.tsx` › Tests that a name nobody holds names zcashnames.com as the place names are registered. The line is plain text with no press action. | Receive, Get a name registered `pavlodarzec2012.zec` (height 4,765,517), `tengecashier2012.zec` (4,765,523) and `almatyshop2012.zec` (4,765,549) on testnet on 20 Dec 2026. One purchase failed over Nym with no funds lost; fix `db246dd`. Not done on mainnet |
 | Name-holder petitions | Not done | [COMPARISON.md](COMPARISON.md#not-in-this-fork) | Not built |
 | Message signing and verified memos | Partly | `__tests__/znsRecordSignature.unit.test.ts`, [MESSAGE_SIGNING.md](MESSAGE_SIGNING.md) | The wallet verifies the registry operator's signature on a name record and a registration memo. The live indexers send no signature yet. The wallet signs no message |
 
@@ -51,7 +51,7 @@ Each idea, resource and criterion on the pages for Category II Identity and the 
 | Zingo Mobile | Done | This repository | The fork's base |
 | ZingoLib | Done | `binding-layer.json`, `android/app/src/main/java/org/ZingoLabs/Zingo/NymTransportModule.kt` | Binding Layer 9.0.0 and its Nym proxy |
 | Zcash Names (zcashnames.com) | Partly | `__tests__/resolveZnsName.unit.test.ts`, [NAME_REGISTRATION.md](NAME_REGISTRATION.md) | Names resolve. Registration is not built |
-| Zcash Names Testnet | Partly | `__tests__/resolveZnsName.unit.test.ts` › Tests that a name found on mainnet is asked again on testnet when the wallet changes network. Each network answers with its own address. [BUILD_AND_TEST.md](BUILD_AND_TEST.md) | A testnet wallet asks `light.zcash.me/zns-testnet`. No testnet name was resolved on a device |
+| Zcash Names Testnet | Done | `__tests__/resolveZnsName.unit.test.ts` › Tests that a name found on mainnet is asked again on testnet when the wallet changes network. Each network answers with its own address. [BUILD_AND_TEST.md](BUILD_AND_TEST.md) | A testnet wallet asks `light.zcash.me/zns-testnet`. On 20 Dec the emulator resolved `zingopaytest.zec` over Nym and paid it, and registered three names ([NAME_REGISTRATION.md](NAME_REGISTRATION.md)) |
 | ZNS Resolver and SDK | Done | As in the Category II table | |
 | Nym SDK | Done | As Nym × Zcash SDK above | |
 | ZNS Mint | Not done | [NAME_REGISTRATION.md](NAME_REGISTRATION.md) | Read, not used. The ZNS SDK 0.19.0 source publishes its treasury addresses, and nothing published ties them to the mint's sealed key |
@@ -62,11 +62,11 @@ Each idea, resource and criterion on the pages for Category II Identity and the 
 
 | Item | Status | Proof | Why |
 | --- | --- | --- | --- |
-| Functionality | Partly | [../README.md](../README.md#what-is-proven-what-is-not) | Names resolved on the emulator and a testnet payment confirmed. The fresh-name card and the QR label check were seen on a testnet Review. The other review warnings are shown by Jest tests only |
+| Functionality | Partly | [../README.md](../README.md#what-is-proven-what-is-not) | Names resolved on the emulator, three testnet names registered from the app and a testnet payment to a ZNS name confirmed. The fresh-name card and the QR label check were seen on a testnet Review. The other review warnings are shown by Jest tests only |
 | Use of Zcash | Done | ZNS, Zcash.me, Nym, ZIP-321, [RUN-TESTNET-2026-12-19.md](RUN-TESTNET-2026-12-19.md) | |
 | Usefulness and creativity | Done | [FEATURES.md](FEATURES.md) | Name pins, look-alike rows, the request label check, the Zcash.me tick |
 | Privacy and security | Done | [WHO_LEARNS_WHAT.md](WHO_LEARNS_WHAT.md), [THREAT_MODEL.md](THREAT_MODEL.md) | 166 statements, 163 of them checked by a Jest test. No device traffic capture exists |
-| Code and docs | Done | [BUILD_AND_TEST.md](BUILD_AND_TEST.md), `scripts/verify-from-clone.sh` | 464 suites and 4075 tests pass at `d17d59c` |
+| Code and docs | Done | [BUILD_AND_TEST.md](BUILD_AND_TEST.md), `scripts/verify-from-clone.sh` | 473 suites and 4195 tests pass at `977ab7c` (latest full run), `tsc` 0 errors, `eslint` 0 errors and 14 warnings |
 | README sections 1 to 7 | Done | [../README.md](../README.md#1-team) | |
 | Existing work, AI assistance, license | Done | [../README.md](../README.md#existing-work-and-ai-assistance), [TIMELINE.md](TIMELINE.md), `LICENSE` | |
 | Video | Partly | [zcashme-check/video/zingo-zcashme-check.mp4](zcashme-check/video/zingo-zcashme-check.mp4) | A 76-second video with subtitles exists. The final video is pending |

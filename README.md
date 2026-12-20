@@ -1,14 +1,46 @@
+<div align="center">
+
 # Zingo: Zcash.me profile check before you pay
 
 A fork of the Zingo Android wallet that checks a Zcash Name Service (ZNS) name before you pay it.
+
+<img src="docs/img/readme/hero.jpg" width="100%" alt="Zingo × ZNS: a typed or scanned name, the ZNS lookup over Nym, the Zcash.me check, Review, then Send or stop">
+
+[Try it in 2 minutes](#try-it-in-2-minutes) · [Live on testnet](#live-on-testnet) · [Check it in 5 minutes](#check-it-in-5-minutes-no-phone-needed) · [What is proven](#what-is-proven-what-is-not) · [Who learns what](#who-learns-what) · [How to verify](#how-to-verify-our-claims) · [Installation](#4-installation) · [Limitations](#7-project-limitations)
+
+</div>
 
 **The problem:** Zingo resolves names such as `alice.zec` to an address. One name can belong to two different people across ZNS and Zcash.me.
 
 **What we built:** the review shows the Zcash.me profile with the same name. It warns when the name points to another address than at your last payment. It stops look-alike names before any lookup. It can send the name lookups over the Nym mixnet with no clearnet fallback.
 
-**Live on testnet, 20 Dec 2026** (Android emulator):
+## Live on testnet
 
-- Three ZNS names bought from the app through Receive, Get a name and Send through NYM: `pavlodarzec2012.zec` (height 4,765,517, claim `bdf64e68…a38372`), `tengecashier2012.zec` (4,765,523, `e857f5f2…498d9c12`) and `almatyshop2012.zec` (4,765,549, `acedc6dc…02056d22`). Full txids and wallet payments: [What is proven](#what-is-proven-what-is-not), [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md).
+20 Dec 2026, Android emulator. Three ZNS names were bought from the app through Receive, Get a name and Send through NYM:
+
+| Name | Height | Claim |
+| --- | --- | --- |
+| `pavlodarzec2012.zec` | 4,765,517 | `bdf64e68…a38372` |
+| `tengecashier2012.zec` | 4,765,523 | `e857f5f2…498d9c12` |
+| `almatyshop2012.zec` | 4,765,549 | `acedc6dc…02056d22` |
+
+Full txids and wallet payments: [What is proven](#what-is-proven-what-is-not), [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md).
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/img/readme/review-via-nym.png" width="260" alt="Review of the almatyshop2012.zec registration payment on testnet: 0.02773807 TAZ, the ZNS claim memo, Send through NYM"></td>
+    <td align="center" width="33%"><img src="docs/img/readme/sent-3-blocks.png" width="260" alt="Sent: 0.02772435 TAZ to utest1...a09s0r, confirmed in 3 blocks"></td>
+    <td align="center" width="33%"><img src="docs/img/readme/get-a-name-is-yours.png" width="260" alt="Get a name on Receive: tengecashier2012.zec and pavlodarzec2012.zec are yours, zingokazakh2012.zec waiting for a block"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Review: the claim memo, sent through NYM</sub></td>
+    <td align="center"><sub>Sent, confirmed in 3 blocks</sub></td>
+    <td align="center"><sub>Get a name: "is yours"</sub></td>
+  </tr>
+</table>
+
+The other runs:
+
 - A payment of 0.0001 TAZ to the name `zingopaytest.zec`, looked up and sent over Nym, confirmed in 3 blocks at about 13:00. Its wallet payment id was not recorded.
 - One send failed over Nym with a transport timeout, with no funds lost. It exposed a bug, fixed the same day (`db246dd`).
 - Mainnet: Zingo received 0.0003 ZEC through a ZIP-321 QR, transaction `1d79a2…1c3d0d`.
@@ -40,13 +72,16 @@ A fork of [zingolabs/zingo-mobile](https://github.com/zingolabs/zingo-mobile) fo
 
 Step 3 of the path of one donation: a payer is sure the name leads to the real recipient. The other steps are separate submissions ([docs/PIPELINE.md](docs/PIPELINE.md)). The picture is copied from the Ashyq Qor repository (`docs/path-of-money.svg` at `1c78994`, MIT) and holds no addresses.
 
-<img src="docs/img/zns-name-lookup-4x.gif" width="270" alt="aaron.zec typed on Send and looked up over Nym, on an Android emulator">
-
-Android emulator, mainnet, 4× speed: aaron.zec looked up over Nym
-
-<img src="docs/img/zcashme-review-notes.gif" width="360" alt="The four Zcash.me notes of the review screen: verified, listed, another address, no answer">
-
-The four Zcash.me notes of the review screen, rendered in Storybook (web), from the [76-second video](docs/zcashme-check/video/zingo-zcashme-check.mp4) at 0:28.6–0:48.0
+<table>
+  <tr>
+    <td align="center" valign="top" width="45%"><img src="docs/img/zns-name-lookup-4x.gif" width="270" alt="aaron.zec typed on Send and looked up over Nym, on an Android emulator"></td>
+    <td align="center" valign="top" width="55%"><img src="docs/img/zcashme-review-notes.gif" width="360" alt="The four Zcash.me notes of the review screen: verified, listed, another address, no answer"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Android emulator, mainnet, 4× speed: aaron.zec looked up over Nym</sub></td>
+    <td align="center"><sub>The four Zcash.me notes of the review screen, rendered in Storybook (web), from the <a href="docs/zcashme-check/video/zingo-zcashme-check.mp4">76-second video</a> at 0:28.6–0:48.0</sub></td>
+  </tr>
+</table>
 
 ## Check it in 5 minutes (no phone needed)
 
@@ -77,11 +112,16 @@ Check it yourself: `npm run test:scenarios` runs the 25 suites behind [docs/SCEN
 
 ### If it does not run
 
+<details>
+<summary>Node, Yarn and Android build requirements</summary>
+
 - Node must match `.nvmrc` (24.22.0). `package.json` requires `>=22.13.0`. Run `nvm install` in the clone.
 - Use Yarn 1 (`yarn@1.22.22` in `packageManager`). `yarn` also writes the placeholder `app/swap/swapKitSecrets.ts`. If that file is missing, run `node scripts/generate-swapkit-secrets.js`.
 - The three commands need only Node and Yarn. An Android build also needs OpenJDK 18, Platform API 36, Build-Tools 35.0.0, NDK 28.2.13676358, CMake, `ccache` on `PATH`, `ANDROID_HOME` and `JAVA_HOME`.
 - Gradle starts with `-Xmx4g` (`android/gradle.properties`). The emulator needs an AVD with API 30 or higher for the CPU: `arm64-v8a` on Apple Silicon, `x86_64` elsewhere.
 - The full list is in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
+
+</details>
 
 ## What is proven, what is not
 

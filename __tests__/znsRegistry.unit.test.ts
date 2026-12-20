@@ -234,6 +234,28 @@ describe('the registry download', () => {
     expect(registryStatus('mainnet', 'clearnet').kind).toBe('failed');
   });
 
+  test('Tests that a download stops before its next page when the registry is cleared between pages. The second page is never asked.', async () => {
+    const full = Array.from({ length: REGISTRY_PAGE + 1 }, (_, i) =>
+      record(`n${i}`, A1),
+    );
+    fetchMock.mockImplementation(
+      async (_url: string, init: { body: string }) => {
+        clearRegistry();
+        return {
+          status: 200,
+          headers: { get: () => 'application/json' },
+          text: async () => pagesOf(full)(init.body),
+        };
+      },
+    );
+    expect(await loadRegistry('mainnet', 'clearnet')).toEqual({
+      kind: 'failed',
+      reason: 'network',
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(registryStatus('mainnet', 'clearnet')).toEqual({ kind: 'none' });
+  });
+
   test('Tests that a JSON-RPC error in place of a page fails the download. Nothing is kept.', async () => {
     fetchServes(() =>
       JSON.stringify({ jsonrpc: '2.0', id: 1, error: { code: -1 } }),

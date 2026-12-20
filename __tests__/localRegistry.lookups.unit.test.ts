@@ -175,6 +175,13 @@ describe('local matching on, private lookups off', () => {
     expect(sentBodies().every(b => !b.includes(PAID))).toBe(true);
   });
 
+  test('Tests that an address no registered name points to reads as unnamed from the registry when local matching is on. No request carries the address.', async () => {
+    const NOBODY = 'u1' + 'n'.repeat(57);
+    expect(await reverseZnsName(NOBODY, main)).toEqual({ kind: 'unnamed' });
+    expect(sdkAddress).not.toHaveBeenCalled();
+    expect(sentBodies().every(b => !b.includes(NOBODY))).toBe(true);
+  });
+
   test('Tests that one registry download serves many names and addresses when local matching is on.', async () => {
     await resolveZnsName('zooko.zcash', main);
     await resolveZnsName('kept.zcash', main);

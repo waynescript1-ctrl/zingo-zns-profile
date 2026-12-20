@@ -76,6 +76,13 @@ import {
   type QrLabelClaim,
 } from '@app/uris/qrLabel';
 import QrLabelNote from './components/QrLabelNote';
+import RequestSigNote from './components/RequestSigNote';
+import {
+  checkRequestSignature,
+  requestSigBlocks,
+  requestSigChip,
+  type RequestSignature,
+} from '@app/uris/signedRequest';
 import { recheckZnsContact, ZnsCheck } from '@app/uris/recheckZnsContact';
 import { parseTypedName, znsName } from '@app/uris/znsName';
 import { confusableWith, contactTwin, knownNames } from '@app/uris/confusable';
@@ -288,6 +295,10 @@ const Send: React.FunctionComponent<SendProps> = () => {
     { claim: QrLabelClaim; address: string } | undefined
   >(undefined);
   const [labelCheck, setLabelCheck] = useState<QrLabelCheck>({ kind: 'none' });
+  // The signature of the last scanned or pasted request, for its address.
+  const [requestSig, setRequestSig] = useState<
+    { signature: RequestSignature; address: string } | undefined
+  >(undefined);
   const [labelAck, setLabelAck] = useState(false);
   /** A pasted address that is not the one this app copied a moment ago. */
   const [pasteSwap, setPasteSwap] = useState('');
@@ -696,9 +707,19 @@ const Send: React.FunctionComponent<SendProps> = () => {
             if (tgt.address) {
               setAddressText(tgt.address);
             }
+            const claim = qrLabelClaim(tgt.label);
             setQrLabel(
+              tgt.address ? { claim, address: tgt.address } : undefined,
+            );
+            setRequestSig(
               tgt.address
-                ? { claim: qrLabelClaim(tgt.label), address: tgt.address }
+                ? {
+                    signature: checkRequestSignature(
+                      addressPar,
+                      claim.kind === 'name' ? claim.alias : undefined,
+                    ),
+                    address: tgt.address,
+                  }
                 : undefined,
             );
             if (tgt.amount) {
@@ -1401,9 +1422,17 @@ const Send: React.FunctionComponent<SendProps> = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [qrLabel, addressText, privateLookups, server.chainName]);
   const labelHold = qrLabelNeedsTick(labelCheck) && !labelAck;
+  const sigChip = requestSigChip(
+    requestSig && requestSig.address === addressText
+      ? requestSig.signature
+      : undefined,
+    labelCheck,
+  );
+  // A request whose signature does not match its name has no way past.
+  const sigHold = requestSigBlocks(sigChip);
 
   const setConfirmModalShow = async () => {
-    if (labelHold || checkedHold || swapHold) {
+    if (labelHold || sigHold || checkedHold || swapHold) {
       return;
     }
     const shown = buildSendState();
@@ -1833,6 +1862,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
                   acknowledged={labelAck}
                   onAcknowledge={setLabelAck}
                 />
+                <RequestSigNote chip={sigChip} />
                 {!!labelTwin && <ContactTwinNote known={labelTwin} />}
                 {swapShown && (
                   <ClipboardSwapNote
@@ -2179,6 +2209,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
                         !sendButtonEnabled ||
                         checkingName ||
                         labelHold ||
+                        sigHold ||
                         checkedHold ||
                         swapHold
                       }

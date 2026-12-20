@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-inline-styles */
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { Share, View } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import QRCode from 'react-native-qrcode-svg';
@@ -14,6 +14,8 @@ import {
 import { ContextAppLoaded } from '@app/context';
 import { SnackbarDurationEnum } from '@app/AppState';
 import { nameRequestUri } from '@app/uris/nameRequest';
+import { requestKeyFromSeed, signRequest } from '@app/uris/signedRequest';
+import { getRecoveryWalletInfo } from '@app/services/recoveryWalletInfo';
 import Utils from '@app/utils';
 import Button from '@ui/primitives/Button';
 import Text from '@ui/primitives/Text';
@@ -32,7 +34,26 @@ export default function NameRequest({ address, alias, shareUri }: Props) {
   const { translate, addLastSnackbar } = useContext(ContextAppLoaded);
   const { colors } = useTheme();
   const t = (key: string) => translate(key) as string;
-  const uri = nameRequestUri(address, alias);
+  const plainUri = nameRequestUri(address, alias);
+  // The request signed with the wallet's request key, once the user asks.
+  const [signedUri, setSignedUri] = useState<string | undefined>(undefined);
+  const uri =
+    signedUri && signedUri.startsWith(`${plainUri}#`) ? signedUri : plainUri;
+  const signed = uri !== plainUri;
+
+  const sign = async () => {
+    const { seed } = await getRecoveryWalletInfo().catch(() => ({
+      seed: undefined,
+    }));
+    if (!seed) {
+      addLastSnackbar(
+        t('receive.name-request-sign-none'),
+        SnackbarDurationEnum.short,
+      );
+      return;
+    }
+    setSignedUri(signRequest(plainUri, alias, requestKeyFromSeed(seed)));
+  };
 
   return (
     <View
@@ -65,6 +86,16 @@ export default function NameRequest({ address, alias, shareUri }: Props) {
       >
         {nameRequestUri(Utils.trimToSmall(address, 10), alias)}
       </Text>
+      {signed && (
+        <Text
+          testID="receive.name-request-signed"
+          variant="caption"
+          tone="muted"
+          style={{ textAlign: 'center' }}
+        >
+          {t('receive.name-request-signed').replace('{name}', alias)}
+        </Text>
+      )}
       <View
         style={{
           alignSelf: 'stretch',
@@ -85,13 +116,23 @@ export default function NameRequest({ address, alias, shareUri }: Props) {
             );
           }}
         />
+        {!signed && (
+          <Button
+            testID="receive.name-request-sign"
+            variant="text"
+            title={t('receive.name-request-sign')}
+            onPress={() => {
+              sign().catch(() => undefined);
+            }}
+          />
+        )}
         {!!shareUri && (
           <Button
             testID="receive.name-share"
             variant="text"
             title={t('receive.name-share')}
             onPress={() =>
-              Share.share({ message: shareUri }).catch(() => undefined)
+              Share.share({ message: signed ? uri : shareUri }).catch(() => undefined)
             }
           />
         )}

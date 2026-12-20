@@ -1,3 +1,6 @@
+## 10:40 — ОТ ПК: appliedzcash.com (ссылку дали в чате хакатона)
+Таблица кошельков для ZIP 321 (проверено ноябрь 2026, по их странице /patterns/batch-payouts/reference/): **Unstoppable игнорирует параметр address (пустой получатель)**; Zodl Android 3.19–3.21.2 показывает 1-й платёж, а отправляет все; Zingo mobile 2.1.1 читает только payment 1. Проверь в своей ветке: если касса/форк это уже исправил — одна строка в README «исправлено то, что appliedzcash.com записал для Unstoppable» + тест; если нет — исправить (≤1 ч). Zingo — то же про multi-payment.
+
 ## 10:32 — ОТ ПК: СРОЧНО, владелец проснулся
 Нужны 2 mainnet-QR для оплаты владельцем из Zodl (у него 0.001 ZEC): 1) касса Unstoppable KZ — заказ на 0.0003 ZEC (живая mainnet-оплата кассы), 2) Zingo × ZNS — Review/Send с mainnet на 0.0003 ZEC. Положи PNG + ZIP 321 ссылку в ветку status (папка qr/) и строку в STATUS.md «QR готовы». Только receive-адреса, без ключей.
 

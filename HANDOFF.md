@@ -45,12 +45,15 @@
 
 ## Живые txid
 
-Mainnet (приём): 20.12 в 10:10 кошелёк 1 Zingo на эмуляторе получил 0.0003 ZEC по QR (оплата владельца из Zodl), txid `1d79a2…1c3d0d`, подтверждена. С mainnet ничего не тратили.
+Mainnet (приём): 20.12 кошелёк 1 Zingo на эмуляторе (та же сборка `67816f7`) получил 0.0003 ZEC с
+другого кошелька по QR ZIP-321, txid `1d79a2…1c3d0d` (начало и конец, как показывает приложение),
+подтверждена. С mainnet ничего не тратили, имён на mainnet не покупали.
 
 Покупка имён через Receive → Get a name → Send through NYM, testnet, эмулятор, Wallet 2
 (`utest10d82…63c578`), 20.12.2026. Платежи кошелька известны только по началу и концу id;
-claim txid и высоты — из `events` индексатора `https://light.zcash.me/zns-testnet`. Какой APK
-стоял на эмуляторе — не записано. Записано также в `README.md` и `docs/NAME_REGISTRATION.md`.
+claim txid и высоты — из `events` индексатора `https://light.zcash.me/zns-testnet`. На эмуляторе
+стоял prod release arm64 APK из `67816f7` (SHA-256 `4ee8380e…f687`, по `README.md`), без исправления
+`db246dd`. Записано также в `README.md` и `docs/NAME_REGISTRATION.md`.
 
 | Имя | Платёж кошелька | Claim txid (индексатор) | Высота |
 |---|---|---|---|

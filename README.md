@@ -183,7 +183,7 @@ FUZZ_SEED=12345 npx jest __tests__/nameParsers.fuzz.unit.test.ts __tests__/Send.
 
 Each factual statement of the entry documents, with the test, run log or screenshot that shows it, or "stated only": [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
 
-The latest full check on this branch: 473 suites and 4193 tests pass at `67816f7`, with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings (20 Dec 2026, a local run whose log is not kept here, `scripts/verify-from-clone.sh` reruns it). At `d17d59c`, 128 of the 464 test files were added after upstream `93dc58a`, with 969 of the 3108 `it`/`test` call sites, and 67 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `d17d59c`, `.each` tables counted once).
+The latest full Jest run on this branch: 473 suites and 4194 tests pass at `9ca145d`, which adds the test `a3f8b43` (20 Dec 2026). At `67816f7` the counts were 473 and 4193, with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings. The logs of these local runs are not kept here; `scripts/verify-from-clone.sh` reruns them. At `d17d59c`, 128 of the 464 test files were added after upstream `93dc58a`, with 969 of the 3108 `it`/`test` call sites, and 67 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `d17d59c`, `.each` tables counted once).
 
 ## This fork and Zeno
 
@@ -278,7 +278,7 @@ yarn storybook:web            # http://localhost:6006, no wallet needed
 ## 6. Testing
 
 ```sh
-npx jest                      # 473 suites, 4193 tests pass at 67816f7
+npx jest                      # 473 suites, 4194 tests pass at 9ca145d
 npx tsc --noEmit
 npx eslint .                  # 0 errors, 14 warnings in upstream files
 ```

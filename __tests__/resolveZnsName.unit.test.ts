@@ -92,6 +92,16 @@ describe('resolveZnsName', () => {
     expect(resolveName).toHaveBeenCalledWith('alice');
   });
 
+  it('Tests that an answer in capitals for the other network is refused when the name is looked up on mainnet. A testnet address never reaches a mainnet payment.', async () => {
+    jest
+      .spyOn(ZNS.prototype, 'resolveName')
+      .mockResolvedValue({ address: 'UTEST1TESTNET' } as never);
+
+    await expect(
+      resolveZnsName('alice.zec', ChainNameEnum.mainChainName),
+    ).resolves.toEqual({ ok: false, reason: 'network' });
+  });
+
   it('reports an unregistered name as not-found', async () => {
     jest.spyOn(ZNS.prototype, 'resolveName').mockResolvedValue(null as never);
 

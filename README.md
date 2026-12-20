@@ -151,6 +151,16 @@ Also not proven:
 
 The forward and reverse lookups row by row, with the code behind each row: [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md). Match names locally is the third mode there.
 
+Get a name on Receive, from [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md), `app/uris/znsRegister.ts`, `app/uris/znsRegisterLookup.ts` and `screens/Receive/components/BuyName.tsx`:
+
+| Party | What it sees when the wallet buys a name |
+| --- | --- |
+| ZNS mint (`zcashme/zns-mint`) | The memo `ZNS:claim:<term>:<name>:<ua>`, read with the registry's viewing key. The name and the wallet's address go into the public registry by design |
+| ZNS indexer (`light.zcash.me`) | The `status` request, the fresh lookup of the typed name and, after a block, the lookup of each paid name. These travel the route of the lookup table above |
+| Nym gateway and exit | With Private lookups on, the same requests as the indexer and, on testnet, the price requests to CoinGecko and Coinbase. On 20 Dec 2026 one send through NYM failed with a transport timeout and no funds lost |
+| Wallet server (lightwalletd) | The payment to the treasury as a shielded transaction. What it sees of a send through NYM: not checked |
+| `zcash.me` | No request. The three files above send none |
+
 ## How to verify our claims
 
 Five commands. The first needs the APK from [Try it in 2 minutes](#try-it-in-2-minutes); the others run in a clone of this repository after `yarn install`, and the script makes its own fresh clone.

@@ -2,6 +2,8 @@
 
 Each row names a case, what Zingo does, the Jest tests behind it and the command that runs them. All rows run together with `npm run test:scenarios` (the suites listed in `package.json`). It ends with a line such as `Tests: N passed, N total`.
 
+How to read a row: a test is written as `file › test name`, the file lives in `__tests__/`, and `%s` or `%j` in a name stands for each case of its table. The command runs only the suites of that row.
+
 All tests below are Jest tests with mocked network answers. A row names a case that has no test or never ran on a device.
 
 | Case | What Zingo does | Tests | Command |

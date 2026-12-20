@@ -143,6 +143,29 @@ describe('recheckZnsContact', () => {
     expect(resolve).toHaveBeenCalledWith('pepe.zec');
   });
 
+  test('Tests that a contact saved from the name in capitals is found and the move is reported when the recipient was typed in lower case', async () => {
+    const shouted = new AddressBookFileClass(
+      'Pepe',
+      'u1old',
+      '#e35f36',
+      false,
+      MAIN,
+      'ZEC',
+      'PEPE.ZEC',
+    );
+    await expect(
+      recheckZnsContact('u1typed', 'pepe.zec', [shouted], MAIN, async () => ({
+        ok: true,
+        address: 'u1new',
+      })),
+    ).resolves.toEqual({
+      kind: 'changed',
+      alias: 'PEPE.ZEC',
+      previous: 'u1old',
+      address: 'u1new',
+    });
+  });
+
   test('Tests that the payment stops when nobody holds the name any more', async () => {
     await expect(
       recheckZnsContact('u1old', '', [pepe], MAIN, async () => ({

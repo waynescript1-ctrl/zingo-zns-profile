@@ -408,6 +408,8 @@
     "local-registry-too-large": "The registry has more than {max} names. Zingo shows no names. Turn this off to look names up one by one.",
     "local-registry-failed": "The registry did not download. Zingo shows no names until it does. Turn this off to look names up one by one.",
     "local-registry-none": "The registry downloads at the first name lookup.",
+    "local-registry-refresh": "Refresh now",
+    "local-registry-refreshing": "Downloading…",
     "local-registry-age-now": "Downloaded less than a minute ago.",
     "local-registry-age": "Downloaded {n} min ago.",
     "local-registry-expired": "Older than five minutes. The next name lookup downloads it again.",

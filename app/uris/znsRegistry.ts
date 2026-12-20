@@ -250,21 +250,28 @@ const download = async (
  * The registry of `network` on `route`: the one in memory while it is younger
  * than five minutes, or than a minute with `fresh`, else a new download. A
  * download that failed less than 30 s ago answers again as failed unless the
- * lookup is fresh. Never throws, and a failure keeps no registry.
+ * lookup is fresh. With `force` (Refresh in Settings) it always downloads,
+ * joining a download already running. Never throws, and a failure keeps no
+ * registry.
  */
 export const loadRegistry = (
   network: ZnsNetwork,
   route: LookupRoute,
-  { fresh = false }: { fresh?: boolean } = {},
+  { fresh = false, force = false }: { fresh?: boolean; force?: boolean } = {},
 ): Promise<RegistryOutcome> => {
   const key = keyOf(network, route);
   const kept = loaded.get(key);
   const age = kept ? Date.now() - kept.at : Infinity;
-  if (kept && age < (fresh ? REGISTRY_FRESH_MS : REGISTRY_TTL_MS)) {
+  if (!force && kept && age < (fresh ? REGISTRY_FRESH_MS : REGISTRY_TTL_MS)) {
     return Promise.resolve({ kind: 'registry', registry: kept });
   }
   const failed = failures.get(key);
-  if (!fresh && failed && Date.now() - failed.at < REGISTRY_RETRY_MS) {
+  if (
+    !force &&
+    !fresh &&
+    failed &&
+    Date.now() - failed.at < REGISTRY_RETRY_MS
+  ) {
     return Promise.resolve({ kind: 'failed', reason: failed.reason });
   }
   const running = pending.get(key);

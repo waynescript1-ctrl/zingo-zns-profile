@@ -408,6 +408,8 @@
     "local-registry-too-large": "Kayıtta {max} addan fazlası var. Zingo hiçbir ad göstermez. Adları tek tek aramak için bu ayarı kapatın.",
     "local-registry-failed": "Kayıt indirilemedi. İnene kadar Zingo hiçbir ad göstermez. Adları tek tek aramak için bu ayarı kapatın.",
     "local-registry-none": "Kayıt ilk ad aramasında iner.",
+    "local-registry-refresh": "Şimdi yenile",
+    "local-registry-refreshing": "İndiriliyor…",
     "local-registry-age-now": "Bir dakikadan kısa süre önce indirildi.",
     "local-registry-age": "{n} dk önce indirildi.",
     "local-registry-expired": "Beş dakikadan eski. Bir sonraki ad aramasında yeniden iner.",

@@ -408,6 +408,8 @@
     "local-registry-too-large": "El registro tiene más de {max} nombres. Zingo no muestra nombres. Desactiva esta opción para buscar los nombres uno a uno.",
     "local-registry-failed": "El registro no se descargó. Zingo no muestra nombres hasta que se descargue. Desactiva esta opción para buscar los nombres uno a uno.",
     "local-registry-none": "El registro se descarga en la primera búsqueda de un nombre.",
+    "local-registry-refresh": "Actualizar ahora",
+    "local-registry-refreshing": "Descargando…",
     "local-registry-age-now": "Descargado hace menos de un minuto.",
     "local-registry-age": "Descargado hace {n} min.",
     "local-registry-expired": "Tiene más de cinco minutos. La próxima búsqueda de un nombre lo descarga de nuevo.",

@@ -1,7 +1,13 @@
 import 'react-native';
 import React from 'react';
 
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react-native';
 import Settings from '@screens/Settings';
 import {
   defaultAppContextLoaded,
@@ -274,4 +280,73 @@ test('Tests that Settings names no registry when the wallet is on regtest. ZNS h
     remoteServer(mockServer.uri, ChainNameEnum.regtestChainName),
   );
   expect(screen.queryByTestId('settings.zns-network')).toBeNull();
+});
+
+test('Tests that Refresh now downloads the registry again while a young one is in memory. The line keeps the count.', async () => {
+  serveRegistry(true);
+  setLookupTransports();
+  setLocalRegistry(true);
+  clearRegistry();
+  await loadRegistry('mainnet', 'clearnet');
+  (global.fetch as jest.Mock).mockClear();
+  await renderSettings(mockServer, false, true);
+  await act(async () => {
+    fireEvent.press(
+      screen.getByTestId('settings.local-registry-status.refresh'),
+    );
+  });
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+  await waitFor(() =>
+    expect(
+      screen.getByTestId('settings.local-registry-status').props.children,
+    ).toContain('settings.local-registry-loaded'),
+  );
+  await waitFor(() =>
+    expect(screen.getByText('settings.local-registry-refresh')).toBeTruthy(),
+  );
+});
+
+test('Tests that a Refresh now that fails drops the registry in memory and says so. Lookups stay closed.', async () => {
+  serveRegistry(true);
+  setLookupTransports();
+  setLocalRegistry(true);
+  clearRegistry();
+  await loadRegistry('mainnet', 'clearnet');
+  serveRegistry(false);
+  await renderSettings(mockServer, false, true);
+  await act(async () => {
+    fireEvent.press(
+      screen.getByTestId('settings.local-registry-status.refresh'),
+    );
+  });
+  await waitFor(() =>
+    expect(
+      screen.getByTestId('settings.local-registry-status').props.children,
+    ).toBe('settings.local-registry-failed'),
+  );
+  const again = await loadRegistry('mainnet', 'clearnet');
+  expect(again.kind).toBe('failed');
+});
+
+test('Tests that Refresh now retries at once after a failed download. A plain lookup waits 30 s.', async () => {
+  serveRegistry(false);
+  setLookupTransports();
+  setLocalRegistry(true);
+  clearRegistry();
+  await loadRegistry('mainnet', 'clearnet');
+  serveRegistry(true);
+  await loadRegistry('mainnet', 'clearnet');
+  expect(global.fetch).not.toHaveBeenCalled();
+  await renderSettings(mockServer, false, true);
+  await act(async () => {
+    fireEvent.press(
+      screen.getByTestId('settings.local-registry-status.refresh'),
+    );
+  });
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+  await waitFor(() =>
+    expect(
+      screen.getByTestId('settings.local-registry-status').props.children,
+    ).toContain('settings.local-registry-loaded'),
+  );
 });

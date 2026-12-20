@@ -164,4 +164,15 @@ describe('Confirm one-time Zcash.me check', () => {
     unmount();
     expect(mockLookup.mock.calls[0][1].signal.aborted).toBe(true);
   });
+
+  test('Tests that an aborted ask shows no result when the lookup reports it was stopped. The check stays on the review.', async () => {
+    mockLookup.mockResolvedValue({ kind: 'aborted' });
+    const { getByTestId, queryByTestId } = render(confirmUi('pepe'));
+    await act(async () => {
+      fireEvent.press(getByTestId('send.confirm.zcashme-ask'));
+    });
+    expect(getByTestId('send.confirm.zcashme-ask')).toBeTruthy();
+    expect(queryByTestId('send.confirm.zcashme-none')).toBeNull();
+    expect(queryByTestId('send.confirm.zcashme-verified')).toBeNull();
+  });
 });

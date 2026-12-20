@@ -1,6 +1,6 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, { useContext } from 'react';
-import { View } from 'react-native';
+import { Share, View } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import QRCode from 'react-native-qrcode-svg';
 import {
@@ -23,10 +23,12 @@ type Props = {
   address: string;
   /** The user's ZNS name that Check my name found on `address`. */
   alias: string;
+  /** The zcash: link Share my name sends, absent when the check did not prove the name on `address`. */
+  shareUri?: string;
 };
 
 /** A ZIP-321 request for the address with the user's ZNS name as its label, as a QR and a copy. */
-export default function NameRequest({ address, alias }: Props) {
+export default function NameRequest({ address, alias, shareUri }: Props) {
   const { translate, addLastSnackbar } = useContext(ContextAppLoaded);
   const { colors } = useTheme();
   const t = (key: string) => translate(key) as string;
@@ -83,6 +85,16 @@ export default function NameRequest({ address, alias }: Props) {
             );
           }}
         />
+        {!!shareUri && (
+          <Button
+            testID="receive.name-share"
+            variant="text"
+            title={t('receive.name-share')}
+            onPress={() =>
+              Share.share({ message: shareUri }).catch(() => undefined)
+            }
+          />
+        )}
       </View>
     </View>
   );

@@ -973,6 +973,7 @@
     "name-request-sub": "Esta solicitud lleva {name} como etiqueta. La billetera de quien paga puede comprobar que {name} apunta a esta dirección.",
     "name-request-copy": "Copiar solicitud",
     "name-request-copied": "Solicitud copiada",
+    "name-share": "Compartir mi nombre",
     "checkname-sub": "Escribe tu nombre de ZNS o de Zcash.me. Zingo pregunta a ambos registros a dónde van los pagos a ese nombre.",
     "checkname-placeholder": "alice.zcash",
     "checkname-run": "Comprobar",

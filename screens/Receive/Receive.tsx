@@ -28,7 +28,12 @@ import VerifyAddress from './components/VerifyAddress';
 import CheckName from './components/CheckName';
 import AddressCard from './components/AddressCard';
 import NameRequest from './components/NameRequest';
-import { ownAliasFor, ownNameOf, type OwnName } from '@app/uris/nameRequest';
+import {
+  nameShareUri,
+  ownAliasFor,
+  ownNameOf,
+  type OwnName,
+} from '@app/uris/nameRequest';
 import NewAddressTag, {
   newAddressTagTitleKey,
 } from '@ui/widgets/NewAddressTag';
@@ -113,6 +118,7 @@ const Receive: React.FunctionComponent<ReceiveProps> = () => {
 
   const current = all.find(a => a.address === selected) ?? all[0];
   const ownAlias = current ? ownAliasFor(ownName, current.address) : undefined;
+  const shareUri = current ? nameShareUri(ownName, current.address) : undefined;
   const tag =
     current && addressBook.some(e => e.own && e.address === current.address)
       ? addressName(addressBook, current.address)
@@ -283,7 +289,11 @@ const Receive: React.FunctionComponent<ReceiveProps> = () => {
           <CheckName onChecked={check => setOwnName(ownNameOf(check))} />
         )}
         {sheetType === 'RQ' && current && ownAlias && (
-          <NameRequest address={current.address} alias={ownAlias} />
+          <NameRequest
+            address={current.address}
+            alias={ownAlias}
+            shareUri={shareUri}
+          />
         )}
       </AppSheetModal>
     </View>

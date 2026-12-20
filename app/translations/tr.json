@@ -973,6 +973,7 @@
     "name-request-sub": "Bu istek etiket olarak {name} taşır. Ödeyenin cüzdanı {name} adının bu adrese gittiğini kontrol edebilir.",
     "name-request-copy": "İsteği kopyala",
     "name-request-copied": "İstek kopyalandı",
+    "name-share": "Adımı paylaş",
     "checkname-sub": "ZNS veya Zcash.me adınızı yazın. Zingo iki kayda da bu ada yapılan ödemelerin nereye gittiğini sorar.",
     "checkname-placeholder": "alice.zcash",
     "checkname-run": "Kontrol et",

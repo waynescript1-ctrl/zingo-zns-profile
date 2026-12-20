@@ -1,4 +1,4 @@
-> This is the README of [zingolabs/zingo-mobile](https://github.com/zingolabs/zingo-mobile) at `dev` `93dc58a`, the commit this fork starts from. Only its relative links were changed so that they work from `docs/`. The hackathon entry is described in the [root README](../README.md).
+> This is the README of [zingolabs/zingo-mobile](https://github.com/zingolabs/zingo-mobile) at `dev` `93dc58a`, the commit this fork starts from. Only its relative links were changed so that they work from `docs/`. This fork is described in the [root README](../README.md).
 
 # Zingo Android and iOS apps
 

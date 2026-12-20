@@ -7,6 +7,7 @@
 
 set -eu
 cd "$(dirname "$0")/.."
+echo "Counting test files from git history; this takes about 3.5 minutes..." >&2
 
 base=${1:-93dc58abb778860cd6a7ed445042fa42e44ad86f}
 call='\b(it|test)(\.(each|only|skip|concurrent)(\([^)]*\))?)?(`[^`]*`)?\s*\('

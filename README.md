@@ -191,9 +191,10 @@ The APK is in [Try it in 2 minutes](#try-it-in-2-minutes). From source, with Nod
 ```sh
 git clone https://github.com/waynescript1-ctrl/zingo-zns-profile.git
 cd zingo-zns-profile
-nvm install                   # nvm-windows: nvm install 24.22.0 && nvm use 24.22.0
-yarn
+npx yarn@1.22.22 install --ignore-engines
 ```
+
+This one line works on a fresh clone with no Yarn installed and on Node 20 or newer. With Node 24.22.0 from `.nvmrc` (`nvm install`; nvm-windows: `nvm install 24.22.0 && nvm use 24.22.0`) the `--ignore-engines` flag is not needed.
 
 Node 24.22.0 (`.nvmrc`) is what the runs below used; `package.json` asks for Node 22.13.0 or newer. With an older Node, `yarn` stops on the `engines` check; `yarn --ignore-engines` installs anyway and the Jest suites pass on Node 20.19.5 too. No Yarn installed: `npx yarn@1.22.22`.
 
@@ -225,7 +226,7 @@ In a clone after `yarn install`:
 
 ```
 bash scripts/verify-no-clearnet.sh
-bash scripts/count-own-tests.sh
+bash scripts/count-own-tests.sh     # about 3.5 minutes, prints only at the end
 npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.unit.tsx __tests__/Confirm.znsPin.unit.tsx __tests__/znsRegistry.unit.test.ts __tests__/localRegistry.lookups.unit.test.ts __tests__/znsRegister.unit.test.ts __tests__/BuyName.unit.tsx
 ```
 

@@ -418,3 +418,46 @@ describe('Send under hostile name answers', () => {
     );
   });
 });
+
+describe('A pasted address that a contact holds', () => {
+  const saved = (znsAlias?: string) =>
+    new AddressBookFileClass(
+      'Maria',
+      MARIA,
+      '#e35f36',
+      false,
+      ChainNameEnum.mainChainName,
+      'ZEC',
+      znsAlias,
+    );
+
+  test('Tests that a pasted address equal to a saved contact address shows the contact name in To when the contact has no ZNS name. Nothing is looked up.', async () => {
+    render(sendUi({ addressBook: [saved()] }));
+    await settle();
+    await paste(MARIA);
+    expect(screen.getByTestId('send.token')).toHaveTextContent(/Maria/);
+    expect(screen.queryByTestId('send.address.contact-name')).toBeNull();
+    expect(mockResolve).not.toHaveBeenCalled();
+    expect(mockLookup).not.toHaveBeenCalled();
+  });
+
+  test('Tests that a pasted address equal to the address saved from a ZNS name shows the contact name and the name in To. Nothing is looked up.', async () => {
+    render(sendUi({ addressBook: [saved('maria.zcash')] }));
+    await settle();
+    await paste(MARIA);
+    expect(screen.getByTestId('send.token')).toHaveTextContent(/Maria/);
+    expect(screen.getByTestId('send.address.contact-name')).toHaveTextContent(
+      'send.address-of-contact maria.zcash',
+    );
+    expect(mockResolve).not.toHaveBeenCalled();
+    expect(mockLookup).not.toHaveBeenCalled();
+  });
+
+  test('Tests that a pasted address one character away from a saved contact address shows no contact name', async () => {
+    render(sendUi({ addressBook: [saved('maria.zcash')] }));
+    await settle();
+    await paste(`${MARIA.slice(0, -1)}1`);
+    expect(screen.queryByTestId('send.token')).toBeNull();
+    expect(screen.queryByTestId('send.address.contact-name')).toBeNull();
+  });
+});

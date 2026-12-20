@@ -1,3 +1,7 @@
+// The address tests type into To one character at a time; under a full parallel
+// run on a slow machine one test can pass 5 s.
+jest.setTimeout(20000);
+
 jest.mock('@ui/widgets/priceFetcherStore', () => ({
   __esModule: true,
   PRICE_REFRESH_MAX_MS: 75_000,

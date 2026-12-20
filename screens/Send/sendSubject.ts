@@ -1,12 +1,13 @@
 import type {
   AddressBookFileClass,
+  ChainNameEnum,
   ToAddrClass,
   TranslateType,
   ValueTransferType,
 } from '@app/AppState';
 import { ValueTransferKindEnum } from '@app/wallet/enums';
 import Utils from '@app/utils';
-import { isSameZnsAlias } from '@app/uris/znsName';
+import { recipientContactOf } from '@app/uris/recipientContact';
 import { formatAmount } from '@app/utils/formatAmount';
 import type { ComputingSubject } from '@app/walletBackend/transforms/sendSettlement';
 import { aq1DonorOf } from '@app/utils/aq1Memo';
@@ -22,6 +23,7 @@ export function sendSubject(
   to: ToAddrClass,
   addressBook: AddressBookFileClass[],
   uAddress: string,
+  chain: ChainNameEnum,
 ): ComputingSubject {
   const donor = aq1DonorOf(
     Utils.buildMemo(to.memo, to.includeUAMemo, uAddress),
@@ -30,13 +32,7 @@ export function sendSubject(
     ...(donor.kind === 'none' ? {} : { donor }),
     amount: formatAmount(Utils.parseStringLocaleToNumberFloat(to.amount)),
     who:
-      addressBook.find(
-        entry =>
-          entry.address === to.to ||
-          (!!to.znsAlias &&
-            !!entry.znsAlias &&
-            isSameZnsAlias(entry.znsAlias, to.znsAlias)),
-      )?.label ||
+      recipientContactOf(to.to, to.znsAlias, addressBook, chain)?.label ||
       to.znsAlias ||
       Utils.trimToSmall(to.to, 6),
     kind: 'send',

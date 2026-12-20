@@ -151,3 +151,27 @@ export const PastedAddressOfNamedContact: Story = {
 const styles = StyleSheet.create({
   frame: { margin: 20 },
 });
+
+export const NamePaidSame: Story = {
+  args: {
+    text: 'alice.zcash',
+    lookup: {
+      kind: 'found',
+      name: 'alice.zcash',
+      address: 'u1ttvp37uy9xq4h2kq0e6rwlm6t9k',
+      paid: { kind: 'same', count: 3 },
+    },
+  },
+};
+
+export const NamePaidOther: Story = {
+  args: {
+    text: 'alice.zcash',
+    lookup: {
+      kind: 'found',
+      name: 'alice.zcash',
+      address: 'u1ttvp37uy9xq4h2kq0e6rwlm6t9k',
+      paid: { kind: 'other' },
+    },
+  },
+};

@@ -51,6 +51,8 @@ Or open `android/` in Android Studio, pick the `prodDebug` build variant and run
 
 **Network.** Zingo fixes the network (Mainnet, Testnet or Regtest) when a wallet is created. Testnet is supported: ZNS names resolve on testnet through `light.zcash.me/zns-testnet`, and the lookalike row, the pins with their address and registration warnings, and the fresh-name caution work there too. Each wallet keeps its own pins, and a wallet holds one network. The Zcash.me check, Check my name and the address book lines run on mainnet only, because Zcash.me profiles hold mainnet addresses (on testnet the comparison would always say "another address").
 
+The build does not pick the network. `walletChainMismatch` in `app/LoadingApp/LoadingApp.tsx` reads the chain of the wallet file and compares it with the chain of a remote server. Offline mode opens any chain. On a mismatch the wallet is not opened, and the user sees "This wallet is on {net}", the line that the wallet and funds are fine, and "Switch to {net}", which moves to the automatic server of the wallet's chain (`__tests__/LoadingApp.walletChain.test.tsx`). `networkOf` in `app/uris/resolveZnsName.ts` then picks the ZNS indexer from the same chain, and `ZNS_INDEXER` in `app/uris/znsRpc.ts` holds the two URLs. A Regtest wallet gets no name lookup.
+
 **Storybook (no wallet, no phone)**
 
 ```sh

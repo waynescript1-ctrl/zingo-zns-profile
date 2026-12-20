@@ -98,6 +98,19 @@ Also not proven:
 - The clipboard swap check, contact look-alikes, the sent name line and the other features not listed above are shown by Jest tests and Storybook only.
 - The Ashyq Qor fund's own donation request is a testnet one. A mainnet Zingo refuses it as "Was not a valid Zcash address" and fills nothing (`__tests__/Send.scanEntry.unit.tsx`). The fund has no ZNS name. A testnet Zingo opened it on the emulator.
 
+### Name features: on a device or in tests
+
+"Emulator" means an Android emulator run of a release APK, with the screen file named. "Tests" means Jest tests and Storybook only.
+
+| Feature | Where it was seen |
+| --- | --- |
+| A typed name resolved over clearnet | Emulator, mainnet: [android-name-clearnet.png](docs/nym/shots/android-name-clearnet.png) |
+| A typed name resolved over Nym | Emulator, mainnet: [rc3-mainnet-aaron-lookup.png](docs/img/rc3-mainnet-aaron-lookup.png), [android-name-via-nym.png](docs/nym/shots/android-name-via-nym.png) |
+| Match names locally and Requests this session | Emulator, mainnet, over Nym, unpublished APK: [live-local-registry-settings.png](docs/img/live-local-registry-settings.png), [live-local-registry-cleared.png](docs/img/live-local-registry-cleared.png) |
+| Name registered in the last day, What was checked | Emulator, testnet: [testnet-zt-send-fresh.png](docs/img/testnet-zt-send-fresh.png), [testnet-zt-review-fresh.png](docs/img/testnet-zt-review-fresh.png), [testnet-zt-review-checked.png](docs/img/testnet-zt-review-checked.png) |
+| Request label that names another address | Emulator, testnet: [testnet-zt-qrlabel-send.png](docs/img/testnet-zt-qrlabel-send.png), [testnet-zt-qrlabel-review.png](docs/img/testnet-zt-qrlabel-review.png), [testnet-zt-qrlabel-sapling.png](docs/img/testnet-zt-qrlabel-sapling.png) |
+| Zcash.me profile check, pin and re-registration warnings, look-alike checks, public-name note, age of a cached answer, name service down, Check again over Nym, paid before, Sent to a name, Names in History, Check my name, Request with my name, Share my name, names in memos | Tests |
+
 ## Who learns what
 
 | Party | Private lookups off | Private lookups on (Nym) | Match names locally on (one emulator run over Nym, Jest tests) |
@@ -196,6 +209,8 @@ Every check, with its code and tests: [docs/FEATURES.md](docs/FEATURES.md). Scre
 | React Native | 0.81.6 | [`package.json`](package.json) |
 
 The ZNS indexer (`light.zcash.me`) receives the name, and zcash.me the bare username. Both see the phone's IP address, or a Nym exit's with Private lookups on. The amount and the memo reach neither, and a paid address reaches the indexer only with Show names in history on. The wallet, the transaction and the payment over Nym are upstream Zingo. Servers, timeouts, caches and what stays on the phone: [docs/INTEGRATION.md](docs/INTEGRATION.md). Who sees what over Nym: [docs/nym/README.md](docs/nym/README.md).
+
+**One network per wallet, not per build.** The same APK opens mainnet and testnet wallets. The server's chain decides the network, and with a remote server a wallet file on another chain is not opened: Zingo shows "This wallet is on {net}" with a Switch button (`walletChainMismatch` and its use in [`app/LoadingApp/LoadingApp.tsx`](app/LoadingApp/LoadingApp.tsx), tested in `__tests__/LoadingApp.walletChain.test.tsx`). Name lookups follow that chain: `networkOf` in [`app/uris/resolveZnsName.ts`](app/uris/resolveZnsName.ts) maps mainnet to `zns-mainnet`, testnet to `zns-testnet` ([`app/uris/znsRpc.ts`](app/uris/znsRpc.ts)) and Regtest to no lookup.
 
 ## 4. Installation
 

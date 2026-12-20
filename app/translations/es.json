@@ -683,6 +683,8 @@
     "via-nym": "vía Nym",
     "name-fresh": "registrado en el último día",
     "name-age-unknown": "antigüedad del registro aún desconocida",
+    "name-paid-same": "pagado antes: {n}, siempre a esta dirección",
+    "name-paid-other": "pagado antes a otra dirección",
     "name-public": "los pagos son públicos en la cadena",
     "checked-ago": "comprobado hace {n} min",
     "name-your-contact": "Tu contacto {name}",

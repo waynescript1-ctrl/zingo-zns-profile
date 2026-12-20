@@ -24,6 +24,12 @@ jest.mock('@ui/widgets/priceFetcherStore', () => ({
   usePriceHealth: jest.fn(() => 'live'),
 }));
 
+const mockSentRecords = jest.fn();
+jest.mock('@app/services/ZnsSentImpl', () => ({
+  ...jest.requireActual('@app/services/ZnsSentImpl'),
+  readAllZnsSent: () => mockSentRecords(),
+}));
+
 const mockResolve = jest.fn();
 const mockAnsweredAt = jest.fn();
 jest.mock('@app/uris/resolveZnsName', () => ({
@@ -94,7 +100,7 @@ import {
   SendPageStateClass,
   ToAddrClass,
 } from '@app/AppState';
-import type { TranslateType } from '@app/AppState';
+import type { TranslateType, ValueTransferType } from '@app/AppState';
 import { HomeTabScreenProps } from '@app/types';
 import Utils from '@app/utils';
 import RPCModule from '@app/RPCModule';
@@ -128,7 +134,9 @@ const sendUi = ({
   link,
   offline = false,
   launchAddTagModal = jest.fn(),
+  valueTransfers = mockValueTransfers,
 }: {
+  valueTransfers?: ValueTransferType[];
   launchAddTagModal?: jest.Mock;
   /** The phone reports no network. */
   offline?: boolean;
@@ -149,7 +157,7 @@ const sendUi = ({
     sendPageState.toaddr.uriLabel = link.label;
   }
   const state = { ...defaultAppContextLoaded };
-  state.valueTransfers = mockValueTransfers;
+  state.valueTransfers = valueTransfers;
   state.addresses = mockAddresses;
   state.translate = (key: string): TranslateType => key;
   state.info = { ...mockInfo, latestBlock };
@@ -213,6 +221,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   jest.clearAllMocks();
   mockAnsweredAt.mockReturnValue(undefined);
+  mockSentRecords.mockResolvedValue({});
   mockLookup.mockResolvedValue({ kind: 'not-found' });
   mockReadPins.mockResolvedValue({});
   mockRecheck.mockResolvedValue({ kind: 'none' });
@@ -1026,4 +1035,58 @@ describe('Send with a typed name whose lookup got no answer', () => {
       );
     },
   );
+});
+
+describe('Send with a found name the wallet paid before', () => {
+  const OTHER = 'u1other00000000000000000000000000000000000';
+  const paidTo = (txid: string, address: string): ValueTransferType => ({
+    ...mockValueTransfers[0],
+    txid,
+    address,
+  });
+  const records = {
+    ['a'.repeat(64)]: { name: 'maria', route: 'clearnet', at: 1 },
+    ['b'.repeat(64)]: { name: 'maria', route: 'nym', at: 2 },
+  };
+
+  const typeName = async (valueTransfers: ValueTransferType[]) => {
+    mockSentRecords.mockResolvedValue(records);
+    render(sendUi({ valueTransfers }));
+    await settle();
+    fireEvent.changeText(
+      screen.getByTestId('send.addressplaceholder'),
+      'maria.zec',
+    );
+    advance(700);
+    await settle();
+  };
+
+  test('Tests that the name row says the wallet always paid this name to the found address when every past payment to the name went there', async () => {
+    await typeName([
+      paidTo('a'.repeat(64), MARIA),
+      paidTo('b'.repeat(64), MARIA),
+    ]);
+    expect(screen.getByTestId('send.result.name')).toHaveTextContent(
+      'send.name-paid-same',
+      { exact: false },
+    );
+  });
+
+  test('Tests that the name row says the wallet paid this name to a different address when a past payment to the name went elsewhere', async () => {
+    await typeName([
+      paidTo('a'.repeat(64), MARIA),
+      paidTo('b'.repeat(64), OTHER),
+    ]);
+    expect(screen.getByTestId('send.result.name')).toHaveTextContent(
+      'send.name-paid-other',
+      { exact: false },
+    );
+  });
+
+  test('Tests that the name row says nothing about past payments when History holds none to the name', async () => {
+    await typeName([paidTo('c'.repeat(64), MARIA)]);
+    expect(screen.getByTestId('send.result.name')).not.toHaveTextContent(
+      /send\.name-paid/,
+    );
+  });
 });

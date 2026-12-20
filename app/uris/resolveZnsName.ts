@@ -118,15 +118,18 @@ export const znsAnsweredAt = (
  * change made a minute ago. A name whose last action kept its holder costs a
  * second request on the same route, for the registration in its events.
  * `route` overrides the setting for this one lookup, with no fallback.
+ * Without it, a mixnet answer that returns after the setting went off reads
+ * as no answer.
  */
 export const resolveZnsName = async (
   alias: string,
   chainName: ChainNameEnum,
   {
     fresh = false,
-    route = currentLookupRoute(),
+    route: forcedRoute,
   }: { fresh?: boolean; route?: LookupRoute } = {},
 ): Promise<ZnsResolution> => {
+  const route = forcedRoute ?? currentLookupRoute();
   // A name the protocol would refuse cannot be registered, so it resolves to
   // nothing rather than being worth a round trip.
   const name = znsName(alias);
@@ -149,6 +152,9 @@ export const resolveZnsName = async (
     route === 'nym'
       ? await askPrivately(network, name)
       : await ask(clientFor(network), name);
+  if (route === 'nym' && !forcedRoute && currentLookupRoute() !== 'nym') {
+    return { ok: false, reason: 'mixnet' };
+  }
   const found: ZnsResolution =
     asked.ok &&
     !(

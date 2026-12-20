@@ -108,6 +108,8 @@ import {
   type ReviewLookups,
 } from '@app/uris/paymentLeaks';
 import { pinZnsAddress, readZnsPins } from '@app/services/ZnsPinImpl';
+import { readAllZnsSent } from '@app/services/ZnsSentImpl';
+import { paidHistory } from '@app/uris/paidHistory';
 import { recordSentZcashMe, sentRecordOf } from '@app/services/ZcashMeSentImpl';
 import { recordZnsSent, type ZnsSent } from '@app/services/ZnsSentImpl';
 import AddressBookFileImpl from '@app/services/AddressBookFileImpl';
@@ -858,6 +860,20 @@ const Send: React.FunctionComponent<SendProps> = () => {
       const age = resolution.ok
         ? registrationAge(resolution.registration, info.latestBlock).kind
         : 'unknown';
+      const records = resolution.ok
+        ? await readAllZnsSent().catch(() => ({}))
+        : {};
+      if (cancelled) {
+        return;
+      }
+      const paidBefore = resolution.ok
+        ? paidHistory(
+            bareName(nameQuery) ?? '',
+            resolution.address,
+            records,
+            context.valueTransfers ?? [],
+          )
+        : undefined;
       setNameLookup(
         resolution.ok
           ? {
@@ -868,6 +884,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
               fresh: age === 'fresh',
               ageUnknown: age === 'no-tip',
               checkedMinutes: minutesSince(checkedAt, Date.now()),
+              paid: paidBefore,
             }
           : resolution.reason === 'mixnet'
             ? { kind: 'mixnet', name: nameQuery }

@@ -19,7 +19,7 @@ The voice is English, at most 2.3 words a second and at most 1,400 characters in
 | 1:32–1:41 | How it works | Find a payment by name | TO RECORD: History → Filters → ZNS names, typing `ali`, the matched part in bold | Android emulator (after recording) | History finds payments by name, without asking any server. | 9 / 9 s |
 | 1:41–1:50 | How it works | Match names locally | Stills `docs/img/live-local-registry-send.png`, then `docs/img/live-local-registry-settings.png` ("439 names in memory, downloaded over Nym", "ZNS indexer: 10, over Nym: 10", "zcash.me: 0") | Android emulator, mainnet | Or Zingo downloads all 439 names over Nym and matches them on the phone. | 14 / 9 s |
 | 1:50–2:05 | Proof | 03 · A real payment | Stills `docs/img/testnet-b3-zingo-review.png` → `docs/img/testnet-b5a-zingo-nym-timeout.png` → `docs/img/testnet-b5-zingo-sent.png`, then `B6-zingo-tx.png` cropped to the Transaction ID row (`7001c6…59cde7`) | Android emulator, testnet | A testnet payment over Nym. The first try failed, and no coins left. The second confirmed in three blocks. | 19 / 15 s |
-| 2:05–2:13 | Proof | 4027 tests pass | Text left: "463 suites, 4027 tests pass at 60af561" and the own/upstream line from `scripts/count-own-tests.sh`. Right: README "What is proven" in a browser |  | Every security statement names the test behind it. | 8 / 8 s |
+| 2:05–2:13 | Proof | 4036 tests pass | Text left: "464 suites, 4036 tests pass at bf0f9bf" and the own/upstream line from `scripts/count-own-tests.sh`. Right: README "What is proven" in a browser |  | Every security statement names the test behind it. | 8 / 8 s |
 | 2:13–2:20 | Proof | Check it in 5 minutes | README "Check it in 5 minutes (no phone needed)" in a browser, the three commands |  | Three commands check it in five minutes, with no phone. | 10 / 7 s |
 | 2:20–2:40 | Privacy | 04 · Who learns what | Motion: the README table with three columns lit one by one: private lookups off, on, Match names locally |  | Lookups off: the server sees the name and your IP. With Nym, it sees the name only. Matching locally, it sees a download. | 23 / 20 s |
 | 2:40–2:55 | Ending | Not proven yet | Text card: "Not proven: a physical phone, iOS." Last line: "Voice: ElevenLabs via vidIQ. Code: with Claude." |  | Not proven yet: a physical phone and iOS. Voice by ElevenLabs. Code written with Claude. | 15 / 15 s |
@@ -51,5 +51,5 @@ If a shot is not recorded, its voice line and a text card take its place, and th
 ## Numbers on screen
 
 - `7001c619…b959cde7`: [docs/RUN-TESTNET-2026-12-19.md](docs/RUN-TESTNET-2026-12-19.md).
-- 463 suites and 4027 tests at `60af561`: a local `npx jest` run on 20 Dec 2026. Its log is not kept here, and `scripts/verify-from-clone.sh` reruns it.
-- The own/upstream split: run `bash scripts/count-own-tests.sh` at `60af561` and copy its lines. At `60af561` it printed 127 of 463 test files added after upstream, and 948 call sites in them plus 58 net in upstream files, of 3078.
+- 464 suites and 4036 tests at `bf0f9bf`: a local `npx jest` run on 20 Dec 2026. Its log is not kept here, and `scripts/verify-from-clone.sh` reruns it.
+- The own/upstream split: run `bash scripts/count-own-tests.sh` at `bf0f9bf` and copy its lines. At `bf0f9bf` it printed 128 of 464 test files added after upstream, and 951 call sites in them plus 63 net in upstream files, of 3086.

@@ -146,4 +146,20 @@ describe('ContactRow actions', () => {
       screen.getByTestId('addressbook.row.TEX1QQQQQQQQQQQQQQQQQQQQ.public'),
     ).toBeTruthy();
   });
+
+  test('Tests that a Sapling contact offers no Edit and shows its info icon when a QR code gave the address in capitals.', () => {
+    const sapling = new AddressBookFileClass(
+      'Sara',
+      'ZS1SARA',
+      '#8FB4E6',
+      false,
+      ChainNameEnum.mainChainName,
+      'ZEC',
+    );
+    const screen = row(handlers(), false, sapling);
+    expect(screen.queryByTestId('addressbook.row.ZS1SARA.edit')).toBeNull();
+    expect(
+      screen.getByTestId('addressbook.row.ZS1SARA.legacy-info'),
+    ).toBeTruthy();
+  });
 });

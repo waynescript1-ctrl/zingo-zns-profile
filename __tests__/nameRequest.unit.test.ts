@@ -1,4 +1,9 @@
-import { nameRequestUri, ownAliasFor, ownNameOf } from '@app/uris/nameRequest';
+import {
+  nameRequestUri,
+  nameShareUri,
+  ownAliasFor,
+  ownNameOf,
+} from '@app/uris/nameRequest';
 import type { NameSelfCheck, ZnsAnswer } from '@app/uris/nameSelfCheck';
 import { qrLabelClaim } from '@app/uris/qrLabel';
 
@@ -72,4 +77,25 @@ describe('nameRequest', () => {
       ).toEqual({ kind: 'none' });
     },
   );
+
+  test('Tests that the shared link carries the shown address and the name as a .zec label that a payer reads as the same ZNS name', () => {
+    const own = ownNameOf(checked({ kind: 'here', address: OWN }));
+    const uri = nameShareUri(own, OWN);
+    expect(uri).toBe(`zcash:${OWN}?label=alice.zec`);
+    expect(
+      qrLabelClaim(decodeURIComponent(`${uri}`.split('?label=')[1])),
+    ).toEqual({
+      kind: 'name',
+      alias: 'alice.zec',
+    });
+  });
+
+  test('Tests that no link is shared when the own name is on another address or no check proved it', () => {
+    const own = ownNameOf(checked({ kind: 'here', address: OWN }));
+    expect(nameShareUri(own, 'u1other')).toBeUndefined();
+    expect(nameShareUri({ kind: 'none' }, OWN)).toBeUndefined();
+    expect(
+      nameShareUri(ownNameOf(checked({ kind: 'elsewhere' })), OWN),
+    ).toBeUndefined();
+  });
 });

@@ -31,3 +31,14 @@ export const ownAliasFor = (
 /** The ZIP-321 request for `address` with `alias` as its label. */
 export const nameRequestUri = (address: string, alias: string): string =>
   `zcash:${address}?label=${encodeURIComponent(alias)}`;
+
+/** The zcash: link Share my name sends: `address` with the own name as a .zec label, undefined unless `own` names `address`. */
+export const nameShareUri = (
+  own: OwnName,
+  address: string,
+): string | undefined => {
+  const alias = ownAliasFor(own, address);
+  return alias
+    ? nameRequestUri(address, alias.replace(/\.zcash$/, '.zec'))
+    : undefined;
+};

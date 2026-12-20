@@ -49,6 +49,7 @@ const online = mockOnline;
 
 function makeProps(
   znsCheck?: ZnsCheck,
+  sendAllAmount = false,
 ): NativeStackScreenProps<AppDrawerParamList, 'Confirm'> {
   return {
     navigation: mockNavigation,
@@ -58,7 +59,7 @@ function makeProps(
       params: {
         calculatedFee: 0.00001,
         proposalPools: { source: ['ironwood'], destination: ['ironwood'] },
-        sendAllAmount: false,
+        sendAllAmount,
         sendPageState: mockSendPageState,
         znsCheck,
       },
@@ -66,7 +67,11 @@ function makeProps(
   };
 }
 
-const confirmUi = (inputs: SendPermitInputs, znsCheck?: ZnsCheck) => {
+const confirmUi = (
+  inputs: SendPermitInputs,
+  znsCheck?: ZnsCheck,
+  sendAllAmount = false,
+) => {
   const state = { ...defaultAppContextLoaded };
   state.translate = translate;
   state.info = mockInfo;
@@ -78,7 +83,7 @@ const confirmUi = (inputs: SendPermitInputs, znsCheck?: ZnsCheck) => {
   state.mixnetView = inputs.mixnetView;
   return (
     <ContextAppLoadedProvider value={state}>
-      <Confirm {...makeProps(znsCheck)} />
+      <Confirm {...makeProps(znsCheck, sendAllAmount)} />
     </ContextAppLoadedProvider>
   );
 };
@@ -103,5 +108,22 @@ describe('Confirm ZNS name', () => {
     );
     expect(getByTestId('send.confirm.zns-unchecked')).toBeTruthy();
     expect(queryByTestId('send.confirm.zns-changed')).toBeNull();
+  });
+
+  test('Tests that the button names the new address when the name moved and the whole balance goes out.', () => {
+    const { getByText, queryByText } = render(
+      confirmUi(
+        online,
+        {
+          kind: 'changed',
+          alias: 'pepe.zec',
+          previous: 'u1old',
+          address: 'u1new',
+        },
+        true,
+      ),
+    );
+    expect(getByText('send.confirm-nym-new')).toBeTruthy();
+    expect(queryByText('send.confirm-nym-all')).toBeNull();
   });
 });

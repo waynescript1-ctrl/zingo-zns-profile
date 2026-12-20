@@ -10,6 +10,7 @@ import { clearZnsCache } from '@app/uris/resolveZnsName';
 import {
   clearHistoryNames,
   historyNameOf,
+  rememberHistoryName,
   requestHistoryName,
   reverseZnsName,
   subscribeHistoryNames,
@@ -306,6 +307,19 @@ describe('the History name queue', () => {
     await settle();
     expect(reverse).toHaveBeenCalledTimes(2);
     expect(historyNameOf(main, PAID)).toEqual({ kind: 'unnamed' });
+  });
+
+  test('Tests that a History name is kept for no network and tells no listener when the wallet is on regtest.', () => {
+    const listener = jest.fn();
+    const unsubscribe = subscribeHistoryNames(listener);
+    rememberHistoryName(ChainNameEnum.regtestChainName, PAID, {
+      kind: 'named',
+      name: 'alice',
+    });
+    unsubscribe();
+    expect(listener).not.toHaveBeenCalled();
+    expect(historyNameOf(ChainNameEnum.regtestChainName, PAID)).toBeUndefined();
+    expect(historyNameOf(main, PAID)).toBeUndefined();
   });
 
   test('Tests that at most two lookups run at once when many addresses wait.', async () => {

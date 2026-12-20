@@ -42,7 +42,7 @@ import {
   zecText,
 } from '@app/uris/znsRegister';
 import type { LookupResponse } from '@app/uris/lookupTransport';
-import type { RPCValueTransfersStatusEnum } from '@app/walletBackend/enums/RPCValueTransfersStatusEnum';
+import { RPCValueTransfersStatusEnum } from '@app/walletBackend/enums/RPCValueTransfersStatusEnum';
 
 // zcashme/zns-resolver b5a1ccb, sdk/typescript/test/memo.test.ts: a mainnet
 // UA with Orchard, Sapling and transparent receivers, and the testnet treasury.
@@ -380,6 +380,14 @@ describe('requests in the history', () => {
       unansweredClaim(sent, 'alice', { kind: 'address', address: TESTNET_UA }),
     ).toBeUndefined();
     expect(unansweredClaim(sent, 'bob', { kind: 'not-found' })).toBeUndefined();
+  });
+
+  test('Tests that a send that failed does not count as a paid registration.', () => {
+    const failed = {
+      ...vt(ValueTransferKindEnum.Sent, ZNS_TREASURY.testnet, claim, 100),
+      status: RPCValueTransfersStatusEnum.failed,
+    };
+    expect(sentRequests([failed], 'testnet')).toHaveLength(0);
   });
 
   test('Tests that a name reads as yours only when the registry points it at the address in the request.', () => {

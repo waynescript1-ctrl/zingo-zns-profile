@@ -65,7 +65,7 @@ Each idea, resource and criterion on the pages for Category II Identity and the 
 | Functionality | Partly | [../README.md](../README.md#what-is-proven-what-is-not) | Names resolved on the emulator and a testnet payment confirmed. The fresh-name card and the QR label check were seen on a testnet Review. The other review warnings are shown by Jest tests only |
 | Use of Zcash | Done | ZNS, Zcash.me, Nym, ZIP-321, [RUN-TESTNET-2026-12-19.md](RUN-TESTNET-2026-12-19.md) | |
 | Usefulness and creativity | Done | [FEATURES.md](FEATURES.md) | Name pins, look-alike rows, the request label check, the Zcash.me tick |
-| Privacy and security | Done | [WHO_LEARNS_WHAT.md](WHO_LEARNS_WHAT.md), [THREAT_MODEL.md](THREAT_MODEL.md) | 160 statements, 157 of them checked by a Jest test. No device traffic capture exists |
+| Privacy and security | Done | [WHO_LEARNS_WHAT.md](WHO_LEARNS_WHAT.md), [THREAT_MODEL.md](THREAT_MODEL.md) | 161 statements, 158 of them checked by a Jest test. No device traffic capture exists |
 | Code and docs | Done | [BUILD_AND_TEST.md](BUILD_AND_TEST.md), `scripts/verify-from-clone.sh` | 449 suites and 3852 tests pass at `1b0e351` |
 | README sections 1 to 7 | Done | [../README.md](../README.md#1-team) | |
 | Existing work, AI assistance, license | Done | [../README.md](../README.md#existing-work-and-ai-assistance), [TIMELINE.md](TIMELINE.md), `LICENSE` | |

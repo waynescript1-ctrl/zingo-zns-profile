@@ -14,6 +14,7 @@ import {
 import ContactRow from '@screens/AddressBook/components/ContactRow';
 import { AddressBookFileClass, ChainNameEnum } from '@app/AppState';
 import { duration } from '@app/theme/motion';
+import { MARK_RESET_MS } from '@ui/widgets/RowActionMarks';
 
 const alice = new AddressBookFileClass(
   'Alice',
@@ -99,5 +100,17 @@ describe('ContactRow actions', () => {
     fireEvent.press(screen.getByTestId('addressbook.row.u1alice.delete'));
     expect(calls.onCopy).toHaveBeenCalledTimes(1);
     expect(calls.onDelete).not.toHaveBeenCalled();
+  });
+
+  test('Tests that Edit opens the editor once and the row takes the next tap when the mark has reset.', () => {
+    const calls = handlers();
+    const screen = row(calls);
+    fireEvent.press(screen.getByTestId('addressbook.row.u1alice.edit'));
+    expect(calls.onEdit).toHaveBeenCalledTimes(1);
+    act(() => {
+      jest.advanceTimersByTime(MARK_RESET_MS);
+    });
+    fireEvent.press(screen.getByTestId('addressbook.row.u1alice.delete'));
+    expect(calls.onDelete).toHaveBeenCalledTimes(1);
   });
 });

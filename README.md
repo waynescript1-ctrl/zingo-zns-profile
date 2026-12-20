@@ -5,7 +5,7 @@
 **Proven today**
 - **Three names registered from the app on testnet** (Android emulator, 20 Dec 2026, Receive → Get a name → Send through NYM): `pavlodarzec2012.zec` [`bdf64e68…a38372`](https://testnet.cipherscan.app/tx/bdf64e68cd4fb43a1cef9c72fc462bcec21fca75b0e25bf457b00f4027a38372) (4,765,517), `tengecashier2012.zec` [`e857f5f2…8d9c12`](https://testnet.cipherscan.app/tx/e857f5f28eed68a2791403e5cbf766bedc872185b2afc8ec09a0521f498d9c12) (4,765,523), `almatyshop2012.zec` [`acedc6dc…056d22`](https://testnet.cipherscan.app/tx/acedc6dc043c77bb6b21beaaace3445df3cd4a1a30e3537c82bdfd4d02056d22) (4,765,549).
 - **Mainnet, on the emulator:** Zingo received 0.0003 ZEC through a ZIP-321 QR, transaction `1d79a2…1c3d0d` (only the prefix and suffix the app shows were recorded, so there is no explorer link). `aaron.zec` resolved over Nym on mainnet.
-- **4196 Jest tests pass** (473 suites at `3f580df`), `tsc` 0 errors. A test shows that with Match names locally no request carries the looked-up name or address (`__tests__/znsRegistry.noLeak.unit.test.ts`); that mode ran once on the emulator over Nym (439 names).
+- **4198 Jest tests pass** (474 suites at `c9957d6`), `tsc` 0 errors. A test shows that with Match names locally no request carries the looked-up name or address (`__tests__/znsRegistry.noLeak.unit.test.ts`); that mode ran once on the emulator over Nym (439 names).
 
 **Try it in 2 minutes**
 1. Download `zingo-rc5-4f7bd43-arm64.apk` from [build-weekend-2026-rc5](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc5) (arm64, Android 9+, debug-signed); `shasum -a 256` gives `ee1ca84b0fed81ffd03a007e2863c5a1ed0843bf2e07e3eb04bf3c7a3f61d562`.

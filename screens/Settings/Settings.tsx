@@ -105,6 +105,7 @@ type SettingName =
   | 'flip'
   | 'zcashme'
   | 'private-lookups'
+  | 'nym-only'
   | 'history-names'
   | 'local-registry'
   | 'checked-only'
@@ -146,6 +147,8 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
     setZcashMeCheckOption,
     privateLookups: privateLookupsContext,
     setPrivateLookupsOption,
+    nymOnly: nymOnlyContext,
+    setNymOnlyOption,
     historyNames: historyNamesContext,
     setHistoryNamesOption,
     localRegistry: localRegistryContext,
@@ -210,6 +213,7 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
   const [privateLookups, setPrivateLookups] = useState<boolean>(
     privateLookupsContext,
   );
+  const [nymOnly, setNymOnly] = useState<boolean>(nymOnlyContext);
   const [historyNames, setHistoryNames] =
     useState<boolean>(historyNamesContext);
   const [localRegistry, setLocalRegistry] =
@@ -343,6 +347,7 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       flipToHideContext === flipToHide &&
       zcashMeCheckContext === zcashMeCheck &&
       privateLookupsContext === privateLookups &&
+      nymOnlyContext === nymOnly &&
       historyNamesContext === historyNames &&
       localRegistryContext === localRegistry &&
       !checkedOnlyChanged &&
@@ -366,6 +371,8 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
     zcashMeCheckContext,
     privateLookups,
     privateLookupsContext,
+    nymOnly,
+    nymOnlyContext,
     historyNames,
     historyNamesContext,
     localRegistry,
@@ -396,6 +403,7 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       ['flip', flipToHideContext !== flipToHide],
       ['zcashme', zcashMeCheckContext !== zcashMeCheck],
       ['private-lookups', privateLookupsContext !== privateLookups],
+      ['nym-only', nymOnlyContext !== nymOnly],
       ['history-names', historyNamesContext !== historyNames],
       ['local-registry', localRegistryContext !== localRegistry],
       ['checked-only', checkedOnlyChanged],
@@ -481,6 +489,9 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
       }
       if (privateLookupsContext !== privateLookups) {
         await setPrivateLookupsOption(privateLookups);
+      }
+      if (nymOnlyContext !== nymOnly) {
+        await setNymOnlyOption(nymOnly);
       }
       if (zcashMeCheckContext !== zcashMeCheck) {
         await setZcashMeCheckOption(zcashMeCheck);
@@ -866,6 +877,39 @@ const Settings: React.FunctionComponent<SettingsProps> = ({ navigation }) => {
                       onValueChange={next => setPrivateLookups(next)}
                       accessibilityLabel={
                         translate('settings.private-lookups-title') as string
+                      }
+                    />
+                  </View>
+                )}
+
+              {server.chainName === ChainNameEnum.mainChainName &&
+                (lookupsOverMixnet ||
+                  privateLookupsContext ||
+                  nymOnlyContext) && (
+                  <View style={rowStyle(false)}>
+                    <View style={{ flex: 1 }}>
+                      <InfoTooltip
+                        testID="settings.nym-only-info"
+                        label={translate('settings.nym-only-title') as string}
+                        text={translate('settings.nym-only-hint') as string}
+                        open={openInfoSection === 'nym-only'}
+                        onToggle={open =>
+                          setOpenInfoSection(open ? 'nym-only' : null)
+                        }
+                        alignStart
+                      >
+                        <Text variant="bodyStrong">
+                          {translate('settings.nym-only-title') as string}
+                        </Text>
+                      </InfoTooltip>
+                    </View>
+                    <Switch
+                      testID="settings.nym-only"
+                      value={nymOnly}
+                      disabled={disabled}
+                      onValueChange={next => setNymOnly(next)}
+                      accessibilityLabel={
+                        translate('settings.nym-only-title') as string
                       }
                     />
                   </View>

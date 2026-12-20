@@ -899,10 +899,12 @@ const Send: React.FunctionComponent<SendProps> = () => {
           : resolution.reason === 'bad-signature'
             ? { kind: 'bad-signature', name: nameQuery }
             : resolution.reason === 'mixnet'
-            ? { kind: 'mixnet', name: nameQuery }
-            : resolution.reason === 'network'
-              ? { kind: 'failed', name: nameQuery }
-              : { kind: 'missing', name: nameQuery },
+              ? { kind: 'mixnet', name: nameQuery }
+              : resolution.reason === 'nym-only'
+                ? { kind: 'nym-only', name: nameQuery }
+                : resolution.reason === 'network'
+                  ? { kind: 'failed', name: nameQuery }
+                  : { kind: 'missing', name: nameQuery },
       );
     }, NAME_LOOKUP_MS);
     return () => {

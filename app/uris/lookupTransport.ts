@@ -24,8 +24,11 @@ export type LookupResponse = {
   body: string;
 };
 
-/** Why a request came back without an answer, by the route it took. */
-export type LookupFailure = 'mixnet' | 'network' | 'unsupported';
+/**
+ * Why a request came back without an answer, by the route it took.
+ * `nym-only`: the Nym-only setting refused a direct request before it left.
+ */
+export type LookupFailure = 'mixnet' | 'network' | 'unsupported' | 'nym-only';
 
 export type LookupOutcome =
   | { kind: 'answered'; route: LookupRoute; response: LookupResponse }

@@ -46,11 +46,45 @@ const defaults: Record<LookupRoute, LookupTransport> = {
 
 let transports: Partial<Record<LookupRoute, LookupTransport>> = defaults;
 let privateLookups = false;
+let nymOnly = false;
 
 /** Sets whether name lookups travel the Nym mixnet. */
 export const setPrivateLookups = (on: boolean): void => {
   privateLookups = on;
 };
+
+/**
+ * Sets Nym only. While it is on, no lookup goes direct: a request on the
+ * clearnet route is refused before any transport sees it, so with Nym off or
+ * failing the lookup fails instead of falling back to the open internet.
+ */
+export const setNymOnly = (on: boolean): void => {
+  nymOnly = on;
+};
+
+/** Whether Nym only is on. */
+export const nymOnlyOn = (): boolean => nymOnly;
+
+/** Whether Nym only refuses a lookup on `route`. */
+export const refusesDirect = (route: LookupRoute): boolean =>
+  nymOnly && route === 'clearnet';
+
+/** The outcome of a direct request that Nym only refused. */
+const refused = (route: LookupRoute): LookupOutcome => ({
+  kind: 'failed',
+  route,
+  reason: 'nym-only',
+});
+
+/** Sends on `route`, unless Nym only refuses it. */
+const guardedSend = (
+  route: LookupRoute,
+  request: LookupRequest,
+  signal?: AbortSignal,
+): Promise<LookupOutcome> =>
+  refusesDirect(route)
+    ? Promise.resolve(refused(route))
+    : sendLookup(route, transports, request, signal);
 
 /** The route name lookups take now. */
 export const currentLookupRoute = (): LookupRoute => routeFor(privateLookups);
@@ -66,7 +100,7 @@ export const setLookupTransports = (
 export const lookupOn =
   (route: LookupRoute) =>
   (request: LookupRequest, signal?: AbortSignal): Promise<LookupOutcome> =>
-    sendLookup(route, transports, request, signal);
+    guardedSend(route, request, signal);
 
 /** A mixnet answer that came back after private lookups were turned off reads as no answer. */
 export const dropLateNym = (outcome: LookupOutcome): LookupOutcome =>
@@ -79,6 +113,4 @@ export const lookup = (
   request: LookupRequest,
   signal?: AbortSignal,
 ): Promise<LookupOutcome> =>
-  sendLookup(currentLookupRoute(), transports, request, signal).then(
-    dropLateNym,
-  );
+  guardedSend(currentLookupRoute(), request, signal).then(dropLateNym);

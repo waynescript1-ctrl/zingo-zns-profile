@@ -9,6 +9,7 @@ export enum SettingsNameEnum {
   flipToHide = 'flipToHide',
   zcashMeCheck = 'zcashMeCheck',
   privateLookups = 'privateLookups',
+  nymOnly = 'nymOnly',
   historyNames = 'historyNames',
   localRegistry = 'localRegistry',
   fiatCurrency = 'fiatCurrency',

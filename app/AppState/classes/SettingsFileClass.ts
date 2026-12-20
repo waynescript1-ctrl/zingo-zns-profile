@@ -28,6 +28,8 @@ export default class SettingsFileClass {
   // Mainnet payments to a ZNS name ask Zcash.me for the profile with that name.
   zcashMeCheck: boolean = false;
   privateLookups: boolean = false;
+  // No name lookup goes direct: with Nym off or failing, lookups fail.
+  nymOnly: boolean = false;
   // History shows the ZNS name of an address the user paid.
   historyNames: boolean = false;
   // ZNS names are matched against the registry downloaded to memory.

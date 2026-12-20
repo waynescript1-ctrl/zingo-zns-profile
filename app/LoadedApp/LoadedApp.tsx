@@ -198,7 +198,7 @@ import { forgetWallet } from '@app/services/WalletLocalData';
 import type { FfiResult } from '@app/walletBackend';
 import { writeSavedBalance } from '@app/services/savedBalance';
 import { isZnsAlias } from '@app/uris/znsName';
-import { setPrivateLookups } from '@app/uris/lookupRoute';
+import { setNymOnly, setPrivateLookups } from '@app/uris/lookupRoute';
 import { clearHistoryNames } from '@app/uris/reverseZns';
 import { clearRegistry, setLocalRegistry } from '@app/uris/znsRegistry';
 import { clearZnsCache } from '@app/uris/resolveZnsName';
@@ -294,6 +294,9 @@ export default function LoadedApp(props: LoadedAppProps) {
   );
   const [privateLookups, setPrivateLookupsState] = useState<boolean>(() =>
     carried(c => c.privateLookups, false),
+  );
+  const [nymOnly, setNymOnlyState] = useState<boolean>(() =>
+    carried(c => c.nymOnly === true, false),
   );
   const [historyNames, setHistoryNames] = useState<boolean>(() =>
     carried(c => c.historyNames, false),
@@ -507,6 +510,12 @@ export default function LoadedApp(props: LoadedAppProps) {
           privateLookups,
         );
       }
+      if (settings.nymOnly === true || settings.nymOnly === false) {
+        setNymOnlyState(settings.nymOnly);
+        setNymOnly(settings.nymOnly);
+      } else {
+        await SettingsFileImpl.writeSettings(SettingsNameEnum.nymOnly, nymOnly);
+      }
       if (settings.historyNames === true || settings.historyNames === false) {
         setHistoryNames(settings.historyNames);
       } else {
@@ -515,10 +524,7 @@ export default function LoadedApp(props: LoadedAppProps) {
           historyNames,
         );
       }
-      if (
-        settings.localRegistry === true ||
-        settings.localRegistry === false
-      ) {
+      if (settings.localRegistry === true || settings.localRegistry === false) {
         setLocalRegistryState(settings.localRegistry);
         setLocalRegistry(settings.localRegistry);
       } else {
@@ -737,6 +743,7 @@ export default function LoadedApp(props: LoadedAppProps) {
         flipToHide={flipToHide}
         zcashMeCheck={zcashMeCheck}
         privateLookups={privateLookups}
+        nymOnly={nymOnly}
         historyNames={historyNames}
         localRegistry={localRegistry}
         backgroundSyncInfo={backgroundSyncInfo}
@@ -786,6 +793,7 @@ type LoadedAppClassProps = {
   flipToHide: boolean;
   zcashMeCheck: boolean;
   privateLookups: boolean;
+  nymOnly: boolean;
   historyNames: boolean;
   localRegistry: boolean;
   backgroundSyncInfo: BackgroundType;
@@ -922,6 +930,8 @@ export class LoadedAppClass extends Component<
       setZcashMeCheckOption: this.setZcashMeCheckOption,
       privateLookups: props.privateLookups,
       setPrivateLookupsOption: this.setPrivateLookupsOption,
+      nymOnly: props.nymOnly,
+      setNymOnlyOption: this.setNymOnlyOption,
       historyNames: props.historyNames,
       setHistoryNamesOption: this.setHistoryNamesOption,
       localRegistry: props.localRegistry,
@@ -2053,6 +2063,14 @@ export class LoadedAppClass extends Component<
     );
   };
 
+  setNymOnlyOption = async (value: boolean): Promise<void> => {
+    setNymOnly(value);
+    clearRegistry();
+    clearHistoryNames();
+    this.setState({ nymOnly: value });
+    await SettingsFileImpl.writeSettings(SettingsNameEnum.nymOnly, value);
+  };
+
   setHistoryNamesOption = async (value: boolean): Promise<void> => {
     await SettingsFileImpl.writeSettings(SettingsNameEnum.historyNames, value);
     clearHistoryNames();
@@ -2550,6 +2568,7 @@ export class LoadedAppClass extends Component<
         flipToHide: this.state.flipToHide,
         zcashMeCheck: this.state.zcashMeCheck,
         privateLookups: this.state.privateLookups,
+        nymOnly: this.state.nymOnly,
         historyNames: this.state.historyNames,
         localRegistry: this.state.localRegistry,
         biometrics: this.state.biometrics,
@@ -2798,6 +2817,7 @@ export class LoadedAppClass extends Component<
       setFlipToHideOption: this.setFlipToHideOption,
       setZcashMeCheckOption: this.setZcashMeCheckOption,
       setPrivateLookupsOption: this.setPrivateLookupsOption,
+      setNymOnlyOption: this.setNymOnlyOption,
       setHistoryNamesOption: this.setHistoryNamesOption,
       setLocalRegistryOption: this.setLocalRegistryOption,
       seedBackedUp: this.state.seedBackedUp,
@@ -2813,6 +2833,7 @@ export class LoadedAppClass extends Component<
       flipToHide: this.state.flipToHide,
       zcashMeCheck: this.state.zcashMeCheck,
       privateLookups: this.state.privateLookups,
+      nymOnly: this.state.nymOnly,
       historyNames: this.state.historyNames,
       localRegistry: this.state.localRegistry,
       biometrics: this.state.biometrics,

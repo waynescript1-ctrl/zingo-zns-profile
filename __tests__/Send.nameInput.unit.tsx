@@ -67,7 +67,11 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useNavigation } from '@react-navigation/native';
 import Send from '@screens/Send';
 import { ZNS } from 'zcashname-sdk';
-import { setLookupTransports, setPrivateLookups } from '@app/uris/lookupRoute';
+import {
+  setLookupTransports,
+  setNymOnly,
+  setPrivateLookups,
+} from '@app/uris/lookupRoute';
 import type { resolveZnsName as resolveZnsNameType } from '@app/uris/resolveZnsName';
 import {
   ContextAppLoadedProvider,
@@ -442,4 +446,40 @@ describe('Private lookups when the mixnet fails at once', () => {
       }
     },
   );
+});
+
+describe('Nym only', () => {
+  const realResolve = jest.requireActual('@app/uris/resolveZnsName')
+    .resolveZnsName as typeof resolveZnsNameType;
+
+  afterEach(() => {
+    setNymOnly(false);
+    setPrivateLookups(false);
+    setLookupTransports();
+  });
+
+  test('Tests that with Nym only on and Private lookups off a typed name shows the Nym only row, nothing goes out in the open and no review button shows', async () => {
+    const fetchSpy = jest.fn();
+    const realFetch = global.fetch;
+    global.fetch = fetchSpy;
+    const sdkName = jest.spyOn(ZNS.prototype, 'resolveName');
+    setNymOnly(true);
+    mockResolve.mockImplementation(realResolve);
+    try {
+      render(sendUi({}));
+      await settle();
+      await typeName('maria.zec');
+      advance(1_000);
+      await settle();
+      expect(screen.getByTestId('send.result.name-nym-only')).toHaveTextContent(
+        'send.name-nym-only',
+        { exact: false },
+      );
+      expect(fetchSpy).not.toHaveBeenCalled();
+      expect(sdkName).not.toHaveBeenCalled();
+      expect(screen.queryByTestId('send.button')).toBeNull();
+    } finally {
+      global.fetch = realFetch;
+    }
+  });
 });

@@ -230,6 +230,9 @@ export default interface AppContextLoaded {
   setZcashMeCheckOption: (value: boolean) => Promise<void>;
   privateLookups: boolean;
   setPrivateLookupsOption: (value: boolean) => Promise<void>;
+  /** No name lookup goes direct: with Nym off or failing, lookups fail. */
+  nymOnly: boolean;
+  setNymOnlyOption: (value: boolean) => Promise<void>;
   /** History shows the ZNS name of an address the user paid. */
   historyNames: boolean;
   setHistoryNamesOption: (value: boolean) => Promise<void>;

@@ -388,6 +388,9 @@ export default class SettingsFileImpl {
       if (!settings.hasOwnProperty(SettingsNameEnum.privateLookups)) {
         settings.privateLookups = false;
       }
+      if (!settings.hasOwnProperty(SettingsNameEnum.nymOnly)) {
+        settings.nymOnly = false;
+      }
       if (!settings.hasOwnProperty(SettingsNameEnum.historyNames)) {
         settings.historyNames = false;
       }

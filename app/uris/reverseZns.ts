@@ -1,6 +1,6 @@
 import { countRequest } from './requestCounter';
 import { ChainNameEnum } from '@app/AppState';
-import { currentLookupRoute, lookup } from './lookupRoute';
+import { currentLookupRoute, lookup, refusesDirect } from './lookupRoute';
 import { clientFor, networkOf, resolveZnsName } from './resolveZnsName';
 import { znsName } from './znsName';
 import { loadRegistry, localRegistryOn } from './znsRegistry';
@@ -22,7 +22,7 @@ export type HistoryName =
   /** More than one name points at the address, and none of them is shown. */
   | { kind: 'several' }
   | { kind: 'unnamed' }
-  | { kind: 'failed'; reason: 'mixnet' | 'network' };
+  | { kind: 'failed'; reason: 'mixnet' | 'network' | 'nym-only' };
 
 const REVERSE_TIMEOUT_MS = 5000;
 /** The most reverse names one address gets a forward check for. */
@@ -102,6 +102,10 @@ export const reverseZnsName = async (
   if (!network || !reverseLookupable(network, address)) {
     return { kind: 'unnamed' };
   }
+  // Nym only: neither the address nor the registry download goes direct.
+  if (refusesDirect(currentLookupRoute())) {
+    return { kind: 'failed', reason: 'nym-only' };
+  }
   const answer = localRegistryOn()
     ? await askRegistry(network, address)
     : currentLookupRoute() === 'nym'
@@ -125,7 +129,11 @@ export const reverseZnsName = async (
         held.push(name);
         allNym = allNym && forward.via === 'nym';
       }
-    } else if (forward.reason === 'mixnet' || forward.reason === 'network') {
+    } else if (
+      forward.reason === 'mixnet' ||
+      forward.reason === 'network' ||
+      forward.reason === 'nym-only'
+    ) {
       return { kind: 'failed', reason: forward.reason };
     }
   }

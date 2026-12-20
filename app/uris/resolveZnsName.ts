@@ -2,7 +2,7 @@ import { countRequest } from './requestCounter';
 import { ZNS } from 'zcashname-sdk';
 import { ChainNameEnum } from '@app/AppState';
 import { znsName } from './znsName';
-import { currentLookupRoute, lookupOn } from './lookupRoute';
+import { currentLookupRoute, lookupOn, refusesDirect } from './lookupRoute';
 import { loadRegistry, localRegistryOn, registryAt } from './znsRegistry';
 import { gateRecord } from './znsRecordGate';
 import type { LookupRoute } from './lookupTransport';
@@ -51,6 +51,8 @@ export type ZnsResolution =
         | 'not-found'
         | 'network'
         | 'mixnet'
+        /** Nym only is on and the lookup would have gone direct, so it was not sent. */
+        | 'nym-only'
         | 'unsupported-chain'
         | 'bad-signature';
     };
@@ -139,6 +141,10 @@ export const resolveZnsName = async (
   }: { fresh?: boolean; route?: LookupRoute } = {},
 ): Promise<ZnsResolution> => {
   const route = forcedRoute ?? currentLookupRoute();
+  // Nym only refuses a direct lookup before the cache, the registry or the SDK.
+  if (refusesDirect(route)) {
+    return { ok: false, reason: 'nym-only' };
+  }
   // A name the protocol would refuse cannot be registered, so it resolves to
   // nothing rather than being worth a round trip.
   const name = znsName(alias);
@@ -193,7 +199,10 @@ const resolveLocally = async (
   if (outcome.kind === 'failed') {
     return {
       ok: false,
-      reason: outcome.reason === 'mixnet' ? 'mixnet' : 'network',
+      reason:
+        outcome.reason === 'mixnet' || outcome.reason === 'nym-only'
+          ? outcome.reason
+          : 'network',
     };
   }
   if (outcome.registry.doubled.has(name)) {

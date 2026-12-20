@@ -4,7 +4,7 @@
 
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
-import { lookupOn } from './lookupRoute';
+import { lookupOn, refusesDirect } from './lookupRoute';
 import type {
   LookupOutcome,
   LookupRequest,
@@ -47,7 +47,8 @@ export type ZnsRegistry = {
   at: number;
 };
 
-export type RegistryFailure = 'mixnet' | 'network' | 'too-large';
+/** `nym-only`: the Nym-only setting refused a direct download. */
+export type RegistryFailure = 'mixnet' | 'network' | 'too-large' | 'nym-only';
 
 export type RegistryOutcome =
   | { kind: 'registry'; registry: ZnsRegistry }
@@ -209,7 +210,11 @@ export const buildRegistry = (
 };
 
 const failureOf = (outcome: LookupOutcome): RegistryFailure =>
-  outcome.route === 'nym' ? 'mixnet' : 'network';
+  outcome.kind === 'failed' && outcome.reason === 'nym-only'
+    ? 'nym-only'
+    : outcome.route === 'nym'
+      ? 'mixnet'
+      : 'network';
 
 const download = async (
   network: ZnsNetwork,
@@ -259,6 +264,10 @@ export const loadRegistry = (
   route: LookupRoute,
   { fresh = false, force = false }: { fresh?: boolean; force?: boolean } = {},
 ): Promise<RegistryOutcome> => {
+  // Nym only: a registry fetched direct earlier is not handed out either.
+  if (refusesDirect(route)) {
+    return Promise.resolve({ kind: 'failed', reason: 'nym-only' });
+  }
   const key = keyOf(network, route);
   const kept = loaded.get(key);
   const age = kept ? Date.now() - kept.at : Infinity;

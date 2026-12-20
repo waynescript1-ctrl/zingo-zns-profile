@@ -26,6 +26,8 @@ export type WalletHandoff = {
     flipToHide: boolean;
     zcashMeCheck: boolean;
     privateLookups: boolean;
+    /** Absent in a handoff written before the setting existed. */
+    nymOnly?: boolean;
     historyNames: boolean;
     localRegistry: boolean;
     biometrics: boolean;

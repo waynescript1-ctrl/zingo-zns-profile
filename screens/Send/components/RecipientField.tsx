@@ -46,6 +46,8 @@ export type NameLookup =
   | { kind: 'missing'; name: string }
   | { kind: 'failed'; name: string }
   | { kind: 'mixnet'; name: string }
+  /** Nym only is on and the lookup would have gone direct, so none was sent. */
+  | { kind: 'nym-only'; name: string }
   /** The name's record carried an operator signature that did not verify. */
   | { kind: 'bad-signature'; name: string }
   /** The phone has no network: only saved contacts are searched. */
@@ -366,6 +368,18 @@ export default function RecipientField({
           leading={searchAvatar}
           title={lookup.name}
           subtitle={t('send.name-mixnet')}
+          onPress={onRetryName}
+        />,
+      );
+    } else if (lookup.kind === 'nym-only') {
+      rows.push(
+        <ListRow
+          key="name"
+          testID="send.result.name-nym-only"
+          divider={rows.length > 0}
+          leading={searchAvatar}
+          title={lookup.name}
+          subtitle={t('send.name-nym-only')}
           onPress={onRetryName}
         />,
       );

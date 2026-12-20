@@ -84,6 +84,9 @@ describe('Zcash.me sent records', () => {
       '[1]',
       '{"tx1":{"kind":"verified","username":"A/B"}}',
       '{"tx1":{"kind":"hacked","username":"alice"}}',
+      '{"tx1":null}',
+      '{"tx1":"verified"}',
+      'null',
     ]) {
       disk.set('zcashme:sent:w1', raw);
       await expect(readSentZcashMe('tx1')).resolves.toBeUndefined();

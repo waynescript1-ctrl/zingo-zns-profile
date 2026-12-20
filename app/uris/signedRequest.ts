@@ -21,6 +21,7 @@ import * as ed from '@noble/ed25519';
 import { blake2b } from '@noble/hashes/blake2.js';
 import { verifyEd25519 } from './znsRecordSignature';
 import type { QrLabelCheck } from './qrLabel';
+import { lookalikeReason, type LookalikeReason } from './lookalikeReason';
 
 const FRAGMENT_KEY = 'zns-sig';
 const VERSION = 'v1';
@@ -82,7 +83,9 @@ export type RequestSignature =
   /** The request was changed after it was signed, or the signature is bad. */
   | { kind: 'invalid'; alias: string }
   /** The signature is for another name than the request's label. */
-  | { kind: 'wrong-name'; alias: string };
+  | { kind: 'wrong-name'; alias: string }
+  /** The signed name holds a hidden character or a letter of another alphabet: blocked before any lookup or key check. */
+  | { kind: 'lookalike'; alias: string; reason: LookalikeReason };
 
 /**
  * Reads and verifies the signature in a request's fragment. `labelAlias` is
@@ -109,6 +112,16 @@ export const checkRequestSignature = (
   const signature = parts[parts.length - 1];
   const key = parts[parts.length - 2];
   const alias = parts.slice(1, -2).join('.');
+  let shown = alias;
+  try {
+    shown = decodeURIComponent(alias);
+  } catch {
+    return { kind: 'malformed' };
+  }
+  const reason = lookalikeReason(shown);
+  if (reason) {
+    return { kind: 'lookalike', alias: shown, reason };
+  }
   if (
     !NAME.test(alias) ||
     !B64URL.test(key) ||
@@ -157,6 +170,7 @@ export const requestSigChip = (
       };
     case 'invalid':
     case 'wrong-name':
+    case 'lookalike':
       return { kind: 'mismatch', alias: signature.alias };
     case 'valid':
       switch (label.kind) {

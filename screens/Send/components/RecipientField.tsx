@@ -53,7 +53,7 @@ export type NameLookup =
   /** The phone has no network: only saved contacts are searched. */
   | { kind: 'offline'; name: string }
   /** `known`: the saved or paid name the typed one is drawn like. */
-  | { kind: 'lookalike'; known?: string }
+  | { kind: 'lookalike'; known?: string; detail?: string }
   | { kind: 'confusable'; name: string; known: string };
 
 /** The catalog key naming a Zcash address kind, from its prefix. */
@@ -391,11 +391,15 @@ export default function RecipientField({
           divider={rows.length > 0}
           leading={searchAvatar}
           title={t('send.name-lookalike-title')}
-          subtitle={
+          subtitle={[
             lookup.known
-              ? `${t('send.contact-twin').replace('{known}', lookup.known)} ${t('send.name-lookalike')}`
-              : t('send.name-lookalike')
-          }
+              ? t('send.contact-twin').replace('{known}', lookup.known)
+              : '',
+            lookup.detail ?? '',
+            t('send.name-lookalike'),
+          ]
+            .filter(Boolean)
+            .join(' ')}
         />,
         <WhyNote key="why" topic={WARNING_KEYS.lookalike.why} />,
       );

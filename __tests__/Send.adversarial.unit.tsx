@@ -263,9 +263,12 @@ describe('Send under hostile request labels', () => {
     render(sendUi({ privateLookups: true }));
     await settle();
     await paste(request('\u202emaria.zec'));
-    expect(
-      screen.getByText('send.qr-label-lookalike [U+202E]maria.zec'),
-    ).toBeTruthy();
+    const row = screen.getByTestId('send.qr-label-lookalike');
+    expect(row).toHaveTextContent(
+      /send\.qr-label-lookalike \[U\+202E\]maria\.zec/,
+    );
+    expect(row).toHaveTextContent(/send\.lookalike-hidden/);
+    expect(row).toHaveTextContent(/send\.lookalike-blocked/);
     expect(screen.queryByText(/\u202e/)).toBeNull();
   });
 

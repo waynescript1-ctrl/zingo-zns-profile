@@ -24,6 +24,9 @@ const ANY_SCRIPT_ALIAS = /^[\p{L}\p{N}]{1,62}\.(?:zcash|zec)$/iu;
 const ANY_SCRIPT_BARE = /^[\p{L}\p{N}]{1,62}$/u;
 const LATIN = /[a-z]/i;
 const NON_ASCII = /[^ -~]/;
+/** Zero-width, joiner, byte-order and direction characters: they draw nothing between the letters of a name. */
+const INNER_HIDDEN =
+  /[\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/gu;
 /**
  * The start of every Zcash address kind. A bare word that begins with one is
  * never looked up as a name, whatever its length, so an address typed one
@@ -65,6 +68,19 @@ export const parseTypedName = (text: string): TypedName => {
   }
   if (BARE_NAME.test(typed) && !ADDRESS_PREFIX.test(typed)) {
     return { kind: 'alias', alias: `${typed.toLowerCase()}.zec` };
+  }
+  // A name with an invisible character between its letters is drawn as that
+  // name, so it is flagged instead of falling through as an unknown text.
+  const shown = typed.replace(INNER_HIDDEN, '');
+  if (
+    shown !== typed &&
+    (ZNS_ALIAS.test(shown) ||
+      ANY_SCRIPT_ALIAS.test(shown) ||
+      ((BARE_NAME.test(shown) || ANY_SCRIPT_BARE.test(shown)) &&
+        LATIN.test(shown) &&
+        !ADDRESS_PREFIX.test(shown)))
+  ) {
+    return { kind: 'lookalike' };
   }
   if (
     NON_ASCII.test(typed) &&

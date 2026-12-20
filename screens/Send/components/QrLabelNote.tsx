@@ -10,6 +10,7 @@ import { VerifyXIcon } from '@ui/primitives/Icons/VerifyXIcon';
 import { iconSizeSm, space8, space12, useTheme } from '@app/theme';
 import { ContextAppLoaded } from '@app/context';
 import { qrLabelNeedsTick, type QrLabelCheck } from '@app/uris/qrLabel';
+import { lookalikeMessage, lookalikeReason } from '@app/uris/lookalikeReason';
 import WhyNote from './WhyNote';
 import { WARNING_KEYS } from './warningKeys';
 
@@ -76,6 +77,9 @@ const QrLabelNote = ({
           <VerifyXIcon size={iconSizeSm} color={colors.fgDanger} />
           <Text variant="bodySmall" tone="danger" style={styles.text}>
             {t(`send.qr-label-${check.kind}`).replace('{name}', name)}
+            {check.kind === 'lookalike' && lookalikeReason(check.label)
+              ? ` ${lookalikeMessage(lookalikeReason(check.label)!, t)}`
+              : ''}
           </Text>
         </View>
         {why}

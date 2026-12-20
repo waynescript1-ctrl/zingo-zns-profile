@@ -64,7 +64,7 @@ export const confusableWith = (name: string, known: string[]): Confusable => {
 };
 
 /** Letters of other alphabets that are drawn like a Latin letter, with that letter. */
-const HOMOGLYPHS: Record<string, string> = {
+export const HOMOGLYPHS: Record<string, string> = {
   а: 'a',
   в: 'b',
   е: 'e',

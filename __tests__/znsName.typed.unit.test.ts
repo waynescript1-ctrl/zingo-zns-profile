@@ -49,6 +49,7 @@ describe('a name typed or pasted in the recipient field', () => {
     ['\u0130stanbul.zec', 'dotted capital I'],
     ['\uff50\uff45\uff50\uff45.zec', 'full-width letters'],
     ['мария.zec', 'a Cyrillic name with the suffix'],
+    ['pe\u200bpe.zec', 'zero-width space inside'],
   ])(
     'Tests that %j is flagged and never looked up when it holds a %s',
     text => {
@@ -70,7 +71,6 @@ describe('a name typed or pasted in the recipient field', () => {
     ['pepe..zec', 'an empty label'],
     ['pepe.zec..', 'two closing dots'],
     ['pe pe.zec', 'a space inside'],
-    ['pe\u200bpe.zec', 'a zero-width space inside'],
     ['pepe.com', 'another suffix'],
     ['pepe_x.zec', 'an underscore'],
     ['pepe-x.zec', 'a hyphen'],

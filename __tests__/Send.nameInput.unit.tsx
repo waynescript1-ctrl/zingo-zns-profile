@@ -241,6 +241,30 @@ describe('Send recipient name input', () => {
     },
   );
 
+  test.each([['zech\u200bariah.zec'], ['z\u0435chariah'], ['\uff41lice.zec']])(
+    'Tests that %j is blocked in To with the character named, and no registry or fetch is asked',
+    async typed => {
+      const realFetch = global.fetch;
+      const fetchSpy = jest.fn();
+      global.fetch = fetchSpy;
+      try {
+        render(sendUi({}));
+        await settle();
+        await typeName(typed);
+        advance(1000);
+        await settle();
+        const row = screen.getByTestId('send.result.name-lookalike');
+        expect(row).toHaveTextContent(/send\.lookalike-(hidden|homoglyph|fullwidth)/);
+        expect(row).toHaveTextContent(/send\.lookalike-blocked/);
+        expect(mockResolve).not.toHaveBeenCalled();
+        expect(mockLookup).not.toHaveBeenCalled();
+        expect(fetchSpy).not.toHaveBeenCalled();
+      } finally {
+        global.fetch = realFetch;
+      }
+    },
+  );
+
   test('Tests that the indexer gets one request, for the last name, when the user types faster than one letter per 700 ms. No request leaves before the field rests for 700 ms.', async () => {
     render(sendUi({}));
     await settle();

@@ -85,6 +85,7 @@ import {
 } from '@app/uris/signedRequest';
 import { recheckZnsContact, ZnsCheck } from '@app/uris/recheckZnsContact';
 import { parseTypedName, znsName } from '@app/uris/znsName';
+import { lookalikeMessage, lookalikeReason } from '@app/uris/lookalikeReason';
 import { confusableWith, contactTwin, knownNames } from '@app/uris/confusable';
 import {
   freshCheckFor,
@@ -335,6 +336,11 @@ const Send: React.FunctionComponent<SendProps> = () => {
   const nameQuery = fieldName.kind === 'alias' ? fieldName.alias : '';
   /** A name with letters outside a–z: the field flags it and asks no one. */
   const lookalike = fieldName.kind === 'lookalike';
+  /** Which character of a look-alike name blocks it, said locally before any lookup. */
+  const lookalikeWhy = lookalike ? lookalikeReason(addressText) : null;
+  const lookalikeText = lookalikeWhy
+    ? lookalikeMessage(lookalikeWhy, key => translate(key) as string)
+    : undefined;
   /** The bare names of past ZNS payments of this wallet. */
   const [paidNames, setPaidNames] = useState<string[]>([]);
   /** The phone reports no network: names are matched against saved contacts only and nothing is looked up. */
@@ -834,6 +840,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
       setNameLookup({
         kind: 'lookalike',
         known: contactTwin(addressText, knownNames(addressBook, paidNames)),
+        detail: lookalikeText,
       });
       return;
     }
@@ -937,6 +944,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
   }, [
     nameQuery,
     lookalike,
+    lookalikeText,
     twinName,
     server.chainName,
     nameAttempt,

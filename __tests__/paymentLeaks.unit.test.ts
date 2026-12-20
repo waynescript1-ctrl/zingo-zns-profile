@@ -68,6 +68,19 @@ describe('paymentLeaks', () => {
   test('Tests that a unified address reads as shielded when it holds the letter t later on', () => {
     expect(isTransparentAddress('u1t')).toBe(false);
   });
+
+  test.each([
+    'TEX1QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ',
+    'Tex1qqqqqqqqqqqqqqqqqqqqqq',
+  ])(
+    'Tests that a TEX address reads as transparent when a QR code gave it in capitals or mixed case. Input %s.',
+    address => {
+      expect(isTransparentAddress(address)).toBe(true);
+      expect(paymentLeaks({ to: address, memo: false, lookups: {} })).toContain(
+        'transparent',
+      );
+    },
+  );
 });
 
 describe('profileRouteOf', () => {

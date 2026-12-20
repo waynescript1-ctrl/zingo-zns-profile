@@ -715,3 +715,85 @@ describe('Send ZNS name check', () => {
     });
   });
 });
+
+describe('A review left open for five minutes', () => {
+  const FIVE_MINUTES = 5 * 60 * 1000;
+  const current = {
+    kind: 'current',
+    alias: 'maria.zec',
+    address: sendPageState.toaddr.to,
+  };
+
+  /** Opens the review at the real time and confirms it `waited` ms later. */
+  const confirmAfter = async (
+    waited: number,
+    sendTransaction: jest.Mock,
+  ): Promise<void> => {
+    const view = render(sendUi(online, sendTransaction, jest.fn()));
+    layoutSend();
+    const confirm = await openConfirmScreen(view);
+    const opened = Date.now();
+    jest.spyOn(Date, 'now').mockReturnValue(opened + waited);
+    await confirm();
+  };
+
+  const failedText = () =>
+    navigate.mock.calls.find(
+      ([route, params]) =>
+        route === Route.Computing && params?.phase === 'failed',
+    )?.[1]?.failure?.text;
+
+  test('Tests that the payment is not sent and the sending screen says the name moved when the name points elsewhere after the review stood open five minutes', async () => {
+    mockRecheck
+      .mockResolvedValueOnce(current)
+      .mockResolvedValueOnce({ ...current, kind: 'moved', address: 'u1moved' });
+    const sendTransaction = jest.fn().mockResolvedValue(sent);
+    await confirmAfter(FIVE_MINUTES, sendTransaction);
+    await waitFor(() => expect(failedText()).toBe('send.zns-moved'));
+    expect(mockRecheck).toHaveBeenCalledTimes(2);
+    expect(sendTransaction).not.toHaveBeenCalled();
+  });
+
+  test('Tests that the payment is not sent and the sending screen says nobody holds the name when the name was released after the review stood open five minutes', async () => {
+    mockRecheck
+      .mockResolvedValueOnce(current)
+      .mockResolvedValueOnce({ kind: 'gone', alias: 'maria.zec' });
+    const sendTransaction = jest.fn().mockResolvedValue(sent);
+    await confirmAfter(FIVE_MINUTES + 60_000, sendTransaction);
+    await waitFor(() => expect(failedText()).toBe('send.zns-gone'));
+    expect(sendTransaction).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ['still points to the reviewed address', current],
+    ['cannot be checked', { kind: 'unchecked', alias: 'maria.zec' }],
+  ])(
+    'Tests that the payment goes to the reviewed address when the name %s after the review stood open five minutes',
+    async (_label, answer) => {
+      mockRecheck.mockResolvedValueOnce(current).mockResolvedValueOnce(answer);
+      const sendTransaction = jest.fn().mockResolvedValue(sent);
+      await confirmAfter(FIVE_MINUTES, sendTransaction);
+      await waitFor(() => expect(sendTransaction).toHaveBeenCalledTimes(1));
+      expect(sendTransaction.mock.calls[0][0].toaddr.to).toBe(
+        sendPageState.toaddr.to,
+      );
+      expect(mockRecheck).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  test('Tests that the payment is sent with no second lookup when the review was confirmed within five minutes', async () => {
+    mockRecheck.mockResolvedValue(current);
+    const sendTransaction = jest.fn().mockResolvedValue(sent);
+    await confirmAfter(FIVE_MINUTES - 1_000, sendTransaction);
+    await waitFor(() => expect(sendTransaction).toHaveBeenCalledTimes(1));
+    expect(mockRecheck).toHaveBeenCalledTimes(1);
+  });
+
+  test('Tests that a payment with no name sends with no lookup when the review stood open five minutes', async () => {
+    mockRecheck.mockResolvedValue({ kind: 'none' });
+    const sendTransaction = jest.fn().mockResolvedValue(sent);
+    await confirmAfter(FIVE_MINUTES * 2, sendTransaction);
+    await waitFor(() => expect(sendTransaction).toHaveBeenCalledTimes(1));
+    expect(mockRecheck).toHaveBeenCalledTimes(1);
+  });
+});

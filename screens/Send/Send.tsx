@@ -62,6 +62,7 @@ import { hasUnconfirmedFunds } from '@app/wallet/classes';
 import { markZnsChecked } from '@app/services/ZnsCheckedImpl';
 import { dayOf } from '@app/uris/znsRecheckDue';
 import {
+  CACHE_TTL_MS,
   networkOf,
   resolveZnsName,
   znsAnsweredAt,
@@ -1166,6 +1167,47 @@ const Send: React.FunctionComponent<SendProps> = () => {
     const sendAllSend = isSendAllAmount(sendPageStatePar.toaddr.amount);
     const paid = confirmedName.current;
     const check = confirmedCheck.current;
+    if (
+      check.kind !== 'none' &&
+      Date.now() - confirmedAt.current >= CACHE_TTL_MS
+    ) {
+      const again = await recheckZnsContact(
+        sendPageStatePar.toaddr.to,
+        sendPageStatePar.toaddr.znsAlias,
+        addressBook,
+        server.chainName,
+      );
+      const moved =
+        (again.kind === 'current' ||
+          again.kind === 'changed' ||
+          again.kind === 'moved') &&
+        again.address !== sendPageStatePar.toaddr.to;
+      if (moved) {
+        setZns({
+          alias: again.alias,
+          address: again.address,
+          via: again.via,
+          registration: again.registration,
+          registrationUnread: again.registrationUnread,
+        });
+        setAddressText(again.address);
+      }
+      if (moved || again.kind === 'gone') {
+        navigation.navigate(Route.Computing, {
+          phase: 'failed',
+          failure: {
+            kind: 'verbatim',
+            text: (
+              translate(moved ? 'send.zns-moved' : 'send.zns-gone') as string
+            ).replace('{name}', again.alias),
+          },
+          stage: 'create',
+          since: nowSeconds(),
+          subject,
+        });
+        return;
+      }
+    }
     const settlement = await settleSend(() =>
       sendTransaction(sendPageStatePar, sendAllSend),
     );
@@ -1247,6 +1289,8 @@ const Send: React.FunctionComponent<SendProps> = () => {
   // The state Confirm was opened with, so the send matches what it shows.
   const confirmedState = useRef<SendPageStateClass | undefined>(undefined);
   const confirmedCheck = useRef<ZnsCheck>({ kind: 'none' });
+  /** When the review of the confirmed payment opened. */
+  const confirmedAt = useRef(0);
   /** The ZNS name of the confirmed payment, what Zcash.me said about it and its registration. */
   const confirmedName = useRef<
     | {
@@ -1487,6 +1531,7 @@ const Send: React.FunctionComponent<SendProps> = () => {
     }
     confirmedState.current = shown;
     confirmedCheck.current = check;
+    confirmedAt.current = Date.now();
     confirmedName.current = pinName
       ? {
           name: pinName,

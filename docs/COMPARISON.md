@@ -11,7 +11,7 @@ This fork, [Zeno (ToxGL/zingo-pc)](https://github.com/ToxGL/zingo-pc) and [Names
 | Search History by name | Yes. Reads only the names already shown and sends no request (`__tests__/History.nameSearch.unit.tsx`) | Yes. Bare, `.zcash` and `.zec` handles | Yes. `alice` finds payments to `alice.zcash` |
 | Zcash.me card | Yes, Send waits for a tick. The review compares the profile address with the ZNS address, names both short addresses on a mismatch and holds the send button until the tick | Yes. Confirm waits for a checkbox on an address mismatch | Not stated |
 | Look-alike names and hidden characters | A row "Letters from another alphabet" with no lookup, Latin look-alikes of saved and paid names, hidden characters flagged in memo names ([docs/FEATURES.md](FEATURES.md)) | Not stated | Not stated |
-| Name registration in the wallet | No | Yes. A `ZNS:claim` memo | Not stated |
+| Name registration in the wallet | Yes, on testnet. Get a name bought `pavlodarzec2012`, `tengecashier2012` and `almatyshop2012` on 20 Dec 2026 (heights 4,765,517, 4,765,523, 4,765,549; [NAME_REGISTRATION.md](NAME_REGISTRATION.md)). Renewal and address change run in Jest only | Yes. A `ZNS:claim` memo | Not stated |
 | Petitions to a name holder | No | Yes | Not stated |
 | A live payment | Testnet, through Review and Confirm, tx `7001c619…b959cde7`, to a shop invoice link without a ZNS name ([RUN-TESTNET-2026-12-19.md](RUN-TESTNET-2026-12-19.md)). On 20 Dec 2026, 0.0001 TAZ to the name `zingopaytest.zec`, looked up and sent over Nym, 3 confirmations | Not stated | Not stated as done. Their run steps name a testnet payment to `almatymeetup.zcash` |
 | Traffic outside Nym | Jest tests of the no-fallback rule (`scripts/verify-no-clearnet.sh`). No device traffic capture | "6 / 6 PASS, 0 clearnet calls" from their script `verify-nym-zns-e2e.js` | Not stated |
@@ -25,7 +25,7 @@ Each row takes a capability one of the two other projects names in its README an
 
 | Capability | Their statement (not checked by us) | This fork | Our proof |
 | --- | --- | --- | --- |
-| Name registration from the wallet | Zeno: a four-step dialog that builds a `ZNS:claim` memo | We do not have this | None |
+| Name registration from the wallet | Zeno: a four-step dialog that builds a `ZNS:claim` memo | Get a name: three testnet names bought from the app, each found in the ZNS registry afterwards | [NAME_REGISTRATION.md](NAME_REGISTRATION.md) |
 | Petitions to a name holder | Zeno: petitions signed with shielded memos, with a JSON proof export | We do not have this | None |
 | Desktop app | Zeno and Names in Zingo: Zingo PC | We do not have this. This fork is Zingo mobile only | None |
 | A payment to a ZNS name on a chain | Names in Zingo: run steps with a testnet payment to `almatymeetup.zcash`. Zeno: not stated | 0.0001 TAZ to `zingopaytest.zec` on testnet, looked up and sent over Nym from the emulator on 20 Dec 2026, 3 confirmations. Its wallet payment id was not recorded | [../README.md](../README.md), [NAME_REGISTRATION.md](NAME_REGISTRATION.md) |

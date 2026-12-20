@@ -94,6 +94,10 @@ describe('a name typed or pasted in the recipient field', () => {
     ['ztestsapling1abc', 'the start of a testnet Sapling address'],
     ['zregtestsapling1abc', 'the start of a regtest Sapling address'],
     [U_ADDRESS.slice(0, 25), 'the first 25 characters of a unified address'],
+    [
+      U_ADDRESS.slice(0, 25).toUpperCase(),
+      'the first 25 characters of a unified address in capitals, as a QR code gives it',
+    ],
     ['alice@example.com', 'an e-mail address'],
   ])('Tests that %j is left alone when it is %s', text => {
     expect(parseTypedName(text)).toEqual({ kind: 'none' });

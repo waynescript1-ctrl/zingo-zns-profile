@@ -13,6 +13,8 @@ import {
   isZnsAlias,
   resolveZnsName,
 } from '@app/uris/resolveZnsName';
+import { setLookupTransports, setPrivateLookups } from '@app/uris/lookupRoute';
+import type { LookupTransport } from '@app/uris/lookupTransport';
 
 const UA = 'u1abcdefghijklmnopqrstuvwxyz0123456789';
 
@@ -202,5 +204,45 @@ describe('isSameZnsAlias', () => {
     expect(isSameZnsAlias('Pepe.zcash', 'pepe.zec')).toBe(true);
     expect(isSameZnsAlias('pepe.zec', 'pepa.zec')).toBe(false);
     expect(isSameZnsAlias('pepe', 'pepe')).toBe(false);
+  });
+});
+
+describe('resolveZnsName over Nym', () => {
+  const nymAnswer = (result: unknown): LookupTransport => ({
+    route: 'nym',
+    send: jest.fn(async () => ({
+      kind: 'answered' as const,
+      route: 'nym' as const,
+      response: {
+        status: 200,
+        contentType: 'application/json',
+        contentLength: 0,
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, result }),
+      },
+    })),
+  });
+
+  beforeEach(() => {
+    clearZnsCache();
+    setPrivateLookups(true);
+  });
+
+  afterAll(() => {
+    setPrivateLookups(false);
+    setLookupTransports();
+  });
+
+  test('Tests that a name nobody holds reads as not found when the indexer says so over Nym. The answer is cached and the second lookup sends nothing.', async () => {
+    const nym = nymAnswer(null);
+    setLookupTransports({ nym });
+    const sdkName = jest.spyOn(ZNS.prototype, 'resolveName');
+    await expect(
+      resolveZnsName('nobody.zec', ChainNameEnum.mainChainName),
+    ).resolves.toEqual({ ok: false, reason: 'not-found' });
+    await expect(
+      resolveZnsName('nobody.zec', ChainNameEnum.mainChainName),
+    ).resolves.toEqual({ ok: false, reason: 'not-found' });
+    expect(nym.send).toHaveBeenCalledTimes(1);
+    expect(sdkName).not.toHaveBeenCalled();
   });
 });

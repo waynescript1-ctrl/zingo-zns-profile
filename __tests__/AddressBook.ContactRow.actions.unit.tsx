@@ -33,7 +33,7 @@ type Handlers = {
   onLeft: jest.Mock;
 };
 
-const row = (handlers: Handlers, leaving = false) => {
+const row = (handlers: Handlers, leaving = false, contact = alice) => {
   const state = {
     ...defaultAppContextLoaded,
     translate: (key: string) => key,
@@ -41,7 +41,7 @@ const row = (handlers: Handlers, leaving = false) => {
   return render(
     <ContextAppLoadedProvider value={state}>
       <ContactRow
-        contact={alice}
+        contact={contact}
         first
         open
         sendable
@@ -130,5 +130,20 @@ describe('ContactRow actions', () => {
     } finally {
       timing.mockImplementation(value => value);
     }
+  });
+
+  test('Tests that the Public tag shows when a QR code gave the TEX address in capitals.', () => {
+    const tex = new AddressBookFileClass(
+      'Tex',
+      'TEX1QQQQQQQQQQQQQQQQQQQQ',
+      '#8FB4E6',
+      false,
+      ChainNameEnum.mainChainName,
+      'ZEC',
+    );
+    const screen = row(handlers(), false, tex);
+    expect(
+      screen.getByTestId('addressbook.row.TEX1QQQQQQQQQQQQQQQQQQQQ.public'),
+    ).toBeTruthy();
   });
 });

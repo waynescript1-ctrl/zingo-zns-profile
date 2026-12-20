@@ -354,4 +354,23 @@ describe('the reverse resolve request', () => {
     expect(answer('{"result":[]}', 500)).toEqual({ kind: 'malformed' });
     expect(answer('<html>')).toEqual({ kind: 'malformed' });
   });
+
+  test.each([
+    ['null', 'null'],
+    ['a number', '7'],
+    ['a string', '"u1"'],
+    ['an object without result', '{"names":["a"]}'],
+  ])(
+    'Tests that the parser reads the answer as malformed when the body is %s.',
+    (_label, body) => {
+      expect(
+        parseZnsReverse({
+          status: 200,
+          contentType: '',
+          contentLength: 0,
+          body,
+        }),
+      ).toEqual({ kind: 'malformed' });
+    },
+  );
 });

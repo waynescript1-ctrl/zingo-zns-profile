@@ -1,8 +1,21 @@
 # Передача проекта на Windows-ПК
 
-Ветка `zcashme-profile-check`. Ветка `zns-profile-verification` (по умолчанию на GitHub,
-`waynescript1-ctrl/zingo-zns-profile`) должна совпадать с ней: на 20.12.2026 обе на `67816f7`.
 Здесь только факты из репозитория и последней проверки; где не проверено, так и написано.
+
+## Ветки и хэши
+
+Репозиторий `waynescript1-ctrl/zingo-zns-profile`, состояние GitHub на 20.12.2026 около 14:00 по Киеву.
+
+| Ветка | Хэш | Что в ней |
+|---|---|---|
+| `zcashme-profile-check` | `a026816` | рабочая ветка |
+| `zns-profile-verification` | `a026816` | ветка по умолчанию на GitHub, совпадает с рабочей |
+| `status` | `75f8d4e` | статус работы ноутбука |
+| `ideas` | `a31dbd2` | только чтение, пишет ПК |
+| `handoff/wip` | `77415db` | незаконченный тест `__tests__/SendConfirm.znsPin.flow.unit.tsx`, не влит |
+| `handoff/video` | `19327aa` | набор для обоих роликов: движок, голос, тайминги, записи эмулятора, готовые ролики, внутри `README.md`. Та же ветка с тем же хэшем есть в форке кассы `waynescript1-ctrl/unstoppable-kazakhstan` |
+
+Ветки `pc/identity`, `pc/message-signing`, `pc/name-register` уже влиты (см. п. 1).
 
 ## 1. Что сделано
 

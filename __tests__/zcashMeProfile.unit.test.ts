@@ -3,6 +3,7 @@ import {
   lookupZcashMe,
   parseZcashMeProfile,
   peekZcashMe,
+  zcashMeAnsweredAt,
   zcashMeCacheSize,
   zcashMeCheckFor,
   ZcashMeLookup,
@@ -193,6 +194,15 @@ describe('lookupZcashMe cache', () => {
     await lookupZcashMe('zcash', { fetchImpl });
     await lookupZcashMe('zcash', { fetchImpl });
     expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  test('Tests that a text that is no Zcash.me username has no answer time and no cached answer. A valid name next to it has both.', async () => {
+    const fetchImpl = answer(200, zcash);
+    await lookupZcashMe('zcash', { fetchImpl });
+    expect(zcashMeAnsweredAt('zcash')).toBeDefined();
+    expect(peekZcashMe('zcash')).toBeDefined();
+    expect(zcashMeAnsweredAt('zc ash')).toBeUndefined();
+    expect(peekZcashMe('zc ash')).toBeUndefined();
   });
 
   test('Tests that each name has its own entry in the cache', async () => {

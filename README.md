@@ -262,6 +262,20 @@ All limitations and known issues: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 - Submitted to the **Zingo × Zcash Name Service Challenge**, category **II Identity**. It is one of five separate projects by the same author ([docs/PIPELINE.md](docs/PIPELINE.md)), each submitted on its own.
 - Each idea, resource and criterion on the event pages for this challenge and category, with its status and proof: [docs/EVENT_PAGE_CHECK.md](docs/EVENT_PAGE_CHECK.md).
 
+### Challenge items: status
+
+The ideas of the Zingo × Zcash Name Service Challenge, with the same status as [docs/EVENT_PAGE_CHECK.md](docs/EVENT_PAGE_CHECK.md). Partly says which part exists.
+
+| Item | Status | Reason |
+| --- | --- | --- |
+| ZNS name lookup on Send | Done | Names resolve on Send, on an Android emulator over clearnet and over Nym |
+| Nym POST support in ZingoLib | Partly | The POST over Nym lives in the app's native layer. zingolib is the upstream pin with no change |
+| Reverse lookup in History over Nym | Partly | Built with a forward check and covered by Jest tests. It was never run on a device |
+| Profile verification on Zcash.me | Partly | The review compares the profile with the ZNS address. The warnings were never reached on a device |
+| In-app name registration (4) | Not done | The live indexer accepts a CLAIM only with the operator's signature, and the mint's treasury address is unpublished ([docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md)) |
+| Name-holder petitions (5) | Not done | Not built |
+| Message signing and verified memos (6) | Not done | Binding Layer 9.0.0 exposes no sign or verify function. Adding one needs new Rust code and a native rebuild, and ZIP 304 covers only Sapling, a pool this wallet no longer pays |
+
 ## Existing work and AI assistance
 
 - **Upstream (not ours):** Zingo Mobile (Zingo Labs): the whole wallet, ZNS resolution in Send included; see License and credits.

@@ -66,6 +66,19 @@ describe('sent name store', () => {
     expect(await readZnsSent(TX1)).toBeUndefined();
   });
 
+  test.each([
+    ['a list', '[1]'],
+    ['null', 'null'],
+    ['a number', '7'],
+  ])(
+    'Tests that a stored value that is %s reads as no records.',
+    async (_label, raw) => {
+      disk.set('zns:sent:w1', raw);
+      expect(await readZnsSent(TX1)).toBeUndefined();
+      expect(await readAllZnsSent()).toEqual({});
+    },
+  );
+
   test('Tests that the store keeps the newest 200 payments', async () => {
     for (let i = 0; i < 205; i += 1) {
       await recordZnsSent([i.toString(16).padStart(64, '0')], RECORD);

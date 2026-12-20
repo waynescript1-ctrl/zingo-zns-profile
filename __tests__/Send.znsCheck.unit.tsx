@@ -703,6 +703,38 @@ describe('Send ZNS name check', () => {
       );
     });
 
+    test.each([
+      [
+        'answers an error',
+        () =>
+          Promise.resolve({
+            kind: 'error',
+            errorKey: 'loadedapp.connection-error',
+          }),
+      ],
+      ['throws', () => Promise.reject(new Error('backend gone'))],
+    ])(
+      'Tests that a send whose backend %s pins nothing and records no name or profile. The sending screen shows the failure.',
+      async (_how, attempt) => {
+        const sendTransaction = jest.fn(attempt);
+        const view = render(sendUi(online, sendTransaction, jest.fn()));
+        layoutSend();
+        const confirm = await openConfirmScreen(view);
+        await confirm();
+        await waitFor(() =>
+          expect(
+            navigate.mock.calls.some(
+              ([route, params]) =>
+                route === Route.Computing && params?.phase === 'failed',
+            ),
+          ).toBe(true),
+        );
+        expect(mockPin).not.toHaveBeenCalled();
+        expect(mockRecordName).not.toHaveBeenCalled();
+        expect(mockRecordSent).not.toHaveBeenCalled();
+      },
+    );
+
     test('Tests that a payment records nothing when Zcash.me had no profile', async () => {
       mockLookup.mockResolvedValue({ kind: 'not-found' });
       const sendTransaction = jest.fn().mockResolvedValue(sent);

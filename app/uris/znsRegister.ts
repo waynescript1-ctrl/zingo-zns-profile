@@ -408,7 +408,7 @@ export const checkAvailability = async (
   deps: {
     registry: () => Promise<RegistryMatch | 'mixnet' | 'network'>;
     resolve: (name: string) => Promise<NameLookup>;
-    isMine: (address: string) => boolean;
+    isMine: (address: string) => Promise<boolean>;
   },
 ): Promise<Availability> => {
   const registry = await deps.registry();
@@ -428,7 +428,7 @@ export const checkAvailability = async (
   if (found.kind === 'not-found') {
     return { kind: 'free' };
   }
-  return { kind: 'taken', mine: deps.isMine(found.address) };
+  return { kind: 'taken', mine: await deps.isMine(found.address) };
 };
 
 /** A request this wallet paid to the treasury, read from its history. */

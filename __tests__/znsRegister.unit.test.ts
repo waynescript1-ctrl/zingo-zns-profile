@@ -320,7 +320,7 @@ describe('the indexer before a purchase', () => {
     ) => ({
       registry: async () => registry,
       resolve: lookup,
-      isMine: (address: string) => address === TESTNET_UA,
+      isMine: async (address: string) => address === TESTNET_UA,
     });
     expect(
       await checkAvailability(

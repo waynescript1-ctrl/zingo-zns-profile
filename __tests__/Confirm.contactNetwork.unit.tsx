@@ -114,7 +114,7 @@ describe('Confirm recipient of a name saved on another network', () => {
     const view = render(
       confirmUi([maria(ChainNameEnum.testChainName, 'utest1mariaold')]),
     );
-    expect(view.queryByText('Maria')).toBeNull();
+    expect(view.queryAllByText(/Maria/)).toHaveLength(0);
     expect(view.getByTestId('send.confirm.checked.source')).toHaveTextContent(
       'Typed in To',
       { exact: false },
@@ -125,7 +125,7 @@ describe('Confirm recipient of a name saved on another network', () => {
     const view = render(
       confirmUi([maria(ChainNameEnum.mainChainName, MAINNET_ADDRESS)]),
     );
-    expect(view.getAllByText('Maria').length).toBeGreaterThan(0);
+    expect(view.getAllByText(/Maria/).length).toBeGreaterThan(0);
     expect(view.getByTestId('send.confirm.checked.source')).toHaveTextContent(
       'Saved contact',
       { exact: false },

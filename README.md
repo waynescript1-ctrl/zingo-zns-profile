@@ -18,13 +18,13 @@ A fork of the Zingo Android wallet that checks a Zcash Name Service (ZNS) name b
 
 20 Dec 2026, Android emulator. Three ZNS names were bought from the app through Receive, Get a name and Send through NYM:
 
-| Name | Height | Claim |
-| --- | --- | --- |
-| `pavlodarzec2012.zec` | 4,765,517 | `bdf64e68…a38372` |
-| `tengecashier2012.zec` | 4,765,523 | `e857f5f2…498d9c12` |
-| `almatyshop2012.zec` | 4,765,549 | `acedc6dc…02056d22` |
+| Name | Height | Claim txid (indexer) | Explorer |
+| --- | --- | --- | --- |
+| `pavlodarzec2012.zec` | 4,765,517 | `bdf64e68cd4fb43a1cef9c72fc462bcec21fca75b0e25bf457b00f4027a38372` | [testnet explorer](https://testnet.zcashexplorer.app/transactions/bdf64e68cd4fb43a1cef9c72fc462bcec21fca75b0e25bf457b00f4027a38372) |
+| `tengecashier2012.zec` | 4,765,523 | `e857f5f28eed68a2791403e5cbf766bedc872185b2afc8ec09a0521f498d9c12` | [testnet explorer](https://testnet.zcashexplorer.app/transactions/e857f5f28eed68a2791403e5cbf766bedc872185b2afc8ec09a0521f498d9c12) |
+| `almatyshop2012.zec` | 4,765,549 | `acedc6dc043c77bb6b21beaaace3445df3cd4a1a30e3537c82bdfd4d02056d22` | [testnet explorer](https://testnet.zcashexplorer.app/transactions/acedc6dc043c77bb6b21beaaace3445df3cd4a1a30e3537c82bdfd4d02056d22) |
 
-Full txids and wallet payments: [What is proven](#what-is-proven-what-is-not), [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md).
+The txids and heights come from `events` of the testnet indexer. The explorer links follow the explorer's URL pattern and were not opened by us. Wallet payments: [What is proven](#what-is-proven-what-is-not), [docs/NAME_REGISTRATION.md](docs/NAME_REGISTRATION.md).
 
 <table>
   <tr>

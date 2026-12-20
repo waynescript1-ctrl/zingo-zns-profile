@@ -100,6 +100,16 @@ describe('Zcash.me sent records', () => {
     expect(storage.setItem).not.toHaveBeenCalled();
   });
 
+  test('Tests that a stored record reads as none and storage is not read when no wallet is open', async () => {
+    disk.set(
+      'zcashme:sent:w1',
+      '{"tx1":{"kind":"verified","username":"alice"}}',
+    );
+    mockWalletId.mockResolvedValue('');
+    await expect(readSentZcashMe('tx1')).resolves.toBeUndefined();
+    expect(storage.getItem).not.toHaveBeenCalled();
+  });
+
   test('Tests that two records written at once both persist', async () => {
     await Promise.all([
       recordSentZcashMe(['tx1'], { kind: 'verified', username: 'alice' }),

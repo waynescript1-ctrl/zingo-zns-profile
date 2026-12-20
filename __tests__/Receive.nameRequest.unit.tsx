@@ -145,4 +145,39 @@ describe('Receive request with my name', () => {
     });
     expect(view.queryByTestId('receive.name-request-open')).toBeNull();
   });
+
+  test('Tests that Share my name shares a zcash: link with the shown address and the name as a .zec label when ZNS points the name to that address.', async () => {
+    const RN: typeof import('react-native') = require('react-native');
+    const share = jest
+      .spyOn(RN.Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction' });
+    mockCheck.mockResolvedValue({
+      kind: 'checked',
+      username: 'alice',
+      zns: { kind: 'here', address: OWN },
+      zcashMe: { kind: 'off' },
+    });
+    const view = receive();
+    await checkName(view);
+    fireEvent.press(view.getByTestId('receive.name-request-open'));
+    await act(async () => {
+      fireEvent.press(view.getByTestId('receive.name-share'));
+    });
+    expect(share).toHaveBeenCalledWith({
+      message: `zcash:${OWN}?label=alice.zec`,
+    });
+  });
+
+  test('Tests that Receive offers no Share my name when the name points to another address of the wallet.', async () => {
+    mockCheck.mockResolvedValue({
+      kind: 'checked',
+      username: 'alice',
+      zns: { kind: 'here', address: OTHER },
+      zcashMe: { kind: 'off' },
+    });
+    const view = receive();
+    await checkName(view);
+    expect(view.queryByTestId('receive.name-share')).toBeNull();
+    expect(view.queryByTestId('receive.name-request-open')).toBeNull();
+  });
 });

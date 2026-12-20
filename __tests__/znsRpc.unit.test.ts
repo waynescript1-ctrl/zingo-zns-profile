@@ -81,4 +81,29 @@ describe('askZnsIndexer', () => {
       })),
     ).resolves.toEqual({ kind: 'address', address: 'u1z', via: 'nym' });
   });
+
+  test('Tests that an address that came in the open carries the clearnet route and its hold.', async () => {
+    await expect(
+      askZnsIndexer('mainnet', 'zooko', async () => ({
+        kind: 'answered',
+        route: 'clearnet',
+        response: json(200, {
+          result: {
+            address: 'u1z',
+            txid: 'a'.repeat(64),
+            height: 7,
+            last_action: 'claim',
+          },
+        }),
+      })),
+    ).resolves.toEqual({
+      kind: 'address',
+      address: 'u1z',
+      via: 'clearnet',
+      hold: {
+        kind: 'start',
+        registration: { txid: 'a'.repeat(64), height: 7 },
+      },
+    });
+  });
 });

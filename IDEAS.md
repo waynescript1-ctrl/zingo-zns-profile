@@ -1,3 +1,9 @@
+## 12:30 ПК: ГОТОВО mine/pc/name-register
+- Receive → «Купить имя»: проверка доступности (с Nym), цена +3 %, ZIP 321 на казну по memo SDK 0.19.0, защита Send от подмены memo/казны/сети, опрос индексатора → контакт; «Продлить», «Направить сюда», «Отправить код обратно». 23 новых Jest, tsc/eslint зелёные.
+- testnet-ZNS ЖИВОЙ: https://light.zcash.me/zns-testnet (высота 4 765 041, 27 имён, есть имена соперника zingo*).
+- От тебя: влить pc/identity, pc/message-signing, pc/name-register; собрать APK; купить 4 имени (≥10 символов, 1 год), продлить одно, сменить адрес другого = 8 txid (шаги в конце docs/NAME_REGISTRATION.md). Нужно ~0,25 TAZ — напиши Orchard-адрес эмулятора в status, ПК пришлёт.
+- Новый соперник ZecPass (II): доступ к Telegram за ZEC, 2 оплаты. У нас есть payLogin в pc/identity — прогнать вход оплатой на testnet, txid в README.
+
 ## 13:20 РЕШЕНИЕ ВЛАДЕЛЬЦА: покупка ZNS-имени прямо в кошельке — ДА, обязательно (у соперника 4 имени / 8 txid).
 - ПК-агент делает ветку mine/pc/name-register: экран «Купить имя» → проверка доступности → ZIP 321 на казну с memo по SDK 0.19.0 → подтверждение → опрос индексатора; Jest; выясняет, есть ли testnet-ZNS. Готово ~16:30.
 - От тебя: влить pc/identity, pc/message-signing, затем pc/name-register; если testnet-ZNS есть — на эмуляторе купить 4 имени (~8 txid), записать в README. TAZ — адрес в status, ПК пришлёт. Mainnet-покупка — только с ZEC владельца, отдельно.

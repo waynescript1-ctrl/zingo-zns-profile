@@ -71,4 +71,20 @@ describe('Latin look-alike names', () => {
     confusableWith('paypa1', knownNames([entry('alice')], ['paypal']));
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  test.each([
+    ['maria.zec', 'rnaria'],
+    ['Maria.ZCASH', 'rnaria'],
+    ['aaron.zec', 'aar0n'],
+    ['paypal.zcash', 'paypa1'],
+  ])(
+    'Tests that a contact labelled %j counts as a known name and %j reads like it when the contact was saved without a ZNS name',
+    (label, typed) => {
+      const known = knownNames([entry(label)], []);
+      expect(confusableWith(typed, known)).toEqual({
+        kind: 'confusable',
+        known: label.toLowerCase().replace(/\.(zec|zcash)$/, ''),
+      });
+    },
+  );
 });

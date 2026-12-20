@@ -6,6 +6,8 @@
 // the SDK's own vectors.
 
 import { Base64 } from 'js-base64';
+import { sha256 } from '@noble/hashes/sha2.js';
+import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
 import type { ValueTransferType } from '@app/AppState';
 import { ValueTransferKindEnum } from '@app/AppState';
 import { RPCValueTransfersStatusEnum } from '@app/walletBackend/enums/RPCValueTransfersStatusEnum';
@@ -500,14 +502,118 @@ export const openChallenges = (
     });
 };
 
-/** The claim of `name` sent and not yet answered by the registry, which blocks a second payment. */
+/**
+ * A name request the wallet saved before handing it to Send, so a crash or a
+ * closed app between the save and the payment leaves a trace. It carries the
+ * memo, and its hash to check the memo was not changed in storage.
+ */
+export type PendingClaim = {
+  network: ZnsNetwork;
+  name: string;
+  /** The address the name will point at. */
+  ua: string;
+  /** The amount sent to the treasury, in zatoshis. */
+  zats: number;
+  memo: string;
+  /** Hex SHA-256 of the memo. */
+  memoHash: string;
+  /** Milliseconds since the epoch when the request was saved. */
+  createdAt: number;
+};
+
+/** Hex SHA-256 of a request memo. */
+export const memoHashOf = (memo: string): string =>
+  bytesToHex(sha256(utf8ToBytes(memo)));
+
+/** The pending record for a claim memo, or undefined when the memo is no claim. */
+export const pendingClaimOf = (
+  network: ZnsNetwork,
+  memo: string,
+  zats: number,
+  now: number,
+): PendingClaim | undefined => {
+  const request = parseRequestMemo(memo);
+  return request && request.action === 'claim'
+    ? {
+        network,
+        name: request.name,
+        ua: request.ua,
+        zats,
+        memo,
+        memoHash: memoHashOf(memo),
+        createdAt: now,
+      }
+    : undefined;
+};
+
+/** Reads a stored pending record, undefined for anything malformed or tampered with. */
+export const parsePendingClaim = (raw: unknown): PendingClaim | undefined => {
+  if (typeof raw !== 'string' || !raw) {
+    return undefined;
+  }
+  try {
+    const v = JSON.parse(raw) as Partial<PendingClaim>;
+    if (
+      (v.network !== 'mainnet' && v.network !== 'testnet') ||
+      typeof v.name !== 'string' ||
+      typeof v.ua !== 'string' ||
+      typeof v.zats !== 'number' ||
+      typeof v.memo !== 'string' ||
+      typeof v.memoHash !== 'string' ||
+      typeof v.createdAt !== 'number' ||
+      memoHashOf(v.memo) !== v.memoHash
+    ) {
+      return undefined;
+    }
+    const request = parseRequestMemo(v.memo);
+    if (
+      !request ||
+      request.action !== 'claim' ||
+      request.name !== v.name ||
+      request.ua !== v.ua
+    ) {
+      return undefined;
+    }
+    return v as PendingClaim;
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * Where a saved request stands against the wallet's history: `paid` when a
+ * sent, not failed, claim of the same name for the same address is there,
+ * `pending-not-sent` when none is, so the user can resume or cancel it.
+ */
+export type PendingClaimState = 'paid' | 'pending-not-sent';
+
+export const reconcilePendingClaim = (
+  pending: PendingClaim,
+  sent: SentRequest[],
+): PendingClaimState =>
+  sent.some(
+    s =>
+      s.request.action === 'claim' &&
+      s.request.name === pending.name &&
+      s.request.ua === pending.ua,
+  )
+    ? 'paid'
+    : 'pending-not-sent';
+
+/**
+ * The claim of `name` sent and not yet answered by the registry, or a request
+ * for it saved before Send and not reconciled yet. Either blocks a second payment.
+ */
 export const unansweredClaim = (
   sent: SentRequest[],
   name: string,
   owner: NameLookup,
-): SentRequest | undefined =>
+  stored?: PendingClaim,
+): SentRequest | PendingClaim | undefined =>
   owner.kind === 'not-found' || owner.kind === 'failed'
-    ? sent.find(s => s.request.action === 'claim' && s.request.name === name)
+    ? (sent.find(
+        s => s.request.action === 'claim' && s.request.name === name,
+      ) ?? (stored && stored.name === name ? stored : undefined))
     : undefined;
 
 /** Where a claimed name stands after its payment. */

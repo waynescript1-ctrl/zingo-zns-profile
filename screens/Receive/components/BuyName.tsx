@@ -27,8 +27,10 @@ import {
   isRequestAddress,
   openChallenges,
   otpMemo,
+  pendingClaimOf,
   priceUsd,
   quoteZats,
+  reconcilePendingClaim,
   registrableName,
   sentRequests,
   treasuryUri,
@@ -38,9 +40,15 @@ import {
   type Availability,
   type ClaimState,
   type OtpChallenge,
+  type PendingClaim,
   type ZnsTerm,
 } from '@app/uris/znsRegister';
 import { lookupName, nameAvailability } from '@app/uris/znsRegisterLookup';
+import {
+  clearPendingClaim,
+  readPendingClaim,
+  writePendingClaim,
+} from '@app/services/ZnsPendingClaimImpl';
 
 type Props = {
   /** The address a new name points at: the one Receive shows. */
@@ -87,6 +95,32 @@ const BuyName = ({ address, onSend }: Props) => {
     s.request.action === 'claim' && s.confirmations > 0 ? [s.request] : [],
   );
   const claimKey = claims.map(c => `${c.name}:${c.ua}`).join(',');
+  // The request saved before Send last opened, kept until History shows it.
+  const [stored, setStored] = useState<PendingClaim | undefined>();
+  const sentKey = sent.map(s => s.txid).join(',');
+
+  useEffect(() => {
+    let live = true;
+    readPendingClaim().then(found => {
+      if (!live) {
+        return;
+      }
+      if (!found || found.network !== network) {
+        setStored(undefined);
+        return;
+      }
+      if (reconcilePendingClaim(found, sent) === 'paid') {
+        setStored(undefined);
+        clearPendingClaim();
+        return;
+      }
+      setStored(found);
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sentKey, network]);
 
   useEffect(() => {
     let live = true;
@@ -170,8 +204,30 @@ const BuyName = ({ address, onSend }: Props) => {
 
   const pending =
     step.kind === 'checked' && step.found.kind === 'free'
-      ? unansweredClaim(sent, step.name, { kind: 'not-found' })
+      ? unansweredClaim(sent, step.name, { kind: 'not-found' }, stored)
       : undefined;
+  const pendingUnsent = !!pending && !('txid' in pending);
+
+  /** Saves the claim before Send opens with it, so a crash leaves a trace. */
+  const sendClaim = async (memo: string, zats: number) => {
+    if (!network) {
+      return;
+    }
+    const record = pendingClaimOf(network, memo, zats, Date.now());
+    if (record) {
+      if (!(await writePendingClaim(record))) {
+        addLastSnackbar(t('receive.buyname-unsaved'));
+        return;
+      }
+      setStored(record);
+    }
+    await openSend(memo, zats);
+  };
+
+  const cancelStored = async () => {
+    await clearPendingClaim();
+    setStored(undefined);
+  };
   const quote =
     step.kind === 'checked' && step.usdPerZec > 0
       ? quoteZats(priceUsd(step.name, termOf()), step.usdPerZec)
@@ -279,7 +335,9 @@ const BuyName = ({ address, onSend }: Props) => {
               {t(
                 step.found.kind === 'free'
                   ? pending
-                    ? 'receive.buyname-pending'
+                    ? pendingUnsent
+                      ? 'receive.buyname-unsent'
+                      : 'receive.buyname-pending'
                     : 'receive.buyname-free'
                   : step.found.kind === 'taken'
                     ? step.found.mine
@@ -302,6 +360,38 @@ const BuyName = ({ address, onSend }: Props) => {
                   : t('receive.buyname-no-price')}
               </Text>
             )}
+          </Card>
+        </View>
+      )}
+      {stored && (
+        <View testID="receive.buyname-unsent" style={{ marginTop: space16 }}>
+          <Card>
+            <Text variant="body">
+              {t('receive.buyname-unsent').replace(
+                '{name}',
+                `${stored.name}.zec`,
+              )}
+            </Text>
+            <View
+              style={{ flexDirection: 'row', gap: space8, marginTop: space8 }}
+            >
+              <Button
+                testID="receive.buyname-resume"
+                variant="text"
+                size="small"
+                inline
+                title={t('receive.buyname-resume')}
+                onPress={() => openSend(stored.memo, stored.zats)}
+              />
+              <Button
+                testID="receive.buyname-cancel"
+                variant="text"
+                size="small"
+                inline
+                title={t('receive.buyname-cancel')}
+                onPress={cancelStored}
+              />
+            </View>
           </Card>
         </View>
       )}
@@ -403,7 +493,7 @@ const BuyName = ({ address, onSend }: Props) => {
                 variant="primary"
                 title={t('receive.buyname-send')}
                 onPress={() =>
-                  openSend(
+                  sendClaim(
                     claimMemo({ name: step.name, ua: address, term: termOf() }),
                     quote,
                   )

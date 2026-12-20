@@ -118,6 +118,10 @@ import mockNavigation from '../__mocks__/dataMocks/mockNavigation';
 import { mockOnline } from '../__mocks__/dataMocks/mockOnline';
 import { mockTotalBalance } from '../__mocks__/dataMocks/mockTotalBalance';
 import { mockValueTransfers } from '../__mocks__/dataMocks/mockValueTransfers';
+import { watchConsole } from '../__mocks__/consoleQuiet';
+
+const MEMO = 'rent for may';
+watchConsole(['pepe', MEMO]);
 
 const PEPE = 'u1pepe000000000000000000000000000000000000';
 const navigate = mockNavigation.navigate as jest.Mock;
@@ -128,6 +132,7 @@ const appState = (alias = 'pepe.zec') => {
   sendPageState.toaddr.to = PEPE;
   sendPageState.toaddr.amount = '0.1';
   sendPageState.toaddr.znsAlias = alias;
+  sendPageState.toaddr.memo = MEMO;
   return {
     ...defaultAppContextLoaded,
     valueTransfers: mockValueTransfers,
@@ -295,4 +300,30 @@ describe('Send to review with a name registered again', () => {
       expect(mockPin).toHaveBeenCalledWith('pepe', PEPE, again),
     );
   });
+});
+
+describe('A send to a name that fails', () => {
+  test.each([
+    [
+      'answers an error',
+      () =>
+        Promise.resolve({
+          kind: 'error',
+          errorKey: 'loadedapp.connection-error',
+        }),
+    ],
+    ['throws', () => Promise.reject(new Error('backend gone'))],
+  ])(
+    'Tests that no console call carries the name or the memo when the backend %s. The name is not pinned.',
+    async (_how, failure) => {
+      sendTransaction.mockImplementation(failure);
+      const view = await review();
+      fireEvent.press(view.getByTestId('send.confirm.zns-pin-ack'));
+      await act(async () => {
+        fireEvent.press(view.getByTestId('send.confirm.button'));
+      });
+      await waitFor(() => expect(sendTransaction).toHaveBeenCalledTimes(1));
+      expect(mockPin).not.toHaveBeenCalled();
+    },
+  );
 });

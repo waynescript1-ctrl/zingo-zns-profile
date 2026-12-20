@@ -5,7 +5,7 @@
 **Proven today**
 - **Three names registered from the app on testnet** (Android emulator, 20 Dec 2026, Receive → Get a name → Send through NYM): `pavlodarzec2012.zec` [`bdf64e68…a38372`](https://testnet.cipherscan.app/tx/bdf64e68cd4fb43a1cef9c72fc462bcec21fca75b0e25bf457b00f4027a38372) (4,765,517), `tengecashier2012.zec` [`e857f5f2…8d9c12`](https://testnet.cipherscan.app/tx/e857f5f28eed68a2791403e5cbf766bedc872185b2afc8ec09a0521f498d9c12) (4,765,523), `almatyshop2012.zec` [`acedc6dc…056d22`](https://testnet.cipherscan.app/tx/acedc6dc043c77bb6b21beaaace3445df3cd4a1a30e3537c82bdfd4d02056d22) (4,765,549).
 - **Mainnet, on the emulator:** Zingo received 0.0003 ZEC through a ZIP-321 QR, transaction `1d79a2…1c3d0d` (only the prefix and suffix the app shows were recorded, so there is no explorer link). `aaron.zec` resolved over Nym on mainnet.
-- **4222 Jest tests pass** (475 suites at `214db83`), `tsc` 0 errors. A test shows that with Match names locally no request carries the looked-up name or address (`__tests__/znsRegistry.noLeak.unit.test.ts`); that mode ran once on the emulator over Nym (439 names).
+- **4222 Jest tests pass** (475 suites at `bd7313a`), `tsc` 0 errors. A test shows that with Match names locally no request carries the looked-up name or address (`__tests__/znsRegistry.noLeak.unit.test.ts`); that mode ran once on the emulator over Nym (439 names).
 
 **Try it in 2 minutes**
 1. Download `zingo-rc5-4f7bd43-arm64.apk` from [build-weekend-2026-rc5](https://github.com/waynescript1-ctrl/zingo-zns-profile/releases/tag/build-weekend-2026-rc5) (arm64, Android 9+, debug-signed); `shasum -a 256` gives `ee1ca84b0fed81ffd03a007e2863c5a1ed0843bf2e07e3eb04bf3c7a3f61d562`.
@@ -190,9 +190,11 @@ The APK is in [Try it in 2 minutes](#try-it-in-2-minutes). From source, with Nod
 ```sh
 git clone https://github.com/waynescript1-ctrl/zingo-zns-profile.git
 cd zingo-zns-profile
-nvm install
+nvm install                   # nvm-windows: nvm install 24.22.0 && nvm use 24.22.0
 yarn
 ```
+
+Node 24.22.0 (`.nvmrc`) is what the runs below used; `package.json` asks for Node 22.13.0 or newer. With an older Node, `yarn` stops on the `engines` check; `yarn --ignore-engines` installs anyway and the Jest suites pass on Node 20.19.5 too. No Yarn installed: `npx yarn@1.22.22`.
 
 The Android prerequisites (JDK, SDK, NDK, `ccache`) and the gitignored swapKit stub are described in [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md).
 
@@ -207,7 +209,7 @@ yarn storybook:web            # http://localhost:6006, no wallet needed
 ## 6. Testing
 
 ```sh
-npx jest                      # 474 suites, 4198 tests pass at c9957d6
+npx jest                      # 475 suites, 4222 tests pass at bd7313a
 npx tsc --noEmit
 npx eslint .                  # 0 errors, 14 warnings in upstream files
 ```
@@ -229,7 +231,7 @@ npx jest __tests__/Send.nameInput.unit.tsx __tests__/SendConfirm.zcashMe.flow.un
 | Command | What you see | Recorded |
 | --- | --- | --- |
 | `bash scripts/verify-no-clearnet.sh` | A PASS/FAIL line for each of 10 Jest suites and the pcap reader self-test, then `RESULT: PASS` | at `d17d59c` |
-| `bash scripts/count-own-tests.sh` | `Test files now: 464`, `Test files added after upstream: 128`, `it/test call sites now: 3108` | at `d17d59c` |
+| `bash scripts/count-own-tests.sh` | `Test files now: 475`, `Test files added after upstream: 139`, `it/test call sites now: 3226` | at `6f13e33` |
 | `npx jest` with the seven suites | `Test Suites: 7 passed, 7 total` | in the full run at `977ab7c`, which held all seven |
 
 The first command runs the lookup code with a mocked network. The second counts from git and runs no test. The third covers look-alike names, what Zcash.me receives, the moved-name warning and Match names locally. What these show and what they leave open: [What is proven, what is not](#what-is-proven-what-is-not), [docs/WHO_LEARNS_WHAT.md](docs/WHO_LEARNS_WHAT.md), [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
@@ -241,7 +243,8 @@ Check it yourself: `npm run test:scenarios` runs the 25 suites behind [docs/SCEN
 <details>
 <summary>Node, Yarn and Android build requirements</summary>
 
-- Node must match `.nvmrc` (24.22.0). `package.json` requires `>=22.13.0`. Run `nvm install` in the clone.
+- Node from `.nvmrc` (24.22.0); `package.json` requires `>=22.13.0`. Run `nvm install` in the clone (nvm-windows does not read `.nvmrc`: `nvm install 24.22.0 && nvm use 24.22.0`). On an older Node, `yarn --ignore-engines`.
+- `scripts/verify-no-clearnet.sh` needs bash and Python 3 (`python3`; on Windows `py` or `python`, which the script finds itself).
 - Use Yarn 1 (`yarn@1.22.22` in `packageManager`). `yarn` also writes the placeholder `app/swap/swapKitSecrets.ts`. If that file is missing, run `node scripts/generate-swapkit-secrets.js`.
 - The three commands need only Node and Yarn. An Android build also needs OpenJDK 18, Platform API 36, Build-Tools 35.0.0, NDK 28.2.13676358, CMake, `ccache` on `PATH`, `ANDROID_HOME` and `JAVA_HOME`.
 - Gradle starts with `-Xmx4g` (`android/gradle.properties`). The emulator needs an AVD with API 30 or higher for the CPU: `arm64-v8a` on Apple Silicon, `x86_64` elsewhere.
@@ -387,7 +390,7 @@ FUZZ_SEED=12345 npx jest __tests__/nameParsers.fuzz.unit.test.ts __tests__/Send.
 
 Each factual statement of the entry documents, with the test, run log or screenshot that shows it, or "stated only": [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
 
-The latest full Jest run on this branch: 474 suites and 4198 tests pass at `c9957d6` (20 Dec 2026), with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings. It holds the tests `a3f8b43`, `709ca21` and `95082f6`. At `67816f7` the counts were 473 and 4193, with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings. The logs of these local runs are not kept here; `scripts/verify-from-clone.sh` reruns them. At `d17d59c`, 128 of the 464 test files were added after upstream `93dc58a`, with 969 of the 3108 `it`/`test` call sites, and 67 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `d17d59c`, `.each` tables counted once).
+The latest full Jest run on this branch: 475 suites and 4222 tests pass at `bd7313a` (20 Dec 2026, in a fresh Windows clone), with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings. It holds the tests `a3f8b43`, `709ca21` and `95082f6`. At `67816f7` the counts were 473 and 4193, with `tsc` at 0 errors and `eslint` at 0 errors and 14 warnings. The logs of these local runs are not kept here; `scripts/verify-from-clone.sh` reruns them. At `6f13e33`, 139 of the 475 test files were added after upstream `93dc58a`, with 1078 of the 3226 `it`/`test` call sites, and 76 more call sites were added to upstream files (a static count from git by `scripts/count-own-tests.sh` at `6f13e33`, `.each` tables counted once).
 
 ## This fork and Zeno
 

@@ -66,7 +66,7 @@ Each idea, resource and criterion on the pages for Category II Identity and the 
 | Use of Zcash | Done | ZNS, Zcash.me, Nym, ZIP-321, [RUN-TESTNET-2026-12-19.md](RUN-TESTNET-2026-12-19.md) | |
 | Usefulness and creativity | Done | [FEATURES.md](FEATURES.md) | Name pins, look-alike rows, the request label check, the Zcash.me tick |
 | Privacy and security | Done | [WHO_LEARNS_WHAT.md](WHO_LEARNS_WHAT.md), [THREAT_MODEL.md](THREAT_MODEL.md) | 166 statements, 163 of them checked by a Jest test. No device traffic capture exists |
-| Code and docs | Done | [BUILD_AND_TEST.md](BUILD_AND_TEST.md), `scripts/verify-from-clone.sh` | 474 suites and 4198 tests pass at `c9957d6` (latest full run), `tsc` 0 errors, `eslint` 0 errors and 14 warnings |
+| Code and docs | Done | [BUILD_AND_TEST.md](BUILD_AND_TEST.md), `scripts/verify-from-clone.sh` | 475 suites and 4222 tests pass at `bd7313a` (latest full run), `tsc` 0 errors, `eslint` 0 errors and 14 warnings |
 | README sections 1 to 7 | Done | [../README.md](../README.md#1-team) | |
 | Existing work, AI assistance, license | Done | [../README.md](../README.md#existing-work-and-ai-assistance), [TIMELINE.md](TIMELINE.md), `LICENSE` | |
 | Video | Partly | [zcashme-check/video/zingo-zcashme-check.mp4](zcashme-check/video/zingo-zcashme-check.mp4) | A 76-second video with subtitles exists. The final video is pending |

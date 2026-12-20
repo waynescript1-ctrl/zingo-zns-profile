@@ -5,10 +5,12 @@ try:
     results = json.load(open(report))["testResults"]
 except (OSError, ValueError, KeyError):
     results = []
-by_file = {os.path.relpath(r["name"]): r for r in results}
+# Jest reports absolute paths; on Windows they use backslashes and may differ in case.
+key = lambda path: os.path.normcase(os.path.normpath(path))
+by_file = {key(os.path.relpath(r["name"])): r for r in results}
 rows, failed = [], 0
 for suite in suites:
-    r = by_file.get(suite)
+    r = by_file.get(key(suite))
     if r is None:
         rows.append(("FAIL", suite, "did not run"))
         failed += 1

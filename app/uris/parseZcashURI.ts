@@ -9,6 +9,7 @@ import {
   ZcashUriFieldEnum,
 } from '@app/AppState';
 import Utils from '@app/utils';
+import { isZnsAlias } from './znsName';
 
 export type ZcashUriErrorKey =
   | 'uris.baduri'
@@ -23,7 +24,8 @@ export type ZcashUriErrorKey =
   | 'uris.noaddress'
   | 'uris.multiple-payments'
   | 'uris.memo-not-allowed'
-  | 'uris.memo-hidden-text';
+  | 'uris.memo-hidden-text'
+  | 'uris.name-not-address';
 
 // Audit Issue H — a failure result carries no target at all, so a
 // malformed URI cannot prefill Send state. Audit Issue R — the parser
@@ -98,7 +100,9 @@ const parseZcashURI = async (
       await Utils.isValidAddress(address, server.chainName);
 
     if (!validAddress.isValid) {
-      return err('uris.notvalid');
+      return err(
+        isZnsAlias(address) ? 'uris.name-not-address' : 'uris.notvalid',
+      );
     }
     targets.set(0, new ZcashURITargetClass(address));
   }
@@ -139,7 +143,9 @@ const parseZcashURI = async (
           await Utils.isValidAddress(value, server.chainName);
 
         if (!validAddress.isValid) {
-          return err('uris.notvalid');
+          return err(
+            isZnsAlias(value) ? 'uris.name-not-address' : 'uris.notvalid',
+          );
         }
         target.address = value;
         break;

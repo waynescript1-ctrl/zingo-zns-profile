@@ -1777,6 +1777,7 @@
     "multiple-payments": "Esta solicitação paga vários endereços. A Zingo paga um endereço por envio.",
     "memo-not-allowed": "Esta solicitação coloca um memo em um endereço transparente. Um endereço transparente não aceita memo.",
     "memo-hidden-text": "O memo desta solicitação tem caracteres ocultos que podem mudar a leitura do texto. O Zingo a recusa.",
+    "name-not-address": "Esta solicitação de pagamento tem um nome no lugar de um endereço. Peça uma solicitação com o endereço ou digite o nome em Para.",
     "oneentry": "RI deve ter pelo menos 1 entrada",
     "memo-too-long": "Memo muito longo no parâmetro",
     "error-http-not-allowed": "Error: HTTP em texto plano só é permitido para localhost. Use HTTPS para servidores remotos."

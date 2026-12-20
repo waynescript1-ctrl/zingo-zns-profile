@@ -300,3 +300,40 @@ describe('parseZcashURI memo text', () => {
     });
   });
 });
+
+describe('A request with a ZNS name for its address', () => {
+  beforeEach(() => {
+    mockIsValidAddress.mockImplementation(async (address: string) => ({
+      isValid: address === VALID_ADDR,
+      shieldedOnlyUA: '',
+      reach: 'payable' as const,
+    }));
+  });
+
+  test.each([
+    ['in the path', 'zcash:maria.zec?amount=7&memo=SGk'],
+    ['in the path, as .zcash in capitals', 'zcash:Maria.ZCASH?amount=7'],
+    ['as the address parameter', 'zcash:?address=maria.zec&amount=7'],
+    [
+      'as the second payment',
+      `zcash:?address=${VALID_ADDR}&amount=1&address.1=maria.zec&amount.1=7`,
+    ],
+  ])(
+    'Tests that a request with the name %s is refused with the name-not-address error and carries no target',
+    async (_where, uri) => {
+      const r = await parseZcashURI(uri, mainnetServer);
+      expect(r).toEqual({ kind: 'error', errorKey: 'uris.name-not-address' });
+    },
+  );
+
+  test.each([
+    ['a bare word', 'zcash:maria?amount=7'],
+    ['a broken address', 'zcash:u1broken?amount=7'],
+  ])(
+    'Tests that a request with %s for its address keeps the not-valid error',
+    async (_what, uri) => {
+      const r = await parseZcashURI(uri, mainnetServer);
+      expect(r).toEqual({ kind: 'error', errorKey: 'uris.notvalid' });
+    },
+  );
+});

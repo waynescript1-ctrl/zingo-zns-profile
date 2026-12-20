@@ -376,7 +376,7 @@ describe('A payment request whose address is a ZNS name', () => {
       `zcash:?address=${PAYABLE}&amount=2&address.1=maria.zec&amount.1=7&memo.1=${memo}`,
     ],
   ])(
-    'Tests that a request to maria.zec with an amount and a memo is refused with a message when it is %s. A scan shows the not-valid notice and a paste the not-an-address line. To, the amount and the memo keep what they held, and no name lookup leaves.',
+    'Tests that a request to maria.zec with an amount and a memo is refused with the name-not-address message when it is %s. To, the amount and the memo keep what they held, and no name lookup leaves.',
     async (_how, entry, request) => {
       const sdkName = jest.spyOn(ZNS.prototype, 'resolveName');
       const addLastSnackbar = jest.fn();
@@ -388,19 +388,14 @@ describe('A payment request whose address is a ZNS name', () => {
           fireEvent.changeText(field(), request);
         }
       });
-      if (entry === 'scan') {
-        await waitFor(() => expect(addLastSnackbar).toHaveBeenCalled());
-        expect(JSON.stringify(addLastSnackbar.mock.calls[0])).toContain(
-          'uris.notvalid',
-        );
-        expect(field().props.value).toBe(sendPageState.toaddr.to);
-      }
+      await waitFor(() => expect(addLastSnackbar).toHaveBeenCalled());
+      expect(JSON.stringify(addLastSnackbar.mock.calls[0])).toContain(
+        'uris.name-not-address',
+      );
+      expect(field().props.value).toBe(sendPageState.toaddr.to);
       await act(async () => {
         await new Promise(resolve => setTimeout(resolve, 800));
       });
-      if (entry === 'paste') {
-        expect(screen.getByText('send.to-invalid')).toBeTruthy();
-      }
       expect(screen.queryByDisplayValue('7')).toBeNull();
       expect(screen.queryByDisplayValue(MEMO)).toBeNull();
       expect(screen.queryByText(MEMO)).toBeNull();

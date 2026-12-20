@@ -42,6 +42,7 @@ const ERROR_KEYS = [
   'uris.multiple-payments',
   'uris.memo-not-allowed',
   'uris.memo-hidden-text',
+  'uris.name-not-address',
 ];
 /** Format, bidi, zero-width and other invisible code points a name must never carry. */
 const HIDDEN = /[\p{Cf}\p{Cc}\p{Mn}\p{Me}\p{Z}\u115f\u1160\u3164\uffa0\u180e]/u;

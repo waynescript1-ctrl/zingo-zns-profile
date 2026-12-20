@@ -75,6 +75,18 @@ describe('ZNS check day store', () => {
     await expect(readZnsCheckedDays()).resolves.toEqual({ pepe: 5 });
   });
 
+  test.each([
+    ['a list', '[["pepe",5]]'],
+    ['null', 'null'],
+    ['a number', '5'],
+  ])(
+    'Tests that a stored value that is %s reads as no check days.',
+    async (_label, raw) => {
+      disk.set('zns:checked:w1', raw);
+      await expect(readZnsCheckedDays()).resolves.toEqual({});
+    },
+  );
+
   test('Tests that nothing is stored or read without an open wallet', async () => {
     mockWalletId.mockResolvedValue(undefined);
     await markZnsChecked('pepe', 1);
